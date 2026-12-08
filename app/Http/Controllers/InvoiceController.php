@@ -633,10 +633,9 @@ class InvoiceController extends Controller
                 $waLinkDelete2 = "https://wa.me/{$waNumber2}?text={$msgDelete}";
             }
 
-            // 12. Col Aksi (Quick WA button + Sleek 3-dots button ⋮)
+            // 12. Col Aksi (Sleek 3-dots button ⋮)
             $waBtnDataAttr = 'data-phone="' . e($no_hp_cust) . '" data-customer="' . e($inv->customer ?: 'Pelanggan') . '" data-invoice="' . e($inv->nomor_invoice) . '" data-message="' . e($pesan_cust) . '"';
             $htmlAksi = '<div class="d-inline-flex align-items-center justify-content-center gap-1">';
-            $htmlAksi .= '<button type="button" class="btn btn-tokabe-wa-quick btn-kirim-wa-cust" ' . $waBtnDataAttr . ' title="Kirim Invoice via WhatsApp" aria-label="Kirim Invoice via WhatsApp"><i class="lab la-whatsapp"></i></button>';
             $htmlAksi .= '<div class="dropdown text-center tokabe-action-dropdown">';
             $htmlAksi .= '<button class="btn btn-tokabe-action-dots" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Menu Aksi" aria-label="Menu Aksi Invoice">';
             $htmlAksi .= '<i class="las la-ellipsis-v"></i>';
