@@ -411,10 +411,10 @@
     @media print {
       html, body {
         width: 140mm;
-        height: 97mm;
+        height: auto !important;
         margin: 0;
         padding: 0;
-        overflow: hidden;
+        overflow: visible !important;
         background: #FFFFFF;
         font-size: 7pt;
         line-height: 1.3;
@@ -425,12 +425,21 @@
       .spb-sheet {
         width: 140mm;
         max-width: 140mm;
-        height: 95mm;
-        min-height: 0;
+        height: auto;
+        min-height: 95mm;
         margin: 0 auto;
         box-shadow: none;
         border-radius: 0;
-        overflow: hidden;
+        overflow: visible !important;
+      }
+      .spb-sheet.is-multipage {
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+      }
+      .spb-sheet.is-multipage .spb-body {
+        display: block !important;
+        flex: none !important;
       }
       .spb-header {
         min-height: 13mm;
@@ -496,6 +505,11 @@
 
       .spb-table {
         margin-bottom: 3mm;
+        page-break-inside: auto;
+        break-inside: auto;
+      }
+      .spb-table thead {
+        display: table-header-group;
       }
       .spb-table thead th {
         padding: 4px 5px;
@@ -516,12 +530,17 @@
       }
       .spb-table tr {
         page-break-inside: avoid;
+        break-inside: avoid;
       }
 
       .spb-bottom-grid {
         grid-template-columns: 44mm 1fr;
         gap: 4mm;
         padding-top: 1mm;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        page-break-after: avoid;
+        break-after: avoid;
       }
       .spb-note-card {
         margin-left: -5mm;
@@ -556,6 +575,10 @@
       .spb-footer {
         padding: 2mm 5mm 2mm 11mm;
         gap: 4mm;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        page-break-before: avoid;
+        break-before: avoid;
       }
       .footer-left,
       .footer-right {
@@ -584,7 +607,11 @@
   <button type="button" class="btn-print" onclick="window.print()">Cetak / Simpan PDF (SPB)</button>
 </div>
 
-<div class="spb-sheet">
+@php
+  $spbMultiPage = count($brg_spb ?? []) >= 5;
+@endphp
+
+<div class="spb-sheet {{ $spbMultiPage ? 'is-multipage' : '' }}">
   <!-- HEADER -->
   <div class="spb-header">
     <div class="spb-brand-box">

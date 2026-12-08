@@ -364,6 +364,7 @@
       grid-template-columns: 1fr 1fr;
       gap: 24px;
       align-items: end;
+      align-items: start;
       padding: 0 8px 4px 8px;
     }
     .sig-box {
@@ -598,10 +599,10 @@
     @media print {
       html, body {
         width: 140mm;
-        height: 97mm;
+        height: auto !important;
         margin: 0;
         padding: 0;
-        overflow: hidden;
+        overflow: visible !important;
         background: #FFFFFF;
         font-size: 7pt;
         line-height: 1.3;
@@ -612,14 +613,26 @@
       .invoice-sheet {
         width: 140mm;
         max-width: 140mm;
-        height: 95mm;
-        min-height: 0;
+        height: auto;
+        min-height: 95mm;
         margin: 0 auto;
         box-shadow: none;
         border-radius: 0;
-        overflow: hidden;
+        overflow: visible !important;
+      }
+      .invoice-sheet.is-multipage {
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+      }
+      .invoice-sheet.is-multipage .inv-body {
+        display: block !important;
+        flex: none !important;
       }
       .watermark-bg {
+        position: fixed;
+        top: 50%;
+        left: 50%;
         font-size: 48pt;
         letter-spacing: 8px;
       }
@@ -711,6 +724,11 @@
       /* A6 Table */
       .inv-table {
         margin-bottom: 3mm;
+        page-break-inside: auto;
+        break-inside: auto;
+      }
+      .inv-table thead {
+        display: table-header-group;
       }
       .inv-table thead th {
         padding: 4px 5px;
@@ -731,6 +749,7 @@
       }
       .inv-table tr {
         page-break-inside: avoid;
+        break-inside: avoid;
       }
 
       /* A6 Bottom 3-Col */
@@ -738,6 +757,10 @@
         grid-template-columns: 38mm 1fr 44mm;
         gap: 3mm;
         padding-top: 1mm;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        page-break-after: avoid;
+        break-after: avoid;
       }
       .bank-card {
         margin-left: -5mm;
@@ -806,6 +829,10 @@
       .inv-footer {
         padding: 2mm 5mm 2mm 11mm;
         gap: 4mm;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        page-break-before: avoid;
+        break-before: avoid;
       }
       .footer-left,
       .footer-right {
@@ -996,7 +1023,15 @@
   <button type="button" class="btn-print" onclick="window.print()">Cetak / Simpan PDF (A6)</button>
 </div>
 
-<div class="invoice-sheet {{ $isCopy ? 'is-copy' : '' }}">
+@php
+  $totalDescLen = 0;
+  foreach ($penjualan_barang as $pbItem) {
+      $totalDescLen += mb_strlen(trim((string) ($pbItem->deskripsi_item ?? '')));
+  }
+  $isMultiPage = count($penjualan_barang) >= 5 || $totalDescLen > 240;
+@endphp
+
+<div class="invoice-sheet {{ $isCopy ? 'is-copy' : '' }} {{ $isMultiPage ? 'is-multipage' : '' }}">
   <div class="watermark-bg">{{ strtoupper($type ?? 'ASLI') }}</div>
 
   <!-- HEADER -->
