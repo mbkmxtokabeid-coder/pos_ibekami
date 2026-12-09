@@ -511,8 +511,18 @@
                   @enderror
                 </div>
 
-                {{-- Kop SPB Preview --}}
+                {{-- Input Tanggal SPB --}}
                 <div class="col-md-6">
+                  <label for="tanggal_spb" class="form-label-custom">Tanggal SPB <span class="required-star">*</span></label>
+                  <input type="date" value="{{ old('tanggal_spb', date('Y-m-d')) }}" name="tanggal_spb" class="form-control form-control-modern @error('tanggal_spb') is-invalid @enderror"
+                    id="tanggal_spb" required aria-required="true">
+                  @error('tanggal_spb')
+                    <div class="text-danger fs-12 mt-1">{{ $message }}</div>
+                  @enderror
+                </div>
+
+                {{-- Kop SPB Preview --}}
+                <div class="col-12">
                   <label class="form-label-custom">Kop Dokumen Resmi</label>
                   <div class="preview-kop-card">
                     <img src="{{ asset('images/Ibekami.png') }}" alt="Logo SPB" style="max-height: 28px; object-fit: contain;">

@@ -1776,35 +1776,10 @@
 </head>
 <body>
 
-<div class="no-print-bar no-print">
-  <div class="no-print-actions">
-    <div class="no-print-group no-print-group-controls">
-      <div class="seg-control" role="group" aria-label="Pilih Ukuran Kertas">
-        <button type="button" id="btn-size-a4" class="seg-btn {{ $defaultPrintSize === 'a4' ? 'is-active' : '' }}" onclick="selectPaperSize('a4')">A4</button>
-        <button type="button" id="btn-size-a5" class="seg-btn {{ $defaultPrintSize === 'a5' ? 'is-active' : '' }}" onclick="selectPaperSize('a5')">A5</button>
-        <button type="button" id="btn-size-a6" class="seg-btn {{ $defaultPrintSize === 'a6' ? 'is-active' : '' }}" onclick="selectPaperSize('a6')">A6</button>
-      </div>
-      <div class="seg-control" role="group" aria-label="Pilih Orientasi Kertas">
-        <button type="button" id="btn-orient-portrait" class="seg-btn {{ $defaultOrientation === 'portrait' ? 'is-active' : '' }}" onclick="selectOrientation('portrait')">Portrait</button>
-        <button type="button" id="btn-orient-landscape" class="seg-btn {{ $defaultOrientation === 'landscape' ? 'is-active' : '' }}" onclick="selectOrientation('landscape')">Landscape</button>
-      </div>
-    </div>
-    <div class="no-print-group no-print-group-actions">
-      <button type="button" id="btn-print-now" class="btn-action is-primary btn-print-main" onclick="printCurrentConfig()">
-        Cetak {{ strtoupper($defaultPrintSize) }} {{ ucfirst($defaultOrientation) }}
-      </button>
-      <button type="button" id="btn-download-pdf" class="btn-action is-dark" onclick="downloadInvoicePdf()">
-        Download PDF
-      </button>
-      <button type="button" id="btn-share-inv" class="btn-action" onclick="shareInvoiceLink()">
-        Bagikan
-      </button>
-    </div>
-  </div>
-  <div class="no-print-hint">
-    <strong>Tips cetak:</strong> Pilih ukuran (<strong>A4 / A5 / A6</strong>) &amp; orientasi (<strong>Portrait / Landscape</strong>), lalu klik Cetak. Untuk hasil terbaik: <strong>Margins = Default/None</strong>, <strong>Scale = 100</strong>, centang <strong>Background graphics</strong>.
-  </div>
-</div>
+@include('partials.print-toolbar', [
+  'defaultPrintSize' => $defaultPrintSize,
+  'defaultOrientation' => $defaultOrientation,
+])
 
 <div id="invoice-sheet" class="invoice-sheet {{ $isCopy ? 'is-copy' : '' }} {{ $isMultiPage ? 'is-multipage' : '' }}" data-item-count="{{ $itemCount }}" data-desc-len="{{ $totalDescLen }}">
   <div class="watermark-bg" aria-hidden="true">{{ strtoupper($type ?? 'ASLI') }}</div>
@@ -2029,230 +2004,37 @@
   </footer>
 </div>
 
-<div id="share-toast" class="share-toast no-print" role="status" aria-live="polite"></div>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+<script src="{{ asset('js/print-toolbar.js') }}?v=20261209"></script>
 <script>
-  (function () {
-    var activePrintSize = @json($defaultPrintSize);
-    var activeOrientation = @json($defaultOrientation);
-    var pdfFilename = @json($pdfFileName);
-    var shareTitle = @json($pageTitle);
-    var shareText = @json($ogDesc);
-
-    function applyPageConfig(size, orient) {
-      var normalized = (size === 'a6' || size === 'a5') ? size : 'a4';
-      var normOrient = (orient === 'landscape' || orient === 'portrait')
-        ? orient
-        : (normalized === 'a6' ? 'landscape' : 'portrait');
-
-      activePrintSize = normalized;
-      activeOrientation = normOrient;
-
-      document.documentElement.classList.remove('print-a4', 'print-a5', 'print-a6', 'orient-portrait', 'orient-landscape');
-      document.documentElement.classList.add('print-' + normalized, 'orient-' + normOrient);
-
-      var styleEl = document.getElementById('dynamic-page-style');
-      if (!styleEl) {
-        styleEl = document.createElement('style');
-        styleEl.id = 'dynamic-page-style';
-        document.head.appendChild(styleEl);
-      }
-
-      var pageSizeCss, pageMarginCss;
-      if (normalized === 'a6') {
-        pageSizeCss = normOrient === 'portrait' ? '105mm 148mm' : '148mm 105mm';
-        pageMarginCss = '4mm';
-      } else if (normalized === 'a5') {
-        pageSizeCss = 'A5 ' + normOrient;
-        pageMarginCss = normOrient === 'landscape' ? '7mm' : '8mm';
-      } else {
-        pageSizeCss = 'A4 ' + normOrient;
-        pageMarginCss = normOrient === 'landscape' ? '9mm' : '10mm';
-      }
-      styleEl.textContent = '@page { size: ' + pageSizeCss + '; margin: ' + pageMarginCss + '; }';
-
-      var sheet = document.getElementById('invoice-sheet');
-      if (sheet) {
-        var count = parseInt(sheet.getAttribute('data-item-count') || '0', 10);
-        var descLen = parseInt(sheet.getAttribute('data-desc-len') || '0', 10);
-        var multi = false;
-        if (normalized === 'a6') {
-          multi = normOrient === 'portrait' ? (count >= 6 || descLen > 300) : (count >= 5 || descLen > 240);
-        } else if (normalized === 'a5') {
-          multi = normOrient === 'landscape' ? (count >= 5 || descLen > 280) : (count >= 8 || descLen > 420);
-        } else {
-          multi = normOrient === 'landscape' ? (count >= 9 || descLen > 520) : (count >= 14 || descLen > 850);
-        }
-        sheet.classList.toggle('is-multipage', multi);
-      }
-
-      ['a4', 'a5', 'a6'].forEach(function (s) {
-        var b = document.getElementById('btn-size-' + s);
-        if (b) b.classList.toggle('is-active', normalized === s);
-      });
-      ['portrait', 'landscape'].forEach(function (o) {
-        var b = document.getElementById('btn-orient-' + o);
-        if (b) b.classList.toggle('is-active', normOrient === o);
-      });
-
-      var btnPrint = document.getElementById('btn-print-now');
-      if (btnPrint) {
-        var orientLabel = normOrient === 'landscape' ? 'Landscape' : 'Portrait';
-        btnPrint.textContent = 'Cetak ' + normalized.toUpperCase() + ' ' + orientLabel;
-      }
-    }
-
-    function showToast(msg) {
-      var el = document.getElementById('share-toast');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(window._ibkToastTimer);
-      window._ibkToastTimer = setTimeout(function () {
-        el.classList.remove('show');
-      }, 2400);
-    }
-
-    window.selectPaperSize = function (size) {
-      var nextOrient = (size === 'a6') ? 'landscape' : activeOrientation;
-      applyPageConfig(size, nextOrient);
-    };
-
-    window.selectOrientation = function (orient) {
-      applyPageConfig(activePrintSize, orient);
-    };
-
-    window.printCurrentConfig = function () {
-      applyPageConfig(activePrintSize, activeOrientation);
-      setTimeout(function () {
-        window.print();
-      }, 60);
-    };
-
-    window.printWithSize = function (size, orient) {
-      applyPageConfig(size, orient || activeOrientation);
-      setTimeout(function () {
-        window.print();
-      }, 60);
-    };
-
-    window.shareInvoiceLink = function () {
-      var url = window.location.href;
-      if (navigator.share) {
-        navigator.share({
-          title: shareTitle,
-          text: shareText,
-          url: url
-        }).catch(function () {});
-        return;
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(function () {
-          showToast('Link invoice berhasil disalin');
-        }).catch(function () {
-          fallbackCopy(url);
-        });
-      } else {
-        fallbackCopy(url);
-      }
-    };
-
-    function fallbackCopy(text) {
-      var input = document.createElement('input');
-      input.value = text;
-      document.body.appendChild(input);
-      input.select();
-      try {
-        document.execCommand('copy');
-        showToast('Link invoice berhasil disalin');
-      } catch (e) {
-        showToast('Salin link dari address bar browser');
-      }
-      document.body.removeChild(input);
-    }
-
-    window.downloadInvoicePdf = function () {
-      var btn = document.getElementById('btn-download-pdf');
+  window.initIbkPrintToolbar({
+    docType: 'invoice',
+    sheetId: 'invoice-sheet',
+    defaultSize: @json($defaultPrintSize),
+    defaultOrientation: @json($defaultOrientation),
+    hasQuerySize: @json(request()->has('size')),
+    hasQueryOrient: @json(request()->has('orientation')),
+    pdfFilename: @json($pdfFileName),
+    shareTitle: @json($pageTitle),
+    shareText: @json($ogDesc),
+    pageMarginMode: 'standard',
+    autoPrint: @json(!empty($autoPrint)),
+    onConfigChange: function (size, orient) {
       var sheet = document.getElementById('invoice-sheet');
       if (!sheet) return;
-
-      if (typeof html2pdf === 'undefined') {
-        showToast('Membuka dialog cetak PDF...');
-        window.print();
-        return;
+      var count = parseInt(sheet.getAttribute('data-item-count') || '0', 10);
+      var descLen = parseInt(sheet.getAttribute('data-desc-len') || '0', 10);
+      var multi = false;
+      if (size === 'a6') {
+        multi = orient === 'portrait' ? (count >= 6 || descLen > 300) : (count >= 5 || descLen > 240);
+      } else if (size === 'a5') {
+        multi = orient === 'landscape' ? (count >= 5 || descLen > 280) : (count >= 8 || descLen > 420);
+      } else {
+        multi = orient === 'landscape' ? (count >= 9 || descLen > 520) : (count >= 14 || descLen > 850);
       }
-
-      var origText = btn ? btn.textContent : 'Download PDF';
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'Membuat PDF...';
-      }
-
-      var isA6 = activePrintSize === 'a6';
-      var isA5 = activePrintSize === 'a5';
-      var isLand = activeOrientation === 'landscape';
-      var captureWidth = isA6
-        ? (isLand ? 560 : 480)
-        : (isA5 ? (isLand ? 794 : 640) : (isLand ? 1040 : 794));
-      var origWidth = sheet.style.width;
-      var origMaxWidth = sheet.style.maxWidth;
-
-      document.body.classList.add('pdf-export-active');
-      sheet.style.width = captureWidth + 'px';
-      sheet.style.maxWidth = captureWidth + 'px';
-
-      var opt = {
-        margin: isA6 ? [4, 4, 4, 4] : (isA5 ? [6, 6, 6, 6] : [8, 8, 8, 8]),
-        filename: pdfFilename,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: {
-          scale: 2,
-          useCORS: true,
-          letterRendering: true,
-          windowWidth: captureWidth
-        },
-        jsPDF: {
-          unit: 'mm',
-          format: isA6 ? [105, 148] : (isA5 ? 'a5' : 'a4'),
-          orientation: activeOrientation
-        },
-        pagebreak: {
-          mode: ['css', 'legacy'],
-          avoid: ['tr', '.inv-bottom-grid', '.inv-footer']
-        }
-      };
-
-      html2pdf().set(opt).from(sheet).save().then(function () {
-        cleanupPdfExport();
-        showToast('PDF (' + activePrintSize.toUpperCase() + ' ' + (isLand ? 'Landscape' : 'Portrait') + ') berhasil diunduh');
-      }).catch(function () {
-        cleanupPdfExport();
-        showToast('Gagal membuat PDF, gunakan tombol Cetak');
-      });
-
-      function cleanupPdfExport() {
-        sheet.style.width = origWidth;
-        sheet.style.maxWidth = origMaxWidth;
-        document.body.classList.remove('pdf-export-active');
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = origText;
-        }
-      }
-    };
-
-    // Apply initial ?size=a4|a5|a6 & ?orientation=portrait|landscape on load
-    applyPageConfig(activePrintSize, activeOrientation);
-
-    @if(!empty($autoPrint))
-    window.addEventListener('load', function () {
-      setTimeout(function () {
-        window.print();
-      }, 280);
-    });
-    @endif
-  })();
+      sheet.classList.toggle('is-multipage', multi);
+    }
+  });
 </script>
 </body>
 </html>

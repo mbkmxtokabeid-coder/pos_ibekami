@@ -143,7 +143,8 @@ Route::group(['middleware' => ['auth']], function () {
 
             // ROUTE SPB
             Route::get('/daftar-spb', [SpbController::class, 'indexSPB'])->name('daftar-spb');
-            Route::get('/cetak-spb/{id}', [SpbController::class, 'cetakSPB']);
+            Route::get('/cetak-spb/{id}', [SpbController::class, 'cetakSPB'])->name('spb.cetak');
+            Route::patch('/spb/{id}/tanggal', [SpbController::class, 'updateTanggalSPB'])->name('spb.update-tanggal');
             Route::get('/tambah-spb', [SpbController::class, 'tambahSPB']);
             Route::post('/store-spb', [SpbController::class, 'storeSPB']);
             Route::get('/edit-spb/{id}', [SpbController::class, 'editSPB']);

@@ -466,7 +466,7 @@
                 <div class="col-md-6">
                   <label for="customer" class="form-label-custom">Nama Customer <span class="required-star">*</span></label>
                   <input class="form-control form-control-modern @error('customer') is-invalid @enderror" type="text" name="customer" id="customer" list="pelanggan"
-                    placeholder="Nama pelanggan / penerima" value="{{ old('customer', $spb->nama_customer) }}" required aria-required="true">
+                    placeholder="Nama pelanggan / penerima" value="{{ old('customer', $spb->customer ?? $spb->nama_customer) }}" required aria-required="true">
                   <datalist id="pelanggan">
                     @foreach ($customer as $cust)
                       <option value="{{ $cust }}">
@@ -512,8 +512,18 @@
                   @enderror
                 </div>
 
-                {{-- Kop SPB Preview --}}
+                {{-- Input Tanggal SPB --}}
                 <div class="col-md-6">
+                  <label for="tanggal_spb" class="form-label-custom">Tanggal SPB <span class="required-star">*</span></label>
+                  <input type="date" value="{{ old('tanggal_spb', $spb->tanggal_spb_input) }}" name="tanggal_spb" id="tanggal_spb" class="form-control form-control-modern @error('tanggal_spb') is-invalid @enderror"
+                    required aria-required="true">
+                  @error('tanggal_spb')
+                    <div class="text-danger fs-12 mt-1">{{ $message }}</div>
+                  @enderror
+                </div>
+
+                {{-- Kop SPB Preview --}}
+                <div class="col-12">
                   <label class="form-label-custom">Kop Dokumen Resmi</label>
                   <div class="preview-kop-card">
                     <img src="{{ asset('storage/images/perusahaan/698c05828c9a6.png') }}" onerror="this.onerror=null;this.src='{{ asset('images/perusahaan/698c05828c9a6.png') }}';" style="max-height: 28px; object-fit: contain;">

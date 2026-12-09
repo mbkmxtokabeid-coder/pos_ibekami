@@ -30,7 +30,7 @@ class SpbController extends Controller
         Carbon::setLocale('id');
 
         $formatTanggal = $spb->map(function ($item) {
-            return $item->created_at->isoFormat('DD MMMM YYYY');
+            return $item->tanggal_spb_formatted;
         });
 
         return view('pages.SPB.daftar-spb', compact('spb', 'jumlahspb', 'jumlahSelesai', 'jumlahBelumSelesai', 'formatTanggal'));
@@ -55,6 +55,7 @@ class SpbController extends Controller
             'perusahaan' => 'required',
             'no_telp' => 'required',
             'nama_penandatangan' => 'nullable|string',
+            'tanggal_spb' => 'required|date',
             'barang_id' => 'required|array',
             'barang_id.*' => 'required',
             'deskripsi_item' => 'required|array',
@@ -72,6 +73,7 @@ class SpbController extends Controller
             'perusahaan' => $request->perusahaan,
             'nomor_telepon' => $request->no_telp,
             'nama_penandatangan' => $request->nama_penandatangan,
+            'tanggal_spb' => $request->tanggal_spb,
             'jumlah_item' => $item,
             'status' => 'Belum diantar',
         ]);
@@ -107,26 +109,67 @@ class SpbController extends Controller
 
     public function cetakSPB($id)
     {
-        $spb = Spb::where('id', $id)->first();
+        $spb = Spb::with('perusahaan_spb')->where('id', $id)->first();
         if (!$spb) {
             Alert::error('Gagal', 'Data SPB tidak ditemukan');
             return redirect('daftar-spb');
         }
         $brg_spb = BarangSpb::where('spb', $id)->get();
-        $tanggal = $spb->created_at;
+        $formatTanggal = $spb->tanggal_spb_formatted;
+
+        $perusahaanModel = $spb->perusahaan_spb
+            ?: Perusahaan::where('nama_perusahaan', 'like', '%Ibekami%')->first()
+            ?: Perusahaan::find(1);
+
+        $alamatToko = trim((string) ($perusahaanModel->alamat_perusahaan ?? ''));
+        if ($alamatToko === '') {
+            $alamatToko = 'Jl. Setia Budi Komp. Setia Budi Point No. D-10, Kota Medan 20132';
+        }
+
+        $waToko = trim((string) ($perusahaanModel->no_hp ?? ''));
+        if ($waToko === '') {
+            $waToko = '0817 0769 999';
+        }
+
+        $kotaToko = 'Medan';
+        if (preg_match('/\bKota\s+([A-Za-z]+(?:\s+[A-Za-z]+)?)/i', $alamatToko, $mKota)) {
+            $kotaToko = trim($mKota[1]);
+        }
+
+        $storeInfo = [
+            'nama' => trim((string) ($perusahaanModel->nama_perusahaan ?? 'IBEKAMI.COM')),
+            'alamat' => $alamatToko,
+            'whatsapp' => $waToko,
+            'kota' => $kotaToko,
+        ];
+
         $barangs = [];
-        Carbon::setLocale('id');
-
-        $tanggalString = Carbon::parse($tanggal)->toDateString();
-
-        // Format tanggal yang diinginkan dengan bulan dalam bahasa Indonesia
-        $formatTanggal = Carbon::parse($tanggalString)->isoFormat('DD MMMM YYYY');
-
         foreach ($brg_spb as $barang) {
             $kategoriBrg = KategoriBarang::where('id', $barang->barang_id)->get();
             $barangs[] = $kategoriBrg;
         }
-        return view('pages.SPB.cetak', compact('spb', 'brg_spb', 'barangs', 'formatTanggal'));
+        return view('pages.SPB.cetak', compact('spb', 'brg_spb', 'barangs', 'formatTanggal', 'storeInfo'));
+    }
+
+    public function updateTanggalSPB(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'tanggal_spb' => 'required|date',
+        ]);
+
+        $spb = Spb::find($id);
+        if (!$spb) {
+            return response()->json(['status' => 'error', 'message' => 'Data SPB tidak ditemukan'], 404);
+        }
+
+        $spb->tanggal_spb = $validated['tanggal_spb'];
+        $spb->save();
+
+        return response()->json([
+            'status' => 'success',
+            'tanggal_spb' => $spb->tanggal_spb_input,
+            'tanggal_formatted' => $spb->tanggal_spb_formatted,
+        ]);
     }
 
     public function editSPB($id)
@@ -162,6 +205,7 @@ class SpbController extends Controller
             'perusahaan' => 'required',
             'no_telp' => 'required',
             'nama_penandatangan' => 'nullable|string',
+            'tanggal_spb' => 'required|date',
             'barang_id' => 'required|array',
             'barang_id.*' => 'required',
             'deskripsi_item' => 'required|array',
@@ -189,6 +233,7 @@ class SpbController extends Controller
         $spb->perusahaan = $request->perusahaan;
         $spb->nomor_telepon = $request->no_telp;
         $spb->nama_penandatangan = $request->nama_penandatangan;
+        $spb->tanggal_spb = $request->tanggal_spb;
         $spb->jumlah_item = $item;
         $spb->save();
         BarangSpb::where('spb', $id)->delete();

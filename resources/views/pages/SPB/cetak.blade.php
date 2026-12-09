@@ -1,108 +1,170 @@
+@php
+  $requestedSize = strtolower(trim((string) request()->query('size', 'a4')));
+  $defaultPrintSize = in_array($requestedSize, ['a4', 'a5', 'a6'], true) ? $requestedSize : 'a4';
+  $requestedOrient = strtolower(trim((string) request()->query('orientation', 'portrait')));
+  $defaultOrientation = in_array($requestedOrient, ['portrait', 'landscape'], true) ? $requestedOrient : 'portrait';
+
+  $signerName = !empty($spb->nama_penandatangan)
+      ? $spb->nama_penandatangan
+      : ($spb->nama_spb == 1 ? (auth()->user()->nama ?? 'Admin') : 'Oky Irawan');
+
+  $spbNomor = 'SPB-' . str_pad((string) ($spb->id ?? 0), 4, '0', STR_PAD_LEFT);
+  $tanggalFormatted = $formatTanggal ?? ($spb->tanggal_spb_formatted ?? now()->locale('id')->translatedFormat('d F Y'));
+  $tanggalInput = $spb->tanggal_spb_input ?? now()->format('Y-m-d');
+
+  $storeKota = $storeInfo['kota'] ?? 'Medan';
+  $storeAlamat = $storeInfo['alamat'] ?? 'Jl. Setia Budi Komp. Setia Budi Point No. D-10, Kota Medan 20132';
+  $storeWa = $storeInfo['whatsapp'] ?? '0817 0769 999';
+
+  $pageTitle = 'Surat Pengantar Barang (' . $spbNomor . ') - ' . ($spb->customer ?? '');
+  $ogDesc = $spbNomor . ' | Dikirim kepada: ' . ($spb->customer ?? '-')
+      . (!empty($spb->perusahaan) && $spb->perusahaan !== '-' ? ' (' . $spb->perusahaan . ')' : '')
+      . ' | ' . $storeKota . ', ' . $tanggalFormatted . ' - IBEKAMI.COM';
+  $pdfFileName = $spbNomor . '-' . \Illuminate\Support\Str::slug($spb->customer ?: 'IBEKAMI') . '.pdf';
+
+  $initPageSizeCss = match ($defaultPrintSize) {
+      'a6' => $defaultOrientation === 'landscape' ? '148mm 105mm' : '105mm 148mm',
+      'a5' => 'A5 ' . $defaultOrientation,
+      default => 'A4 ' . $defaultOrientation,
+  };
+@endphp
 <!doctype html>
-<html lang="id">
+<html lang="id" class="print-{{ $defaultPrintSize }} orient-{{ $defaultOrientation }}">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Surat Pengantar Barang (SPB) - {{ $spb->customer ?? '' }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ $pageTitle }}</title>
+  <meta name="description" content="{{ $ogDesc }}">
+
+  <!-- Open Graph / WhatsApp Link Preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="IBEKAMI.COM">
+  <meta property="og:title" content="{{ $pageTitle }}">
+  <meta property="og:description" content="{{ $ogDesc }}">
+  <meta property="og:image" content="{{ asset('images/Ibekami.png') }}">
+  <meta property="og:url" content="{{ url()->current() }}">
+  <meta name="twitter:card" content="summary">
+
   <link rel="shortcut icon" href="{{ asset('images/Ibekami.png') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
+
+  <!-- Dynamic @page size & orientation (zero browser margin; safe padding handled inside .spb-sheet) -->
+  <style id="dynamic-page-style">
     @page {
-      size: 148mm 105mm;
-      margin: 4mm;
+      size: {{ $initPageSizeCss }};
+      margin: 0;
     }
-    * {
+  </style>
+
+  <style>
+    :root {
+      --paper-w: 210mm;
+      --paper-h: 297mm;
+      --spb-scale: 1;
+      --spb-fit: 1;
+      --safe-pad-x: 9mm;
+      --safe-pad-y: 8mm;
+    }
+
+    /* Paper size + orientation dimensions & base scale */
+    html.print-a4.orient-portrait { --paper-w: 210mm; --paper-h: 297mm; --spb-scale: 1; --safe-pad-x: 9mm; --safe-pad-y: 8mm; }
+    html.print-a4.orient-landscape { --paper-w: 297mm; --paper-h: 210mm; --spb-scale: 0.96; --safe-pad-x: 9mm; --safe-pad-y: 7mm; }
+    html.print-a5.orient-portrait { --paper-w: 148mm; --paper-h: 210mm; --spb-scale: 0.72; --safe-pad-x: 6.5mm; --safe-pad-y: 6mm; }
+    html.print-a5.orient-landscape { --paper-w: 210mm; --paper-h: 148mm; --spb-scale: 0.70; --safe-pad-x: 6.5mm; --safe-pad-y: 5.5mm; }
+    html.print-a6.orient-portrait { --paper-w: 105mm; --paper-h: 148mm; --spb-scale: 0.52; --safe-pad-x: 4.5mm; --safe-pad-y: 4.5mm; }
+    html.print-a6.orient-landscape { --paper-w: 148mm; --paper-h: 105mm; --spb-scale: 0.50; --safe-pad-x: 4.5mm; --safe-pad-y: 4mm; }
+
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
     }
+
+    html {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
     body {
       margin: 0;
-      padding: 20px;
+      padding: 20px 16px 32px 16px;
       background: #F1F5F9;
       color: #1C1917;
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      font-size: 12px;
-      line-height: 1.45;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
-    .no-print-bar {
-      max-width: 1060px;
-      margin: 0 auto 12px auto;
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      align-items: center;
-    }
-    .size-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 6px 12px;
-      border-radius: 8px;
-      background: #FFFFFF;
-      border: 1px solid #CBD5E1;
-      color: #475569;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .btn-print {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 16px;
-      border-radius: 8px;
-      border: 1px solid #EA580C;
-      background: #F97316;
-      color: #FFFFFF;
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-print:hover {
-      background: #EA580C;
+
+    /* Screen Preview Container (matches Invoice sheet cleanly) */
+    .paper-stage {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
     }
 
+    /* ADAPTIVE SHEET: full-width crisp card on screen like Invoice; exact paper dimensions on print */
     .spb-sheet {
       position: relative;
-      max-width: 1060px;
+      width: 100%;
+      max-width: 860px;
+      min-height: 620px;
       margin: 0 auto;
       background: #FFFFFF;
-      border-radius: 6px;
+      border-radius: 8px;
       box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
-      overflow: hidden;
       display: flex;
       flex-direction: column;
-      min-height: 620px;
+      overflow: hidden;
+      font-size: 13px;
+      line-height: 1.45;
     }
 
-    /* HEADER */
+    .spb-sheet.is-multipage {
+      height: auto !important;
+      min-height: var(--paper-h);
+      display: block !important;
+      overflow: visible !important;
+    }
+    .spb-sheet.is-multipage .spb-body {
+      display: block !important;
+      flex: none !important;
+    }
+    .spb-sheet.is-multipage .spb-table-wrap {
+      flex: none !important;
+      height: auto !important;
+      overflow: visible !important;
+    }
+
+    /* HEADER (full-bleed top-right orange banner identical to Invoice) */
     .spb-header {
       position: relative;
       z-index: 2;
       display: flex;
       align-items: stretch;
-      min-height: 84px;
+      flex-shrink: 0;
+      min-height: 5.4em;
     }
     .spb-brand-box {
-      width: 195px;
+      width: 13.5em;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 12px 18px 8px 24px;
+      padding: 0.7em 1.1em 0.5em 1.3em;
       background: #FFFFFF;
     }
     .spb-brand-logo {
-      height: 48px;
+      height: 3.4em;
       width: auto;
       object-fit: contain;
     }
     .spb-brand-text {
-      margin-top: 3px;
-      font-size: 11.5px;
+      margin-top: 0.2em;
+      font-size: 0.85em;
       font-weight: 800;
       letter-spacing: 0.04em;
       color: #111827;
@@ -110,17 +172,18 @@
     .spb-orange-banner {
       position: relative;
       flex: 1;
+      min-width: 0;
       background: #F5821F;
-      border-bottom-left-radius: 44px;
+      border-bottom-left-radius: 2.6em;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 14px 40px 16px 44px;
+      padding: 0.85em 2.2em 0.95em 2.4em;
       overflow: hidden;
     }
     .spb-orange-banner h1 {
       margin: 0;
-      font-size: 28px;
+      font-size: 2.05em;
       font-weight: 800;
       color: #FFFFFF;
       letter-spacing: -0.02em;
@@ -131,35 +194,35 @@
     .spb-banner-sub {
       position: relative;
       z-index: 2;
-      font-size: 12px;
+      font-size: 0.88em;
       font-weight: 600;
-      color: rgba(255, 255, 255, 0.9);
-      margin-top: 2px;
+      color: rgba(255, 255, 255, 0.92);
+      margin-top: 0.15em;
     }
     .banner-orb-1 {
       position: absolute;
-      right: 12px;
-      top: -28px;
-      width: 72px;
-      height: 72px;
+      right: 0.7em;
+      top: -1.8em;
+      width: 4.5em;
+      height: 4.5em;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.16);
     }
     .banner-orb-2 {
       position: absolute;
-      right: 14px;
-      bottom: -34px;
-      width: 68px;
-      height: 68px;
+      right: 0.9em;
+      bottom: -2.2em;
+      width: 4.2em;
+      height: 4.2em;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.72);
     }
     .banner-orb-3 {
       position: absolute;
-      right: 108px;
-      bottom: 16px;
-      width: 18px;
-      height: 18px;
+      right: 6.4em;
+      bottom: 0.9em;
+      width: 1.1em;
+      height: 1.1em;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.88);
     }
@@ -168,61 +231,73 @@
     .spb-body {
       position: relative;
       z-index: 2;
-      padding: 20px 38px 22px 38px;
-      flex: 1;
+      padding: 1.45em 2.2em 1.5em 2.2em;
+      flex: 1 1 auto;
       display: flex;
       flex-direction: column;
+      min-height: 0;
     }
 
+    /* META */
     .spb-meta-row {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 24px;
-      margin-bottom: 18px;
+      gap: 1.5em;
+      margin-bottom: 1.05em;
+      flex-shrink: 0;
     }
     .ship-to-wrap {
       display: flex;
       align-items: flex-start;
-      gap: 18px;
-      max-width: 60%;
+      gap: 1.1em;
+      flex: 1 1 56%;
+      min-width: 0;
+    }
+    .ship-to-content {
+      min-width: 0;
+      flex: 1;
     }
     .ship-to-label {
-      font-size: 12px;
+      font-size: 0.9em;
       font-weight: 700;
       color: #A16207;
-      padding-top: 3px;
+      padding-top: 0.18em;
       white-space: nowrap;
     }
     .ship-to-name {
-      font-size: 18px;
+      font-size: 1.35em;
       font-weight: 800;
       color: #111827;
       line-height: 1.2;
-      margin-bottom: 6px;
+      margin-bottom: 0.3em;
+      overflow-wrap: break-word;
+      word-break: normal;
     }
     .ship-to-line {
       display: flex;
       align-items: flex-start;
-      gap: 8px;
-      font-size: 12px;
+      gap: 0.5em;
+      font-size: 0.92em;
       color: #374151;
-      margin-bottom: 3px;
+      margin-bottom: 0.18em;
+      overflow-wrap: break-word;
     }
     .ship-dot {
-      width: 7px;
-      height: 7px;
+      width: 0.45em;
+      height: 0.45em;
       border-radius: 50%;
       background: #F5821F;
       flex-shrink: 0;
-      margin-top: 5px;
+      margin-top: 0.48em;
     }
     .spb-info-grid {
       display: grid;
       grid-template-columns: auto auto;
-      gap: 5px 14px;
-      font-size: 12px;
-      padding-top: 3px;
+      gap: 0.28em 0.9em;
+      font-size: 0.92em;
+      padding-top: 0.12em;
+      flex-shrink: 0;
     }
     .spb-info-label {
       color: #6B7280;
@@ -234,39 +309,54 @@
       white-space: nowrap;
     }
 
-    /* TABLE */
+    /* TABLE AREA */
+    .spb-table-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
     .spb-table {
       width: 100%;
       border-collapse: collapse;
-      margin-bottom: 18px;
+      margin-bottom: 0.9em;
+      table-layout: fixed;
     }
     .spb-table thead tr {
       background: #FDF1E6;
     }
     .spb-table thead th {
-      padding: 10px 12px;
-      font-size: 12px;
+      padding: 0.6em 0.7em;
+      font-size: 0.92em;
       font-weight: 700;
       color: #1C1917;
       text-align: left;
       white-space: nowrap;
     }
-    .spb-table thead th:first-child {
-      border-top-left-radius: 8px;
-      border-bottom-left-radius: 8px;
-      width: 44px;
+    .spb-table thead th.col-no {
+      width: 7%;
+      text-align: center;
+      border-top-left-radius: 0.5em;
+      border-bottom-left-radius: 0.5em;
+    }
+    .spb-table thead th.col-desc {
+      width: 55%;
+    }
+    .spb-table thead th.col-qty {
+      width: 14%;
       text-align: center;
     }
-    .spb-table thead th:last-child {
-      border-top-right-radius: 8px;
-      border-bottom-right-radius: 8px;
+    .spb-table thead th.col-ket {
+      width: 24%;
+      border-top-right-radius: 0.5em;
+      border-bottom-right-radius: 0.5em;
     }
     .spb-table tbody td {
-      padding: 11px 12px;
+      padding: 0.62em 0.7em;
       border-bottom: 1px solid #F1F5F9;
-      font-size: 12px;
+      font-size: 0.92em;
       color: #1F2937;
-      vertical-align: middle;
+      vertical-align: top;
+      overflow-wrap: break-word;
+      word-break: normal;
     }
     .spb-table tbody td:first-child {
       text-align: center;
@@ -281,471 +371,488 @@
       white-space: nowrap;
     }
 
-    /* BOTTOM */
+    /* BOTTOM BLOCK (Note + Signatures) */
     .spb-bottom-grid {
       margin-top: auto;
       display: grid;
-      grid-template-columns: 300px 1fr;
-      gap: 28px;
+      grid-template-columns: 38% 1fr;
+      gap: 1.5em;
       align-items: end;
-      padding-top: 10px;
+      padding-top: 0.6em;
+      flex-shrink: 0;
     }
     .spb-note-card {
       background: #FDF5EC;
-      border-radius: 0 14px 14px 0;
-      padding: 14px 18px 14px 38px;
-      margin-left: -38px;
+      border-radius: 0 0.85em 0.85em 0;
+      padding: 0.95em 1.2em 0.95em 2.2em;
+      margin-left: -2.2em;
     }
     .spb-note-title {
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 0.82em;
+      font-weight: 800;
       color: #A16207;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      margin-bottom: 4px;
+      margin-bottom: 0.25em;
     }
     .spb-note-text {
-      font-size: 12px;
+      font-size: 0.88em;
       color: #44403C;
-      line-height: 1.45;
+      line-height: 1.42;
     }
 
     .sig-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 32px;
-      align-items: end;
-      padding: 0 12px 2px 12px;
+      gap: 1.6em;
+      align-items: start;
+      padding: 0 0.4em 0.15em 0.4em;
     }
     .sig-box {
       text-align: center;
+      min-width: 0;
     }
     .sig-space {
-      height: 58px;
+      position: relative;
+      height: 3.8em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sig-stamp {
+      height: 3.4em;
+      width: auto;
+      opacity: 0.85;
+      object-fit: contain;
     }
     .sig-line {
       border-top: 1px solid #1C1917;
-      margin: 0 auto 7px auto;
+      margin: 0 auto 0.4em auto;
       width: 100%;
-      max-width: 180px;
+      max-width: 13em;
     }
     .sig-name {
-      font-size: 12.5px;
+      font-size: 0.94em;
       font-weight: 700;
       color: #111827;
+      overflow-wrap: break-word;
     }
     .sig-role {
-      font-size: 11px;
+      font-size: 0.8em;
       color: #6B7280;
-      margin-top: 1px;
+      margin-top: 0.1em;
     }
 
-    /* FOOTER */
+    /* FOOTER BANNER (full-bleed bottom orange bar identical to Invoice) */
     .spb-footer {
       position: relative;
       z-index: 2;
       background: #F5821F;
       color: #FFFFFF;
-      padding: 14px 46px 15px 120px;
+      margin: 0;
+      padding: 1em 2.6em 1.05em 6.5em;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 24px;
+      gap: 1.4em;
       overflow: hidden;
+      flex-shrink: 0;
     }
     .footer-left {
       position: relative;
       z-index: 2;
-      font-size: 11.5px;
-      line-height: 1.5;
+      font-size: 0.85em;
+      line-height: 1.45;
     }
     .footer-wa {
       font-weight: 700;
-      margin-top: 2px;
+      margin-top: 0.1em;
     }
     .footer-right {
       position: relative;
       z-index: 2;
       text-align: right;
-      font-size: 11.5px;
-      line-height: 1.5;
-      padding-right: 40px;
+      font-size: 0.85em;
+      line-height: 1.45;
+      padding-right: 1.8em;
     }
     .foot-orb-l1 {
       position: absolute;
-      left: -18px;
-      bottom: -36px;
-      width: 78px;
-      height: 78px;
+      left: -1.1em;
+      bottom: -2.2em;
+      width: 4.6em;
+      height: 4.6em;
       border-radius: 50%;
       background: rgba(180, 83, 9, 0.35);
     }
     .foot-orb-l2 {
       position: absolute;
-      left: 62px;
-      top: 14px;
-      width: 22px;
-      height: 22px;
+      left: 3.4em;
+      top: 0.8em;
+      width: 1.3em;
+      height: 1.3em;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.55);
     }
     .foot-orb-r1 {
       position: absolute;
-      right: 14px;
-      top: 10px;
-      width: 28px;
-      height: 28px;
+      right: 0.8em;
+      top: 0.55em;
+      width: 1.65em;
+      height: 1.65em;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.78);
     }
     .foot-orb-r2 {
       position: absolute;
-      right: -12px;
-      bottom: -14px;
-      width: 34px;
-      height: 34px;
+      right: -0.7em;
+      bottom: -0.85em;
+      width: 2em;
+      height: 2em;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.25);
     }
 
+    /* LANDSCAPE COMPACT VERTICAL TUNING */
+    html.orient-landscape .spb-orange-banner { padding: 0.62em 1.8em 0.68em 2em; }
+    html.orient-landscape .spb-orange-banner h1 { font-size: 1.8em; }
+    html.orient-landscape .spb-brand-logo { height: 2.9em; }
+    html.orient-landscape .spb-body { padding-top: 0.85em; padding-bottom: 0.65em; }
+    html.orient-landscape .spb-meta-row { margin-bottom: 0.75em; }
+    html.orient-landscape .spb-table thead th,
+    html.orient-landscape .spb-table tbody td { padding: 0.45em 0.65em; }
+    html.orient-landscape .spb-bottom-grid {
+      grid-template-columns: 34% 1fr;
+      gap: 1.4em;
+      padding-top: 0.4em;
+    }
+    html.orient-landscape .sig-space { height: 2.8em; }
+    html.orient-landscape .sig-stamp { height: 2.6em; }
+    html.orient-landscape .spb-footer { padding: 0.62em 2em 0.66em 4em; }
+
+    .spb-sheet.is-measuring {
+      position: fixed !important;
+      left: -9999px !important;
+      top: 0 !important;
+      width: var(--paper-w) !important;
+      max-width: none !important;
+      min-height: 0 !important;
+      height: var(--paper-h) !important;
+      padding: var(--safe-pad-y) var(--safe-pad-x) !important;
+      font-size: calc(10.5pt * var(--spb-scale) * var(--spb-fit)) !important;
+      line-height: 1.4 !important;
+      visibility: hidden !important;
+    }
+    .spb-sheet.is-measuring .spb-body {
+      padding: 1.15em 0 0.9em 0 !important;
+    }
+
+    /* PDF EXPORT MODE */
+    .pdf-export-active {
+      background: #FFFFFF !important;
+      padding: 0 !important;
+    }
+    .pdf-export-active .paper-stage {
+      max-width: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    .pdf-export-active .spb-sheet {
+      width: var(--paper-w) !important;
+      max-width: none !important;
+      min-height: 0 !important;
+      height: var(--paper-h) !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+      font-size: calc(10.5pt * var(--spb-scale) * var(--spb-fit)) !important;
+    }
+    .pdf-export-active .spb-sheet.is-multipage {
+      height: auto !important;
+    }
+
+    /* PRINT MEDIA (exact paper dimensions + relative em scaling + auto-fit) */
     @media print {
       html, body {
-        width: 140mm;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        width: 100% !important;
         height: auto !important;
-        margin: 0;
-        padding: 0;
         overflow: visible !important;
-        background: #FFFFFF;
-        font-size: 7pt;
-        line-height: 1.3;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
-      .no-print-bar {
-        display: none !important;
+      .paper-stage {
+        max-width: none !important;
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
       }
       .spb-sheet {
-        width: 140mm;
-        max-width: 140mm;
-        height: auto;
-        min-height: 95mm;
-        margin: 0 auto;
-        box-shadow: none;
-        border-radius: 0;
-        overflow: visible !important;
+        width: var(--paper-w) !important;
+        max-width: none !important;
+        min-height: 0 !important;
+        height: var(--paper-h) !important;
+        padding: var(--safe-pad-y) var(--safe-pad-x) !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        transform: none !important;
+        font-size: calc(10.5pt * var(--spb-scale) * var(--spb-fit)) !important;
+        line-height: 1.4 !important;
+      }
+      .spb-body {
+        padding: 1.15em 0 0.9em 0 !important;
+      }
+      .spb-note-card {
+        margin-left: 0 !important;
+        padding: 0.85em 1.05em !important;
+        border-radius: 0.65em !important;
+      }
+      .spb-footer {
+        padding: 0.85em 2.2em 0.9em 4.2em !important;
       }
       .spb-sheet.is-multipage {
-        display: block !important;
         height: auto !important;
         min-height: 0 !important;
-      }
-      .spb-sheet.is-multipage .spb-body {
         display: block !important;
-        flex: none !important;
+        overflow: visible !important;
       }
-      .spb-header {
-        min-height: 13mm;
-      }
-      .spb-brand-box {
-        width: 30mm;
-        padding: 2mm 3mm 1.5mm 5mm;
-      }
-      .spb-brand-logo {
-        height: 8.5mm;
-      }
-      .spb-brand-text {
-        margin-top: 1px;
-        font-size: 6pt;
-      }
-      .spb-orange-banner {
-        border-bottom-left-radius: 18px;
-        padding: 2mm 8mm 2mm 9mm;
-      }
-      .spb-orange-banner h1 {
-        font-size: 13pt;
-      }
-      .spb-banner-sub {
-        font-size: 6pt;
-      }
-      .banner-orb-1 { width: 28px; height: 28px; right: 4px; top: -12px; }
-      .banner-orb-2 { width: 26px; height: 26px; right: 6px; bottom: -14px; }
-      .banner-orb-3 { width: 8px; height: 8px; right: 42px; bottom: 6px; }
-
-      .spb-body {
-        padding: 2.5mm 5mm 2.5mm 5mm;
-      }
-      .spb-meta-row {
-        gap: 4mm;
-        margin-bottom: 3mm;
-      }
-      .ship-to-wrap {
-        gap: 3mm;
-      }
-      .ship-to-label {
-        font-size: 6.5pt;
-        padding-top: 1px;
-      }
-      .ship-to-name {
-        font-size: 9.5pt;
-        margin-bottom: 2px;
-      }
-      .ship-to-line {
-        font-size: 6.5pt;
-        gap: 4px;
-        margin-bottom: 1px;
-      }
-      .ship-dot {
-        width: 4px;
-        height: 4px;
-        margin-top: 3px;
-      }
-      .spb-info-grid {
-        gap: 2px 6px;
-        font-size: 6.5pt;
-        padding-top: 1px;
-      }
-
       .spb-table {
-        margin-bottom: 3mm;
         page-break-inside: auto;
         break-inside: auto;
       }
       .spb-table thead {
         display: table-header-group;
       }
-      .spb-table thead th {
-        padding: 4px 5px;
-        font-size: 6.5pt;
-      }
-      .spb-table thead th:first-child {
-        width: 18px;
-        border-top-left-radius: 4px;
-        border-bottom-left-radius: 4px;
-      }
-      .spb-table thead th:last-child {
-        border-top-right-radius: 4px;
-        border-bottom-right-radius: 4px;
-      }
-      .spb-table tbody td {
-        padding: 4px 5px;
-        font-size: 6.5pt;
-      }
       .spb-table tr {
         page-break-inside: avoid;
         break-inside: avoid;
       }
-
       .spb-bottom-grid {
-        grid-template-columns: 44mm 1fr;
-        gap: 4mm;
-        padding-top: 1mm;
         page-break-inside: avoid;
         break-inside: avoid;
         page-break-after: avoid;
         break-after: avoid;
       }
-      .spb-note-card {
-        margin-left: -5mm;
-        padding: 2mm 3mm 2mm 5mm;
-        border-radius: 0 8px 8px 0;
-      }
-      .spb-note-title {
-        font-size: 5.5pt;
-        margin-bottom: 1.5px;
-      }
-      .spb-note-text {
-        font-size: 6pt;
-        line-height: 1.35;
-      }
-      .sig-grid {
-        gap: 6mm;
-        padding: 0 2px;
-      }
-      .sig-space {
-        height: 11mm;
-      }
-      .sig-line {
-        margin-bottom: 2.5px;
-      }
-      .sig-name {
-        font-size: 6.5pt;
-      }
-      .sig-role {
-        font-size: 5.5pt;
-      }
-
       .spb-footer {
-        padding: 2mm 5mm 2mm 11mm;
-        gap: 4mm;
         page-break-inside: avoid;
         break-inside: avoid;
         page-break-before: avoid;
         break-before: avoid;
       }
-      .footer-left,
-      .footer-right {
-        font-size: 6pt;
-        line-height: 1.35;
-      }
-      .footer-right {
-        padding-right: 8mm;
-      }
-      .foot-orb-l1 { left: -8px; bottom: -16px; width: 32px; height: 32px; }
-      .foot-orb-l2 { left: 24px; top: 6px; width: 10px; height: 10px; }
-      .foot-orb-r1 { right: 6px; top: 4px; width: 13px; height: 13px; }
-      .foot-orb-r2 { right: -5px; bottom: -6px; width: 15px; height: 15px; }
     }
   </style>
 </head>
 <body>
-@php
-  $signerName = !empty($spb->nama_penandatangan)
-      ? $spb->nama_penandatangan
-      : ($spb->nama_spb == 1 ? (auth()->user()->nama ?? 'Admin') : 'Oky Irawan');
-@endphp
 
-<div class="no-print-bar">
-  <span class="size-pill">Ukuran Cetak: A6 Landscape (148 &times; 105 mm)</span>
-  <button type="button" class="btn-print" onclick="window.print()">Cetak / Simpan PDF (SPB)</button>
+@include('partials.print-toolbar', [
+  'defaultPrintSize' => $defaultPrintSize,
+  'defaultOrientation' => $defaultOrientation,
+  'quickDate' => [
+    'value' => $tanggalInput,
+    'updateUrl' => url('/spb/' . $spb->id . '/tanggal'),
+  ],
+])
+
+<div class="paper-stage" id="paper-stage">
+  <div class="spb-sheet" id="spb-sheet">
+    <!-- HEADER -->
+    <header class="spb-header">
+      <div class="spb-brand-box">
+        <img src="{{ asset('images/Ibekami.png') }}" alt="Ibekami" class="spb-brand-logo" onerror="this.src='{{ asset('images/Logo IBEKAMI.png') }}'">
+        <div class="spb-brand-text">IBEKAMI.COM</div>
+      </div>
+      <div class="spb-orange-banner">
+        <h1>Surat Pengantar Barang</h1>
+        <div class="spb-banner-sub">Tanda Terima Pengiriman Barang (SPB)</div>
+        <div class="banner-orb-1" aria-hidden="true"></div>
+        <div class="banner-orb-2" aria-hidden="true"></div>
+        <div class="banner-orb-3" aria-hidden="true"></div>
+      </div>
+    </header>
+
+    <!-- BODY -->
+    <main class="spb-body">
+      <section class="spb-meta-row">
+        <div class="ship-to-wrap">
+          <div class="ship-to-label">Dikirim kepada</div>
+          <div class="ship-to-content">
+            <div class="ship-to-name">{{ $spb->customer ?: '-' }}</div>
+            @if(!empty($spb->perusahaan) && $spb->perusahaan !== '-')
+              <div class="ship-to-line"><span class="ship-dot"></span><span>Perusahaan: {{ $spb->perusahaan }}</span></div>
+            @endif
+            @if(!empty($spb->alamat) && $spb->alamat !== '-')
+              <div class="ship-to-line"><span class="ship-dot"></span><span>{{ $spb->alamat }}</span></div>
+            @endif
+            <div class="ship-to-line"><span class="ship-dot"></span><span>{{ $spb->nomor_telepon ?: '-' }}</span></div>
+          </div>
+        </div>
+
+        <div class="spb-info-grid">
+          <div class="spb-info-label">Nomor SPB :</div>
+          <div class="spb-info-val">{{ $spbNomor }}</div>
+          <div class="spb-info-label">Tanggal :</div>
+          <div class="spb-info-val">{{ $storeKota }}, <span class="js-spb-tanggal-text">{{ $tanggalFormatted }}</span></div>
+          <div class="spb-info-label">Pengantar :</div>
+          <div class="spb-info-val">{{ $signerName }}</div>
+        </div>
+      </section>
+
+      <!-- TABLE -->
+      <div class="spb-table-wrap">
+        <table class="spb-table">
+          <thead>
+            <tr>
+              <th class="col-no">No</th>
+              <th class="col-desc">Deskripsi Barang</th>
+              <th class="col-qty">Qty</th>
+              <th class="col-ket">Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach ($brg_spb as $index => $brg)
+              @php
+                $katObj = isset($barangs[$index]) ? collect($barangs[$index])->first() : null;
+                $katName = $katObj->nama_kategori ?? '';
+                $ketText = trim((string) ($brg->keterangan ?? ''));
+              @endphp
+              <tr>
+                <td>{{ $index + 1 }}</td>
+                <td>
+                  @if($katName !== '')
+                    <span class="spb-item-title">{{ $katName }}</span>
+                    @if(!empty($brg->deskripsi))
+                      <span> &mdash; {{ $brg->deskripsi }}</span>
+                    @endif
+                  @else
+                    <span class="spb-item-title">{{ $brg->deskripsi ?: '-' }}</span>
+                  @endif
+                </td>
+                <td class="spb-col-center">{{ $brg->qty }} {{ $brg->satuan ?? '' }}</td>
+                <td>{{ ($ketText !== '' && !preg_match('/^-+$/', $ketText)) ? $ketText : '—' }}</td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+
+      <!-- BOTTOM -->
+      <section class="spb-bottom-grid">
+        <div class="spb-note-card">
+          <div class="spb-note-title">Tanda Terima Barang</div>
+          <div class="spb-note-text">
+            Dokumen-dokumen / barang-barang tersebut di atas telah diterima dalam kondisi baik dan lengkap.
+          </div>
+        </div>
+
+        <div class="sig-grid">
+          <div class="sig-box">
+            <div class="sig-space"></div>
+            <div class="sig-line"></div>
+            <div class="sig-name">{{ $spb->customer ?: '( .......................... )' }}</div>
+            <div class="sig-role">Diterima oleh (Tanda Tangan &amp; Nama)</div>
+          </div>
+
+          <div class="sig-box">
+            <div class="sig-space">
+              <img src="{{ asset('images/Logo IBEKAMI.png') }}" class="sig-stamp" alt="Stempel IBEKAMI" onerror="this.style.display='none'">
+            </div>
+            <div class="sig-line"></div>
+            <div class="sig-name">{{ $signerName }}</div>
+            <div class="sig-role">Hormat kami &middot; {{ $storeKota }}, <span class="js-spb-tanggal-text">{{ $tanggalFormatted }}</span></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="spb-footer">
+      <div class="foot-orb-l1" aria-hidden="true"></div>
+      <div class="foot-orb-l2" aria-hidden="true"></div>
+      <div class="foot-orb-r1" aria-hidden="true"></div>
+      <div class="foot-orb-r2" aria-hidden="true"></div>
+
+      <div class="footer-left">
+        <div>{{ $storeAlamat }}</div>
+        <div class="footer-wa">WhatsApp {{ $storeWa }}</div>
+      </div>
+      <div class="footer-right">
+        @if($spb->nama_spb == 1)
+          <div>Kunjungi website kami: <strong>ibekami.com</strong></div>
+          <div>Ikhtiar Berkah, member of KADIN SUMUT</div>
+        @else
+          <div>Terima kasih telah mendukung UMKM kami.</div>
+          <div>Dengan senang hati melayani.</div>
+        @endif
+      </div>
+    </footer>
+  </div>
 </div>
 
-@php
-  $spbMultiPage = count($brg_spb ?? []) >= 5;
-@endphp
-
-<div class="spb-sheet {{ $spbMultiPage ? 'is-multipage' : '' }}">
-  <!-- HEADER -->
-  <div class="spb-header">
-    <div class="spb-brand-box">
-      <img src="{{ asset('images/Ibekami.png') }}" alt="Ibekami" class="spb-brand-logo" onerror="this.src='{{ asset('images/Logo IBEKAMI.png') }}'">
-      <div class="spb-brand-text">IBEKAMI.COM</div>
-    </div>
-    <div class="spb-orange-banner">
-      <h1>Surat Pengantar Barang</h1>
-      <div class="spb-banner-sub">Tanda Terima Pengiriman Barang (SPB)</div>
-      <div class="banner-orb-1"></div>
-      <div class="banner-orb-2"></div>
-      <div class="banner-orb-3"></div>
-    </div>
-  </div>
-
-  <!-- BODY -->
-  <div class="spb-body">
-    <div class="spb-meta-row">
-      <div class="ship-to-wrap">
-        <div class="ship-to-label">Dikirim kepada</div>
-        <div>
-          <div class="ship-to-name">{{ $spb->customer ?: '-' }}</div>
-          @if(!empty($spb->perusahaan) && $spb->perusahaan !== '-')
-            <div class="ship-to-line"><span class="ship-dot"></span><span>Perusahaan: {{ $spb->perusahaan }}</span></div>
-          @endif
-          @if(!empty($spb->alamat) && $spb->alamat !== '-')
-            <div class="ship-to-line"><span class="ship-dot"></span><span>{{ $spb->alamat }}</span></div>
-          @endif
-          <div class="ship-to-line"><span class="ship-dot"></span><span>{{ $spb->nomor_telepon ?: '-' }}</span></div>
-        </div>
-      </div>
-
-      <div class="spb-info-grid">
-        <div class="spb-info-label">Nomor SPB :</div>
-        <div class="spb-info-val">SPB-{{ str_pad((string) $spb->id, 4, '0', STR_PAD_LEFT) }}</div>
-        <div class="spb-info-label">Tanggal :</div>
-        <div class="spb-info-val">Medan, {{ $formatTanggal }}</div>
-        <div class="spb-info-label">Pengantar :</div>
-        <div class="spb-info-val">{{ $signerName }}</div>
-      </div>
-    </div>
-
-    <!-- TABLE -->
-    <table class="spb-table">
-      <thead>
-        <tr>
-          <th>No</th>
-          <th>Deskripsi Barang</th>
-          <th class="spb-col-center" style="width: 110px;">Qty</th>
-          <th style="width: 220px;">Keterangan</th>
-        </tr>
-      </thead>
-      <tbody>
-        @foreach ($brg_spb as $index => $brg)
-          @php
-            $katObj = isset($barangs[$index]) ? collect($barangs[$index])->first() : null;
-            $katName = $katObj->nama_kategori ?? '';
-            $ketText = trim((string) ($brg->keterangan ?? ''));
-          @endphp
-          <tr>
-            <td>{{ $index + 1 }}</td>
-            <td>
-              @if($katName !== '')
-                <span class="spb-item-title">{{ $katName }}</span>
-                @if(!empty($brg->deskripsi))
-                  <span> &mdash; {{ $brg->deskripsi }}</span>
-                @endif
-              @else
-                <span class="spb-item-title">{{ $brg->deskripsi ?: '-' }}</span>
-              @endif
-            </td>
-            <td class="spb-col-center">{{ $brg->qty }} {{ $brg->satuan ?? '' }}</td>
-            <td>{{ ($ketText !== '' && !preg_match('/^-+$/', $ketText)) ? $ketText : '—' }}</td>
-          </tr>
-        @endforeach
-      </tbody>
-    </table>
-
-    <!-- BOTTOM -->
-    <div class="spb-bottom-grid">
-      <div class="spb-note-card">
-        <div class="spb-note-title">Tanda Terima Barang</div>
-        <div class="spb-note-text">
-          Dokumen-dokumen / barang-barang tersebut di atas telah diterima dalam kondisi baik dan lengkap.
-        </div>
-      </div>
-
-      <div class="sig-grid">
-        <div class="sig-box">
-          <div class="sig-space"></div>
-          <div class="sig-line"></div>
-          <div class="sig-name">{{ $spb->customer ?: '( .......................... )' }}</div>
-          <div class="sig-role">Diterima oleh (Tanda Tangan &amp; Nama)</div>
-        </div>
-
-        <div class="sig-box">
-          <div class="sig-space"></div>
-          <div class="sig-line"></div>
-          <div class="sig-name">{{ $signerName }}</div>
-          <div class="sig-role">Hormat kami &middot; Medan, {{ $formatTanggal }}</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- FOOTER -->
-  <div class="spb-footer">
-    <div class="foot-orb-l1"></div>
-    <div class="foot-orb-l2"></div>
-    <div class="foot-orb-r1"></div>
-    <div class="foot-orb-r2"></div>
-
-    <div class="footer-left">
-      <div>Jl. Setia Budi Komp. Setia Budi Point No. D-10, Kota Medan 20132</div>
-      <div class="footer-wa">WhatsApp 0817 0769 999</div>
-    </div>
-    <div class="footer-right">
-      @if($spb->nama_spb == 1)
-        <div>Kunjungi website kami: <strong>ibekami.com</strong></div>
-        <div>Ikhtiar Berkah, member of KADIN SUMUT</div>
-      @else
-        <div>Terima kasih telah mendukung UMKM kami.</div>
-        <div>Dengan senang hati melayani.</div>
-      @endif
-    </div>
-  </div>
-</div>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+<script src="{{ asset('js/print-toolbar.js') }}?v=20261209b"></script>
 <script>
-  window.addEventListener('load', function () {
-    setTimeout(function () {
-      window.print();
-    }, 250);
-  });
+  (function () {
+    function fitSpbSheetToPaper() {
+      var sheet = document.getElementById('spb-sheet');
+      if (!sheet) return;
+      var bodyEl = sheet.querySelector('.spb-body');
+      var tableWrap = sheet.querySelector('.spb-table-wrap');
+
+      function isOverflowing() {
+        return (sheet.scrollHeight > sheet.clientHeight + 2)
+          || (bodyEl && bodyEl.scrollHeight > bodyEl.clientHeight + 2)
+          || (tableWrap && tableWrap.scrollHeight > tableWrap.clientHeight + 2);
+      }
+
+      // Measure against exact target paper size off-screen without disturbing clean 860px screen card
+      sheet.classList.remove('is-multipage');
+      sheet.classList.add('is-measuring');
+      sheet.style.setProperty('--spb-fit', '1');
+
+      var fit = 1.0;
+      var minFit = 0.55;
+      var step = 0.02;
+
+      while (isOverflowing() && fit > minFit) {
+        fit = Math.max(minFit, +(fit - step).toFixed(2));
+        sheet.style.setProperty('--spb-fit', String(fit));
+      }
+
+      var needsMulti = isOverflowing();
+      sheet.classList.remove('is-measuring');
+      sheet.classList.toggle('is-multipage', needsMulti);
+    }
+
+    window.addEventListener('beforeprint', fitSpbSheetToPaper);
+
+    window.initIbkPrintToolbar({
+      docType: 'spb',
+      sheetId: 'spb-sheet',
+      defaultSize: @json($defaultPrintSize),
+      defaultOrientation: @json($defaultOrientation),
+      hasQuerySize: @json(request()->has('size')),
+      hasQueryOrient: @json(request()->has('orientation')),
+      pdfFilename: @json($pdfFileName),
+      shareTitle: @json($pageTitle),
+      shareText: @json($ogDesc),
+      pageMarginMode: 'zero',
+      autoPrint: false,
+      onConfigChange: function () {
+        requestAnimationFrame(fitSpbSheetToPaper);
+      }
+    });
+
+    window.addEventListener('load', function () {
+      fitSpbSheetToPaper();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(fitSpbSheetToPaper);
+      }
+    });
+  })();
 </script>
 </body>
 </html>
