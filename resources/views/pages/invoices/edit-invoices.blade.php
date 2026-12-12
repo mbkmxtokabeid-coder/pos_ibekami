@@ -1002,7 +1002,7 @@
                                     </td>
                                    </tr>
                                    <tr>
-                                    <td colspan="2"><a href="javascript:new_link()" id="add-item" class="btn btn-soft-secondary fw-medium"><i class="ri-add-fill me-1 align-bottom"></i> Add Item</a>
+                                    <td colspan="2"><button type="button" onclick="window.new_link()" id="add-item" class="btn btn-soft-secondary fw-medium"><i class="ri-add-fill me-1 align-bottom"></i> Add Item</button>
                                     </td>
                                    </tr>
                                   </tbody>
@@ -1142,11 +1142,29 @@
 <!-- Sweet Alerts js -->
 <script src="{{asset('libs/sweetalert2/sweetalert2.min.js')}}"></script>
 
+{{-- Safe HTML Templates for Dynamic Item & Material Rows (immune to quotes/backticks/newlines) --}}
+<template id="edit-template-options-material">
+    <option value="">-- Pilih Material --</option>
+    @if(isset($materials))
+        @foreach($materials as $mat)
+            <option value="{{ $mat->id }}" data-stok="{{ $mat->stok }}" data-satuan="{{ $mat->satuan }}">{{ $mat->kode_material }} - {{ $mat->jenis_material }} (Stok Max: {{ floor($mat->stok) == $mat->stok ? number_format($mat->stok, 0, '', '') : $mat->stok }})</option>
+        @endforeach
+    @endif
+</template>
+<template id="edit-template-options-barang">
+    <option selected disabled value="">Pilih Item</option>
+    @if(isset($jenisBarang))
+        @foreach($jenisBarang as $jns)
+            <option value="{{ $jns->id }}" data-kategori-id="{{ $jns->kategori_id }}">{{ $jns->jenis_barang }}</option>
+        @endforeach
+    @endif
+</template>
+
 {{-- choices.js & flatpickr --}}
 <script src="{{asset('libs/choices.js/public/assets/scripts/choices.min.js')}}"></script>
 <script src="{{asset('libs/flatpickr/flatpickr.min.js')}}"></script>
 <script src="{{asset('vendor/jsvalidation/js/jsvalidation.js')}}"></script>
-<script src="{{asset('js/halaman/update-invoice.js')}}?v=20261125"></script>
+<script src="{{asset('js/halaman/update-invoice.js')}}?v=20261211"></script>
 <script src="{{asset('js/halaman/invoice.js')}}"></script>
 <script src="{{asset('js/halaman/draft-invoice-ibekami.js')}}"></script>
 
@@ -1271,13 +1289,8 @@
     $(document).on('click', '.btn-tambah-material', function() {
         var index = $(this).data('index');
         var container = $(this).closest('td').find('.material-container-' + index);
-        
-        var materialOptions = '<option value="">-- Pilih Material --</option>';
-        @if(isset($materials))
-            @foreach($materials as $mat)
-                materialOptions += `<option value="{{ $mat->id }}" data-stok="{{ $mat->stok }}" data-satuan="{{ $mat->satuan }}">{{ $mat->kode_material }} - {{ $mat->jenis_material }} (Stok Max: {{ floor($mat->stok) == $mat->stok ? number_format($mat->stok, 0, '', '') : $mat->stok }})</option>`;
-            @endforeach
-        @endif
+        var matTpl = document.getElementById('edit-template-options-material');
+        var materialOptions = matTpl ? matTpl.innerHTML : '<option value="">-- Pilih Material --</option>';
 
         var newRow = `
             <div class="row mt-2 material-row border-top pt-2 position-relative">
@@ -1318,65 +1331,70 @@
     });
 
 
-    // OVERRIDE FUNGSI new_link DARI update-invoice.js / tabel-item.js
-    var count = document.querySelectorAll('#newlink tr.product').length;
-    
+    // OVERRIDE FUNGSI new_link DARI update-invoice.js (gunakan UID unik agar tidak pernah bentrok ID)
+    window._editItemUid = Math.max(
+        document.querySelectorAll('#newlink tr.product').length,
+        Array.from(document.querySelectorAll('#newlink tr.product')).reduce(function(maxId, row) {
+            var rid = parseInt(row.id, 10) || 0;
+            return rid > maxId ? rid : maxId;
+        }, 0)
+    );
+
     window.new_link = function() {
-        count++; // count digunakan sebagai KEY index Array
+        var newlinkEl = document.getElementById("newlink");
+        if (!newlinkEl) return;
+
+        window._editItemUid++;
+        var rowUid = window._editItemUid;
+        var displayNum = document.querySelectorAll('#newlink tr.product').length + 1;
+
         var tr = document.createElement("tr");
-        tr.id = count;
+        tr.id = rowUid;
         tr.className = "product";
-        
-        // 1. Siapkan Opsi Material (dari PHP ke JS)
-        var materialOptions = '<option value="">-- Pilih Material --</option>';
-        @if(isset($materials))
-            @foreach($materials as $mat)
-                materialOptions += `<option value="{{ $mat->id }}" data-stok="{{ $mat->stok }}" data-satuan="{{ $mat->satuan }}">{{ $mat->kode_material }} - {{ $mat->jenis_material }} (Stok Max: {{ floor($mat->stok) == $mat->stok ? number_format($mat->stok, 0, '', '') : $mat->stok }})</option>`;
-            @endforeach
-        @endif
 
-        // 2. Siapkan Opsi Item Barang (dari PHP ke JS)
-        var itemOptions = '<option selected disabled>Pilih Item</option>';
-        @foreach($jenisBarang as $jns)
-             itemOptions += `<option value="{{$jns->id}}" data-kategori-id="{{$jns->kategori_id}}">{{$jns->jenis_barang}}</option>`;
-        @endforeach
+        // 1. Ambil Opsi Material & Barang dari <template> aman HTML-escaped
+        var matTpl = document.getElementById('edit-template-options-material');
+        var materialOptions = matTpl ? matTpl.innerHTML : '<option value="">-- Pilih Material --</option>';
 
-        // 3. Template HTML Baris Baru dengan format Indexing [count] yang benar
+        var itemTpl = document.getElementById('edit-template-options-barang');
+        var itemOptions = itemTpl ? itemTpl.innerHTML : '<option selected disabled value="">Pilih Item</option>';
+
+        // 2. Template HTML Baris Baru dengan key index unik [rowUid]
         var template = `
-            <th scope="row" class="product-id">${count}</th>
+            <th scope="row" class="product-id">${displayNum}</th>
             <td class="text-start">
                 <div class="mb-2">
-                    <select class="form-select" name="barang_id[${count}]" id="productName-${count}">
+                    <select class="form-select" name="barang_id[${rowUid}]" id="productName-${rowUid}" required>
                         ${itemOptions}
                     </select>
                 </div>
-                <textarea class="form-control bg-light border-0" id="productDetails-${count}" name="deskripsi_item[${count}]" rows="2" placeholder="Deskripsi Item"></textarea>
+                <textarea class="form-control bg-light border-0" id="productDetails-${rowUid}" name="deskripsi_item[${rowUid}]" rows="2" placeholder="Deskripsi Item"></textarea>
                 
                 <!-- KOLOM MULTI MATERIAL DI ITEM BARU -->
-                <div class="material-container-${count} mt-2">
+                <div class="material-container-${rowUid} mt-2">
                     <div class="row mt-2 material-row border-top pt-2 position-relative">
                          <div class="col-md-3">
                             <label class="form-label text-muted mb-1" style="font-size: 0.8rem;">Pilih Material</label>
-                            <select class="form-select form-select-sm material-select" name="material_id[${count}][]">
+                            <select class="form-select form-select-sm material-select" name="material_id[${rowUid}][]">
                                 ${materialOptions}
                             </select>
                          </div>
                          <div class="col-md-2">
                             <label class="form-label text-muted mb-1" style="font-size: 0.8rem;">Panjang</label>
-                            <input type="number" step="any" class="form-control form-control-sm material-panjang" name="material_panjang[${count}][]" placeholder="0">
+                            <input type="number" step="any" class="form-control form-control-sm material-panjang" name="material_panjang[${rowUid}][]" placeholder="0">
                          </div>
                          <div class="col-md-2">
                             <label class="form-label text-muted mb-1" style="font-size: 0.8rem;">Lebar</label>
-                            <input type="number" step="any" class="form-control form-control-sm material-lebar" name="material_lebar[${count}][]" placeholder="0">
+                            <input type="number" step="any" class="form-control form-control-sm material-lebar" name="material_lebar[${rowUid}][]" placeholder="0">
                          </div>
                          <div class="col-md-2">
                             <label class="form-label text-muted mb-1" style="font-size: 0.8rem;">Hasil</label>
-                            <input type="number" step="any" class="form-control form-control-sm material-qty" name="material_qty[${count}][]" placeholder="0" min="0">
+                            <input type="number" step="any" class="form-control form-control-sm material-qty" name="material_qty[${rowUid}][]" placeholder="0" min="0">
                             <span class="text-danger fw-medium sisa-stok-info" style="font-size: 0.75rem; display: none;">Sisa: <span class="sisa-stok-angka">0</span></span>
                          </div>
                          <div class="col-md-2">
                             <label class="form-label text-muted mb-1" style="font-size: 0.8rem;">Satuan</label>
-                            <input type="text" class="form-control form-control-sm material-satuan bg-light" name="material_satuan[${count}][]" readonly>
+                            <input type="text" class="form-control form-control-sm material-satuan bg-light" name="material_satuan[${rowUid}][]" readonly>
                          </div>
                          <div class="col-md-1 d-flex align-items-end">
                             <button type="button" class="btn btn-sm btn-soft-danger btn-hapus-material"><i class="las la-times"></i></button>
@@ -1384,11 +1402,11 @@
                     </div>
                 </div>
                 <div class="mt-2 text-end">
-                    <button type="button" class="btn btn-sm btn-soft-info btn-tambah-material" data-index="${count}"><i class="las la-plus"></i> Tambah Material</button>
+                    <button type="button" class="btn btn-sm btn-soft-info btn-tambah-material" data-index="${rowUid}"><i class="las la-plus"></i> Tambah Material</button>
                 </div>
             </td>
             <td>
-                <select class="form-select bg-light border-0" style="min-width: 95px;" name="satuan[${count}]" id="satuan-${count}" required>
+                <select class="form-select bg-light border-0" style="min-width: 95px;" name="satuan[${rowUid}]" id="satuan-${rowUid}" required>
                     <option value="">Pilih</option>
                     <option value="Pcs">Pcs</option>
                     <option value="Set">Set</option>
@@ -1404,16 +1422,16 @@
                 </select>
             </td>
             <td>
-                <input type="text" class="form-control product-price bg-light border-0" id="productRate-${count}" name="hrg[${count}]" placeholder="Rp. 0.000" oninput="autoCalc(this)" onchange="autoCalc(this)" required />
+                <input type="text" class="form-control product-price bg-light border-0" id="productRate-${rowUid}" name="hrg[${rowUid}]" placeholder="Rp. 0.000" oninput="autoCalc(this)" onchange="autoCalc(this)" required />
             </td>
             <td>
                 <div class="input-step">
-                    <input type="number" class="text-center" id="product-qty-${count}" value="1" name="qty[${count}]" oninput="autoCalc(this)" onchange="autoCalc(this)">
+                    <input type="number" class="text-center" id="product-qty-${rowUid}" value="1" name="qty[${rowUid}]" oninput="autoCalc(this)" onchange="autoCalc(this)">
                 </div>
             </td>
             <td class="text-end">
                 <div>
-                    <input type="text" class="form-control bg-light border-0 product-line-price" id="productPrice-${count}" name="jlh_hrg[${count}]" placeholder="Rp.0.000" readonly />
+                    <input type="text" class="form-control bg-light border-0 product-line-price" id="productPrice-${rowUid}" name="jlh_hrg[${rowUid}]" placeholder="Rp.0.000" readonly />
                 </div>
             </td>
             <td class="product-removal">
@@ -1422,33 +1440,48 @@
         `;
 
         tr.innerHTML = template;
-        document.getElementById("newlink").appendChild(tr);
+        newlinkEl.appendChild(tr);
 
-        // Init Choices.js untuk dropdown item yang baru
-        if (typeof Choices !== 'undefined') {
-            var newProductSelect = document.getElementById(`productName-${count}`);
-            if (newProductSelect) {
-                new Choices(newProductSelect, {
-                    searchEnabled: true,
-                    shouldSort: true,
-                    searchResultLimit: 50,
-                    position: 'bottom',
-                    fuseOptions: { threshold: 0.35, ignoreLocation: true }
-                });
+        // Init Choices.js langsung pada element baru (dibungkus try/catch agar tidak pernah memblokir)
+        try {
+            if (typeof Choices !== 'undefined') {
+                var newProductSelect = tr.querySelector('select[name^="barang_id"]');
+                if (newProductSelect) {
+                    new Choices(newProductSelect, {
+                        searchEnabled: true,
+                        shouldSort: true,
+                        searchResultLimit: 50,
+                        position: 'bottom',
+                        fuseOptions: { threshold: 0.35, ignoreLocation: true }
+                    });
+                }
             }
+        } catch (err) {
+            console.warn('Choices init skipped:', err);
         }
 
-        // Init Cleave.js untuk input harga yang baru
-        if (typeof Cleave !== 'undefined') {
-             new Cleave(`#productRate-${count}`, {
-                numeral: true,
-                numeralThousandsGroupStyle: 'thousand'
-            });
+        // Init Cleave.js langsung pada input harga baru
+        try {
+            if (typeof Cleave !== 'undefined') {
+                var newRateInput = tr.querySelector('.product-price');
+                if (newRateInput) {
+                    new Cleave(newRateInput, {
+                        numeral: true,
+                        numeralThousandsGroupStyle: 'thousand'
+                    });
+                }
+            }
+        } catch (err) {
+            console.warn('Cleave init skipped:', err);
+        }
+
+        if (typeof remove === 'function') {
+            try { remove(); } catch (e) {}
         }
         if (typeof syncEditLokasiPengerjaan === 'function') {
             syncEditLokasiPengerjaan();
         }
-    }
+    };
 
     window.syncEditLokasiPengerjaan = function() {
         var lokasi = $('#lokasi_pengerjaan').val() || 'internal';

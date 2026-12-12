@@ -2348,7 +2348,7 @@ body.theme-light .btn-batal-custom:hover {
 <script src="{{asset('libs/flatpickr/flatpickr.min.js')}}"></script>
 
 <script src="{{asset('vendor/jsvalidation/js/jsvalidation.js')}}"></script>
-<script src="{{asset('js/halaman/tabel-item.js')}}?v=20261125"></script>
+<script src="{{asset('js/halaman/tabel-item.js')}}?v=20261211"></script>
 <script src="{{asset('js/halaman/invoice.js')}}"></script>
 <script src="{{asset('js/halaman/draft-invoice-ibekami.js')}}"></script>
 
@@ -2501,24 +2501,35 @@ body.theme-light .btn-batal-custom:hover {
             }
         }
 
-        if (typeof Choices !== 'undefined') {
-            var newProductSelect = document.getElementById(`productName-${nextNum}`);
-            if (newProductSelect) {
-                new Choices(newProductSelect, {
-                    searchEnabled: true,
-                    shouldSort: true,
-                    searchResultLimit: 50,
-                    position: 'bottom',
-                    fuseOptions: { threshold: 0.35, ignoreLocation: true }
-                });
+        try {
+            if (typeof Choices !== 'undefined') {
+                var newProductSelect = tr.querySelector('select[name^="barang_id"]');
+                if (newProductSelect) {
+                    new Choices(newProductSelect, {
+                        searchEnabled: true,
+                        shouldSort: true,
+                        searchResultLimit: 50,
+                        position: 'bottom',
+                        fuseOptions: { threshold: 0.35, ignoreLocation: true }
+                    });
+                }
             }
+        } catch (err) {
+            console.warn('Choices init skipped:', err);
         }
 
-        if (typeof Cleave !== 'undefined') {
-            new Cleave(`#productRate-${nextNum}`, {
-                numeral: true,
-                numeralThousandsGroupStyle: 'thousand'
-            });
+        try {
+            if (typeof Cleave !== 'undefined') {
+                var newRateEl = tr.querySelector('.product-price');
+                if (newRateEl) {
+                    new Cleave(newRateEl, {
+                        numeral: true,
+                        numeralThousandsGroupStyle: 'thousand'
+                    });
+                }
+            }
+        } catch (err) {
+            console.warn('Cleave init skipped:', err);
         }
 
         window.resetRowNumbers();

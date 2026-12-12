@@ -228,17 +228,25 @@ function new_link() {
       document.getElementById("newlink").appendChild(e);
       usedIds.push(count);
       
-      var choicesElements = document.querySelectorAll("[data-choices]");
-      Array.from(choicesElements).forEach(function (element) {
-        new Choices(element, {
-          placeholderValue: "This is a placeholder set in the config",
-          searchPlaceholderValue: "This is a search placeholder",
-        });
-      });
+      try {
+        var newChoicesEl = e.querySelector("select[data-choices]");
+        if (newChoicesEl && typeof Choices !== 'undefined') {
+          new Choices(newChoicesEl, {
+            searchEnabled: true,
+            shouldSort: true,
+            searchResultLimit: 50,
+            position: 'bottom'
+          });
+        }
+      } catch (err) {}
 
-      var inputElement = document.getElementById("productRate-" + count);
-      var cleaveConfig = JSON.parse(inputElement.getAttribute('data-cleave'));
-      new Cleave(inputElement, cleaveConfig);
+      try {
+        var inputElement = e.querySelector(".product-price");
+        if (inputElement && typeof Cleave !== 'undefined') {
+          var cleaveConfig = JSON.parse(inputElement.getAttribute('data-cleave'));
+          new Cleave(inputElement, cleaveConfig);
+        }
+      } catch (err) {}
       remove();
       resetRow();
     });
