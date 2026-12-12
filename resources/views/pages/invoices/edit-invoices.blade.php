@@ -1514,6 +1514,8 @@
                     defaultDate: timeField.value || "{{ $jam }}"
                 });
             }
+        }
+
         function checkAdminSignature() {
             var adminSelect = document.getElementById('choices-admin');
             var alertContainer = document.getElementById('admin-signature-alert');
