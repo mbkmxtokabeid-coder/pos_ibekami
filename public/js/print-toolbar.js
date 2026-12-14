@@ -172,7 +172,9 @@
       var sheet = document.getElementById(sheetId);
       if (!sheet) return;
 
-      if (typeof html2pdf === 'undefined') {
+      var h2c = window.html2canvas;
+      var JsPdfCtor = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+      if (typeof h2c !== 'function' || typeof JsPdfCtor !== 'function') {
         showToast('Membuka dialog cetak PDF...');
         window.print();
         return;
@@ -188,48 +190,192 @@
       var isA5 = activePrintSize === 'a5';
       var isLand = activeOrientation === 'landscape';
 
-      // Dimensions in mm
       var paperWmm = isA6 ? (isLand ? 148 : 105) : (isA5 ? (isLand ? 210 : 148) : (isLand ? 297 : 210));
+      var paperHmm = isA6 ? (isLand ? 105 : 148) : (isA5 ? (isLand ? 148 : 210) : (isLand ? 210 : 297));
+      var marginMm = pageMarginMode === 'zero' ? 0 : (isA6 ? 4 : (isA5 ? 6 : 8));
+      var innerWmm = paperWmm - marginMm * 2;
+      var innerHmm = paperHmm - marginMm * 2;
       var pxPerMm = 3.7795275591;
-      var captureWidth = Math.round(paperWmm * pxPerMm);
 
-      var origWidth = sheet.style.width;
-      var origMaxWidth = sheet.style.maxWidth;
-      var origTransform = sheet.style.transform;
+      var origScrollX = window.scrollX || window.pageXOffset || 0;
+      var origScrollY = window.scrollY || window.pageYOffset || 0;
 
+      // Create an isolated render stage at exact (0,0) so viewport width/centering/scroll never clip or shift the capture
+      var stage = document.createElement('div');
+      stage.className = 'ibk-pdf-stage pdf-export-active';
+      stage.style.cssText = 'position:absolute;left:0;top:0;margin:0;padding:0;background:#FFFFFF;z-index:99990;overflow:visible;pointer-events:none;';
+
+      var clone = sheet.cloneNode(true);
+      clone.id = sheetId + '-pdf-clone';
+      clone.style.transform = 'none';
+      clone.style.margin = '0';
+      clone.style.boxShadow = 'none';
+      clone.style.borderRadius = '0';
+
+      stage.appendChild(clone);
+
+      document.documentElement.classList.add('pdf-export-html');
       document.body.classList.add('pdf-export-active');
-      sheet.style.transform = 'none';
-      if (pageMarginMode !== 'zero') {
-        sheet.style.width = captureWidth + 'px';
-        sheet.style.maxWidth = captureWidth + 'px';
+      document.body.appendChild(stage);
+      window.scrollTo(0, 0);
+
+      var designW;
+      if (pageMarginMode === 'zero') {
+        designW = Math.round(paperWmm * pxPerMm);
+        stage.style.width = designW + 'px';
+        clone.style.width = designW + 'px';
+        clone.style.minWidth = designW + 'px';
+        clone.style.maxWidth = designW + 'px';
+      } else {
+        designW = isLand ? 1060 : 800;
+        stage.style.width = designW + 'px';
+        clone.style.width = designW + 'px';
+        clone.style.minWidth = designW + 'px';
+        clone.style.maxWidth = designW + 'px';
+        clone.style.display = 'block';
+        clone.style.minHeight = '0';
+        clone.classList.remove('is-multipage');
+
+        var naturalH = clone.scrollHeight;
+        var onePagePx = Math.floor(designW * (innerHmm / innerWmm));
+
+        // If content barely overflows 1 page (<= 18%), widen designW slightly so it scales neatly onto 1 page
+        if (naturalH > onePagePx && naturalH <= onePagePx * 1.18) {
+          designW = Math.ceil(naturalH * (innerWmm / innerHmm)) + 8;
+          stage.style.width = designW + 'px';
+          clone.style.width = designW + 'px';
+          clone.style.minWidth = designW + 'px';
+          clone.style.maxWidth = designW + 'px';
+          naturalH = clone.scrollHeight;
+          onePagePx = Math.floor(designW * (innerHmm / innerWmm));
+        }
+
+        if (naturalH <= onePagePx) {
+          clone.style.display = 'flex';
+          clone.style.flexDirection = 'column';
+          clone.style.minHeight = Math.max(0, onePagePx - 2) + 'px';
+        } else {
+          clone.classList.add('is-multipage');
+          clone.style.display = 'block';
+          clone.style.minHeight = '0';
+        }
       }
 
-      var marginArr = pageMarginMode === 'zero'
-        ? [0, 0, 0, 0]
-        : (isA6 ? [4, 4, 4, 4] : (isA5 ? [6, 6, 6, 6] : [8, 8, 8, 8]));
+      function waitImages(root) {
+        var imgs = Array.prototype.slice.call(root.querySelectorAll('img'));
+        return Promise.all(imgs.map(function (img) {
+          if (img.complete) return Promise.resolve();
+          return new Promise(function (resolve) {
+            img.onload = resolve;
+            img.onerror = resolve;
+            setTimeout(resolve, 1500);
+          });
+        }));
+      }
 
-      var opt = {
-        margin: marginArr,
-        filename: pdfFilename,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: {
+      var waitFonts = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+      Promise.all([waitFonts, waitImages(clone)]).then(function () {
+        return new Promise(function (resolve) {
+          requestAnimationFrame(function () {
+            requestAnimationFrame(resolve);
+          });
+        });
+      }).then(function () {
+        var actualW = Math.ceil(Math.max(designW, clone.scrollWidth, clone.getBoundingClientRect().width));
+        var actualH = Math.ceil(Math.max(clone.scrollHeight, clone.getBoundingClientRect().height));
+        stage.style.width = actualW + 'px';
+        clone.style.width = actualW + 'px';
+
+        // Collect avoid-break element vertical bounds (in CSS px relative to clone top) for clean multi-page slicing
+        var cloneRect = clone.getBoundingClientRect();
+        var avoidBlocks = [];
+        clone.querySelectorAll('tr, .inv-bottom-grid, .inv-footer, .spb-bottom-grid, .spb-footer').forEach(function (el) {
+          var r = el.getBoundingClientRect();
+          if (r.height > 0) {
+            avoidBlocks.push({
+              top: r.top - cloneRect.top,
+              bottom: r.bottom - cloneRect.top
+            });
+          }
+        });
+
+        return h2c(clone, {
           scale: 2,
           useCORS: true,
-          letterRendering: true,
-          windowWidth: captureWidth
-        },
-        jsPDF: {
-          unit: 'mm',
-          format: isA6 ? [105, 148] : (isA5 ? 'a5' : 'a4'),
-          orientation: activeOrientation
-        },
-        pagebreak: {
-          mode: ['css', 'legacy'],
-          avoid: ['tr', '.inv-bottom-grid', '.inv-footer', '.spb-bottom-grid', '.spb-footer']
-        }
-      };
+          backgroundColor: '#FFFFFF',
+          logging: false,
+          width: actualW,
+          height: actualH,
+          windowWidth: actualW,
+          windowHeight: actualH,
+          scrollX: 0,
+          scrollY: 0
+        }).then(function (canvas) {
+          var pdf = new JsPdfCtor({
+            unit: 'mm',
+            format: isA6 ? [105, 148] : (isA5 ? 'a5' : 'a4'),
+            orientation: activeOrientation,
+            compress: true
+          });
 
-      html2pdf().set(opt).from(sheet).save().then(function () {
+          var pdfPageW = pdf.internal.pageSize.getWidth();
+          var pdfPageH = pdf.internal.pageSize.getHeight();
+          var pdfInnerW = pdfPageW - marginMm * 2;
+          var pdfInnerH = pdfPageH - marginMm * 2;
+          var totalImgHmm = (canvas.height / canvas.width) * pdfInnerW;
+
+          if (totalImgHmm <= pdfInnerH + 1) {
+            // Single-page exact fit: guaranteed never clipped horizontally or vertically
+            var fitScale = Math.min(1, pdfInnerH / totalImgHmm);
+            var drawW = pdfInnerW * fitScale;
+            var drawH = totalImgHmm * fitScale;
+            var drawX = marginMm + (pdfInnerW - drawW) / 2;
+            pdf.addImage(canvas.toDataURL('image/jpeg', 0.96), 'JPEG', drawX, marginMm, drawW, drawH, undefined, 'FAST');
+          } else {
+            // Multi-page clean slicing with row/footer break avoidance
+            var scaleY = canvas.height / actualH;
+            var maxSlicePx = Math.floor(canvas.width * (pdfInnerH / pdfInnerW));
+            var srcY = 0;
+            var pageIdx = 0;
+
+            while (srcY < canvas.height - 2) {
+              var nextY = Math.min(canvas.height, srcY + maxSlicePx);
+
+              if (nextY < canvas.height) {
+                // Avoid cutting through table rows, bottom grid, or footer
+                for (var i = 0; i < avoidBlocks.length; i++) {
+                  var bTop = Math.floor(avoidBlocks[i].top * scaleY);
+                  var bBot = Math.ceil(avoidBlocks[i].bottom * scaleY);
+                  if (bTop > srcY + 60 && bTop < nextY && bBot > nextY) {
+                    nextY = Math.max(srcY + 60, bTop - 4);
+                    break;
+                  }
+                }
+              }
+
+              var sliceH = Math.max(1, nextY - srcY);
+              var pageCanvas = document.createElement('canvas');
+              pageCanvas.width = canvas.width;
+              pageCanvas.height = sliceH;
+              var ctx = pageCanvas.getContext('2d');
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+              ctx.drawImage(canvas, 0, srcY, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
+
+              if (pageIdx > 0) {
+                pdf.addPage();
+              }
+              var sliceHmm = (sliceH / canvas.width) * pdfInnerW;
+              pdf.addImage(pageCanvas.toDataURL('image/jpeg', 0.96), 'JPEG', marginMm, marginMm, pdfInnerW, sliceHmm, undefined, 'FAST');
+
+              srcY = nextY;
+              pageIdx++;
+            }
+          }
+
+          pdf.save(pdfFilename);
+        });
+      }).then(function () {
         cleanupPdfExport();
         showToast('PDF (' + activePrintSize.toUpperCase() + ' ' + (isLand ? 'Landscape' : 'Portrait') + ') berhasil diunduh');
       }).catch(function () {
@@ -238,11 +384,12 @@
       });
 
       function cleanupPdfExport() {
-        sheet.style.width = origWidth;
-        sheet.style.maxWidth = origMaxWidth;
-        sheet.style.transform = origTransform;
+        if (stage && stage.parentNode) {
+          stage.parentNode.removeChild(stage);
+        }
+        document.documentElement.classList.remove('pdf-export-html');
         document.body.classList.remove('pdf-export-active');
-        if (onConfigChange) onConfigChange(activePrintSize, activeOrientation);
+        window.scrollTo(origScrollX, origScrollY);
         if (btn) {
           btn.disabled = false;
           btn.textContent = origText;

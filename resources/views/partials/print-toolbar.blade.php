@@ -274,9 +274,6 @@
       <button type="button" id="btn-download-pdf" class="btn-action is-dark" onclick="downloadDocumentPdf()">
         Download PDF
       </button>
-      <button type="button" id="btn-share-inv" class="btn-action" onclick="shareDocumentLink()">
-        Bagikan
-      </button>
     </div>
   </div>
   @if(!empty($quickDate))

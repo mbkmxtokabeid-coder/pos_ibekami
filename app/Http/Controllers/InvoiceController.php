@@ -2,26 +2,26 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Barang;
-use App\Models\Material;
-use Carbon\Carbon;
-// use DateTimeZone;
 use App\Models\Invoice;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\URL;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
-// use App\Models\KategoriBarang;
-// use App\Models\Perusahaan;
+// use DateTimeZone;
+use App\Models\InvoiceUpdateLog;
+use App\Models\Material;
 use App\Models\Order;
 use App\Models\Penjualan;
-use App\Models\ActivityLog;
-use App\Models\InvoiceUpdateLog;
-use App\Services\ActivityLogger;
 use App\Models\PenjualanBarang;
+// use App\Models\KategoriBarang;
+// use App\Models\Perusahaan;
 use App\Models\Spk;
 use App\Models\User;
+use App\Services\ActivityLogger;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 use PDF;
 use RealRashid\SweetAlert\Facades\Alert;
 
@@ -36,20 +36,20 @@ class InvoiceController extends Controller
             ->where('approval', 'Unlock')
             ->where(function ($query) {
                 $query->whereNull('approved_at')
-                      ->orWhere('approved_at', '<=', now()->subMinutes(30));
+                    ->orWhere('approved_at', '<=', now()->subMinutes(30));
             })
             ->update([
                 'approval' => 'Lock',
-                'approved_at' => null
+                'approved_at' => null,
             ]);
     }
 
     public function loadListInvoice()
     {
         Carbon::setLocale('id');
-        
+
         self::autoLockExpiredInvoices();
-        
+
         $yearNow = Carbon::now()->year;
         $monthNow = Carbon::now()->month;
 
@@ -84,7 +84,7 @@ class InvoiceController extends Controller
                 $yearNow, $yearNow, $yearNow, $yearNow, $yearNow, $yearNow, $yearNow,
                 $yearNow, $monthNow, $yearNow, $monthNow,
                 $yearNow, $yearNow, $yearNow, $yearNow, $yearNow, $monthNow, $yearNow, $monthNow,
-                $yearNow, $yearNow, $yearNow, $monthNow
+                $yearNow, $yearNow, $yearNow, $monthNow,
             ])
             ->first();
 
@@ -147,14 +147,14 @@ class InvoiceController extends Controller
         $pphTotalCount = 0;
 
         foreach ($dataPajak as $inv) {
-            $hasPpn = !empty($inv->ppn) && (float)$inv->ppn > 0;
-            $hasDiskon = !empty($inv->diskon) && (float)$inv->diskon > 0;
-            $hasPotongan = !empty($inv->potongan) && (float)$inv->potongan > 0;
+            $hasPpn = ! empty($inv->ppn) && (float) $inv->ppn > 0;
+            $hasDiskon = ! empty($inv->diskon) && (float) $inv->diskon > 0;
+            $hasPotongan = ! empty($inv->potongan) && (float) $inv->potongan > 0;
             $nominalPpn = 0;
 
             if ($hasPpn) {
                 $nominalPpn = ($inv->ppn / 100) * ($inv->total_harga ?? 0);
-            } elseif (!$hasDiskon && !$hasPotongan && $inv->total_pembayaran > $inv->total_harga && $inv->total_harga > 0) {
+            } elseif (! $hasDiskon && ! $hasPotongan && $inv->total_pembayaran > $inv->total_harga && $inv->total_harga > 0) {
                 $nominalPpn = $inv->total_pembayaran - $inv->total_harga;
                 $hasPpn = true;
             }
@@ -189,7 +189,7 @@ class InvoiceController extends Controller
         if (empty($availableYears)) {
             $availableYears = [$yearNow, $yearNow - 1];
         } else {
-            if (!in_array($yearNow, $availableYears)) {
+            if (! in_array($yearNow, $availableYears)) {
                 array_unshift($availableYears, $yearNow);
             }
             rsort($availableYears);
@@ -261,11 +261,11 @@ class InvoiceController extends Controller
                 'alasan_batal',
                 'no_rek',
                 'created_at',
-                'updated_at'
+                'updated_at',
             ])
             ->with([
                 'user:id,nama',
-                'penjualanBarang:id,penjualan_id,deskripsi_item,material_id,material_qty,material_panjang,material_lebar'
+                'penjualanBarang:id,penjualan_id,deskripsi_item,material_id,material_qty,material_panjang,material_lebar',
             ]);
 
         // Filter Jenis Invoice
@@ -284,7 +284,7 @@ class InvoiceController extends Controller
             if ($orderByVal === 'Walk in' || $orderByVal === 'Walk In' || $orderByVal === 'Toko') {
                 $query->where(function ($q) {
                     $q->where('order_by', 'like', '%Walk%')
-                      ->orWhere('order_by', 'like', '%Toko%');
+                        ->orWhere('order_by', 'like', '%Toko%');
                 });
             } elseif ($orderByVal === 'WhatsApp' || $orderByVal === 'WhatsApp/Online') {
                 $query->where('order_by', 'like', '%WhatsApp%');
@@ -354,8 +354,8 @@ class InvoiceController extends Controller
         }
 
         // Paging
-        $start = max(0, (int)$request->input('start', 0));
-        $length = (int)$request->input('length', 25);
+        $start = max(0, (int) $request->input('start', 0));
+        $length = (int) $request->input('length', 25);
         if ($length > 0) {
             $query->skip($start)->take($length);
         }
@@ -369,19 +369,19 @@ class InvoiceController extends Controller
 
             // 1. Col Invoice ID (with chevron expand button)
             $htmlInvoice = '<div class="tokabe-col-inv">'
-                . '<button type="button" class="tokabe-row-toggle" aria-label="Buka Rincian" title="Lihat rincian lengkap">'
-                . '<i class="las la-angle-right"></i>'
-                . '</button>'
-                . '<span class="tokabe-inv-code">' . e($inv->nomor_invoice) . '</span>'
-                . '</div>';
+                .'<button type="button" class="tokabe-row-toggle" aria-label="Buka Rincian" title="Lihat rincian lengkap">'
+                .'<i class="las la-angle-right"></i>'
+                .'</button>'
+                .'<span class="tokabe-inv-code">'.e($inv->nomor_invoice).'</span>'
+                .'</div>';
 
             // 2. Col Pelanggan (Bold uppercase)
-            $namaUtama = (!empty($inv->perusahaan) && $inv->perusahaan !== '----') ? $inv->perusahaan : $inv->customer;
-            $subNama = (!empty($inv->perusahaan) && $inv->perusahaan !== '----' && strcasecmp($inv->perusahaan, $inv->customer) !== 0) ? $inv->customer : '';
-            $htmlPelanggan = '<div class="tokabe-customer-wrap" title="' . e($inv->customer . ($inv->perusahaan ? ' - ' . $inv->perusahaan : '')) . '">'
-                . '<span class="tokabe-customer-name">' . e($namaUtama) . '</span>';
-            if (!empty($subNama)) {
-                $htmlPelanggan .= '<div class="tokabe-customer-sub">' . e($subNama) . '</div>';
+            $namaUtama = (! empty($inv->perusahaan) && $inv->perusahaan !== '----') ? $inv->perusahaan : $inv->customer;
+            $subNama = (! empty($inv->perusahaan) && $inv->perusahaan !== '----' && strcasecmp($inv->perusahaan, $inv->customer) !== 0) ? $inv->customer : '';
+            $htmlPelanggan = '<div class="tokabe-customer-wrap" title="'.e($inv->customer.($inv->perusahaan ? ' - '.$inv->perusahaan : '')).'">'
+                .'<span class="tokabe-customer-name">'.e($namaUtama).'</span>';
+            if (! empty($subNama)) {
+                $htmlPelanggan .= '<div class="tokabe-customer-sub">'.e($subNama).'</div>';
             }
             $htmlPelanggan .= '</div>';
 
@@ -391,18 +391,18 @@ class InvoiceController extends Controller
                 $htmlTelepon = '<span class="tokabe-phone-empty">---- --</span>';
             } else {
                 if (substr($phoneClean, 0, 2) === '62') {
-                    $phoneClean = '0' . substr($phoneClean, 2);
+                    $phoneClean = '0'.substr($phoneClean, 2);
                 }
                 $phoneFormatted = trim(preg_replace('/(\d{4})(?=\d)/', '$1 ', $phoneClean));
-                $htmlTelepon = '<span class="tokabe-phone">' . e($phoneFormatted) . '</span>';
+                $htmlTelepon = '<span class="tokabe-phone">'.e($phoneFormatted).'</span>';
             }
 
             // 4. Col Tanggal (Date + Indonesian "Diperbarui: ...")
             $formattedTgl = Carbon::parse($inv->tgl_penjualan)->format('d M Y');
-            $htmlTgl = '<div class="tokabe-date-main">' . e($formattedTgl) . '</div>';
+            $htmlTgl = '<div class="tokabe-date-main">'.e($formattedTgl).'</div>';
             if ($inv->updated_at && $inv->created_at && $inv->updated_at != $inv->created_at) {
                 $formattedUpdate = Carbon::parse($inv->updated_at)->addHour(7)->format('d M Y H:i');
-                $htmlTgl .= '<div class="tokabe-date-sub">Diperbarui: ' . e($formattedUpdate) . '</div>';
+                $htmlTgl .= '<div class="tokabe-date-sub">Diperbarui: '.e($formattedUpdate).'</div>';
             }
 
             // 5. Col Status (Pill with dot indicator)
@@ -411,7 +411,7 @@ class InvoiceController extends Controller
             } elseif ($inv->status === 'Belum Lunas') {
                 $htmlStatus = '<span class="tokabe-pill tokabe-pill-belum"><span class="tokabe-pill-dot">●</span> Belum Lunas</span>';
             } else {
-                $htmlStatus = '<span class="tokabe-pill tokabe-pill-batal"><span class="tokabe-pill-dot">●</span> ' . e($inv->status) . '</span>';
+                $htmlStatus = '<span class="tokabe-pill tokabe-pill-batal"><span class="tokabe-pill-dot">●</span> '.e($inv->status).'</span>';
             }
 
             // 6. Col Approval (Pill with lock icon & countdown sisa waktu)
@@ -419,15 +419,15 @@ class InvoiceController extends Controller
                 $htmlApproval = '<span class="tokabe-pill tokabe-pill-lock"><i class="las la-lock"></i> Lock</span>';
             } elseif ($inv->approval === 'Unlock') {
                 $sisaMenitText = '';
-                if (!empty($inv->approved_at)) {
+                if (! empty($inv->approved_at)) {
                     $approvedTime = Carbon::parse($inv->approved_at);
                     $menitBerjalan = $approvedTime->diffInMinutes(now());
-                    $sisaMenit = max(0, 30 - (int)$menitBerjalan);
-                    $sisaMenitText = ' (' . $sisaMenit . 'm)';
+                    $sisaMenit = max(0, 30 - (int) $menitBerjalan);
+                    $sisaMenitText = ' ('.$sisaMenit.'m)';
                 }
-                $htmlApproval = '<span class="tokabe-pill tokabe-pill-unlock" title="Otomatis terkunci 30 menit setelah di-unlock"><i class="las la-lock-open"></i> Unlock' . $sisaMenitText . '</span>';
+                $htmlApproval = '<span class="tokabe-pill tokabe-pill-unlock" title="Otomatis terkunci 30 menit setelah di-unlock"><i class="las la-lock-open"></i> Unlock'.$sisaMenitText.'</span>';
             } else {
-                $htmlApproval = '<span class="tokabe-pill tokabe-pill-belum"><i class="las la-lock"></i> ' . e($inv->approval) . '</span>';
+                $htmlApproval = '<span class="tokabe-pill tokabe-pill-belum"><i class="las la-lock"></i> '.e($inv->approval).'</span>';
             }
 
             // 7. Col Deskripsi (Collapsed max 2 items, expanded all items)
@@ -440,7 +440,7 @@ class InvoiceController extends Controller
                 // Item 1 & 2 (Selalu tampil statis, tidak pernah hilang / berkedip)
                 foreach ($items as $pIdx => $pb) {
                     if ($pIdx < 2) {
-                        $htmlDeskripsi .= '<div class="tokabe-desc-item" title="' . e($pb->deskripsi_item) . '">- ' . e($pb->deskripsi_item) . '</div>';
+                        $htmlDeskripsi .= '<div class="tokabe-desc-item" title="'.e($pb->deskripsi_item).'">- '.e($pb->deskripsi_item).'</div>';
                     }
                 }
 
@@ -449,14 +449,14 @@ class InvoiceController extends Controller
                     $htmlDeskripsi .= '<div class="tokabe-desc-extra" style="display: none;">';
                     foreach ($items as $pIdx => $pb) {
                         if ($pIdx >= 2) {
-                            $htmlDeskripsi .= '<div class="tokabe-desc-item" title="' . e($pb->deskripsi_item) . '">- ' . e($pb->deskripsi_item) . '</div>';
+                            $htmlDeskripsi .= '<div class="tokabe-desc-item" title="'.e($pb->deskripsi_item).'">- '.e($pb->deskripsi_item).'</div>';
                         }
                     }
                     $htmlDeskripsi .= '</div>';
 
                     // Tombol Toggle (+ X item lagi / Sembunyikan)
                     $htmlDeskripsi .= '<div class="tokabe-desc-action-wrap">';
-                    $htmlDeskripsi .= '<span class="tokabe-desc-more" role="button" title="Klik untuk melebarkan rincian">+ ' . ($totalItems - 2) . ' item lagi</span>';
+                    $htmlDeskripsi .= '<span class="tokabe-desc-more" role="button" title="Klik untuk melebarkan rincian">+ '.($totalItems - 2).' item lagi</span>';
                     $htmlDeskripsi .= '<span class="tokabe-desc-less" role="button" title="Klik untuk mengecilkan" style="display: none;"><i class="las la-angle-up"></i> Sembunyikan</span>';
                     $htmlDeskripsi .= '</div>';
                 }
@@ -469,20 +469,28 @@ class InvoiceController extends Controller
             if ($inv->penjualanBarang) {
                 foreach ($inv->penjualanBarang as $pb) {
                     $rawMatId = $pb->material_id;
-                    $matIds = (!empty($rawMatId) && ($rawMatId[0] === '[' || $rawMatId[0] === '{')) ? json_decode($rawMatId, true) : ($rawMatId ? [$rawMatId] : []);
-                    if (!is_array($matIds)) { $matIds = [$rawMatId]; }
+                    $matIds = (! empty($rawMatId) && ($rawMatId[0] === '[' || $rawMatId[0] === '{')) ? json_decode($rawMatId, true) : ($rawMatId ? [$rawMatId] : []);
+                    if (! is_array($matIds)) {
+                        $matIds = [$rawMatId];
+                    }
 
                     $rawMatQty = $pb->material_qty;
-                    $matQtys = (!empty($rawMatQty) && ($rawMatQty[0] === '[' || $rawMatQty[0] === '{')) ? json_decode($rawMatQty, true) : ($rawMatQty ? [$rawMatQty] : []);
-                    if (!is_array($matQtys)) { $matQtys = [$rawMatQty]; }
+                    $matQtys = (! empty($rawMatQty) && ($rawMatQty[0] === '[' || $rawMatQty[0] === '{')) ? json_decode($rawMatQty, true) : ($rawMatQty ? [$rawMatQty] : []);
+                    if (! is_array($matQtys)) {
+                        $matQtys = [$rawMatQty];
+                    }
 
                     $rawMatPanjang = $pb->material_panjang;
-                    $matPanjangs = (!empty($rawMatPanjang) && ($rawMatPanjang[0] === '[' || $rawMatPanjang[0] === '{')) ? json_decode($rawMatPanjang, true) : ($rawMatPanjang ? [$rawMatPanjang] : []);
-                    if (!is_array($matPanjangs)) { $matPanjangs = [$rawMatPanjang]; }
+                    $matPanjangs = (! empty($rawMatPanjang) && ($rawMatPanjang[0] === '[' || $rawMatPanjang[0] === '{')) ? json_decode($rawMatPanjang, true) : ($rawMatPanjang ? [$rawMatPanjang] : []);
+                    if (! is_array($matPanjangs)) {
+                        $matPanjangs = [$rawMatPanjang];
+                    }
 
                     $rawMatLebar = $pb->material_lebar;
-                    $matLebars = (!empty($rawMatLebar) && ($rawMatLebar[0] === '[' || $rawMatLebar[0] === '{')) ? json_decode($rawMatLebar, true) : ($rawMatLebar ? [$rawMatLebar] : []);
-                    if (!is_array($matLebars)) { $matLebars = [$rawMatLebar]; }
+                    $matLebars = (! empty($rawMatLebar) && ($rawMatLebar[0] === '[' || $rawMatLebar[0] === '{')) ? json_decode($rawMatLebar, true) : ($rawMatLebar ? [$rawMatLebar] : []);
+                    if (! is_array($matLebars)) {
+                        $matLebars = [$rawMatLebar];
+                    }
 
                     foreach ($matIds as $mIdx => $mId) {
                         $mat = $materialsMap->get($mId);
@@ -493,7 +501,7 @@ class InvoiceController extends Controller
                                 'qty' => $matQtys[$mIdx] ?? 0,
                                 'satuan' => $mat->satuan,
                                 'panjang' => $matPanjangs[$mIdx] ?? null,
-                                'lebar' => $matLebars[$mIdx] ?? null
+                                'lebar' => $matLebars[$mIdx] ?? null,
                             ];
                         }
                     }
@@ -502,14 +510,14 @@ class InvoiceController extends Controller
 
             $totalMaterials = count($materialItems);
             $htmlMaterial = '<div class="tokabe-desc-wrap tokabe-mat-wrap">';
-            if (!$hasMaterial) {
+            if (! $hasMaterial) {
                 $htmlMaterial .= '<span class="text-muted" style="color: #64748b !important; font-size: 12px;">-</span>';
             } else {
                 // Material 1 & 2 (Selalu tampil statis, tidak pernah hilang / berkedip)
                 foreach ($materialItems as $mIdx => $mItem) {
                     if ($mIdx < 2) {
-                        $dimText = (!empty($mItem['panjang']) && !empty($mItem['lebar'])) ? ' <span class="text-muted" style="font-size: 11px;">(' . e($mItem['panjang']) . '&times;' . e($mItem['lebar']) . ')</span>' : '';
-                        $htmlMaterial .= '<div class="tokabe-desc-item" title="' . e($mItem['jenis']) . '"><span class="tokabe-mat-name">- ' . e($mItem['jenis']) . '</span>: <b class="text-info" style="font-weight: 500;">' . e($mItem['qty']) . ' ' . e($mItem['satuan']) . '</b>' . $dimText . '</div>';
+                        $dimText = (! empty($mItem['panjang']) && ! empty($mItem['lebar'])) ? ' <span class="text-muted" style="font-size: 11px;">('.e($mItem['panjang']).'&times;'.e($mItem['lebar']).')</span>' : '';
+                        $htmlMaterial .= '<div class="tokabe-desc-item" title="'.e($mItem['jenis']).'"><span class="tokabe-mat-name">- '.e($mItem['jenis']).'</span>: <b class="text-info" style="font-weight: 500;">'.e($mItem['qty']).' '.e($mItem['satuan']).'</b>'.$dimText.'</div>';
                     }
                 }
 
@@ -518,15 +526,15 @@ class InvoiceController extends Controller
                     $htmlMaterial .= '<div class="tokabe-desc-extra" style="display: none;">';
                     foreach ($materialItems as $mIdx => $mItem) {
                         if ($mIdx >= 2) {
-                            $dimText = (!empty($mItem['panjang']) && !empty($mItem['lebar'])) ? ' <span class="text-muted" style="font-size: 11px;">(' . e($mItem['panjang']) . '&times;' . e($mItem['lebar']) . ')</span>' : '';
-                            $htmlMaterial .= '<div class="tokabe-desc-item" title="' . e($mItem['jenis']) . '"><span class="tokabe-mat-name">- ' . e($mItem['jenis']) . '</span>: <b class="text-info" style="font-weight: 500;">' . e($mItem['qty']) . ' ' . e($mItem['satuan']) . '</b>' . $dimText . '</div>';
+                            $dimText = (! empty($mItem['panjang']) && ! empty($mItem['lebar'])) ? ' <span class="text-muted" style="font-size: 11px;">('.e($mItem['panjang']).'&times;'.e($mItem['lebar']).')</span>' : '';
+                            $htmlMaterial .= '<div class="tokabe-desc-item" title="'.e($mItem['jenis']).'"><span class="tokabe-mat-name">- '.e($mItem['jenis']).'</span>: <b class="text-info" style="font-weight: 500;">'.e($mItem['qty']).' '.e($mItem['satuan']).'</b>'.$dimText.'</div>';
                         }
                     }
                     $htmlMaterial .= '</div>';
 
                     // Tombol Toggle (+ X material lagi / Sembunyikan)
                     $htmlMaterial .= '<div class="tokabe-desc-action-wrap">';
-                    $htmlMaterial .= '<span class="tokabe-desc-more" role="button" title="Klik untuk melebarkan rincian material">+ ' . ($totalMaterials - 2) . ' material lagi</span>';
+                    $htmlMaterial .= '<span class="tokabe-desc-more" role="button" title="Klik untuk melebarkan rincian material">+ '.($totalMaterials - 2).' material lagi</span>';
                     $htmlMaterial .= '<span class="tokabe-desc-less" role="button" title="Klik untuk mengecilkan" style="display: none;"><i class="las la-angle-up"></i> Sembunyikan</span>';
                     $htmlMaterial .= '</div>';
                 }
@@ -534,46 +542,46 @@ class InvoiceController extends Controller
             $htmlMaterial .= '</div>';
 
             // 9. Col Alasan Batal
-            if (!empty($inv->alasan_batal) && trim($inv->alasan_batal) !== '-') {
-                $htmlAlasan = '<div class="tokabe-alasan-wrap" title="' . e($inv->alasan_batal) . '"><span class="tokabe-pill-alasan"><i class="las la-exclamation-circle me-1"></i>' . e(Str::limit($inv->alasan_batal, 35)) . '</span></div>';
+            if (! empty($inv->alasan_batal) && trim($inv->alasan_batal) !== '-') {
+                $htmlAlasan = '<div class="tokabe-alasan-wrap" title="'.e($inv->alasan_batal).'"><span class="tokabe-pill-alasan"><i class="las la-exclamation-circle me-1"></i>'.e(Str::limit($inv->alasan_batal, 35)).'</span></div>';
             } else {
                 $htmlAlasan = '<span class="text-muted" style="color: #64748b !important;">-</span>';
             }
 
             // 10. Col Panjar
-            $htmlPanjar = '<span class="tokabe-num">Rp ' . number_format($inv->dp ?? 0, 0, ',', '.') . '</span>';
+            $htmlPanjar = '<span class="tokabe-num">Rp '.number_format($inv->dp ?? 0, 0, ',', '.').'</span>';
 
             // 11. Col Total (Bold white)
-            $htmlTotal = '<span class="tokabe-num-bold">Rp ' . number_format($inv->total_pembayaran ?? 0, 0, ',', '.') . '</span>';
+            $htmlTotal = '<span class="tokabe-num-bold">Rp '.number_format($inv->total_pembayaran ?? 0, 0, ',', '.').'</span>';
 
             // 12. Col Tipe Pembayaran (Pill with dot indicator)
             $jenisBayar = $inv->jenis_pembayaran ?: '-';
             if (stripos($jenisBayar, 'DP') !== false || stripos($jenisBayar, 'Belum') !== false) {
-                $htmlTipePembayaran = '<span class="tokabe-pill tokabe-pill-dp"><span class="tokabe-pill-dot">●</span> ' . e($jenisBayar) . '</span>';
+                $htmlTipePembayaran = '<span class="tokabe-pill tokabe-pill-dp"><span class="tokabe-pill-dot">●</span> '.e($jenisBayar).'</span>';
             } elseif (stripos($jenisBayar, 'Transfer') !== false) {
-                $htmlTipePembayaran = '<span class="tokabe-pill tokabe-pill-transfer"><span class="tokabe-pill-dot">●</span> ' . e($jenisBayar) . '</span>';
+                $htmlTipePembayaran = '<span class="tokabe-pill tokabe-pill-transfer"><span class="tokabe-pill-dot">●</span> '.e($jenisBayar).'</span>';
             } elseif (stripos($jenisBayar, 'Cash') !== false || stripos($jenisBayar, 'Lunas') !== false) {
-                $htmlTipePembayaran = '<span class="tokabe-pill tokabe-pill-lunas"><span class="tokabe-pill-dot">●</span> ' . e($jenisBayar) . '</span>';
+                $htmlTipePembayaran = '<span class="tokabe-pill tokabe-pill-lunas"><span class="tokabe-pill-dot">●</span> '.e($jenisBayar).'</span>';
             } else {
-                $htmlTipePembayaran = '<span class="tokabe-pill tokabe-pill-batal"><span class="tokabe-pill-dot">●</span> ' . e($jenisBayar) . '</span>';
+                $htmlTipePembayaran = '<span class="tokabe-pill tokabe-pill-batal"><span class="tokabe-pill-dot">●</span> '.e($jenisBayar).'</span>';
             }
 
             // 13. Col Order By
             $orderByVal = trim($inv->order_by ?? '');
-            if (!empty($orderByVal) && $orderByVal !== '-') {
-                $htmlOrderBy = '<span class="tokabe-pill-orderby"><i class="las la-shopping-cart me-1 text-primary"></i>' . e($orderByVal) . '</span>';
+            if (! empty($orderByVal) && $orderByVal !== '-') {
+                $htmlOrderBy = '<span class="tokabe-pill-orderby"><i class="las la-shopping-cart me-1 text-primary"></i>'.e($orderByVal).'</span>';
             } else {
                 $htmlOrderBy = '<span class="text-muted" style="color: #64748b !important;">-</span>';
             }
 
             // 14. Col Admin
-            $htmlAdmin = '<span class="tokabe-admin-text">' . e($inv->user ? $inv->user->nama : 'Tidak Diketahui') . '</span>';
+            $htmlAdmin = '<span class="tokabe-admin-text">'.e($inv->user ? $inv->user->nama : 'Tidak Diketahui').'</span>';
 
             // WhatsApp link for customer
             $no_hp_cust = $inv->no_telepon ?? '';
             $no_hp_cust = preg_replace('/[^0-9]/', '', $no_hp_cust);
             if (substr($no_hp_cust, 0, 1) === '0') {
-                $no_hp_cust = '62' . substr($no_hp_cust, 1);
+                $no_hp_cust = '62'.substr($no_hp_cust, 1);
             }
 
             $link_khusus_customer = URL::temporarySignedRoute(
@@ -586,28 +594,28 @@ class InvoiceController extends Controller
             $dpWa = (float) ($inv->dp ?? 0);
             $sisaWa = (float) ($inv->sisa_pembayaran ?? max(0, $totalTagihanWa - $dpWa));
 
-            $pesan_cust = "Halo Kak *" . ($inv->customer ?: 'Pelanggan') . "*,\n\n";
+            $pesan_cust = 'Halo Kak *'.($inv->customer ?: 'Pelanggan')."*,\n\n";
             $pesan_cust .= "Berikut kami kirimkan invoice pesanan Anda:\n";
-            $pesan_cust .= "• Nomor Invoice : *" . $inv->nomor_invoice . "*\n";
-            $pesan_cust .= "• Total Tagihan : *Rp " . number_format($totalTagihanWa, 0, ',', '.') . "*\n";
+            $pesan_cust .= '• Nomor Invoice : *'.$inv->nomor_invoice."*\n";
+            $pesan_cust .= '• Total Tagihan : *Rp '.number_format($totalTagihanWa, 0, ',', '.')."*\n";
             if ($inv->status !== 'Lunas' && $sisaWa > 0) {
                 if ($dpWa > 0) {
-                    $pesan_cust .= "• DP Terbayar : Rp " . number_format($dpWa, 0, ',', '.') . "\n";
+                    $pesan_cust .= '• DP Terbayar : Rp '.number_format($dpWa, 0, ',', '.')."\n";
                 }
-                $pesan_cust .= "• Sisa Bayar : *Rp " . number_format($sisaWa, 0, ',', '.') . "*\n";
+                $pesan_cust .= '• Sisa Bayar : *Rp '.number_format($sisaWa, 0, ',', '.')."*\n";
                 $pesan_cust .= "• Status : *Belum Lunas*\n\n";
                 $pesan_cust .= "Link Lihat / Download Invoice (Berlaku 7 Hari):\n";
-                $pesan_cust .= $link_khusus_customer . "\n\n";
+                $pesan_cust .= $link_khusus_customer."\n\n";
                 $pesan_cust .= "Mohon transfer ke:\n";
-                $pesan_cust .= $inv->norek_text . "\n\n";
+                $pesan_cust .= $inv->norek_text."\n\n";
                 $pesan_cust .= "Apabila sudah melakukan pembayaran, mohon kirimkan bukti transfernya ya Kak.\n";
-                $pesan_cust .= "Terima kasih — ibekami.com";
+                $pesan_cust .= 'Terima kasih — ibekami.id';
             } else {
                 $pesan_cust .= "• Status : *Lunas*\n\n";
                 $pesan_cust .= "Link Lihat / Download Invoice (Berlaku 7 Hari):\n";
-                $pesan_cust .= $link_khusus_customer . "\n\n";
+                $pesan_cust .= $link_khusus_customer."\n\n";
                 $pesan_cust .= "Terima kasih telah bertransaksi bersama kami.\n";
-                $pesan_cust .= "ibekami.com";
+                $pesan_cust .= 'ibekami.id';
             }
 
             $waLink = '#';
@@ -619,10 +627,10 @@ class InvoiceController extends Controller
             $waLinkDelete1 = '#';
             $waLinkDelete2 = '#';
             if ($isAdmin) {
-                $msg = urlencode("Halo, saya ingin meminta approval untuk membuka akses invoice *#{$inv->nomor_invoice}* atas nama *{$inv->customer}*. Mohon untuk segera ditinjau 🙏 \n\nKlik link berikut untuk membuka halaman approval:\n" . url("/invoice-approval/{$inv->id}?action=unlock"));
-                $msgLunas = urlencode("Halo, saya ingin Request perubahan status pelunasan untuk invoice *#{$inv->nomor_invoice}* atas nama *{$inv->customer}*. Mohon untuk segera ditinjau 🙏 \n\nKlik link berikut untuk membuka halaman ubah status pelunasan:\n" . url("/invoice-pelunasan/{$inv->id}"));
-                $msgBatal = urlencode("Halo Owner, saya meminta persetujuan untuk membatalkan invoice *#{$inv->nomor_invoice}* atas nama *{$inv->customer}*. Mohon ditinjau dan diproses 🙏\n\nBuka invoice: " . url("/invoice-approval/{$inv->id}?action=batal"));
-                $msgDelete = urlencode("Halo Owner, saya meminta persetujuan untuk MENGHAPUS invoice *#{$inv->nomor_invoice}* atas nama *{$inv->customer}*. Mohon ditinjau dan diproses 🙏\n\nBuka invoice: " . url("/invoice-approval/{$inv->id}?action=delete"));
+                $msg = urlencode("Halo, saya ingin meminta approval untuk membuka akses invoice *#{$inv->nomor_invoice}* atas nama *{$inv->customer}*. Mohon untuk segera ditinjau 🙏 \n\nKlik link berikut untuk membuka halaman approval:\n".url("/invoice-approval/{$inv->id}?action=unlock"));
+                $msgLunas = urlencode("Halo, saya ingin Request perubahan status pelunasan untuk invoice *#{$inv->nomor_invoice}* atas nama *{$inv->customer}*. Mohon untuk segera ditinjau 🙏 \n\nKlik link berikut untuk membuka halaman ubah status pelunasan:\n".url("/invoice-pelunasan/{$inv->id}"));
+                $msgBatal = urlencode("Halo Owner, saya meminta persetujuan untuk membatalkan invoice *#{$inv->nomor_invoice}* atas nama *{$inv->customer}*. Mohon ditinjau dan diproses 🙏\n\nBuka invoice: ".url("/invoice-approval/{$inv->id}?action=batal"));
+                $msgDelete = urlencode("Halo Owner, saya meminta persetujuan untuk MENGHAPUS invoice *#{$inv->nomor_invoice}* atas nama *{$inv->customer}*. Mohon ditinjau dan diproses 🙏\n\nBuka invoice: ".url("/invoice-approval/{$inv->id}?action=delete"));
                 $waLink = "https://wa.me/{$waNumber}?text={$msg}";
                 $waLink2 = "https://wa.me/{$waNumber2}?text={$msg}";
                 $waLinkLunas1 = "https://wa.me/{$waNumberLunas1}?text={$msgLunas}";
@@ -634,19 +642,19 @@ class InvoiceController extends Controller
             }
 
             // 12. Col Aksi (Sleek 3-dots button ⋮)
-            $waBtnDataAttr = 'data-phone="' . e($no_hp_cust) . '" data-customer="' . e($inv->customer ?: 'Pelanggan') . '" data-invoice="' . e($inv->nomor_invoice) . '" data-message="' . e($pesan_cust) . '"';
+            $waBtnDataAttr = 'data-phone="'.e($no_hp_cust).'" data-customer="'.e($inv->customer ?: 'Pelanggan').'" data-invoice="'.e($inv->nomor_invoice).'" data-message="'.e($pesan_cust).'"';
             $htmlAksi = '<div class="d-inline-flex align-items-center justify-content-center gap-1">';
             $htmlAksi .= '<div class="dropdown text-center tokabe-action-dropdown">';
             $htmlAksi .= '<button class="btn btn-tokabe-action-dots" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Menu Aksi" aria-label="Menu Aksi Invoice">';
             $htmlAksi .= '<i class="las la-ellipsis-v"></i>';
             $htmlAksi .= '</button>';
             $htmlAksi .= '<ul class="dropdown-menu dropdown-menu-end shadow-lg tokabe-action-menu">';
-            
+
             // Grup 1: Cetak & Dokumen
-            $htmlAksi .= '<li><a class="dropdown-item dropdown-item-cetak-asli" href="' . url('cetak/' . $inv->id . '?type=asli') . '" target="_blank"><i class="las la-print me-2"></i>Cetak Nota (ASLI)</a></li>';
-            $htmlAksi .= '<li><a class="dropdown-item dropdown-item-cetak-copy" href="' . url('cetak/' . $inv->id . '?type=copy') . '" target="_blank"><i class="las la-print me-2"></i>Cetak Nota (COPY)</a></li>';
-            $htmlAksi .= '<li><a class="dropdown-item dropdown-item-download" href="' . url('view/download/' . $inv->id) . '" target="_blank"><i class="las la-file-download me-2"></i>Download Invoice</a></li>';
-            $htmlAksi .= '<li><button type="button" class="dropdown-item dropdown-item-wa btn-kirim-wa-cust" ' . $waBtnDataAttr . '><i class="lab la-whatsapp me-2"></i>Kirim Invoice (WA)</button></li>';
+            $htmlAksi .= '<li><a class="dropdown-item dropdown-item-cetak-asli" href="'.url('cetak/'.$inv->id.'?type=asli').'" target="_blank"><i class="las la-print me-2"></i>Cetak Nota (ASLI)</a></li>';
+            $htmlAksi .= '<li><a class="dropdown-item dropdown-item-cetak-copy" href="'.url('cetak/'.$inv->id.'?type=copy').'" target="_blank"><i class="las la-print me-2"></i>Cetak Nota (COPY)</a></li>';
+            $htmlAksi .= '<li><a class="dropdown-item dropdown-item-download" href="'.url('view/download/'.$inv->id).'" target="_blank"><i class="las la-file-download me-2"></i>Download Invoice</a></li>';
+            $htmlAksi .= '<li><button type="button" class="dropdown-item dropdown-item-wa btn-kirim-wa-cust" '.$waBtnDataAttr.'><i class="lab la-whatsapp me-2"></i>Kirim Invoice (WA)</button></li>';
 
             // Divider Grup 1 -> Grup 2
             $htmlAksi .= '<li><hr class="dropdown-divider"></li>';
@@ -654,54 +662,54 @@ class InvoiceController extends Controller
             // Grup 2: Manajemen & Operasional
             if ($isOwner) {
                 if ($inv->approval === 'Unlock') {
-                    $htmlAksi .= '<li><a class="dropdown-item dropdown-item-unlock" href="' . url('ubah-status-lock/' . $inv->id) . '"><i class="las la-lock me-2"></i>Lock Invoice</a></li>';
+                    $htmlAksi .= '<li><a class="dropdown-item dropdown-item-unlock" href="'.url('ubah-status-lock/'.$inv->id).'"><i class="las la-lock me-2"></i>Lock Invoice</a></li>';
                 } else {
-                    $htmlAksi .= '<li><a class="dropdown-item dropdown-item-unlock" href="' . url('ubah-status-unlock/' . $inv->id) . '"><i class="las la-lock-open me-2"></i>Unlock Invoice</a></li>';
+                    $htmlAksi .= '<li><a class="dropdown-item dropdown-item-unlock" href="'.url('ubah-status-unlock/'.$inv->id).'"><i class="las la-lock-open me-2"></i>Unlock Invoice</a></li>';
                 }
             }
 
             if ($isAdmin && $inv->approval !== 'Unlock') {
-                $htmlAksi .= '<li><a class="dropdown-item dropdown-item-unlock fw-semibold" href="' . $waLink . '" target="_blank"><i class="lab la-whatsapp me-2"></i>Request Unlock (Owner 1)</a></li>';
-                $htmlAksi .= '<li><a class="dropdown-item dropdown-item-unlock fw-semibold" href="' . $waLink2 . '" target="_blank"><i class="lab la-whatsapp me-2"></i>Request Unlock (Owner 2)</a></li>';
+                $htmlAksi .= '<li><a class="dropdown-item dropdown-item-unlock fw-semibold" href="'.$waLink.'" target="_blank"><i class="lab la-whatsapp me-2"></i>Request Unlock (Owner 1)</a></li>';
+                $htmlAksi .= '<li><a class="dropdown-item dropdown-item-unlock fw-semibold" href="'.$waLink2.'" target="_blank"><i class="lab la-whatsapp me-2"></i>Request Unlock (Owner 2)</a></li>';
             }
 
-            $htmlAksi .= '<li><a class="dropdown-item dropdown-item-spk btn-buat-spk" href="#" data-id="' . $inv->id . '" data-bs-toggle="modal" data-bs-target="#buatSpkModal"><i class="las la-clipboard-list me-2"></i>Buat SPK Baru</a></li>';
+            $htmlAksi .= '<li><a class="dropdown-item dropdown-item-spk btn-buat-spk" href="#" data-id="'.$inv->id.'" data-bs-toggle="modal" data-bs-target="#buatSpkModal"><i class="las la-clipboard-list me-2"></i>Buat SPK Baru</a></li>';
 
             if ($isAdmin && $inv->status !== 'Lunas') {
-                $htmlAksi .= '<li><a class="dropdown-item dropdown-item-lunas fw-semibold" href="' . $waLinkLunas1 . '" target="_blank"><i class="lab la-whatsapp me-2"></i>Request Pelunasan (Owner 1)</a></li>';
-                $htmlAksi .= '<li><a class="dropdown-item dropdown-item-lunas fw-semibold" href="' . $waLinkLunas2 . '" target="_blank"><i class="lab la-whatsapp me-2"></i>Request Pelunasan (Owner 2)</a></li>';
+                $htmlAksi .= '<li><a class="dropdown-item dropdown-item-lunas fw-semibold" href="'.$waLinkLunas1.'" target="_blank"><i class="lab la-whatsapp me-2"></i>Request Pelunasan (Owner 1)</a></li>';
+                $htmlAksi .= '<li><a class="dropdown-item dropdown-item-lunas fw-semibold" href="'.$waLinkLunas2.'" target="_blank"><i class="lab la-whatsapp me-2"></i>Request Pelunasan (Owner 2)</a></li>';
             }
 
-            $canManage = !$isAdmin || $inv->approval === 'Unlock';
+            $canManage = ! $isAdmin || $inv->approval === 'Unlock';
             if ($canManage) {
-                $htmlAksi .= '<li><a class="dropdown-item dropdown-item-download" href="' . url('editInvoice/' . $inv->id . '/edit') . '"><i class="las la-pen me-2"></i>Edit Invoice</a></li>';
-                $htmlAksi .= '<li><a class="dropdown-item dropdown-item-cetak-copy btn-update-log" href="#" data-id="' . $inv->id . '" data-bs-toggle="modal" data-bs-target="#updateLogModal"><i class="las la-history me-2"></i>Riwayat Log</a></li>';
+                $htmlAksi .= '<li><a class="dropdown-item dropdown-item-download" href="'.url('editInvoice/'.$inv->id.'/edit').'"><i class="las la-pen me-2"></i>Edit Invoice</a></li>';
+                $htmlAksi .= '<li><a class="dropdown-item dropdown-item-cetak-copy btn-update-log" href="#" data-id="'.$inv->id.'" data-bs-toggle="modal" data-bs-target="#updateLogModal"><i class="las la-history me-2"></i>Riwayat Log</a></li>';
             }
 
             if ($isAdmin) {
                 if ($inv->status !== 'Batal') {
-                    $htmlAksi .= '<li><a class="dropdown-item dropdown-item-batal fw-semibold" href="' . $waLinkBatal1 . '" target="_blank"><i class="lab la-whatsapp me-2"></i>Request Batal (Owner 1)</a></li>';
-                    $htmlAksi .= '<li><a class="dropdown-item dropdown-item-batal fw-semibold" href="' . $waLinkBatal2 . '" target="_blank"><i class="lab la-whatsapp me-2"></i>Request Batal (Owner 2)</a></li>';
+                    $htmlAksi .= '<li><a class="dropdown-item dropdown-item-batal fw-semibold" href="'.$waLinkBatal1.'" target="_blank"><i class="lab la-whatsapp me-2"></i>Request Batal (Owner 1)</a></li>';
+                    $htmlAksi .= '<li><a class="dropdown-item dropdown-item-batal fw-semibold" href="'.$waLinkBatal2.'" target="_blank"><i class="lab la-whatsapp me-2"></i>Request Batal (Owner 2)</a></li>';
                 }
-                $htmlAksi .= '<li><a class="dropdown-item dropdown-item-hapus fw-semibold" href="' . $waLinkDelete1 . '" target="_blank"><i class="lab la-whatsapp me-2"></i>Request Delete (Owner 1)</a></li>';
-                $htmlAksi .= '<li><a class="dropdown-item dropdown-item-hapus fw-semibold" href="' . $waLinkDelete2 . '" target="_blank"><i class="lab la-whatsapp me-2"></i>Request Delete (Owner 2)</a></li>';
+                $htmlAksi .= '<li><a class="dropdown-item dropdown-item-hapus fw-semibold" href="'.$waLinkDelete1.'" target="_blank"><i class="lab la-whatsapp me-2"></i>Request Delete (Owner 1)</a></li>';
+                $htmlAksi .= '<li><a class="dropdown-item dropdown-item-hapus fw-semibold" href="'.$waLinkDelete2.'" target="_blank"><i class="lab la-whatsapp me-2"></i>Request Delete (Owner 2)</a></li>';
             }
 
             // Divider Grup 2 -> Grup 3
             if ($canManage && ($inv->status !== 'Batal' || true)) {
                 $htmlAksi .= '<li><hr class="dropdown-divider"></li>';
                 if ($inv->status !== 'Batal') {
-                    $htmlAksi .= '<li><button type="button" class="dropdown-item dropdown-item-batal" onclick="confirmBatal(\'' . $inv->id . '\', \'' . addslashes(e($inv->nomor_invoice)) . '\')"><i class="las la-times-circle me-2"></i>Invoice Batal</button></li>';
+                    $htmlAksi .= '<li><button type="button" class="dropdown-item dropdown-item-batal" onclick="confirmBatal(\''.$inv->id.'\', \''.addslashes(e($inv->nomor_invoice)).'\')"><i class="las la-times-circle me-2"></i>Invoice Batal</button></li>';
                 }
-                $htmlAksi .= '<li><button type="button" class="dropdown-item dropdown-item-hapus" onclick="confirmHapus(\'' . $inv->id . '\', \'' . addslashes(e($inv->nomor_invoice)) . '\')"><i class="las la-trash me-2"></i>Hapus Invoice</button></li>';
+                $htmlAksi .= '<li><button type="button" class="dropdown-item dropdown-item-hapus" onclick="confirmHapus(\''.$inv->id.'\', \''.addslashes(e($inv->nomor_invoice)).'\')"><i class="las la-trash me-2"></i>Hapus Invoice</button></li>';
             }
             $htmlAksi .= '</ul></div></div>';
 
             $data[] = [
-                'DT_RowId' => 'row_' . $inv->id,
+                'DT_RowId' => 'row_'.$inv->id,
                 'DT_RowAttr' => [
                     'data-jenis-id' => $inv->invoice ?? '',
-                    'data-jenis-nama' => $jenisInvoiceNama
+                    'data-jenis-nama' => $jenisInvoiceNama,
                 ],
                 0 => $start + $idx + 1,
                 1 => $htmlInvoice,
@@ -723,10 +731,10 @@ class InvoiceController extends Controller
         }
 
         return response()->json([
-            'draw' => (int)$request->input('draw', 1),
+            'draw' => (int) $request->input('draw', 1),
             'recordsTotal' => $recordsTotal,
             'recordsFiltered' => $recordsFiltered,
-            'data' => $data
+            'data' => $data,
         ]);
     }
 
@@ -757,7 +765,7 @@ class InvoiceController extends Controller
             $today = $now->toDateString();
             $query->whereDate('tgl_penjualan', $today);
             $periodLabel = 'HARI INI';
-            
+
             $card4Query->whereYear('tgl_penjualan', $yearNow)->whereMonth('tgl_penjualan', $monthNow);
             $card4MonthName = strtoupper($now->translatedFormat('F Y'));
         } elseif ($timeframe === 'week') {
@@ -770,51 +778,51 @@ class InvoiceController extends Controller
             $card4MonthName = strtoupper($now->translatedFormat('F Y'));
         } elseif ($timeframe === 'month') {
             $query->whereYear('tgl_penjualan', $yearNow)->whereMonth('tgl_penjualan', $monthNow);
-            $periodLabel = 'BULAN ' . strtoupper($now->translatedFormat('F Y'));
+            $periodLabel = 'BULAN '.strtoupper($now->translatedFormat('F Y'));
 
             $card4Query->whereYear('tgl_penjualan', $yearNow)->whereMonth('tgl_penjualan', $monthNow);
             $card4MonthName = strtoupper($now->translatedFormat('F Y'));
         } elseif ($timeframe === 'year') {
             $query->whereYear('tgl_penjualan', $yearNow);
-            $periodLabel = 'TAHUN ' . $yearNow;
+            $periodLabel = 'TAHUN '.$yearNow;
 
             $card4Query->whereYear('tgl_penjualan', $yearNow)->whereMonth('tgl_penjualan', $monthNow);
             $card4MonthName = strtoupper($now->translatedFormat('F'));
         } elseif ($timeframe === 'last_year') {
             $lastYear = $yearNow - 1;
             $query->whereYear('tgl_penjualan', $lastYear);
-            $periodLabel = 'TAHUN ' . $lastYear;
+            $periodLabel = 'TAHUN '.$lastYear;
 
             $card4Query->whereYear('tgl_penjualan', $lastYear)->whereMonth('tgl_penjualan', 12);
-            $card4MonthName = 'DESEMBER ' . $lastYear;
+            $card4MonthName = 'DESEMBER '.$lastYear;
         } elseif ($timeframe === 'custom') {
             if ($mode === 'date' && $date) {
                 $parsedDate = Carbon::parse($date);
                 $query->whereDate('tgl_penjualan', $parsedDate->toDateString());
-                $periodLabel = 'TANGGAL ' . $parsedDate->format('d/m/Y');
+                $periodLabel = 'TANGGAL '.$parsedDate->format('d/m/Y');
 
                 $card4Query->whereYear('tgl_penjualan', $parsedDate->year)->whereMonth('tgl_penjualan', $parsedDate->month);
                 $card4MonthName = strtoupper($parsedDate->translatedFormat('F Y'));
             } elseif ($mode === 'month' && $month && $year) {
                 $query->whereYear('tgl_penjualan', $year)->whereMonth('tgl_penjualan', $month);
                 $parsedDate = Carbon::createFromDate($year, $month, 1);
-                $periodLabel = 'BULAN ' . strtoupper($parsedDate->translatedFormat('F Y'));
+                $periodLabel = 'BULAN '.strtoupper($parsedDate->translatedFormat('F Y'));
 
                 $card4Query->whereYear('tgl_penjualan', $year)->whereMonth('tgl_penjualan', $month);
                 $card4MonthName = strtoupper($parsedDate->translatedFormat('F Y'));
             } elseif ($mode === 'year' && $year) {
                 $query->whereYear('tgl_penjualan', $year);
-                $periodLabel = 'TAHUN ' . $year;
+                $periodLabel = 'TAHUN '.$year;
 
                 $card4Month = ($year == $yearNow) ? $monthNow : 12;
                 $card4Query->whereYear('tgl_penjualan', $year)->whereMonth('tgl_penjualan', $card4Month);
                 $parsedDate = Carbon::createFromDate($year, $card4Month, 1);
-                $card4MonthName = strtoupper($parsedDate->translatedFormat('F') . ($year != $yearNow ? ' ' . $year : ''));
+                $card4MonthName = strtoupper($parsedDate->translatedFormat('F').($year != $yearNow ? ' '.$year : ''));
             } elseif ($mode === 'range' && $startDate && $endDate) {
                 $start = Carbon::parse($startDate)->startOfDay();
                 $end = Carbon::parse($endDate)->endOfDay();
                 $query->whereBetween('tgl_penjualan', [$start->format('Y-m-d 00:00:00'), $end->format('Y-m-d 23:59:59')]);
-                $periodLabel = $start->format('d/m/Y') . ' - ' . $end->format('d/m/Y');
+                $periodLabel = $start->format('d/m/Y').' - '.$end->format('d/m/Y');
 
                 $card4Query->whereYear('tgl_penjualan', $end->year)->whereMonth('tgl_penjualan', $end->month);
                 $card4MonthName = strtoupper($end->translatedFormat('F Y'));
@@ -908,14 +916,14 @@ class InvoiceController extends Controller
         $pphTotalCount = 0;
 
         foreach ($dataPajak as $inv) {
-            $hasPpn = !empty($inv->ppn) && (float)$inv->ppn > 0;
-            $hasDiskon = !empty($inv->diskon) && (float)$inv->diskon > 0;
-            $hasPotongan = !empty($inv->potongan) && (float)$inv->potongan > 0;
+            $hasPpn = ! empty($inv->ppn) && (float) $inv->ppn > 0;
+            $hasDiskon = ! empty($inv->diskon) && (float) $inv->diskon > 0;
+            $hasPotongan = ! empty($inv->potongan) && (float) $inv->potongan > 0;
             $nominalPpn = 0;
 
             if ($hasPpn) {
                 $nominalPpn = ($inv->ppn / 100) * ($inv->total_harga ?? 0);
-            } elseif (!$hasDiskon && !$hasPotongan && $inv->total_pembayaran > $inv->total_harga && $inv->total_harga > 0) {
+            } elseif (! $hasDiskon && ! $hasPotongan && $inv->total_pembayaran > $inv->total_harga && $inv->total_harga > 0) {
                 $nominalPpn = $inv->total_pembayaran - $inv->total_harga;
                 $hasPpn = true;
             }
@@ -973,7 +981,7 @@ class InvoiceController extends Controller
         if ($invoice) {
             return response()->json([
                 'kode_invoice' => $invoice->kode_invoice,
-                'tipe_harga' => $invoice->tipe_harga ?? 'dengan_harga'
+                'tipe_harga' => $invoice->tipe_harga ?? 'dengan_harga',
             ]);
         } else {
             return response()->json(['error' => 'Invoice not found'], 404);
@@ -985,14 +993,16 @@ class InvoiceController extends Controller
         self::autoLockExpiredInvoices();
 
         $inv = Penjualan::find($id);
-        if (!$inv) {
+        if (! $inv) {
             Alert::error('Invoice tidak ditemukan');
+
             return redirect()->route('daftar_invoice');
         }
 
         $role = strtolower(auth()->user()->role ?? '');
         if ($role !== 'pemilik' && $inv->approval !== 'Unlock') {
-            Alert::error('Akses Terkunci', 'Akses edit invoice #' . $inv->nomor_invoice . ' dalam kondisi terkunci (Lock) atau batas waktu unlock 30 menit telah habis. Silakan minta persetujuan ke Pemilik.');
+            Alert::error('Akses Terkunci', 'Akses edit invoice #'.$inv->nomor_invoice.' dalam kondisi terkunci (Lock) atau batas waktu unlock 30 menit telah habis. Silakan minta persetujuan ke Pemilik.');
+
             return redirect()->route('daftar_invoice');
         }
         $invoice = Invoice::find($inv->invoice);
@@ -1004,15 +1014,15 @@ class InvoiceController extends Controller
         $materials = Material::all();
 
         $jam = substr($inv->tgl_penjualan ?? '', 11, 5);
-        $nomor_unik = preg_replace("/[^0-9]/", '', $inv->nomor_invoice ?? '');
-        $kode = preg_replace("/[^A-Z]/", '', $inv->nomor_invoice ?? '');
+        $nomor_unik = preg_replace('/[^0-9]/', '', $inv->nomor_invoice ?? '');
+        $kode = preg_replace('/[^A-Z]/', '', $inv->nomor_invoice ?? '');
         $perusahaan = $inv->perusahaan;
         $nama_adm = $admin_now ? $admin_now->nama : 'Admin';
         $sales = $inv->nama_sales;
-        if (!$perusahaan) {
-            $perusahaan  = '-';
+        if (! $perusahaan) {
+            $perusahaan = '-';
         }
-        if (!$sales) {
+        if (! $sales) {
             $sales = '-';
         }
 
@@ -1037,7 +1047,7 @@ class InvoiceController extends Controller
             }
 
             // Restore Stok Material (Support Multi-Material / JSON)
-            if (!empty($items->material_id) && !empty($items->material_qty)) {
+            if (! empty($items->material_id) && ! empty($items->material_qty)) {
                 $matIds = json_decode($items->material_id, true);
                 $matQtys = json_decode($items->material_qty, true);
 
@@ -1063,77 +1073,86 @@ class InvoiceController extends Controller
         self::autoLockExpiredInvoices();
 
         $penjualan = Penjualan::find($id);
-        if (!$penjualan) {
+        if (! $penjualan) {
             Alert::error('Invoice tidak ditemukan');
+
             return redirect()->route('daftar_invoice');
         }
 
         $role = strtolower(auth()->user()->role ?? '');
         if ($role !== 'pemilik' && $penjualan->approval !== 'Unlock') {
-            Alert::error('Akses Terkunci', 'Batas waktu unlock 30 menit untuk invoice #' . $penjualan->nomor_invoice . ' telah habis dan invoice kembali terkunci. Silakan minta persetujuan ke Pemilik.');
+            Alert::error('Akses Terkunci', 'Batas waktu unlock 30 menit untuk invoice #'.$penjualan->nomor_invoice.' telah habis dan invoice kembali terkunci. Silakan minta persetujuan ke Pemilik.');
+
             return redirect()->route('daftar_invoice');
         }
 
-        if (!$request->has('barang_id') || !is_array($request->barang_id) || count($request->barang_id) === 0) {
+        if (! $request->has('barang_id') || ! is_array($request->barang_id) || count($request->barang_id) === 0) {
             Alert::error('Error', 'Harap masukkan minimal 1 item barang.');
+
             return redirect()->back()->withInput();
         }
 
         foreach ($request->barang_id as $key => $value) {
             if (empty($value) || empty($request->deskripsi_item[$key]) || empty($request->qty[$key]) || empty($request->satuan[$key])) {
                 Alert::error('Error', 'Harap lengkapi semua kolom item.');
+
                 return redirect()->back()->withInput();
             }
         }
 
-        $nmr_inv = $request->kode . $request->kodeUnik;
+        $nmr_inv = $request->kode.$request->kodeUnik;
         $status = ($request->jns_pem == 'Cash Lunas' || $request->jns_pem == 'Transfer Lunas') ? 'Lunas' : 'Belum Lunas';
         $tgl = trim(explode(' ', $request->tgl_jual)[0]);
         $jam = trim($request->jam ?: date('H:i'));
         if (strlen($jam) === 5) {
             $jam .= ':00';
         }
-        $tanggalPenjualan = $tgl . ' ' . $jam;
-        $item = (!empty($request->barang_id)) ? count($request->barang_id) : 0;
+        $tanggalPenjualan = $tgl.' '.$jam;
+        $item = (! empty($request->barang_id)) ? count($request->barang_id) : 0;
 
-        $cleanNominal = function($val) {
-            if ($val === null || $val === '') return 0;
-            $digits = preg_replace('/[^0-9]/', '', (string)$val);
-            return !empty($digits) ? intval($digits) : 0;
+        $cleanNominal = function ($val) {
+            if ($val === null || $val === '') {
+                return 0;
+            }
+            $digits = preg_replace('/[^0-9]/', '', (string) $val);
+
+            return ! empty($digits) ? intval($digits) : 0;
         };
 
         $tot_harga = $cleanNominal($request->tot_harga);
         $tot_pem = $cleanNominal($request->tot_pem);
         $dp = $cleanNominal($request->dp);
-        
+
         if ($request->jns_pem == 'Cash Lunas' || $request->jns_pem == 'Transfer Lunas') {
             $sisa_pemb = 0;
         } else {
             $sisa_pemb = $cleanNominal($request->sisa_pem);
         }
-       
+
         $lokasiPengerjaan = in_array($request->lokasi_pengerjaan, ['internal', 'vendor'], true)
             ? $request->lokasi_pengerjaan
             : ($penjualan->lokasi_pengerjaan ?: 'internal');
 
-        if ($lokasiPengerjaan === 'internal' && !empty($request->barang_id)) {
+        if ($lokasiPengerjaan === 'internal' && ! empty($request->barang_id)) {
             foreach ($request->barang_id as $key => $value) {
                 $itemNo = is_numeric($key) ? ($key + 1) : 1;
                 $matIdsRow = isset($request->material_id[$key]) && is_array($request->material_id[$key]) ? $request->material_id[$key] : [];
                 $hasValidMat = false;
                 foreach ($matIdsRow as $matIndex => $matId) {
-                    if (!empty($matId)) {
+                    if (! empty($matId)) {
                         $hasValidMat = true;
                         $pVal = floatval($request->material_panjang[$key][$matIndex] ?? 0);
                         $lVal = floatval($request->material_lebar[$key][$matIndex] ?? 0);
                         if ($pVal <= 0 || $lVal <= 0) {
                             Alert::error('Data Belum Lengkap', "Ukuran (Panjang & Lebar) pada item #{$itemNo} wajib diisi lebih dari 0 untuk pilihan pengerjaan Dengan Material.");
+
                             return redirect()->back()->withInput();
                         }
                     }
                 }
-                if (!$hasValidMat) {
+                if (! $hasValidMat) {
                     Alert::error('Data Belum Lengkap', "Material/bahan dan ukuran pada item #{$itemNo} wajib diisi untuk pilihan pengerjaan Dengan Material.");
+
                     return redirect()->back()->withInput();
                 }
             }
@@ -1144,180 +1163,181 @@ class InvoiceController extends Controller
         DB::transaction(function () use ($penjualan, $request, $nmr_inv, $status, $tanggalPenjualan, $item, $dp, $norek, $tot_harga, $tot_pem, $sisa_pemb, $cleanNominal, $id, $lokasiPengerjaan) {
             // 1. KEMBALIKAN (RESTORE) STOK BARANG & MATERIAL SEBELUMNYA
             $this->restoreInvoiceStock($penjualan);
-       
-        $penjualan->invoice = $request->inv;
-        $penjualan->nomor_invoice = $nmr_inv;
-        $penjualan->tgl_penjualan = $tanggalPenjualan;
-        $penjualan->customer = $request->pelanggan;
-        $penjualan->perusahaan = $request->perusahaan;
-        $penjualan->no_telepon = $request->tlp;
-        $penjualan->admin = $request->adm;
-        $adminUser = User::find($request->adm);
-        $penjualan->tanda_tangan = ($adminUser && $adminUser->tanda_tangan) ? $adminUser->tanda_tangan : ($request->adm == 8 ? 'ttd_namira.png' : null);
-        $penjualan->order_by = $request->order;
-        $penjualan->lokasi_pengerjaan = $lokasiPengerjaan;
-        $penjualan->nama_sales = $request->sales;
-        $penjualan->tgl_selesai = $request->tgl_selesai;
-        $penjualan->jumlah_item = $item;
-        $penjualan->dp = $dp;
-        $penjualan->jenis_pembayaran = $request->jns_pem;
-        $penjualan->no_rek = $norek;
-        $penjualan->total_harga = $tot_harga;
-        $penjualan->status = $status;
-        
-        $jenisPotongan = $request->select_potongan ?? $request->input('select-potongan');
-        $rawPotongan = $request->biaya_lain ?? ($request->ptg ?? $request->input('biaya_lain'));
-        $nilai_potongan = intval(preg_replace('/[^0-9]/', '', $rawPotongan ?? '0'));
 
-        if ($jenisPotongan == 'PPN') {
-            $penjualan->ppn = $nilai_potongan;
-            $penjualan->diskon = null;
-            $penjualan->potongan = null;
-        } else if ($jenisPotongan == 'Diskon') {
-            $penjualan->ppn = null;
-            $penjualan->diskon = $nilai_potongan;
-            $penjualan->potongan = null;
-        } else if ($jenisPotongan == 'Potongan') {
-            $penjualan->ppn = null;
-            $penjualan->diskon = null;
-            $penjualan->potongan = $nilai_potongan;
-        } else {
-            $penjualan->ppn = null;
-            $penjualan->diskon = null;
-            $penjualan->potongan = null;
-        }
-
-        // Server-side recalculation guard
-        if ($jenisPotongan == 'PPN' && $nilai_potongan > 0) {
-            $expectedPem = $tot_harga + round($tot_harga * ($nilai_potongan / 100));
-            if ($tot_pem <= 0 || abs($tot_pem - $expectedPem) > 5) {
-                $tot_pem = $expectedPem;
-            }
-        } elseif ($jenisPotongan == 'Diskon' && $nilai_potongan > 0) {
-            $expectedPem = $tot_harga - round($tot_harga * ($nilai_potongan / 100));
-            if ($tot_pem <= 0 || abs($tot_pem - $expectedPem) > 5) {
-                $tot_pem = max(0, $expectedPem);
-            }
-        } elseif ($jenisPotongan == 'Potongan' && $nilai_potongan > 0) {
-            $expectedPem = $tot_harga - $nilai_potongan;
-            if ($tot_pem <= 0 || abs($tot_pem - $expectedPem) > 5) {
-                $tot_pem = max(0, $expectedPem);
-            }
-        } elseif ($tot_pem <= 0) {
-            $tot_pem = $tot_harga;
-        }
-
-        if ($status == 'Lunas') {
-            $sisa_pemb = 0;
-        } else {
-            $sisa_pemb = max(0, $tot_pem - $dp);
-        }
-
-        $penjualan->total_pembayaran = $tot_pem;
-        $penjualan->sisa_pembayaran = $sisa_pemb;
-        $penjualan->save();
-        
-        InvoiceUpdateLog::create([
-        'invoice_id' => $penjualan->id,
-        
-        ]);
-
-        PenjualanBarang::where('penjualan_id', $id)->delete();
-
-        // 2. SIMPAN ITEM BARU DAN POTONG STOK (BARANG & MATERIAL)
-        $sumItemTotal = 0;
-        foreach ($request->barang_id as $key => $value) {
-            $barangObj = Barang::find($value);
-            if ($lokasiPengerjaan === 'vendor') {
-                $matIds = [];
-                $matQtys = [];
-                $matPanjangs = [];
-                $matLebars = [];
-            } else {
-                // Bersihkan array material dari elemen kosong untuk Mencegah Array to String Conversion
-                $matIds = isset($request->material_id[$key]) && is_array($request->material_id[$key]) ? array_filter($request->material_id[$key]) : [];
-                $matQtys = isset($request->material_qty[$key]) && is_array($request->material_qty[$key]) ? array_filter($request->material_qty[$key], 'strlen') : [];
-                $matPanjangs = isset($request->material_panjang[$key]) && is_array($request->material_panjang[$key]) ? array_filter($request->material_panjang[$key], 'strlen') : [];
-                $matLebars = isset($request->material_lebar[$key]) && is_array($request->material_lebar[$key]) ? array_filter($request->material_lebar[$key], 'strlen') : [];
-            }
-
-            $item = new PenjualanBarang();
-            $item->barang_id = $value;
-            $item->penjualan_id = $penjualan->id;
-            $item->deskripsi_item = $request->deskripsi_item[$key];
-            $item->qty = $request->qty[$key];
-            $item->satuan = $request->satuan[$key];
-            $item->hargaBarang = $cleanNominal($request->hrg[$key] ?? 0);
-            $submitedJumlah = $cleanNominal($request->jlh_hrg[$key] ?? 0);
-            $calculatedJumlah = round($item->hargaBarang * (float)($item->qty ?? 0));
-            if ($submitedJumlah <= 0 || ($calculatedJumlah > 0 && abs($submitedJumlah - $calculatedJumlah) > 10)) {
-                $item->jumlah_harga = $calculatedJumlah;
-            } else {
-                $item->jumlah_harga = $submitedJumlah;
-            }
-            
-            // Simpan Material, Qty, P x L sebagai JSON String
-            $item->material_id = !empty($matIds) ? json_encode(array_values($matIds)) : null;
-            $item->material_qty = !empty($matQtys) ? json_encode(array_values($matQtys)) : null;
-            $item->material_panjang = !empty($matPanjangs) ? json_encode(array_values($matPanjangs)) : null;
-            $item->material_lebar = !empty($matLebars) ? json_encode(array_values($matLebars)) : null;
-
-            $item->save();
-            $sumItemTotal += $item->jumlah_harga;
-
-            // Kurangi Stok Barang
-            if ($barangObj) {
-                $barangObj->decrement('stok', $item->qty);
-            }
-
-            // Kurangi Stok Material
-            if (!empty($matIds)) {
-                foreach (array_values($matIds) as $mIndex => $mId) {
-                    $material = Material::find($mId);
-                    $mQty = array_values($matQtys)[$mIndex] ?? 0;
-                    if ($material) {
-                        $material->decrement('stok', $mQty);
-                    }
-                }
-            }
-        }
-
-        // Pastikan total_harga, total_pembayaran, dan sisa_pembayaran selalu sinkron dengan jumlah item aktual
-        if ($sumItemTotal > 0 && abs($tot_harga - $sumItemTotal) > 10) {
-            $tot_harga = $sumItemTotal;
+            $penjualan->invoice = $request->inv;
+            $penjualan->nomor_invoice = $nmr_inv;
+            $penjualan->tgl_penjualan = $tanggalPenjualan;
+            $penjualan->customer = $request->pelanggan;
+            $penjualan->perusahaan = $request->perusahaan;
+            $penjualan->no_telepon = $request->tlp;
+            $penjualan->admin = $request->adm;
+            $adminUser = User::find($request->adm);
+            $penjualan->tanda_tangan = ($adminUser && $adminUser->tanda_tangan) ? $adminUser->tanda_tangan : ($request->adm == 8 ? 'ttd_namira.png' : null);
+            $penjualan->order_by = $request->order;
+            $penjualan->lokasi_pengerjaan = $lokasiPengerjaan;
+            $penjualan->nama_sales = $request->sales;
+            $penjualan->tgl_selesai = $request->tgl_selesai;
+            $penjualan->jumlah_item = $item;
+            $penjualan->dp = $dp;
+            $penjualan->jenis_pembayaran = $request->jns_pem;
+            $penjualan->no_rek = $norek;
             $penjualan->total_harga = $tot_harga;
+            $penjualan->status = $status;
 
-            if ($jenisPotongan == 'PPN' && $nilai_potongan > 0) {
-                $tot_pem = $tot_harga + round($tot_harga * ($nilai_potongan / 100));
-            } elseif ($jenisPotongan == 'Diskon' && $nilai_potongan > 0) {
-                $tot_pem = max(0, $tot_harga - round($tot_harga * ($nilai_potongan / 100)));
-            } elseif ($jenisPotongan == 'Potongan' && $nilai_potongan > 0) {
-                $tot_pem = max(0, $tot_harga - $nilai_potongan);
+            $jenisPotongan = $request->select_potongan ?? $request->input('select-potongan');
+            $rawPotongan = $request->biaya_lain ?? ($request->ptg ?? $request->input('biaya_lain'));
+            $nilai_potongan = intval(preg_replace('/[^0-9]/', '', $rawPotongan ?? '0'));
+
+            if ($jenisPotongan == 'PPN') {
+                $penjualan->ppn = $nilai_potongan;
+                $penjualan->diskon = null;
+                $penjualan->potongan = null;
+            } elseif ($jenisPotongan == 'Diskon') {
+                $penjualan->ppn = null;
+                $penjualan->diskon = $nilai_potongan;
+                $penjualan->potongan = null;
+            } elseif ($jenisPotongan == 'Potongan') {
+                $penjualan->ppn = null;
+                $penjualan->diskon = null;
+                $penjualan->potongan = $nilai_potongan;
             } else {
+                $penjualan->ppn = null;
+                $penjualan->diskon = null;
+                $penjualan->potongan = null;
+            }
+
+            // Server-side recalculation guard
+            if ($jenisPotongan == 'PPN' && $nilai_potongan > 0) {
+                $expectedPem = $tot_harga + round($tot_harga * ($nilai_potongan / 100));
+                if ($tot_pem <= 0 || abs($tot_pem - $expectedPem) > 5) {
+                    $tot_pem = $expectedPem;
+                }
+            } elseif ($jenisPotongan == 'Diskon' && $nilai_potongan > 0) {
+                $expectedPem = $tot_harga - round($tot_harga * ($nilai_potongan / 100));
+                if ($tot_pem <= 0 || abs($tot_pem - $expectedPem) > 5) {
+                    $tot_pem = max(0, $expectedPem);
+                }
+            } elseif ($jenisPotongan == 'Potongan' && $nilai_potongan > 0) {
+                $expectedPem = $tot_harga - $nilai_potongan;
+                if ($tot_pem <= 0 || abs($tot_pem - $expectedPem) > 5) {
+                    $tot_pem = max(0, $expectedPem);
+                }
+            } elseif ($tot_pem <= 0) {
                 $tot_pem = $tot_harga;
             }
 
-            $sisa_pemb = ($status == 'Lunas') ? 0 : max(0, $tot_pem - $dp);
+            if ($status == 'Lunas') {
+                $sisa_pemb = 0;
+            } else {
+                $sisa_pemb = max(0, $tot_pem - $dp);
+            }
+
             $penjualan->total_pembayaran = $tot_pem;
             $penjualan->sisa_pembayaran = $sisa_pemb;
             $penjualan->save();
-        }
+
+            InvoiceUpdateLog::create([
+                'invoice_id' => $penjualan->id,
+
+            ]);
+
+            PenjualanBarang::where('penjualan_id', $id)->delete();
+
+            // 2. SIMPAN ITEM BARU DAN POTONG STOK (BARANG & MATERIAL)
+            $sumItemTotal = 0;
+            foreach ($request->barang_id as $key => $value) {
+                $barangObj = Barang::find($value);
+                if ($lokasiPengerjaan === 'vendor') {
+                    $matIds = [];
+                    $matQtys = [];
+                    $matPanjangs = [];
+                    $matLebars = [];
+                } else {
+                    // Bersihkan array material dari elemen kosong untuk Mencegah Array to String Conversion
+                    $matIds = isset($request->material_id[$key]) && is_array($request->material_id[$key]) ? array_filter($request->material_id[$key]) : [];
+                    $matQtys = isset($request->material_qty[$key]) && is_array($request->material_qty[$key]) ? array_filter($request->material_qty[$key], 'strlen') : [];
+                    $matPanjangs = isset($request->material_panjang[$key]) && is_array($request->material_panjang[$key]) ? array_filter($request->material_panjang[$key], 'strlen') : [];
+                    $matLebars = isset($request->material_lebar[$key]) && is_array($request->material_lebar[$key]) ? array_filter($request->material_lebar[$key], 'strlen') : [];
+                }
+
+                $item = new PenjualanBarang();
+                $item->barang_id = $value;
+                $item->penjualan_id = $penjualan->id;
+                $item->deskripsi_item = $request->deskripsi_item[$key];
+                $item->qty = $request->qty[$key];
+                $item->satuan = $request->satuan[$key];
+                $item->hargaBarang = $cleanNominal($request->hrg[$key] ?? 0);
+                $submitedJumlah = $cleanNominal($request->jlh_hrg[$key] ?? 0);
+                $calculatedJumlah = round($item->hargaBarang * (float) ($item->qty ?? 0));
+                if ($submitedJumlah <= 0 || ($calculatedJumlah > 0 && abs($submitedJumlah - $calculatedJumlah) > 10)) {
+                    $item->jumlah_harga = $calculatedJumlah;
+                } else {
+                    $item->jumlah_harga = $submitedJumlah;
+                }
+
+                // Simpan Material, Qty, P x L sebagai JSON String
+                $item->material_id = ! empty($matIds) ? json_encode(array_values($matIds)) : null;
+                $item->material_qty = ! empty($matQtys) ? json_encode(array_values($matQtys)) : null;
+                $item->material_panjang = ! empty($matPanjangs) ? json_encode(array_values($matPanjangs)) : null;
+                $item->material_lebar = ! empty($matLebars) ? json_encode(array_values($matLebars)) : null;
+
+                $item->save();
+                $sumItemTotal += $item->jumlah_harga;
+
+                // Kurangi Stok Barang
+                if ($barangObj) {
+                    $barangObj->decrement('stok', $item->qty);
+                }
+
+                // Kurangi Stok Material
+                if (! empty($matIds)) {
+                    foreach (array_values($matIds) as $mIndex => $mId) {
+                        $material = Material::find($mId);
+                        $mQty = array_values($matQtys)[$mIndex] ?? 0;
+                        if ($material) {
+                            $material->decrement('stok', $mQty);
+                        }
+                    }
+                }
+            }
+
+            // Pastikan total_harga, total_pembayaran, dan sisa_pembayaran selalu sinkron dengan jumlah item aktual
+            if ($sumItemTotal > 0 && abs($tot_harga - $sumItemTotal) > 10) {
+                $tot_harga = $sumItemTotal;
+                $penjualan->total_harga = $tot_harga;
+
+                if ($jenisPotongan == 'PPN' && $nilai_potongan > 0) {
+                    $tot_pem = $tot_harga + round($tot_harga * ($nilai_potongan / 100));
+                } elseif ($jenisPotongan == 'Diskon' && $nilai_potongan > 0) {
+                    $tot_pem = max(0, $tot_harga - round($tot_harga * ($nilai_potongan / 100)));
+                } elseif ($jenisPotongan == 'Potongan' && $nilai_potongan > 0) {
+                    $tot_pem = max(0, $tot_harga - $nilai_potongan);
+                } else {
+                    $tot_pem = $tot_harga;
+                }
+
+                $sisa_pemb = ($status == 'Lunas') ? 0 : max(0, $tot_pem - $dp);
+                $penjualan->total_pembayaran = $tot_pem;
+                $penjualan->sisa_pembayaran = $sisa_pemb;
+                $penjualan->save();
+            }
         });
 
         Alert::success('Data Invoice Berhasil diUpdate');
+
         return redirect('list-invoice');
     }
-
 
     public function cetakInvoice(Request $request, $id)
     {
         $type = strtolower($request->query('type', 'asli'));
-        if (!in_array($type, ['asli', 'copy'])) {
+        if (! in_array($type, ['asli', 'copy'])) {
             $type = 'asli';
         }
         $penjualan = Penjualan::where('id', $id)->first();
-        if (!$penjualan) {
+        if (! $penjualan) {
             Alert::error('Invoice tidak ditemukan');
+
             return redirect()->back();
         }
         $invoice = Invoice::where('id', $penjualan->invoice)->first();
@@ -1330,16 +1350,14 @@ class InvoiceController extends Controller
         $totHargaMod = number_format($penjualan->total_harga ?? 0, 0, ',', '.');
         $sisaBayarMod = $penjualan->status === 'Lunas' ? '0' : number_format($penjualan->sisa_pembayaran ?? 0, 0, ',', '.');
         $admin = $admin_now ? $admin_now->nama : ($penjualan->admin ?: 'Admin');
-        $tanggal =  $penjualan->tgl_penjualan;
+        $tanggal = $penjualan->tgl_penjualan;
         Carbon::setLocale('id');
-
 
         // Ubah format tanggal menjadi tanggal string
         $tanggalString = Carbon::parse($tanggal)->toDateString();
 
         // Format tanggal yang diinginkan dengan bulan dalam bahasa Indonesia
         $formatTanggal = Carbon::parse($tanggalString)->isoFormat('DD MMMM YYYY');
-
 
         $norek = $penjualan->norek_text;
 
@@ -1352,22 +1370,22 @@ class InvoiceController extends Controller
         if ($penjualan->diskon != null || $penjualan->potongan != null || $penjualan->ppn != null) {
             if ($penjualan->diskon) {
                 // $biayaLain = number_format($penjualan->diskon ? $penjualan->diskon : $penjualan->ppn, 0, ',', '.') . '%';
-                $biayaLain = number_format($penjualan->diskon, 0, ',', '.') . '%';
-            }else if( $penjualan->ppn){
+                $biayaLain = number_format($penjualan->diskon, 0, ',', '.').'%';
+            } elseif ($penjualan->ppn) {
                 $biayaLain = number_format($penjualan->ppn / 100 * $penjualan->total_harga);
-                
-            }else {
-                $biayaLain = 'Rp.' . number_format($penjualan->potongan, 0, ',', '.');
+
+            } else {
+                $biayaLain = 'Rp.'.number_format($penjualan->potongan, 0, ',', '.');
             }
         } else {
             $biayaLain = 0;
         }
-        
-        $toko = "Ibekami.id";
+
+        $toko = 'Ibekami.id';
 
         if (Auth::check()) {
             $logAction = isset($type) ? 'print' : 'download';
-            $logLabel = isset($type) ? ('Mencetak Invoice #' . $penjualan->nomor_invoice . ' (' . strtoupper($type) . ')') : ('Mengunduh Invoice #' . $penjualan->nomor_invoice);
+            $logLabel = isset($type) ? ('Mencetak Invoice #'.$penjualan->nomor_invoice.' ('.strtoupper($type).')') : ('Mengunduh Invoice #'.$penjualan->nomor_invoice);
             ActivityLogger::log(
                 'invoice',
                 $logAction,
@@ -1376,10 +1394,9 @@ class InvoiceController extends Controller
                 null,
                 isset($type) ? ['type' => strtoupper($type)] : null,
                 'info',
-                'Invoice #' . $penjualan->nomor_invoice
+                'Invoice #'.$penjualan->nomor_invoice
             );
         }
-        
 
         foreach ($penjualan_barang as $item) {
             $barangItem = Barang::where('id', $item->barang_id)->get();
@@ -1388,15 +1405,13 @@ class InvoiceController extends Controller
             $jumlahHarga[] = number_format($item->jumlah_harga, 0, ',', '.');
         }
 
-        return view('pages.invoices.cetak', compact('invoice', 'penjualan', 'barang', 'penjualan_barang', 'hargaMod', 'jumlahHarga', 'norek', 'totHargaMod', 'dp', 'biayaLain', 'sisaBayarMod', 'formatTanggal', 'admin','toko', 'type'));
+        return view('pages.invoices.cetak', compact('invoice', 'penjualan', 'barang', 'penjualan_barang', 'hargaMod', 'jumlahHarga', 'norek', 'totHargaMod', 'dp', 'biayaLain', 'sisaBayarMod', 'formatTanggal', 'admin', 'toko', 'type'));
     }
-
-
 
     public function viewDownloadInvoice($id)
     {
         $penjualan = Penjualan::where('id', $id)->first();
-        if (!$penjualan) {
+        if (! $penjualan) {
             abort(404, 'Data Invoice tidak ditemukan');
         }
         $invoice = Invoice::where('id', $penjualan->invoice)->first();
@@ -1410,9 +1425,9 @@ class InvoiceController extends Controller
         $totHargaMod = number_format($penjualan->total_harga, 0, ',', '.');
         $totalHarga = number_format($penjualan->total_harga, 0, ',', '.');
         $sisaBayarMod = $penjualan->status === 'Lunas' ? '0' : number_format($penjualan->sisa_pembayaran, 0, ',', '.');
-        
+
         $admin = $admin_now ? $admin_now->nama : ($penjualan->admin ?: 'Admin');
-        $tanggal =  $penjualan->tgl_penjualan;
+        $tanggal = $penjualan->tgl_penjualan;
         Carbon::setLocale('id');
         $persen = '';
 
@@ -1432,20 +1447,20 @@ class InvoiceController extends Controller
 
         if ($penjualan->diskon != null || $penjualan->potongan != null || $penjualan->ppn != null) {
             if ($penjualan->diskon) {
-                $biayaLain = number_format($penjualan->diskon, 0, ',', '.') . '%';
-            }else if( $penjualan->ppn){
+                $biayaLain = number_format($penjualan->diskon, 0, ',', '.').'%';
+            } elseif ($penjualan->ppn) {
                 $biayaLain = number_format($penjualan->ppn / 100 * $penjualan->total_harga);
-            }else {
-                $biayaLain = 'Rp.' . number_format($penjualan->potongan, 0, ',', '.');
+            } else {
+                $biayaLain = 'Rp.'.number_format($penjualan->potongan, 0, ',', '.');
             }
         } else {
             $biayaLain = 0;
         }
 
         if ($penjualan->diskon) {
-            $persen = number_format($penjualan->diskon, 0, ',', '.') . '%';
-        } else if ($penjualan->ppn) {
-            $persen = number_format($penjualan->ppn, 0, ',', '.') . '%';
+            $persen = number_format($penjualan->diskon, 0, ',', '.').'%';
+        } elseif ($penjualan->ppn) {
+            $persen = number_format($penjualan->ppn, 0, ',', '.').'%';
         }
         foreach ($penjualan_barang as $item) {
             $barangItem = Barang::where('id', $item->barang_id)->get();
@@ -1453,11 +1468,11 @@ class InvoiceController extends Controller
             $hargaMod[] = number_format($item->hargaBarang, 0, ',', '.');
             $jumlahHarga[] = number_format($item->jumlah_harga, 0, ',', '.');
         }
-        $toko = "Ibekami.id";
+        $toko = 'Ibekami.id';
 
         if (Auth::check()) {
             $logAction = isset($type) ? 'print' : 'download';
-            $logLabel = isset($type) ? ('Mencetak Invoice #' . $penjualan->nomor_invoice . ' (' . strtoupper($type) . ')') : ('Mengunduh Invoice #' . $penjualan->nomor_invoice);
+            $logLabel = isset($type) ? ('Mencetak Invoice #'.$penjualan->nomor_invoice.' ('.strtoupper($type).')') : ('Mengunduh Invoice #'.$penjualan->nomor_invoice);
             ActivityLogger::log(
                 'invoice',
                 $logAction,
@@ -1466,107 +1481,108 @@ class InvoiceController extends Controller
                 null,
                 isset($type) ? ['type' => strtoupper($type)] : null,
                 'info',
-                'Invoice #' . $penjualan->nomor_invoice
+                'Invoice #'.$penjualan->nomor_invoice
             );
         }
-        return view('pages.invoices.download', compact('invoice', 'penjualan', 'barang', 'penjualan_barang', 'hargaMod', 'jumlahHarga', 'norek', 'totHargaMod','totalHarga', 'dp', 'biayaLain', 'sisaBayarMod', 'formatTanggal', 'admin', 'persen','namaInv','toko'));
+
+        return view('pages.invoices.download', compact('invoice', 'penjualan', 'barang', 'penjualan_barang', 'hargaMod', 'jumlahHarga', 'norek', 'totHargaMod', 'totalHarga', 'dp', 'biayaLain', 'sisaBayarMod', 'formatTanggal', 'admin', 'persen', 'namaInv', 'toko'));
     }
-    
+
      public function publicDownload(Request $request, $id)
-    {
-        // 1. CEK KEAMANAN LINK (Signature)
-        // Ini memastikan link valid dan belum expired (30 hari)
-        if (! $request->hasValidSignature()) {
-            abort(403, 'Maaf, Link download ini sudah kadaluarsa atau tidak valid.');
-        }
+     {
+         // 1. CEK KEAMANAN LINK (Signature)
+         // Ini memastikan link valid dan belum expired (30 hari)
+         if (! $request->hasValidSignature()) {
+             abort(403, 'Maaf, Link download ini sudah kadaluarsa atau tidak valid.');
+         }
 
-        // 2. LOGIKA DATA (Sama persis dengan viewDownloadInvoice Anda)
-        $penjualan = Penjualan::where('id', $id)->first();
+         // 2. LOGIKA DATA (Sama persis dengan viewDownloadInvoice Anda)
+         $penjualan = Penjualan::where('id', $id)->first();
 
-        // Cek jika data tidak ditemukan agar tidak error
-        if (!$penjualan) {
-            abort(404);
-        }
+         // Cek jika data tidak ditemukan agar tidak error
+         if (! $penjualan) {
+             abort(404);
+         }
 
-        $invoice = Invoice::where('id', $penjualan->invoice)->first();
-        $namaInv = $penjualan->nomor_invoice;
-        $penjualan_barang = PenjualanBarang::where('penjualan_id', $id)->get();
-        $admin_now = User::where('id', $penjualan->admin)->first();
-        
-        $barang = [];
-        $hargaMod = [];
-        $jumlahHarga = [];
-        $totHargaMod = number_format($penjualan->total_harga, 0, ',', '.');
-        $totalHarga = number_format($penjualan->total_harga, 0, ',', '.');
-        $sisaBayarMod = $penjualan->status === 'Lunas' ? '0' : number_format($penjualan->sisa_pembayaran, 0, ',', '.');
-        
-        $admin = $admin_now ? $admin_now->nama : 'Admin'; // Antisipasi jika user admin terhapus
-        $tanggal =  $penjualan->tgl_penjualan;
-        Carbon::setLocale('id');
-        $persen = '';
+         $invoice = Invoice::where('id', $penjualan->invoice)->first();
+         $namaInv = $penjualan->nomor_invoice;
+         $penjualan_barang = PenjualanBarang::where('penjualan_id', $id)->get();
+         $admin_now = User::where('id', $penjualan->admin)->first();
 
-        // Ubah format tanggal menjadi tanggal string
-        $tanggalString = Carbon::parse($tanggal)->toDateString();
+         $barang = [];
+         $hargaMod = [];
+         $jumlahHarga = [];
+         $totHargaMod = number_format($penjualan->total_harga, 0, ',', '.');
+         $totalHarga = number_format($penjualan->total_harga, 0, ',', '.');
+         $sisaBayarMod = $penjualan->status === 'Lunas' ? '0' : number_format($penjualan->sisa_pembayaran, 0, ',', '.');
 
-        // Format tanggal yang diinginkan dengan bulan dalam bahasa Indonesia
-        $formatTanggal = Carbon::parse($tanggalString)->isoFormat('DD MMMM YYYY');
+         $admin = $admin_now ? $admin_now->nama : 'Admin'; // Antisipasi jika user admin terhapus
+         $tanggal = $penjualan->tgl_penjualan;
+         Carbon::setLocale('id');
+         $persen = '';
 
-        $norek = $penjualan->norek_text;
+         // Ubah format tanggal menjadi tanggal string
+         $tanggalString = Carbon::parse($tanggal)->toDateString();
 
-        if ($penjualan->dp == null) {
-            $dp = 0;
-        } else {
-            $dp = number_format($penjualan->dp, 0, ',', '.');
-        }
+         // Format tanggal yang diinginkan dengan bulan dalam bahasa Indonesia
+         $formatTanggal = Carbon::parse($tanggalString)->isoFormat('DD MMMM YYYY');
 
-        if ($penjualan->diskon != null || $penjualan->potongan != null || $penjualan->ppn != null) {
-            if ($penjualan->diskon) {
-                $biayaLain = number_format($penjualan->diskon, 0, ',', '.') . '%';
-            }else if( $penjualan->ppn){
-                $biayaLain = number_format($penjualan->ppn / 100 * $penjualan->total_harga);
-            }else {
-                $biayaLain = 'Rp.' . number_format($penjualan->potongan, 0, ',', '.');
-            }
-        } else {
-            $biayaLain = 0;
-        }
+         $norek = $penjualan->norek_text;
 
-        if ($penjualan->diskon) {
-            $persen = number_format($penjualan->diskon, 0, ',', '.') . '%';
-        } else if ($penjualan->ppn) {
-            $persen = number_format($penjualan->ppn, 0, ',', '.') . '%';
-        }
-        foreach ($penjualan_barang as $item) {
-            $barangItem = Barang::where('id', $item->barang_id)->get();
-            $barang[] = $barangItem;
-            $hargaMod[] = number_format($item->hargaBarang, 0, ',', '.');
-            $jumlahHarga[] = number_format($item->jumlah_harga, 0, ',', '.');
-        }
-        
-        $toko = "Ibekami.id";
+         if ($penjualan->dp == null) {
+             $dp = 0;
+         } else {
+             $dp = number_format($penjualan->dp, 0, ',', '.');
+         }
 
-        if (Auth::check()) {
-            $logAction = isset($type) ? 'print' : 'download';
-            $logLabel = isset($type) ? ('Mencetak Invoice #' . $penjualan->nomor_invoice . ' (' . strtoupper($type) . ')') : ('Mengunduh Invoice #' . $penjualan->nomor_invoice);
-            ActivityLogger::log(
-                'invoice',
-                $logAction,
-                $logLabel,
-                $penjualan,
-                null,
-                isset($type) ? ['type' => strtoupper($type)] : null,
-                'info',
-                'Invoice #' . $penjualan->nomor_invoice
-            );
-        }
-        return view('pages.invoices.public-download-view', compact('invoice', 'penjualan', 'barang', 'penjualan_barang', 'hargaMod', 'jumlahHarga', 'norek', 'totHargaMod','totalHarga', 'dp', 'biayaLain', 'sisaBayarMod', 'formatTanggal', 'admin', 'persen','namaInv','toko'));
-    }
-    
-    
+         if ($penjualan->diskon != null || $penjualan->potongan != null || $penjualan->ppn != null) {
+             if ($penjualan->diskon) {
+                 $biayaLain = number_format($penjualan->diskon, 0, ',', '.').'%';
+             } elseif ($penjualan->ppn) {
+                 $biayaLain = number_format($penjualan->ppn / 100 * $penjualan->total_harga);
+             } else {
+                 $biayaLain = 'Rp.'.number_format($penjualan->potongan, 0, ',', '.');
+             }
+         } else {
+             $biayaLain = 0;
+         }
+
+         if ($penjualan->diskon) {
+             $persen = number_format($penjualan->diskon, 0, ',', '.').'%';
+         } elseif ($penjualan->ppn) {
+             $persen = number_format($penjualan->ppn, 0, ',', '.').'%';
+         }
+         foreach ($penjualan_barang as $item) {
+             $barangItem = Barang::where('id', $item->barang_id)->get();
+             $barang[] = $barangItem;
+             $hargaMod[] = number_format($item->hargaBarang, 0, ',', '.');
+             $jumlahHarga[] = number_format($item->jumlah_harga, 0, ',', '.');
+         }
+
+         $toko = 'Ibekami.id';
+
+         if (Auth::check()) {
+             $logAction = isset($type) ? 'print' : 'download';
+             $logLabel = isset($type) ? ('Mencetak Invoice #'.$penjualan->nomor_invoice.' ('.strtoupper($type).')') : ('Mengunduh Invoice #'.$penjualan->nomor_invoice);
+             ActivityLogger::log(
+                 'invoice',
+                 $logAction,
+                 $logLabel,
+                 $penjualan,
+                 null,
+                 isset($type) ? ['type' => strtoupper($type)] : null,
+                 'info',
+                 'Invoice #'.$penjualan->nomor_invoice
+             );
+         }
+
+         return view('pages.invoices.public-download-view', compact('invoice', 'penjualan', 'barang', 'penjualan_barang', 'hargaMod', 'jumlahHarga', 'norek', 'totHargaMod', 'totalHarga', 'dp', 'biayaLain', 'sisaBayarMod', 'formatTanggal', 'admin', 'persen', 'namaInv', 'toko'));
+     }
+
     public function cetakInvoiceBaru(Request $request, $id)
     {
         $type = strtolower($request->query('type', 'asli'));
-        if (!in_array($type, ['asli', 'copy'])) {
+        if (! in_array($type, ['asli', 'copy'])) {
             $type = 'asli';
         }
         $penjualan = Penjualan::where('id', $id)->first();
@@ -1581,9 +1597,9 @@ class InvoiceController extends Controller
         $totHargaMod = number_format($penjualan->total_pembayaran, 0, ',', '.');
         $totalHarga = number_format($penjualan->total_harga, 0, ',', '.');
         $sisaBayarMod = $penjualan->status === 'Lunas' ? '0' : number_format($penjualan->sisa_pembayaran, 0, ',', '.');
-        
+
         $admin = $admin_now ? $admin_now->nama : ($penjualan->admin ?: 'Admin');
-        $tanggal =  $penjualan->tgl_penjualan;
+        $tanggal = $penjualan->tgl_penjualan;
         Carbon::setLocale('id');
         $persen = '';
         $dp = null;
@@ -1593,7 +1609,6 @@ class InvoiceController extends Controller
 
         // Format tanggal yang diinginkan dengan bulan dalam bahasa Indonesia
         $formatTanggal = Carbon::parse($tanggalString)->isoFormat('DD MMMM YYYY');
-
 
         $norek = $penjualan->norek_text;
 
@@ -1605,18 +1620,18 @@ class InvoiceController extends Controller
         if ($penjualan->diskon != null || $penjualan->potongan != null || $penjualan->ppn != null) {
             if ($penjualan->diskon || $penjualan->ppn) {
                 $potongan = ($penjualan->diskon ? $penjualan->diskon : $penjualan->ppn) / 100 * $penjualan->total_harga;
-                $biayaLain = 'Rp.' . number_format($potongan, 0, ',', '.');
+                $biayaLain = 'Rp.'.number_format($potongan, 0, ',', '.');
             } else {
-                $biayaLain = 'Rp.' . number_format($penjualan->potongan, 0, ',', '.');
+                $biayaLain = 'Rp.'.number_format($penjualan->potongan, 0, ',', '.');
             }
         } else {
             $biayaLain = 0;
         }
 
         if ($penjualan->diskon) {
-            $persen = number_format($penjualan->diskon, 0, ',', '.') . '%';
-        } else if ($penjualan->ppn) {
-            $persen = number_format($penjualan->ppn, 0, ',', '.') . '%';
+            $persen = number_format($penjualan->diskon, 0, ',', '.').'%';
+        } elseif ($penjualan->ppn) {
+            $persen = number_format($penjualan->ppn, 0, ',', '.').'%';
         }
         foreach ($penjualan_barang as $item) {
             $barangItem = Barang::where('id', $item->barang_id)->get();
@@ -1624,22 +1639,25 @@ class InvoiceController extends Controller
             $hargaMod[] = number_format($item->hargaBarang, 0, ',', '.');
             $jumlahHarga[] = number_format($item->jumlah_harga, 0, ',', '.');
         }
-        $toko = "Ikhtiar Berkah";
-        return view('pages.invoices.cetakTerbaru', compact('invoice', 'penjualan', 'barang', 'penjualan_barang', 'hargaMod', 'jumlahHarga', 'norek', 'totHargaMod','totalHarga', 'dp', 'biayaLain', 'sisaBayarMod', 'formatTanggal', 'admin', 'persen','namaInv','toko', 'type'));
+        $toko = 'Ikhtiar Berkah';
+
+        return view('pages.invoices.cetakTerbaru', compact('invoice', 'penjualan', 'barang', 'penjualan_barang', 'hargaMod', 'jumlahHarga', 'norek', 'totHargaMod', 'totalHarga', 'dp', 'biayaLain', 'sisaBayarMod', 'formatTanggal', 'admin', 'persen', 'namaInv', 'toko', 'type'));
     }
 
     public function downloadInvoice()
     {
         $pdf = PDF::loadview('pages.invoices.pdf');
+
         return $pdf->download('invoice-test.pdf');
         // return view('pages.invoices.pdf');
     }
 
-    function statusBatal($id)
+    public function statusBatal($id)
     {
         $inv = Penjualan::find($id);
-        if (!$inv) {
+        if (! $inv) {
             Alert::error('Data tidak ditemukan');
+
             return redirect()->route('daftar_invoice');
         }
 
@@ -1655,19 +1673,23 @@ class InvoiceController extends Controller
             ]);
         });
 
-        Alert::warning('Invoice Dibatalkan', 'Invoice #' . $inv->nomor_invoice . ' berhasil dibatalkan dan stok dikembalikan.');
+        Alert::warning('Invoice Dibatalkan', 'Invoice #'.$inv->nomor_invoice.' berhasil dibatalkan dan stok dikembalikan.');
+
         return redirect()->route('daftar_invoice')->with('success', 'Invoice berhasil dibatalkan dan stok dikembalikan.');
     }
-    function statusLunas($id)
+
+    public function statusLunas($id)
     {
         if (strtolower(auth()->user()->role) !== 'pemilik') {
             Alert::error('Akses Ditolak', 'Hanya Pemilik yang memiliki hak akses ini.');
+
             return redirect('/profile');
         }
 
         $inv = Penjualan::find($id);
-        if (!$inv) {
+        if (! $inv) {
             Alert::error('Data tidak ditemukan');
+
             return redirect()->back();
         }
         $oldStatus = $inv->status;
@@ -1696,22 +1718,25 @@ class InvoiceController extends Controller
             ['status' => $oldStatus, 'sisa_pembayaran' => $oldSisa],
             ['status' => 'Lunas', 'sisa_pembayaran' => 0],
             'critical',
-            'Invoice #' . $inv->nomor_invoice
+            'Invoice #'.$inv->nomor_invoice
         );
         Alert::success('Invoice Sudah Lunas');
+
         return redirect()->back();
     }
-    
-    function unlock($id)
+
+    public function unlock($id)
     {
         if (strtolower(auth()->user()->role) !== 'pemilik') {
             Alert::error('Akses Ditolak', 'Hanya Pemilik yang memiliki hak akses ini.');
+
             return redirect('/profile');
         }
 
         $inv = Penjualan::find($id);
-        if (!$inv) {
+        if (! $inv) {
             Alert::error('Data tidak ditemukan');
+
             return redirect()->back();
         }
         $oldApproval = $inv->approval;
@@ -1728,26 +1753,29 @@ class InvoiceController extends Controller
             ['approval' => $oldApproval],
             ['approval' => 'Unlock'],
             'warning',
-            'Invoice #' . $inv->nomor_invoice
+            'Invoice #'.$inv->nomor_invoice
         );
-        
-        Alert::success('Invoice Sudah di-Unlock', 'Akses invoice #' . $inv->nomor_invoice . ' berhasil dibuka selama 30 menit. Setelah 30 menit, invoice akan otomatis terkunci kembali.');
+
+        Alert::success('Invoice Sudah di-Unlock', 'Akses invoice #'.$inv->nomor_invoice.' berhasil dibuka selama 30 menit. Setelah 30 menit, invoice akan otomatis terkunci kembali.');
         if (request()->headers->get('referer') && str_contains(request()->headers->get('referer'), 'invoice-approval')) {
             return redirect()->route('daftar_invoice');
         }
+
         return redirect()->back();
     }
-    
-    function lock($id)
+
+    public function lock($id)
     {
         if (strtolower(auth()->user()->role) !== 'pemilik') {
             Alert::error('Akses Ditolak', 'Hanya Pemilik yang memiliki hak akses ini.');
+
             return redirect('/profile');
         }
 
         $inv = Penjualan::find($id);
-        if (!$inv) {
+        if (! $inv) {
             Alert::error('Data tidak ditemukan');
+
             return redirect()->back();
         }
         $oldApproval = $inv->approval;
@@ -1764,66 +1792,69 @@ class InvoiceController extends Controller
             ['approval' => $oldApproval],
             ['approval' => 'Lock'],
             'info',
-            'Invoice #' . $inv->nomor_invoice
+            'Invoice #'.$inv->nomor_invoice
         );
-        
+
         Alert::success('Invoice Sudah di-Lock');
+
         return redirect()->back();
     }
- 
+
     public function approvalPage(Request $request, $id)
-{
-    $invoice = Penjualan::where('id', $id)->firstOrFail();
-    $penjualan_barang = PenjualanBarang::where('penjualan_id', $id)->get();
+    {
+        $invoice = Penjualan::where('id', $id)->firstOrFail();
+        $penjualan_barang = PenjualanBarang::where('penjualan_id', $id)->get();
 
-    $invoice->formatted_total_pembayaran = number_format($invoice->total_pembayaran, 0, ',', '.');
-    $barang = [];
-    $hargaMod = [];
-    $jumlahHarga = [];
-    foreach ($penjualan_barang as $item) {
-        $barangItem = Barang::where('id', $item->barang_id)->get();
-        $barang[] = $barangItem;
-        $hargaMod[] = number_format($item->hargaBarang, 0, ',', '.');
-        $jumlahHarga[] = number_format($item->jumlah_harga, 0, ',', '.');
-    }
-
-    $rawAction = strtolower(trim((string) $request->query('action', '')));
-    $requestedAction = in_array($rawAction, ['unlock', 'delete', 'batal'], true) ? $rawAction : 'all';
-
-    return view('pages.invoices.approval', compact('invoice', 'penjualan_barang', 'barang', 'hargaMod', 'jumlahHarga', 'requestedAction'));
-}
-    public function pelunasanPage($id)
-{
-    $invoice = Penjualan::where('id', $id)->firstOrFail();
-    $penjualan_barang = PenjualanBarang::where('penjualan_id', $id)->get();
-   $invoice->formatted_total_pembayaran = number_format($invoice->total_pembayaran, 0, ',', ',');
-    $barang = [];
-    $hargaMod = [];
-    $jumlahHarga = [];
-     foreach ($penjualan_barang as $item) {
+        $invoice->formatted_total_pembayaran = number_format($invoice->total_pembayaran, 0, ',', '.');
+        $barang = [];
+        $hargaMod = [];
+        $jumlahHarga = [];
+        foreach ($penjualan_barang as $item) {
             $barangItem = Barang::where('id', $item->barang_id)->get();
             $barang[] = $barangItem;
             $hargaMod[] = number_format($item->hargaBarang, 0, ',', '.');
             $jumlahHarga[] = number_format($item->jumlah_harga, 0, ',', '.');
         }
 
+        $rawAction = strtolower(trim((string) $request->query('action', '')));
+        $requestedAction = in_array($rawAction, ['unlock', 'delete', 'batal'], true) ? $rawAction : 'all';
 
-    return view('pages.invoices.pelunasan', compact('invoice','penjualan_barang','barang','hargaMod','jumlahHarga'));
-}
+        return view('pages.invoices.approval', compact('invoice', 'penjualan_barang', 'barang', 'hargaMod', 'jumlahHarga', 'requestedAction'));
+    }
 
-        public function storeStatusBatal (Request $request, $id)
+    public function pelunasanPage($id)
+    {
+        $invoice = Penjualan::where('id', $id)->firstOrFail();
+        $penjualan_barang = PenjualanBarang::where('penjualan_id', $id)->get();
+        $invoice->formatted_total_pembayaran = number_format($invoice->total_pembayaran, 0, ',', ',');
+        $barang = [];
+        $hargaMod = [];
+        $jumlahHarga = [];
+        foreach ($penjualan_barang as $item) {
+            $barangItem = Barang::where('id', $item->barang_id)->get();
+            $barang[] = $barangItem;
+            $hargaMod[] = number_format($item->hargaBarang, 0, ',', '.');
+            $jumlahHarga[] = number_format($item->jumlah_harga, 0, ',', '.');
+        }
+
+        return view('pages.invoices.pelunasan', compact('invoice', 'penjualan_barang', 'barang', 'hargaMod', 'jumlahHarga'));
+    }
+
+        public function storeStatusBatal(Request $request, $id)
         {
             self::autoLockExpiredInvoices();
 
             $role = strtolower(Auth::user()->role ?? '');
             $invoice = Penjualan::find($id);
-            if (!$invoice) {
+            if (! $invoice) {
                 Alert::error('Data tidak ditemukan');
+
                 return redirect()->route('daftar_invoice');
             }
 
             if ($role !== 'pemilik' && $invoice->approval !== 'Unlock') {
-                Alert::error('Akses Terkunci', 'Akses batalkan invoice #' . $invoice->nomor_invoice . ' terkunci atau batas waktu unlock 30 menit telah habis. Silakan minta persetujuan ke Pemilik.');
+                Alert::error('Akses Terkunci', 'Akses batalkan invoice #'.$invoice->nomor_invoice.' terkunci atau batas waktu unlock 30 menit telah habis. Silakan minta persetujuan ke Pemilik.');
+
                 return redirect()->back();
             }
 
@@ -1834,7 +1865,7 @@ class InvoiceController extends Controller
                 }
                 ActivityLogger::withoutModelLogging(function () use ($invoice, $request) {
                     $invoice->status = 'Batal';
-                    if ($request->has('alasan_batal') && !empty($request->alasan_batal)) {
+                    if ($request->has('alasan_batal') && ! empty($request->alasan_batal)) {
                         $invoice->alasan_batal = $request->alasan_batal; // Simpan alasan dari SweetAlert
                     }
                     $invoice->save();
@@ -1846,16 +1877,17 @@ class InvoiceController extends Controller
                 ActivityLogger::log(
                     'invoice',
                     'cancel',
-                    "Membatalkan Invoice #{$invoice->nomor_invoice}" . (!empty($invoice->alasan_batal) ? " (Alasan: {$invoice->alasan_batal})" : ''),
+                    "Membatalkan Invoice #{$invoice->nomor_invoice}".(! empty($invoice->alasan_batal) ? " (Alasan: {$invoice->alasan_batal})" : ''),
                     $invoice,
                     ['status' => $oldStatus],
                     ['status' => 'Batal', 'alasan_batal' => $invoice->alasan_batal],
                     'critical',
-                    'Invoice #' . $invoice->nomor_invoice
+                    'Invoice #'.$invoice->nomor_invoice
                 );
             });
 
-            Alert::warning('Invoice Dibatalkan', 'Invoice #' . $invoice->nomor_invoice . ' berhasil dibatalkan dan stok dikembalikan.');
+            Alert::warning('Invoice Dibatalkan', 'Invoice #'.$invoice->nomor_invoice.' berhasil dibatalkan dan stok dikembalikan.');
+
             return redirect()->route('daftar_invoice')->with('success', 'Invoice berhasil dibatalkan dan stok dikembalikan.');
         }
 
@@ -1864,20 +1896,23 @@ class InvoiceController extends Controller
         self::autoLockExpiredInvoices();
 
         $role = strtolower(Auth::user()->role ?? '');
-        if (!in_array($role, ['pemilik', 'admin', 'admintkb'])) {
+        if (! in_array($role, ['pemilik', 'admin', 'admintkb'])) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik dan Admin yang memiliki hak akses menghapus invoice.');
+
             return redirect()->back();
         }
 
         $invoice = Penjualan::find($id);
-        if (!$invoice) {
+        if (! $invoice) {
             Alert::error('Gagal', 'Data invoice tidak ditemukan.');
+
             return redirect()->route('daftar_invoice');
         }
 
         // IDOR / Hak Akses: Jika Admin, invoice harus berstatus 'Unlock' dari Pemilik
         if ($role !== 'pemilik' && $invoice->approval !== 'Unlock') {
-            Alert::error('Akses Terkunci', 'Akses hapus invoice #' . $invoice->nomor_invoice . ' terkunci. Silakan minta persetujuan ke Pemilik terlebih dahulu.');
+            Alert::error('Akses Terkunci', 'Akses hapus invoice #'.$invoice->nomor_invoice.' terkunci. Silakan minta persetujuan ke Pemilik terlebih dahulu.');
+
             return redirect()->back();
         }
 
@@ -1892,7 +1927,7 @@ class InvoiceController extends Controller
             $spks = Spk::where('nomor_invoice', $invoice->nomor_invoice)->get();
             foreach ($spks as $spk) {
                 if ($spk->gambar && $spk->gambar !== 'noImage.jpg') {
-                    $imagePath = public_path('images/spk/') . $spk->gambar;
+                    $imagePath = public_path('images/spk/').$spk->gambar;
                     if (file_exists($imagePath)) {
                         @unlink($imagePath);
                     }
@@ -1912,7 +1947,7 @@ class InvoiceController extends Controller
             ActivityLogger::log(
                 'invoice',
                 'delete',
-                "Menghapus Invoice #{$invoice->nomor_invoice} ({$invoice->customer})" . ($request->filled('alasan_hapus') ? " (Alasan: {$request->input('alasan_hapus')})" : ''),
+                "Menghapus Invoice #{$invoice->nomor_invoice} ({$invoice->customer})".($request->filled('alasan_hapus') ? " (Alasan: {$request->input('alasan_hapus')})" : ''),
                 $invoice,
                 [
                     'nomor_invoice' => $invoice->nomor_invoice,
@@ -1922,7 +1957,7 @@ class InvoiceController extends Controller
                 ],
                 ['alasan_hapus' => $request->input('alasan_hapus')],
                 'critical',
-                'Invoice #' . $invoice->nomor_invoice
+                'Invoice #'.$invoice->nomor_invoice
             );
 
             // 5. Soft delete detail barang dan invoice utama
@@ -1932,51 +1967,52 @@ class InvoiceController extends Controller
             });
         });
 
-        Alert::success('Berhasil', 'Invoice #' . $invoice->nomor_invoice . ' berhasil dihapus dan stok barang/material telah dikembalikan.');
+        Alert::success('Berhasil', 'Invoice #'.$invoice->nomor_invoice.' berhasil dihapus dan stok barang/material telah dikembalikan.');
+
         return redirect()->route('daftar_invoice')->with('success', 'Invoice berhasil dihapus.');
     }
-    
+
      public function getUpdateLog($id)
-{
-    $penjualan = Penjualan::with('InvoiceUpdateLog')->findOrFail($id);
+     {
+         $penjualan = Penjualan::with('InvoiceUpdateLog')->findOrFail($id);
 
-    $activityLogs = ActivityLog::visibleTo(auth()->user())
-        ->where('subject_type', Penjualan::class)
-        ->where('subject_id', $penjualan->id)
-        ->orderByDesc('created_at')
-        ->limit(50)
-        ->get()
-        ->map(function ($log) {
-            return [
-                'tanggal' => $log->created_at ? $log->created_at->format('d-m-Y H:i') : '-',
-                'user_name' => $log->user_name,
-                'user_role' => $log->user_role,
-                'action' => $log->action,
-                'severity' => $log->severity,
-                'keterangan' => $log->description,
-                'old_values' => $log->old_values,
-                'new_values' => $log->new_values,
-            ];
-        })->values();
+         $activityLogs = ActivityLog::visibleTo(auth()->user())
+             ->where('subject_type', Penjualan::class)
+             ->where('subject_id', $penjualan->id)
+             ->orderByDesc('created_at')
+             ->limit(50)
+             ->get()
+             ->map(function ($log) {
+                 return [
+                     'tanggal' => $log->created_at ? $log->created_at->format('d-m-Y H:i') : '-',
+                     'user_name' => $log->user_name,
+                     'user_role' => $log->user_role,
+                     'action' => $log->action,
+                     'severity' => $log->severity,
+                     'keterangan' => $log->description,
+                     'old_values' => $log->old_values,
+                     'new_values' => $log->new_values,
+                 ];
+             })->values();
 
-    if ($activityLogs->isEmpty()) {
-        $activityLogs = $penjualan->InvoiceUpdateLog->sortByDesc('created_at')->map(function ($log) {
-            return [
-                'tanggal' => $log->created_at ? $log->created_at->format('d-m-Y H:i') : '-',
-                'user_name' => 'Sistem (Log Lama)',
-                'user_role' => '-',
-                'action' => 'update',
-                'severity' => 'info',
-                'keterangan' => $log->keterangan ?: 'Invoice diperbarui',
-                'old_values' => null,
-                'new_values' => null,
-            ];
-        })->values();
-    }
+         if ($activityLogs->isEmpty()) {
+             $activityLogs = $penjualan->InvoiceUpdateLog->sortByDesc('created_at')->map(function ($log) {
+                 return [
+                     'tanggal' => $log->created_at ? $log->created_at->format('d-m-Y H:i') : '-',
+                     'user_name' => 'Sistem (Log Lama)',
+                     'user_role' => '-',
+                     'action' => 'update',
+                     'severity' => 'info',
+                     'keterangan' => $log->keterangan ?: 'Invoice diperbarui',
+                     'old_values' => null,
+                     'new_values' => null,
+                 ];
+             })->values();
+         }
 
-    return response()->json([
-        'created_at' => $penjualan->created_at ? $penjualan->created_at->format('d-m-Y H:i') : '-',
-        'logs' => $activityLogs,
-    ]);
-}
+         return response()->json([
+             'created_at' => $penjualan->created_at ? $penjualan->created_at->format('d-m-Y H:i') : '-',
+             'logs' => $activityLogs,
+         ]);
+     }
 }

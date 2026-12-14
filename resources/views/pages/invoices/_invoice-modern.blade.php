@@ -189,7 +189,7 @@
       . ' | Total: Rp ' . number_format($totalPemNum, 0, ',', '.')
       . (!$isLunas && !$isBatal ? ' | Sisa: Rp ' . number_format($sisaNum, 0, ',', '.') : '')
       . (!empty($penjualan->perusahaan) && $penjualan->perusahaan !== '-' ? ' | ' . $penjualan->perusahaan : '')
-      . ' - IBEKAMI.COM';
+      . ' - IBEKAMI.ID';
   $pdfFileName = 'Invoice-' . preg_replace('/[^A-Za-z0-9_-]+/', '-', (string) ($penjualan->nomor_invoice ?? 'IBEKAMI'))
       . (!empty($penjualan->customer) ? '-' . \Illuminate\Support\Str::slug($penjualan->customer) : '')
       . '.pdf';
@@ -204,7 +204,7 @@
 
   <!-- Open Graph / WhatsApp Link Preview -->
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="IBEKAMI.COM">
+  <meta property="og:site_name" content="IBEKAMI.ID">
   <meta property="og:title" content="{{ $pageTitle }}">
   <meta property="og:description" content="{{ $ogDesc }}">
   <meta property="og:image" content="{{ asset('images/Ibekami.png') }}">
@@ -1314,30 +1314,71 @@
        CLIENT-SIDE PDF EXPORT MODE (html2pdf.js)
        Forces desktop/print table layout even on mobile devices
        ======================================================= */
+    html.pdf-export-html,
     .pdf-export-active {
       background: #FFFFFF !important;
       padding: 0 !important;
+      margin: 0 !important;
+      width: auto !important;
+      max-width: none !important;
+      overflow: visible !important;
     }
     .pdf-export-active .no-print,
     .pdf-export-active .no-print-bar {
       display: none !important;
     }
     .pdf-export-active .invoice-sheet {
-      width: 100% !important;
-      max-width: 100% !important;
       margin: 0 !important;
       box-shadow: none !important;
       border-radius: 0 !important;
-      min-height: 0 !important;
-      display: block !important;
+      overflow: hidden !important;
+      flex-direction: column !important;
+    }
+    .pdf-export-active .inv-header {
+      min-height: 78px !important;
+    }
+    .pdf-export-active .inv-brand-box {
+      width: 165px !important;
+      padding: 10px 14px 8px 18px !important;
+    }
+    .pdf-export-active .inv-brand-logo {
+      height: 44px !important;
+    }
+    .pdf-export-active .inv-brand-text {
+      font-size: 11px !important;
+    }
+    .pdf-export-active .inv-orange-banner {
+      border-bottom-left-radius: 36px !important;
+      padding: 14px 28px 16px 32px !important;
+    }
+    .pdf-export-active .inv-orange-banner h1 {
+      font-size: 32px !important;
     }
     .pdf-export-active .inv-body {
-      display: block !important;
+      flex: 1 1 auto !important;
+      display: flex !important;
+      flex-direction: column !important;
       padding: 16px 22px 18px 22px !important;
     }
+    .pdf-export-active .invoice-sheet.is-multipage .inv-body {
+      display: block !important;
+      flex: none !important;
+    }
+    .pdf-export-active .bill-to-label { font-size: 12px !important; padding-top: 3px !important; }
+    .pdf-export-active .bill-to-name { font-size: 17px !important; }
+    .pdf-export-active .bill-to-line { font-size: 12.5px !important; }
     .pdf-export-active .inv-table {
       display: table !important;
       width: 100% !important;
+    }
+    .pdf-export-active .inv-table thead th,
+    .pdf-export-active .inv-table tbody td {
+      padding: 9px 8px !important;
+      font-size: 12px !important;
+    }
+    .pdf-export-active .inv-table tbody td {
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .pdf-export-active .inv-cards-mobile {
       display: none !important;
@@ -1380,6 +1421,10 @@
       flex-direction: row !important;
       align-items: center !important;
       padding: 12px 24px 12px 72px !important;
+    }
+    .pdf-export-active .footer-left,
+    .pdf-export-active .footer-right {
+      font-size: 11.5px !important;
     }
     .pdf-export-active .footer-right {
       text-align: right !important;
@@ -1788,7 +1833,7 @@
   <header class="inv-header">
     <div class="inv-brand-box">
       <img src="{{ asset('images/Ibekami.png') }}" alt="Logo IBEKAMI" class="inv-brand-logo" onerror="this.src='{{ asset('images/Logo IBEKAMI.png') }}'">
-      <div class="inv-brand-text">IBEKAMI.COM</div>
+      <div class="inv-brand-text">IBEKAMI.ID</div>
     </div>
     <div class="inv-orange-banner">
       <h1>Invoice</h1>
@@ -1995,7 +2040,7 @@
 
     <div class="footer-left">
       <div>Jl. Setia Budi Komp. Setia Budi Point No. D-10, Kota Medan 20132</div>
-      <div class="footer-wa">WhatsApp 0811 2272 727</div>
+      <div class="footer-wa">WhatsApp 0817 0769 999</div>
     </div>
     <div class="footer-right">
       <div>Terima kasih telah mendukung UMKM kami.</div>
@@ -2004,8 +2049,9 @@
   </footer>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
-<script src="{{ asset('js/print-toolbar.js') }}?v=20261209"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script src="{{ asset('js/print-toolbar.js') }}?v=20261214b"></script>
 <script>
   window.initIbkPrintToolbar({
     docType: 'invoice',

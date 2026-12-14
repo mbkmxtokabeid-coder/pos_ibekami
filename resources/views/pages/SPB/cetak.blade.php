@@ -548,9 +548,14 @@
     }
 
     /* PDF EXPORT MODE */
+    html.pdf-export-html,
     .pdf-export-active {
       background: #FFFFFF !important;
       padding: 0 !important;
+      margin: 0 !important;
+      width: auto !important;
+      max-width: none !important;
+      overflow: visible !important;
     }
     .pdf-export-active .paper-stage {
       max-width: none !important;
@@ -792,8 +797,9 @@
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
-<script src="{{ asset('js/print-toolbar.js') }}?v=20261209b"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script src="{{ asset('js/print-toolbar.js') }}?v=20261214b"></script>
 <script>
   (function () {
     function fitSpbSheetToPaper() {
