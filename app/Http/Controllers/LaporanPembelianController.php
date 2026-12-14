@@ -62,23 +62,23 @@ class LaporanPembelianController extends Controller
 
     if ($vendorId == 'semua') {
         $pembelians = Pembelian::with('vendor')
-            ->when(in_array($status, ['Lunas', 'Belum Lunas']), function ($query) use ($status) {
+            ->when(in_array($status, ['Lunas', 'Belum Lunas', 'Pending']), function ($query) use ($status) {
                 return $query->where('status', $status);
             })
             ->orderByDesc('created_at')
             ->get();
-        if (!in_array($status, ['Lunas', 'Belum Lunas'])) {
+        if (!in_array($status, ['Lunas', 'Belum Lunas', 'Pending'])) {
             $status = 'Seluruh Status';
         }
     } else {
         $pembelians = Pembelian::with('vendor')
             ->where('id_vendor', $vendorId)
-            ->when(in_array($status, ['Lunas', 'Belum Lunas']), function ($query) use ($status) {
+            ->when(in_array($status, ['Lunas', 'Belum Lunas', 'Pending']), function ($query) use ($status) {
                 return $query->where('status', $status);
             })
             ->orderByDesc('created_at')
             ->get();
-        if (!in_array($status, ['Lunas', 'Belum Lunas'])) {
+        if (!in_array($status, ['Lunas', 'Belum Lunas', 'Pending'])) {
             $status = 'Seluruh Status';
         }
     }

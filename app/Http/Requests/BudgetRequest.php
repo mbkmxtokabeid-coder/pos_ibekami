@@ -23,7 +23,7 @@ class BudgetRequest extends FormRequest
     {
         return [
             'nama_anggaran' => 'required',
-            'kategori' => 'required',
+            'kategori' => 'nullable',
             'anggaran' => 'required',
             'tanggal' => 'required',
 
@@ -33,7 +33,6 @@ class BudgetRequest extends FormRequest
     {
         return [
             'nama_anggaran.required' => 'Nama anggaran harus diisi.',
-            'kategori.required' => 'Kategori harus dipilih.',
             'anggaran.required' => 'Anggaran harus diisi.',
             'tanggal.required' => 'Tanggal harus diisi.',
         ];

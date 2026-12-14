@@ -645,6 +645,7 @@
                   <div class="col-lg-8">
                     <select name="status" id="status_pembelian" class="form-select tokabe-select @error('status') is-invalid @enderror" required onchange="handleStatusChange()" aria-required="true">
                       <option value="Belum Lunas" {{ old('status', $pembelian->status) === 'Belum Lunas' ? 'selected' : '' }}>Belum Lunas</option>
+                      <option value="Pending" {{ old('status', $pembelian->status) === 'Pending' ? 'selected' : '' }}>Pending</option>
                       <option value="Lunas" {{ old('status', $pembelian->status) === 'Lunas' ? 'selected' : '' }}>Lunas</option>
                     </select>
                     @error('status')<span class="text-danger fs-12 mt-1 d-block">{{ $message }}</span>@enderror
@@ -981,7 +982,7 @@
     if (statusEl) {
       if (total > 0 && terbayar >= total) {
         statusEl.value = 'Lunas';
-      } else {
+      } else if (statusEl.value !== 'Pending') {
         statusEl.value = 'Belum Lunas';
       }
     }

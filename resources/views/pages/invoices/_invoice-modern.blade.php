@@ -866,6 +866,13 @@
       transform: translateX(-28%);
       z-index: 2;
     }
+    .sig-paraf {
+      height: 52px;
+      width: auto;
+      max-width: 120px;
+      display: block;
+      margin: 0 auto;
+    }
     .sig-line {
       border-top: 1px solid #1C1917;
       margin: 0 auto 6px auto;
@@ -1400,8 +1407,8 @@
     }
     .pdf-export-active .inv-bottom-grid {
       display: grid !important;
-      grid-template-columns: minmax(170px, 215px) 1fr minmax(195px, 235px) !important;
-      gap: 14px !important;
+      grid-template-columns: 30% 34% 32% !important;
+      gap: 2% !important;
       align-items: end !important;
     }
     .pdf-export-active .inv-bottom-totals {
@@ -1430,6 +1437,55 @@
       text-align: right !important;
       padding-right: 26px !important;
     }
+
+    /* Compact PDF export scaling for A5 & A6 so columns never overflow horizontally */
+    html.print-a5.pdf-export-active .inv-brand-box { width: 118px !important; padding: 8px 10px !important; }
+    html.print-a5.pdf-export-active .inv-brand-logo { height: 34px !important; }
+    html.print-a5.pdf-export-active .inv-brand-text { font-size: 9px !important; }
+    html.print-a5.pdf-export-active .inv-orange-banner { padding: 10px 18px 12px 22px !important; }
+    html.print-a5.pdf-export-active .inv-orange-banner h1 { font-size: 22px !important; }
+    html.print-a5.pdf-export-active .inv-body { padding: 12px 14px !important; }
+    html.print-a5.pdf-export-active .bill-to-label,
+    html.print-a5.pdf-export-active .bill-to-line,
+    html.print-a5.pdf-export-active .inv-info-grid,
+    html.print-a5.pdf-export-active .inv-table thead th,
+    html.print-a5.pdf-export-active .inv-table tbody td { font-size: 9.5px !important; padding: 5px 4px !important; }
+    html.print-a5.pdf-export-active .bill-to-name { font-size: 13px !important; }
+    html.print-a5.pdf-export-active .bank-card { margin-left: -14px !important; padding: 8px 10px 8px 14px !important; }
+    html.print-a5.pdf-export-active .bank-number { font-size: 12.5px !important; }
+    html.print-a5.pdf-export-active .grand-amount { font-size: 15px !important; }
+    html.print-a5.pdf-export-active .inv-footer { padding: 9px 16px 9px 44px !important; }
+    html.print-a5.pdf-export-active .footer-left,
+    html.print-a5.pdf-export-active .footer-right { font-size: 9px !important; }
+
+    html.print-a6.pdf-export-active .inv-brand-box { width: 92px !important; padding: 6px 8px !important; }
+    html.print-a6.pdf-export-active .inv-brand-logo { height: 26px !important; }
+    html.print-a6.pdf-export-active .inv-brand-text { font-size: 7.5px !important; }
+    html.print-a6.pdf-export-active .inv-orange-banner { padding: 8px 14px 8px 16px !important; }
+    html.print-a6.pdf-export-active .inv-orange-banner h1 { font-size: 18px !important; }
+    html.print-a6.pdf-export-active .inv-body { padding: 8px 10px !important; }
+    html.print-a6.pdf-export-active .bill-to-label,
+    html.print-a6.pdf-export-active .bill-to-line,
+    html.print-a6.pdf-export-active .inv-info-grid,
+    html.print-a6.pdf-export-active .inv-table thead th,
+    html.print-a6.pdf-export-active .inv-table tbody td { font-size: 8px !important; padding: 3.5px 3px !important; }
+    html.print-a6.pdf-export-active .bill-to-name { font-size: 11px !important; }
+    html.print-a6.pdf-export-active .bank-card { margin-left: -10px !important; padding: 6px 8px 6px 10px !important; }
+    html.print-a6.pdf-export-active .bank-label,
+    html.print-a6.pdf-export-active .bank-holder,
+    html.print-a6.pdf-export-active .sig-role,
+    html.print-a6.pdf-export-active .total-line { font-size: 7.5px !important; }
+    html.print-a6.pdf-export-active .bank-name,
+    html.print-a6.pdf-export-active .sig-name,
+    html.print-a6.pdf-export-active .grand-label { font-size: 8.5px !important; }
+    html.print-a6.pdf-export-active .bank-number { font-size: 10.5px !important; }
+    html.print-a6.pdf-export-active .grand-amount { font-size: 12.5px !important; }
+    html.print-a6.pdf-export-active .sig-space { height: 34px !important; }
+    html.print-a6.pdf-export-active .sig-stamp,
+    html.print-a6.pdf-export-active .sig-ttd { height: 32px !important; }
+    html.print-a6.pdf-export-active .inv-footer { padding: 7px 12px 7px 32px !important; }
+    html.print-a6.pdf-export-active .footer-left,
+    html.print-a6.pdf-export-active .footer-right { font-size: 7.5px !important; padding-right: 12px !important; }
 
     /* =======================================================
        PRINT CSS: FLUID A4 (DEFAULT) & A5
@@ -1613,6 +1669,7 @@
       .sig-space { height: 16mm; }
       .sig-stamp { height: 15mm; }
       .sig-ttd { height: 15.5mm; }
+      .sig-paraf { height: 13.5mm; }
       .sig-name { font-size: 9pt; }
       .sig-role { font-size: 8pt; }
       .total-line { font-size: 9.5pt; padding: 1mm 0; }
@@ -1689,6 +1746,7 @@
       html.print-a5 .sig-space { height: 12mm; }
       html.print-a5 .sig-stamp { height: 11mm; }
       html.print-a5 .sig-ttd { height: 11.5mm; }
+      html.print-a5 .sig-paraf { height: 10mm; }
       html.print-a5 .sig-name { font-size: 7pt; }
       html.print-a5 .sig-role { font-size: 6pt; }
       html.print-a5 .total-line { font-size: 7pt; padding: 0.6mm 0; }
@@ -1771,6 +1829,7 @@
       html.print-a6 .sig-space { height: 10mm; }
       html.print-a6 .sig-stamp { height: 9.5mm; }
       html.print-a6 .sig-ttd { height: 10mm; }
+      html.print-a6 .sig-paraf { height: 8.5mm; }
       html.print-a6 .sig-name { font-size: 6pt; }
       html.print-a6 .sig-role { font-size: 5.2pt; }
       html.print-a6 .total-line { font-size: 6pt; padding: 0.4mm 0; }
@@ -1961,7 +2020,14 @@
 
       <div class="inv-bottom-sigs sig-grid">
         <div class="sig-box">
-          <div class="sig-space"></div>
+          <div class="sig-space">
+            @if($isLunas)
+              <svg class="sig-paraf" viewBox="0 0 180 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Paraf Diterima">
+                <path d="M18 52 C26 24, 42 12, 46 28 C50 44, 34 58, 48 48 C62 38, 76 16, 84 26 C90 34, 72 52, 88 46 C104 40, 118 22, 128 30 C134 36, 120 50, 138 44 C150 40, 160 32, 168 34" stroke="#1E293B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M26 58 C66 53, 114 50, 158 52" stroke="#1E293B" stroke-width="1.6" stroke-linecap="round" opacity="0.75"/>
+              </svg>
+            @endif
+          </div>
           <div class="sig-line"></div>
           <div class="sig-name">{{ $penjualan->customer ?: '-' }}</div>
           <div class="sig-role">Diterima oleh</div>
@@ -1974,6 +2040,10 @@
               @php $signatureUrl = $penjualan->tanda_tangan_url ?? null; @endphp
               @if($signatureUrl)
                 <img src="{{ $signatureUrl }}" class="sig-ttd" onerror="this.style.display='none'" alt="TTD {{ $admin }}">
+              @else
+                <svg class="sig-ttd" viewBox="0 0 160 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Paraf {{ $admin }}">
+                  <path d="M20 48 C34 18, 52 14, 54 32 C56 48, 44 56, 62 42 C78 28, 94 18, 100 32 C104 42, 92 50, 112 42 C126 36, 138 28, 148 34" stroke="#1E293B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
               @endif
             @endif
           </div>
@@ -2043,8 +2113,9 @@
       <div class="footer-wa">WhatsApp 0817 0769 999</div>
     </div>
     <div class="footer-right">
+      <div>Kunjungi website kami: <strong>ibekami.id</strong></div>
+      <div><strong>Ikhtiar Berkah</strong>, member of KADIN SUMUT</div>
       <div>Terima kasih telah mendukung UMKM kami.</div>
-      <div>Dengan senang hati melayani.</div>
     </div>
   </footer>
 </div>

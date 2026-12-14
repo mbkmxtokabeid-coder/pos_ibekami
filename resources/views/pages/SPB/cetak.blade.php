@@ -19,7 +19,7 @@
   $pageTitle = 'Surat Pengantar Barang (' . $spbNomor . ') - ' . ($spb->customer ?? '');
   $ogDesc = $spbNomor . ' | Dikirim kepada: ' . ($spb->customer ?? '-')
       . (!empty($spb->perusahaan) && $spb->perusahaan !== '-' ? ' (' . $spb->perusahaan . ')' : '')
-      . ' | ' . $storeKota . ', ' . $tanggalFormatted . ' - IBEKAMI.COM';
+      . ' | ' . $storeKota . ', ' . $tanggalFormatted . ' - IBEKAMI.ID';
   $pdfFileName = $spbNomor . '-' . \Illuminate\Support\Str::slug($spb->customer ?: 'IBEKAMI') . '.pdf';
 
   $initPageSizeCss = match ($defaultPrintSize) {
@@ -38,7 +38,7 @@
 
   <!-- Open Graph / WhatsApp Link Preview -->
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="IBEKAMI.COM">
+  <meta property="og:site_name" content="IBEKAMI.ID">
   <meta property="og:title" content="{{ $pageTitle }}">
   <meta property="og:description" content="{{ $ogDesc }}">
   <meta property="og:image" content="{{ asset('images/Ibekami.png') }}">
@@ -668,7 +668,7 @@
     <header class="spb-header">
       <div class="spb-brand-box">
         <img src="{{ asset('images/Ibekami.png') }}" alt="Ibekami" class="spb-brand-logo" onerror="this.src='{{ asset('images/Logo IBEKAMI.png') }}'">
-        <div class="spb-brand-text">IBEKAMI.COM</div>
+        <div class="spb-brand-text">IBEKAMI.ID</div>
       </div>
       <div class="spb-orange-banner">
         <h1>Surat Pengantar Barang</h1>
@@ -786,7 +786,7 @@
       </div>
       <div class="footer-right">
         @if($spb->nama_spb == 1)
-          <div>Kunjungi website kami: <strong>ibekami.com</strong></div>
+          <div>Kunjungi website kami: <strong>ibekami.id</strong></div>
           <div>Ikhtiar Berkah, member of KADIN SUMUT</div>
         @else
           <div>Terima kasih telah mendukung UMKM kami.</div>

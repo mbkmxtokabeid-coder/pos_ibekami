@@ -277,7 +277,7 @@
                 @endif
 
                 {{-- ===== ROLE: STOCKIST ===== --}}
-                @if (Auth::user()->role === 'Stockist')
+                @if (Auth::check() && Auth::user()->role === 'Stockist')
                 <li class="nav-item mt-2">
                     <a class="nav-link menu-link {{ (Request::is('*listBarang*') || Request::is('*barang*') || Request::is('*Barang*') || Request::routeIs('listBarang')) ? 'active' : '' }}" href="{{ route('listBarang') }}">
                         <span class="icon-box"><i class="las la-box-open menu-icon"></i></span>

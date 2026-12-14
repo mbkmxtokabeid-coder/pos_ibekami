@@ -1906,6 +1906,7 @@ input.payment-ctrl.active, input.barang-ctrl.active {
                         <div class="d-flex align-items-center gap-2">
                             <div class="dash-segmented-group" aria-label="Filter status vendor">
                                 <button type="button" class="dash-btn-filter active" id="btn-filter-belum-lunas" onclick="setVendorStatusFilter('belum_lunas')">Belum Lunas</button>
+                                <button type="button" class="dash-btn-filter" id="btn-filter-pending" onclick="setVendorStatusFilter('pending')">Pending</button>
                                 <button type="button" class="dash-btn-filter" id="btn-filter-lunas" onclick="setVendorStatusFilter('lunas')">Lunas</button>
                                 <button type="button" class="dash-btn-filter" id="btn-filter-semua-status" onclick="setVendorStatusFilter('all')">Semua</button>
                             </div>
@@ -2098,10 +2099,11 @@ input.payment-ctrl.active, input.barang-ctrl.active {
 
         function setVendorStatusFilter(status) {
             vendorStatusFilter = status;
-            ['belum-lunas', 'lunas', 'semua-status'].forEach(function(name) {
+            ['belum-lunas', 'pending', 'lunas', 'semua-status'].forEach(function(name) {
                 var button = document.getElementById('btn-filter-' + name);
                 if (!button) return;
                 var isActive = (name === 'belum-lunas' && status === 'belum_lunas') ||
+                               (name === 'pending' && status === 'pending') ||
                                (name === 'lunas' && status === 'lunas') ||
                                (name === 'semua-status' && status === 'all');
                 button.classList.toggle('active', isActive);
@@ -2116,20 +2118,30 @@ input.payment-ctrl.active, input.barang-ctrl.active {
             var list = window.daftarTagihanVendorJS || [];
             var filteredVendors = list.filter(function(row) {
                 var isLunas = Number(row.sisa_tagihan) <= 0;
-                return vendorStatusFilter === 'all' || (vendorStatusFilter === 'lunas' ? isLunas : !isLunas);
+                var hasPending = Number(row.pending_count || 0) > 0 || Number(row.pending_tagihan || 0) > 0;
+                if (vendorStatusFilter === 'all') return true;
+                if (vendorStatusFilter === 'pending') return hasPending;
+                if (vendorStatusFilter === 'lunas') return isLunas && !hasPending;
+                return !isLunas;
             });
 
-            // Urutkan dari sisa tagihan terbesar ke terkecil
+            // Urutkan dari sisa tagihan (atau pending) terbesar ke terkecil
             var sortedVendors = filteredVendors.slice().sort(function(a, b) {
+                if (vendorStatusFilter === 'pending') {
+                    var diffPend = Number(b.pending_tagihan || 0) - Number(a.pending_tagihan || 0);
+                    if (diffPend !== 0) return diffPend;
+                }
                 var diffSisa = Number(b.sisa_tagihan || 0) - Number(a.sisa_tagihan || 0);
                 if (diffSisa !== 0) return diffSisa;
                 return Number(b.total_pembelian || 0) - Number(a.total_pembelian || 0);
             });
 
             if (sortedVendors.length === 0) {
-                var emptyMsg = vendorStatusFilter === 'belum_lunas'
-                    ? 'Semua tagihan vendor telah lunas atau tidak ada pembelian berjalan pada periode ini.'
-                    : 'Tidak ada data pembelian vendor yang sesuai dengan filter yang dipilih.';
+                var emptyMsg = vendorStatusFilter === 'pending'
+                    ? 'Tidak ada tagihan vendor berstatus Pending saat ini.'
+                    : (vendorStatusFilter === 'belum_lunas'
+                        ? 'Semua tagihan vendor telah lunas atau tidak ada pembelian berjalan pada periode ini.'
+                        : 'Tidak ada data pembelian vendor yang sesuai dengan filter yang dipilih.');
                 tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-secondary">' +
                     '<i class="ri-file-list-3-line fs-24 d-block mb-1 opacity-50"></i>' +
                     '<span class="fs-13 fw-medium">' + emptyMsg + '</span>' +
@@ -2138,19 +2150,26 @@ input.payment-ctrl.active, input.barang-ctrl.active {
                 return;
             }
 
-            var maxSisa = Math.max.apply(Math, sortedVendors.map(function(r) { return Number(r.sisa_tagihan) || 0; })) || 1;
+            var maxSisa = Math.max.apply(Math, sortedVendors.map(function(r) {
+                return vendorStatusFilter === 'pending' ? (Number(r.pending_tagihan) || 0) : (Number(r.sisa_tagihan) || 0);
+            })) || 1;
 
             var html = '';
             sortedVendors.forEach(function(row) {
-                var sisaVal = Number(row.sisa_tagihan) || 0;
+                var pendingVal = Number(row.pending_tagihan) || 0;
+                var pendingCnt = Number(row.pending_count) || 0;
+                var sisaVal = vendorStatusFilter === 'pending' ? pendingVal : (Number(row.sisa_tagihan) || 0);
                 var totalVal = Number(row.total_pembelian) || 0;
                 var formattedTotal = totalVal.toLocaleString('id-ID');
                 var formattedSisa = sisaVal.toLocaleString('id-ID');
-                var isLunas = sisaVal <= 0;
-                var pct = isLunas ? 0 : Math.max(1.8, Math.min(100, (sisaVal / maxSisa) * 100));
+                var isLunas = sisaVal <= 0 && pendingCnt === 0;
+                var pct = sisaVal <= 0 ? 0 : Math.max(1.8, Math.min(100, (sisaVal / maxSisa) * 100));
+                var pendingBadge = pendingCnt > 0
+                    ? ' <span class="badge ms-1" style="background: rgba(56, 189, 248, 0.16); color: #38BDF8; font-size: 10.5px; font-weight: 600;">' + pendingCnt + ' Pending</span>'
+                    : '';
 
                 html += '<tr class="dash-row-anim">' +
-                    '<td><span class="fw-bold text-white">' + (row.nama_vendor || '-') + '</span></td>' +
+                    '<td><span class="fw-bold text-white">' + (row.nama_vendor || '-') + '</span>' + pendingBadge + '</td>' +
                     '<td><div class="ref-vendor-track"><div class="ref-vendor-fill" data-target-width="' + pct.toFixed(1) + '%" style="width: ' + pct.toFixed(1) + '%;"></div></div></td>' +
                     '<td class="text-end tabular-nums" style="color: #94A3B8;">Rp ' + formattedTotal + '</td>' +
                     '<td class="text-end">' +

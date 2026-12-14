@@ -749,7 +749,7 @@
           <!-- Left: Search Box -->
           <div class="tokabe-search-wrapper">
             <i class="ri-search-line tokabe-search-icon"></i>
-            <input type="text" id="searchPembelianInput" class="form-control tokabe-search-input" placeholder="Cari nomor invoice / tanggal...">
+            <input type="text" id="searchPembelianInput" class="form-control tokabe-search-input" placeholder="Cari invoice, tanggal, barang, vendor, status, nominal...">
             <button type="button" id="clearPembelianSearch" class="btn btn-link position-absolute top-50 end-0 translate-middle-y text-muted p-0 me-2 d-none" style="text-decoration: none;" title="Hapus pencarian">
               <i class="ri-close-line fs-14"></i>
             </button>
@@ -762,6 +762,7 @@
               <option value="all">Semua Status</option>
               <option value="Lunas">Hanya Lunas</option>
               <option value="Belum Lunas">Hanya Belum Lunas</option>
+              <option value="Pending">Hanya Pending</option>
             </select>
 
             <!-- Filter Status Akses Edit -->
@@ -818,9 +819,32 @@
 
 Klik tautan berikut untuk membuka halaman persetujuan:
 " . url("/pembelian-approval/{$item->id}"));
+                  $tglStr = optional($item->tanggal)->translatedFormat('d M Y') . ' ' . optional($item->tanggal)->format('Y-m-d d/m/Y');
+                  $jtoStr = optional($item->effective_tanggal_jto)->translatedFormat('d M Y') . ' ' . optional($item->effective_tanggal_jto)->format('Y-m-d d/m/Y');
+                  $barangStr = $item->pembelian_barang ? $item->pembelian_barang->pluck('deskripsi')->filter()->implode(' ') : '';
+                  $aksesStr = $isUnlocked ? 'terbuka unlock' : 'terkunci lock';
+                  $nominalStr = implode(' ', [
+                      (string) (int) $item->jumlah_harga,
+                      number_format((float) $item->jumlah_harga, 0, ',', '.'),
+                      (string) (int) $item->terbayar,
+                      number_format((float) $item->terbayar, 0, ',', '.'),
+                      (string) (int) $item->sisa,
+                      number_format((float) $item->sisa, 0, ',', '.'),
+                  ]);
+                  $searchHaystack = strtolower(trim(implode(' ', [
+                      $item->nomor_inv ?? '',
+                      $tglStr,
+                      $jtoStr,
+                      $barangStr,
+                      $vendor->nama_vendor ?? '',
+                      $item->status ?? '',
+                      $aksesStr,
+                      $nominalStr,
+                  ])));
                 @endphp
                 <tr class="pembelian-row"
                     data-inv="{{ strtolower($item->nomor_inv) }}"
+                    data-search="{{ $searchHaystack }}"
                     data-status="{{ $item->status }}"
                     data-akses="{{ $item->approval ?? 'Lock' }}"
                     data-total="{{ (float) $item->jumlah_harga }}"
@@ -841,6 +865,11 @@ Klik tautan berikut untuk membuka halaman persetujuan:
                       <span class="badge-status-lunas">
                         <i class="ri-checkbox-circle-fill fs-13" aria-hidden="true"></i>
                         <span>Lunas</span>
+                      </span>
+                    @elseif($item->status === 'Pending')
+                      <span class="badge-status-pending" style="background: rgba(56, 189, 248, 0.14); color: #38BDF8; border-color: rgba(56, 189, 248, 0.35);">
+                        <i class="ri-hourglass-fill fs-13" aria-hidden="true"></i>
+                        <span>Pending</span>
                       </span>
                     @else
                       <span class="badge-status-pending">
@@ -1038,12 +1067,15 @@ Klik tautan berikut untuk membuka halaman persetujuan:
     const rows = Array.from(tableBody.querySelectorAll('tr.pembelian-row'));
 
     let visibleCount = 0;
+    const searchDigits = searchTerm.replace(/\./g, '');
     rows.forEach(row => {
-      const inv = (row.dataset.inv || '').toLowerCase();
+      const searchBlob = (row.dataset.search || row.dataset.inv || '').toLowerCase();
       const status = row.dataset.status || '';
       const akses = row.dataset.akses || '';
 
-      const matchSearch = searchTerm === '' || inv.includes(searchTerm);
+      const matchSearch = searchTerm === ''
+        || searchBlob.includes(searchTerm)
+        || (searchDigits !== '' && searchBlob.includes(searchDigits));
       const matchStatus = statusFilter === 'all' || status === statusFilter;
       const matchAkses = aksesFilter === 'all' || akses === aksesFilter;
 

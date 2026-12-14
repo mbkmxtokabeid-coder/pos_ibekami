@@ -59,27 +59,27 @@ class InvoiceController extends Controller
         $stats = DB::table('penjualan')
             ->whereNull('deleted_at')
             ->selectRaw("
-                COUNT(CASE WHEN YEAR(tgl_penjualan) = ? THEN 1 END) as jlh_invoice,
-                COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? THEN total_pembayaran ELSE 0 END), 0) as total_per_tahun,
-                COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND status = 'Lunas' THEN total_pembayaran ELSE 0 END), 0) as total_lunas,
+                COUNT(CASE WHEN YEAR(tgl_penjualan) = ? AND status <> 'Batal' THEN 1 END) as jlh_invoice,
+                COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND status <> 'Batal' THEN COALESCE(total_pembayaran, 0) ELSE 0 END), 0) as total_per_tahun,
+                COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND status = 'Lunas' THEN COALESCE(total_pembayaran, 0) ELSE 0 END), 0) as total_lunas,
                 COUNT(CASE WHEN YEAR(tgl_penjualan) = ? AND status = 'Lunas' THEN 1 END) as lunas,
-                COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND status = 'Belum Lunas' THEN dp ELSE 0 END), 0) as tot_dp_tahun,
-                COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND status = 'Belum Lunas' THEN sisa_pembayaran ELSE 0 END), 0) as jumlah_bb_per_tahun,
+                COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND status = 'Belum Lunas' THEN COALESCE(dp, 0) ELSE 0 END), 0) as tot_dp_tahun,
+                COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND status = 'Belum Lunas' THEN COALESCE(sisa_pembayaran, 0) ELSE 0 END), 0) as jumlah_bb_per_tahun,
                 COUNT(CASE WHEN YEAR(tgl_penjualan) = ? AND status = 'Belum Lunas' THEN 1 END) as belum_lunas,
-                COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND MONTH(tgl_penjualan) = ? AND status = 'Belum Lunas' THEN sisa_pembayaran ELSE 0 END), 0) as jumlah_bb_per_bulan,
+                COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND MONTH(tgl_penjualan) = ? AND status = 'Belum Lunas' THEN COALESCE(sisa_pembayaran, 0) ELSE 0 END), 0) as jumlah_bb_per_bulan,
                 COUNT(CASE WHEN YEAR(tgl_penjualan) = ? AND MONTH(tgl_penjualan) = ? AND status = 'Belum Lunas' THEN 1 END) as belum_lunas_month,
-                COALESCE(SUM(CASE WHEN jenis_pembayaran = 'PO' AND status <> 'Batal' THEN total_pembayaran ELSE 0 END), 0) as jumlah_po,
+                COALESCE(SUM(CASE WHEN jenis_pembayaran = 'PO' AND status <> 'Batal' THEN COALESCE(total_pembayaran, 0) ELSE 0 END), 0) as jumlah_po,
                 COUNT(CASE WHEN jenis_pembayaran = 'PO' AND status <> 'Batal' THEN 1 END) as count_all_inv_po,
-                COALESCE(SUM(CASE WHEN jenis_pembayaran = 'PO' AND YEAR(tgl_penjualan) = ? AND status = 'Lunas' THEN total_pembayaran ELSE 0 END), 0) as jumlah_po_lunas,
+                COALESCE(SUM(CASE WHEN jenis_pembayaran = 'PO' AND YEAR(tgl_penjualan) = ? AND status = 'Lunas' THEN COALESCE(total_pembayaran, 0) ELSE 0 END), 0) as jumlah_po_lunas,
                 COUNT(CASE WHEN jenis_pembayaran = 'PO' AND YEAR(tgl_penjualan) = ? AND status = 'Lunas' THEN 1 END) as count_all_settled_po,
-                COALESCE(SUM(CASE WHEN jenis_pembayaran = 'PO' AND YEAR(tgl_penjualan) = ? AND status = 'Belum Lunas' THEN total_pembayaran ELSE 0 END), 0) as jumlah_po_blm_lunas,
+                COALESCE(SUM(CASE WHEN jenis_pembayaran = 'PO' AND YEAR(tgl_penjualan) = ? AND status = 'Belum Lunas' THEN COALESCE(total_pembayaran, 0) ELSE 0 END), 0) as jumlah_po_blm_lunas,
                 COUNT(CASE WHEN jenis_pembayaran = 'PO' AND YEAR(tgl_penjualan) = ? AND status = 'Belum Lunas' THEN 1 END) as count_all_outstanding_po,
-                COALESCE(SUM(CASE WHEN jenis_pembayaran = 'PO' AND YEAR(tgl_penjualan) = ? AND MONTH(tgl_penjualan) = ? AND status = 'Belum Lunas' THEN sisa_pembayaran ELSE 0 END), 0) as jumlah_bb_per_bulan_po,
+                COALESCE(SUM(CASE WHEN jenis_pembayaran = 'PO' AND YEAR(tgl_penjualan) = ? AND MONTH(tgl_penjualan) = ? AND status = 'Belum Lunas' THEN COALESCE(sisa_pembayaran, 0) ELSE 0 END), 0) as jumlah_bb_per_bulan_po,
                 COUNT(CASE WHEN jenis_pembayaran = 'PO' AND YEAR(tgl_penjualan) = ? AND MONTH(tgl_penjualan) = ? AND status = 'Belum Lunas' THEN 1 END) as blm_lunas_po,
                 COUNT(CASE WHEN status = 'Batal' AND YEAR(tgl_penjualan) = ? THEN 1 END) as batal,
-                COALESCE(SUM(CASE WHEN status = 'Batal' AND YEAR(tgl_penjualan) = ? THEN total_pembayaran ELSE 0 END), 0) as jumlah_batal,
-                COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND MONTH(tgl_penjualan) = ? THEN total_pembayaran ELSE 0 END), 0) as total_per_bulan,
-                COALESCE(SUM(total_pembayaran), 0) as jumlah_invoice
+                COALESCE(SUM(CASE WHEN status = 'Batal' AND YEAR(tgl_penjualan) = ? THEN COALESCE(total_pembayaran, 0) ELSE 0 END), 0) as jumlah_batal,
+                COALESCE(SUM(CASE WHEN YEAR(tgl_penjualan) = ? AND MONTH(tgl_penjualan) = ? AND status <> 'Batal' THEN COALESCE(total_pembayaran, 0) ELSE 0 END), 0) as total_per_bulan,
+                COALESCE(SUM(CASE WHEN status <> 'Batal' THEN COALESCE(total_pembayaran, 0) ELSE 0 END), 0) as jumlah_invoice
             ", [
                 $yearNow, $yearNow, $yearNow, $yearNow, $yearNow, $yearNow, $yearNow,
                 $yearNow, $monthNow, $yearNow, $monthNow,
@@ -830,35 +830,34 @@ class InvoiceController extends Controller
         }
 
         // =========================================================================
-        // KARTU STATUS PEMBAYARAN SEMUA INVOICE
+        // KARTU STATUS PEMBAYARAN SEMUA INVOICE (Total Bersih = selain Batal)
         // =========================================================================
-        // Semua transaksi mengikuti status pembayaran yang sama, termasuk histori PO.
-        $queryNonPo = clone $query;
-        $card4QueryNonPo = clone $card4Query;
+        $queryNonPo = (clone $query)->where('status', '<>', 'Batal');
+        $card4QueryNonPo = (clone $card4Query)->where('status', '<>', 'Batal');
 
-        // Kartu 1: Total invoice
-        $totalNominalNonPo = (clone $queryNonPo)->sum('total_pembayaran');
+        // Kartu 1: Total invoice bersih (tidak termasuk Batal)
+        $totalNominalNonPo = (float) ((clone $queryNonPo)->selectRaw('COALESCE(SUM(COALESCE(total_pembayaran, 0)), 0) as total')->value('total') ?? 0);
         $jlhInvoiceNonPo = (clone $queryNonPo)->count();
         $valCard1 = number_format($totalNominalNonPo, 0, ',', '.');
 
-        // Kartu 2: Invoice terbayar
+        // Kartu 2: Invoice terbayar = total_pembayaran (Lunas) + dp (Belum Lunas)
         $dataLunasNonPo = (clone $queryNonPo)->where('status', 'Lunas');
         $dataBlmLunasNonPo = (clone $queryNonPo)->where('status', 'Belum Lunas');
-        $totLunasNonPo = (clone $dataLunasNonPo)->sum('total_pembayaran');
-        $totDpNonPo = (clone $dataBlmLunasNonPo)->sum('dp');
+        $totLunasNonPo = (float) ((clone $dataLunasNonPo)->selectRaw('COALESCE(SUM(COALESCE(total_pembayaran, 0)), 0) as total')->value('total') ?? 0);
+        $totDpNonPo = (float) ((clone $dataBlmLunasNonPo)->selectRaw('COALESCE(SUM(COALESCE(dp, 0)), 0) as total')->value('total') ?? 0);
         $lunasNonPo = (clone $dataLunasNonPo)->count();
         $totalLunasThnVal = $totLunasNonPo + $totDpNonPo;
         $valCard2 = number_format($totalLunasThnVal, 0, ',', '.');
 
-        // Non-PO Card 3: Belum Terbayar Non-PO Periode
+        // Kartu 3: Belum Terbayar Periode = sisa_pembayaran (Belum Lunas)
         $belumLunasNonPo = (clone $dataBlmLunasNonPo)->count();
-        $totalBBNonPo = (clone $dataBlmLunasNonPo)->sum('sisa_pembayaran');
+        $totalBBNonPo = (float) ((clone $dataBlmLunasNonPo)->selectRaw('COALESCE(SUM(COALESCE(sisa_pembayaran, 0)), 0) as total')->value('total') ?? 0);
         $valCard3 = number_format($totalBBNonPo, 0, ',', '.');
 
-        // Non-PO Card 4: Belum Terbayar Non-PO Bulan
+        // Kartu 4: Belum Terbayar Bulan = sisa_pembayaran (Belum Lunas)
         $dataBlmLunasMonthNonPo = (clone $card4QueryNonPo)->where('status', 'Belum Lunas');
         $belumLunasMonthNonPo = (clone $dataBlmLunasMonthNonPo)->count();
-        $totalBBMonthNonPo = (clone $dataBlmLunasMonthNonPo)->sum('sisa_pembayaran');
+        $totalBBMonthNonPo = (float) ((clone $dataBlmLunasMonthNonPo)->selectRaw('COALESCE(SUM(COALESCE(sisa_pembayaran, 0)), 0) as total')->value('total') ?? 0);
         $valCard4 = number_format($totalBBMonthNonPo, 0, ',', '.');
 
         // =========================================================================

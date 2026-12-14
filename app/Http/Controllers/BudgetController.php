@@ -28,7 +28,7 @@ class BudgetController extends Controller
         $anggaran = intval(str_replace(',', '', $request->anggaran));
         Budget::create([
             'nama_budget' => $request->nama_anggaran,
-            'kategori_id' => $request->kategori,
+            'kategori_id' => $request->kategori ?: null,
             'anggaran' => $anggaran,
             'tanggal' => $request->tanggal,
         ]);
@@ -48,7 +48,7 @@ class BudgetController extends Controller
         $anggaran = intval(str_replace(',', '', $request->anggaran));
         $data->update([
             'nama_budget' => $request->nama_anggaran,
-            'kategori_id' => $request->kategori,
+            'kategori_id' => $request->kategori ?: $data->kategori_id,
             'anggaran' => $anggaran,
             'tanggal' => $request->tanggal,
         ]);

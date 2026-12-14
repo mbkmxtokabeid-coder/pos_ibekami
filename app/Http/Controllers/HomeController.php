@@ -259,7 +259,14 @@ class HomeController extends Controller
                 $daftarTagihanVendor = Pembelian::query()
                     ->join('vendor', 'pembelian.id_vendor', '=', 'vendor.id')
                     ->where('pembelian.status', '<>', 'Batal')
-                    ->selectRaw('vendor.nama_vendor, sum(pembelian.jumlah_harga) as total_pembelian, sum(pembelian.terbayar) as terbayar, sum(pembelian.sisa) as sisa_tagihan')
+                    ->selectRaw("
+                        vendor.nama_vendor,
+                        COALESCE(SUM(pembelian.jumlah_harga), 0) as total_pembelian,
+                        COALESCE(SUM(pembelian.terbayar), 0) as terbayar,
+                        COALESCE(SUM(pembelian.sisa), 0) as sisa_tagihan,
+                        COALESCE(SUM(CASE WHEN pembelian.status = 'Pending' THEN pembelian.sisa ELSE 0 END), 0) as pending_tagihan,
+                        COUNT(CASE WHEN pembelian.status = 'Pending' THEN 1 END) as pending_count
+                    ")
                     ->groupBy('vendor.id', 'vendor.nama_vendor')
                     ->orderByDesc('sisa_tagihan')
                     ->orderByDesc('total_pembelian')
@@ -269,6 +276,8 @@ class HomeController extends Controller
                         'total_pembelian' => (float) $item->total_pembelian,
                         'terbayar' => (float) ($item->terbayar ?? ($item->total_pembelian - $item->sisa_tagihan)),
                         'sisa_tagihan' => (float) $item->sisa_tagihan,
+                        'pending_tagihan' => (float) ($item->pending_tagihan ?? 0),
+                        'pending_count' => (int) ($item->pending_count ?? 0),
                     ])->values();
             }
 
@@ -790,7 +799,7 @@ class HomeController extends Controller
 
         $query = DB::table('penjualan_barang')
             ->join('penjualan', 'penjualan_barang.penjualan_id', '=', 'penjualan.id')
-            ->join('barang', 'penjualan_barang.barang_id', '=', 'barang.id')
+            ->leftJoin('barang', 'penjualan_barang.barang_id', '=', 'barang.id')
             ->leftJoin('kategori_barang', 'barang.kategori_id', '=', 'kategori_barang.id')
             ->whereNull('penjualan_barang.deleted_at')
             ->whereNull('penjualan.deleted_at')

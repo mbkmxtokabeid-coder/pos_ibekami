@@ -52,7 +52,7 @@ class PembelianController extends Controller
 
         $vendor = Vendor::findOrFail($id);
 
-        $pembelian = Pembelian::with('vendor')
+        $pembelian = Pembelian::with(['vendor', 'pembelian_barang'])
             ->where('id_vendor', $id)
             ->latest('tanggal')
             ->get();
@@ -116,7 +116,7 @@ class PembelianController extends Controller
             'tanggal_jto'   => ['nullable', 'date'],
             'anggaran'      => ['required', 'exists:budget,id'],
             'terbayar'      => ['nullable', 'numeric', 'min:0'],
-            'status'        => ['required', 'in:Lunas,Belum Lunas'],
+            'status'        => ['required', 'in:Lunas,Belum Lunas,Pending'],
             'items'         => ['required', 'array', 'min:1'],
             'items.*.deskripsi'    => ['required', 'string'],
             'items.*.harga_barang' => ['required', 'numeric', 'min:0'],
@@ -179,6 +179,7 @@ class PembelianController extends Controller
             }
         });
 
+        \Illuminate\Support\Facades\Cache::forget('dashboard_page_data_cache');
         Alert::success('Berhasil', 'Pembelian Berhasil ditambahkan');
         return redirect(route('pembelian.list', ['uid' => $idVendor]));
     }
