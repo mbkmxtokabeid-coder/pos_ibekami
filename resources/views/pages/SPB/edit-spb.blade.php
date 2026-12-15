@@ -629,7 +629,7 @@
 
 @section('plugins')
   <script src="{{ asset('libs/cleave.js/cleave.min.js') }}"></script>
-  <script src="{{ asset('js/halaman/spb.js') }}"></script>
+  <script src="{{ asset('js/halaman/spb.js') }}?v=20261215"></script>
   <script>
     function initPageTheme() {
       var isLight = document.body.classList.contains('theme-light') || document.documentElement.classList.contains('theme-light');

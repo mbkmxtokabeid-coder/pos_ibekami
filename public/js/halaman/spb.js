@@ -18,17 +18,17 @@ function new_link() {
   var pathname = window.location.pathname;
   var basePath = '/';
   if (pathname.includes('/tambah-spb')) {
-      basePath = pathname.split('/tambah-spb')[0] + '/';
+    basePath = pathname.split('/tambah-spb')[0] + '/';
   } else if (pathname.includes('/edit-spb')) {
-      basePath = pathname.split('/edit-spb')[0] + '/';
+    basePath = pathname.split('/edit-spb')[0] + '/';
   }
-  
+
   var urlKategori = basePath + 'kategori-barang';
-  
+
   fetch(urlKategori)
     .then(function (response) {
       if (!response.ok) {
-          throw new Error('Network response was not ok');
+        throw new Error('Network response was not ok');
       }
       return response.json();
     })
@@ -58,7 +58,6 @@ function new_link() {
         });
       }
 
-      remove();
       resetRow();
     })
     .catch(function (error) {
@@ -68,41 +67,69 @@ function new_link() {
 
 // Batas
 function remove() {
-  Array.from(document.querySelectorAll(".product-removal a, .product-removal button")).forEach(function (e) {
-    e.addEventListener("click", function (e) {
-      removeItem(e);
-    });
-  });
+  // Event delegation pada document sudah menangani seluruh tombol hapus,
+  // baik baris yang sudah ada saat halaman dimuat maupun baris baru dari new_link().
 }
+
 function resetRow() {
-  Array.from(document.getElementById("newlink").querySelectorAll("tr")).forEach(function (e, t) {
-    t += 1;
-    e.querySelector(".product-id").innerHTML = t;
-  });
-}
+    var tbody = document.getElementById("newlink");
+    if (!tbody) return;
+    Array.from(tbody.querySelectorAll("tr")).forEach(function (e, t) {
+      t += 1;
+      var idCell = e.querySelector(".product-id");
+      if (idCell) {
+        idCell.innerHTML = t;
+      }
+    });
+  }
+
 function removeItem(e) {
-  var row = e.target.closest("tr");
-  row.remove();
-  resetRow();
-}
+      var tbody = document.getElementById("newlink");
+      var row = e.target.closest("tr");
+      if (!row) return;
 
+      if (tbody && tbody.querySelectorAll("tr").length <= 1) {
+        if (typeof Swal !== "undefined") {
+          Swal.fire({
+            icon: "warning",
+            title: "Tidak dapat dihapus",
+            text: "Minimal harus ada 1 rincian barang pada SPB.",
+            confirmButtonText: "Mengerti",
+          });
+        } else {
+          alert("Minimal harus ada 1 rincian barang pada SPB.");
+        }
+        return;
+      }
 
-$(document).ready(function () {
-  $('.hapus-btn').on('click', function(e) {
-    e.preventDefault();
-    var spb_id = $(this).attr('value');
-    var delete_url = $(this).attr('data-url');
-    $('#spb_id').val(spb_id);
-    
-    if (delete_url) {
-      $('#deleteForm').attr('action', delete_url);
-    } else {
-      $('#deleteForm').attr('action', '/delete-spb/' + spb_id); // Update the form action URL dynamically
+      row.remove();
+      resetRow();
     }
 
-    $('#deleteModal').modal('show');
+document.addEventListener("click", function (e) {
+      var deleteBtn = e.target.closest("#newlink .product-removal a, #newlink .product-removal button");
+      if (!deleteBtn) return;
+      e.preventDefault();
+      removeItem(e);
+    });
+
+
+  $(document).ready(function () {
+    $('.hapus-btn').on('click', function (e) {
+      e.preventDefault();
+      var spb_id = $(this).attr('value');
+      var delete_url = $(this).attr('data-url');
+      $('#spb_id').val(spb_id);
+
+      if (delete_url) {
+        $('#deleteForm').attr('action', delete_url);
+      } else {
+        $('#deleteForm').attr('action', '/delete-spb/' + spb_id); // Update the form action URL dynamically
+      }
+
+      $('#deleteModal').modal('show');
+    });
   });
-});
 
 
 
