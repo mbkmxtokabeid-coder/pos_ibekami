@@ -137,7 +137,7 @@ class SpbController extends Controller
         }
 
         $storeInfo = [
-            'nama' => trim((string) ($perusahaanModel->nama_perusahaan ?? 'IBEKAMI.COM')),
+            'nama' => trim((string) ($perusahaanModel->nama_perusahaan ?? 'IBEKAMI.ID')),
             'alamat' => $alamatToko,
             'whatsapp' => $waToko,
             'kota' => $kotaToko,

@@ -9,6 +9,7 @@
     var shareTitle = cfg.shareTitle || document.title;
     var shareText = cfg.shareText || '';
     var pageMarginMode = cfg.pageMarginMode || 'standard'; // 'standard' | 'zero'
+    var showPageNumbers = !!cfg.showPageNumbers;
     var onConfigChange = typeof cfg.onConfigChange === 'function' ? cfg.onConfigChange : null;
 
     // Load saved localStorage preferences if URL didn't explicitly pass ?size / ?orientation
@@ -71,18 +72,27 @@
         document.head.appendChild(styleEl);
       }
 
-      var pageSizeCss, pageMarginCss;
+      var pageSizeCss, pageMarginCss, pageNumSizeCss, pageRightPadCss;
       if (normalized === 'a6') {
         pageSizeCss = normOrient === 'portrait' ? '105mm 148mm' : '148mm 105mm';
-        pageMarginCss = pageMarginMode === 'zero' ? '0' : '4mm';
+        pageMarginCss = pageMarginMode === 'zero' ? (showPageNumbers ? '0 0 4mm 0' : '0') : '4mm';
+        pageNumSizeCss = '6.5pt';
+        pageRightPadCss = '4.5mm';
       } else if (normalized === 'a5') {
         pageSizeCss = 'A5 ' + normOrient;
-        pageMarginCss = pageMarginMode === 'zero' ? '0' : (normOrient === 'landscape' ? '7mm' : '8mm');
+        pageMarginCss = pageMarginMode === 'zero' ? (showPageNumbers ? '0 0 5mm 0' : '0') : (normOrient === 'landscape' ? '7mm' : '8mm');
+        pageNumSizeCss = '7.5pt';
+        pageRightPadCss = '6.5mm';
       } else {
         pageSizeCss = 'A4 ' + normOrient;
-        pageMarginCss = pageMarginMode === 'zero' ? '0' : (normOrient === 'landscape' ? '9mm' : '10mm');
+        pageMarginCss = pageMarginMode === 'zero' ? (showPageNumbers ? '0 0 6mm 0' : '0') : (normOrient === 'landscape' ? '9mm' : '10mm');
+        pageNumSizeCss = '8.5pt';
+        pageRightPadCss = '9mm';
       }
-      styleEl.textContent = '@page { size: ' + pageSizeCss + '; margin: ' + pageMarginCss + '; }';
+      var pageNumBoxCss = showPageNumbers
+        ? ' @bottom-right { content: counter(page) "/" counter(pages); font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: ' + pageNumSizeCss + '; font-weight: 600; color: #6B7280; padding-right: ' + pageRightPadCss + '; vertical-align: middle; }'
+        : '';
+      styleEl.textContent = '@page { size: ' + pageSizeCss + '; margin: ' + pageMarginCss + ';' + pageNumBoxCss + ' }';
 
       ['a4', 'a5', 'a6'].forEach(function (s) {
         var b = document.getElementById('btn-size-' + s);
@@ -299,6 +309,31 @@
           }
         });
 
+        // Capture table header & body bounds so <thead> repeats automatically on page 2+
+        var theadBounds = null;
+        var tbodyBounds = null;
+        var theadEl = clone.querySelector('table thead');
+        var tbodyEl = clone.querySelector('table tbody');
+        if (theadEl && tbodyEl) {
+          var thRect = theadEl.getBoundingClientRect();
+          var tbRect = tbodyEl.getBoundingClientRect();
+          if (thRect.height > 0 && tbRect.height > 0) {
+            theadBounds = {
+              top: thRect.top - cloneRect.top,
+              height: thRect.height
+            };
+            tbodyBounds = {
+              top: tbRect.top - cloneRect.top,
+              bottom: tbRect.bottom - cloneRect.top
+            };
+          }
+        }
+
+        // Preserve sheet safe padding across multi-page slices when pageMarginMode === 'zero'
+        var cloneComputed = window.getComputedStyle(clone);
+        var safePadTopCss = pageMarginMode === 'zero' ? (parseFloat(cloneComputed.paddingTop) || 0) : 0;
+        var safePadBotCss = pageMarginMode === 'zero' ? (parseFloat(cloneComputed.paddingBottom) || 0) : 0;
+
         return h2c(clone, {
           scale: 2,
           useCORS: true,
@@ -332,14 +367,26 @@
             var drawX = marginMm + (pdfInnerW - drawW) / 2;
             pdf.addImage(canvas.toDataURL('image/jpeg', 0.96), 'JPEG', drawX, marginMm, drawW, drawH, undefined, 'FAST');
           } else {
-            // Multi-page clean slicing with row/footer break avoidance
+            // Multi-page clean slicing with repeating <thead> and row/footer break avoidance
             var scaleY = canvas.height / actualH;
             var maxSlicePx = Math.floor(canvas.width * (pdfInnerH / pdfInnerW));
+            var topPadPx = Math.round(safePadTopCss * scaleY);
+            var botPadPx = Math.round(safePadBotCss * scaleY);
+            var theadTopPx = theadBounds ? Math.max(0, Math.floor(theadBounds.top * scaleY)) : 0;
+            var theadHpx = theadBounds ? Math.ceil(theadBounds.height * scaleY) : 0;
+            var tbodyTopPx = tbodyBounds ? Math.floor(tbodyBounds.top * scaleY) : 0;
+            var tbodyBotPx = tbodyBounds ? Math.ceil(tbodyBounds.bottom * scaleY) : 0;
             var srcY = 0;
             var pageIdx = 0;
 
             while (srcY < canvas.height - 2) {
-              var nextY = Math.min(canvas.height, srcY + maxSlicePx);
+              var repeatThead = !!(pageIdx > 0 && theadHpx > 0 && tbodyBounds && srcY >= tbodyTopPx - 2 && srcY < tbodyBotPx - 4);
+              var pageTopPad = (pageIdx > 0) ? topPadPx : 0;
+              var headerBlockH = repeatThead ? theadHpx : 0;
+              var maxNoBotPad = Math.max(120, maxSlicePx - pageTopPad - headerBlockH);
+              var isLastSlice = (canvas.height - srcY) <= maxNoBotPad;
+              var availSlicePx = isLastSlice ? (canvas.height - srcY) : Math.max(120, maxNoBotPad - botPadPx);
+              var nextY = Math.min(canvas.height, srcY + availSlicePx);
 
               if (nextY < canvas.height) {
                 // Avoid cutting through table rows, bottom grid, or footer
@@ -354,22 +401,41 @@
               }
 
               var sliceH = Math.max(1, nextY - srcY);
+              var destH = pageTopPad + headerBlockH + sliceH;
               var pageCanvas = document.createElement('canvas');
               pageCanvas.width = canvas.width;
-              pageCanvas.height = sliceH;
+              pageCanvas.height = destH;
               var ctx = pageCanvas.getContext('2d');
               ctx.fillStyle = '#FFFFFF';
               ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
-              ctx.drawImage(canvas, 0, srcY, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
+
+              if (repeatThead) {
+                ctx.drawImage(canvas, 0, theadTopPx, canvas.width, theadHpx, 0, pageTopPad, canvas.width, theadHpx);
+              }
+              ctx.drawImage(canvas, 0, srcY, canvas.width, sliceH, 0, pageTopPad + headerBlockH, canvas.width, sliceH);
 
               if (pageIdx > 0) {
                 pdf.addPage();
               }
-              var sliceHmm = (sliceH / canvas.width) * pdfInnerW;
+              var sliceHmm = (destH / canvas.width) * pdfInnerW;
               pdf.addImage(pageCanvas.toDataURL('image/jpeg', 0.96), 'JPEG', marginMm, marginMm, pdfInnerW, sliceHmm, undefined, 'FAST');
 
               srcY = nextY;
               pageIdx++;
+            }
+          }
+
+          if (showPageNumbers) {
+            var totalPages = pdf.getNumberOfPages();
+            var rightPadMm = pageMarginMode === 'zero' ? (isA6 ? 4.5 : (isA5 ? 6.5 : 9)) : marginMm;
+            var botTextY = pdfPageH - (isA6 ? 1.8 : (isA5 ? 2.4 : 2.8));
+            var numFontSize = isA6 ? 6.5 : (isA5 ? 7.5 : 8.5);
+            for (var p = 1; p <= totalPages; p++) {
+              pdf.setPage(p);
+              pdf.setFont('helvetica', 'bold');
+              pdf.setFontSize(numFontSize);
+              pdf.setTextColor(107, 114, 128);
+              pdf.text(p + '/' + totalPages, pdfPageW - rightPadMm, botTextY, { align: 'right' });
             }
           }
 

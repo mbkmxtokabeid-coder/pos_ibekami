@@ -27,6 +27,21 @@
       'a5' => 'A5 ' . $defaultOrientation,
       default => 'A4 ' . $defaultOrientation,
   };
+  $initPageBottomMargin = match ($defaultPrintSize) {
+      'a6' => '4mm',
+      'a5' => '5mm',
+      default => '6mm',
+  };
+  $initPageRightPad = match ($defaultPrintSize) {
+      'a6' => '4.5mm',
+      'a5' => '6.5mm',
+      default => '9mm',
+  };
+  $initPageNumSize = match ($defaultPrintSize) {
+      'a6' => '6.5pt',
+      'a5' => '7.5pt',
+      default => '8.5pt',
+  };
 @endphp
 <!doctype html>
 <html lang="id" class="print-{{ $defaultPrintSize }} orient-{{ $defaultOrientation }}">
@@ -50,11 +65,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Dynamic @page size & orientation (zero browser margin; safe padding handled inside .spb-sheet) -->
+  <!-- Dynamic @page size, orientation & bottom-right page indicator (1/3, 2/3, 3/3) -->
   <style id="dynamic-page-style">
     @page {
       size: {{ $initPageSizeCss }};
-      margin: 0;
+      margin: 0 0 {{ $initPageBottomMargin }} 0;
+      @bottom-right {
+        content: counter(page) "/" counter(pages);
+        font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-size: {{ $initPageNumSize }};
+        font-weight: 600;
+        color: #6B7280;
+        padding-right: {{ $initPageRightPad }};
+        vertical-align: middle;
+      }
     }
   </style>
 
@@ -66,15 +90,16 @@
       --spb-fit: 1;
       --safe-pad-x: 9mm;
       --safe-pad-y: 8mm;
+      --page-margin-bottom: 6mm;
     }
 
     /* Paper size + orientation dimensions & base scale */
-    html.print-a4.orient-portrait { --paper-w: 210mm; --paper-h: 297mm; --spb-scale: 1; --safe-pad-x: 9mm; --safe-pad-y: 8mm; }
-    html.print-a4.orient-landscape { --paper-w: 297mm; --paper-h: 210mm; --spb-scale: 0.96; --safe-pad-x: 9mm; --safe-pad-y: 7mm; }
-    html.print-a5.orient-portrait { --paper-w: 148mm; --paper-h: 210mm; --spb-scale: 0.72; --safe-pad-x: 6.5mm; --safe-pad-y: 6mm; }
-    html.print-a5.orient-landscape { --paper-w: 210mm; --paper-h: 148mm; --spb-scale: 0.70; --safe-pad-x: 6.5mm; --safe-pad-y: 5.5mm; }
-    html.print-a6.orient-portrait { --paper-w: 105mm; --paper-h: 148mm; --spb-scale: 0.52; --safe-pad-x: 4.5mm; --safe-pad-y: 4.5mm; }
-    html.print-a6.orient-landscape { --paper-w: 148mm; --paper-h: 105mm; --spb-scale: 0.50; --safe-pad-x: 4.5mm; --safe-pad-y: 4mm; }
+    html.print-a4.orient-portrait { --paper-w: 210mm; --paper-h: 297mm; --spb-scale: 1; --safe-pad-x: 9mm; --safe-pad-y: 8mm; --page-margin-bottom: 6mm; }
+    html.print-a4.orient-landscape { --paper-w: 297mm; --paper-h: 210mm; --spb-scale: 0.96; --safe-pad-x: 9mm; --safe-pad-y: 7mm; --page-margin-bottom: 6mm; }
+    html.print-a5.orient-portrait { --paper-w: 148mm; --paper-h: 210mm; --spb-scale: 0.72; --safe-pad-x: 6.5mm; --safe-pad-y: 6mm; --page-margin-bottom: 5mm; }
+    html.print-a5.orient-landscape { --paper-w: 210mm; --paper-h: 148mm; --spb-scale: 0.70; --safe-pad-x: 6.5mm; --safe-pad-y: 5.5mm; --page-margin-bottom: 5mm; }
+    html.print-a6.orient-portrait { --paper-w: 105mm; --paper-h: 148mm; --spb-scale: 0.52; --safe-pad-x: 4.5mm; --safe-pad-y: 4.5mm; --page-margin-bottom: 4mm; }
+    html.print-a6.orient-landscape { --paper-w: 148mm; --paper-h: 105mm; --spb-scale: 0.50; --safe-pad-x: 4.5mm; --safe-pad-y: 4mm; --page-margin-bottom: 4mm; }
 
     *,
     *::before,
@@ -537,8 +562,8 @@
       width: var(--paper-w) !important;
       max-width: none !important;
       min-height: 0 !important;
-      height: var(--paper-h) !important;
-      padding: var(--safe-pad-y) var(--safe-pad-x) !important;
+      height: calc(var(--paper-h) - var(--page-margin-bottom)) !important;
+      padding: var(--safe-pad-y) var(--safe-pad-x) 2mm var(--safe-pad-x) !important;
       font-size: calc(10.5pt * var(--spb-scale) * var(--spb-fit)) !important;
       line-height: 1.4 !important;
       visibility: hidden !important;
@@ -567,13 +592,29 @@
       max-width: none !important;
       min-height: 0 !important;
       height: var(--paper-h) !important;
+      padding: var(--safe-pad-y) var(--safe-pad-x) !important;
       border-radius: 0 !important;
       box-shadow: none !important;
       margin: 0 !important;
       font-size: calc(10.5pt * var(--spb-scale) * var(--spb-fit)) !important;
+      line-height: 1.4 !important;
+    }
+    .pdf-export-active .spb-body {
+      padding: 1.15em 0 0.9em 0 !important;
+    }
+    .pdf-export-active .spb-note-card {
+      margin-left: 0 !important;
+      padding: 0.85em 1.05em !important;
+      border-radius: 0.65em !important;
+    }
+    .pdf-export-active .spb-footer {
+      padding: 0.85em 2.2em 0.9em 4.2em !important;
     }
     .pdf-export-active .spb-sheet.is-multipage {
       height: auto !important;
+      min-height: 0 !important;
+      display: block !important;
+      overflow: visible !important;
     }
 
     /* PRINT MEDIA (exact paper dimensions + relative em scaling + auto-fit) */
@@ -599,8 +640,8 @@
         width: var(--paper-w) !important;
         max-width: none !important;
         min-height: 0 !important;
-        height: var(--paper-h) !important;
-        padding: var(--safe-pad-y) var(--safe-pad-x) !important;
+        height: calc(var(--paper-h) - var(--page-margin-bottom)) !important;
+        padding: var(--safe-pad-y) var(--safe-pad-x) 2mm var(--safe-pad-x) !important;
         margin: 0 !important;
         border-radius: 0 !important;
         box-shadow: none !important;
@@ -799,7 +840,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-<script src="{{ asset('js/print-toolbar.js') }}?v=20261214b"></script>
+<script src="{{ asset('js/print-toolbar.js') }}?v=20261215b"></script>
 <script>
   (function () {
     function fitSpbSheetToPaper() {
@@ -846,6 +887,7 @@
       shareTitle: @json($pageTitle),
       shareText: @json($ogDesc),
       pageMarginMode: 'zero',
+      showPageNumbers: true,
       autoPrint: false,
       onConfigChange: function () {
         requestAnimationFrame(fitSpbSheetToPaper);
