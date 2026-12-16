@@ -8,6 +8,17 @@
       ? $spb->nama_penandatangan
       : ($spb->nama_spb == 1 ? (auth()->user()->nama ?? 'Admin') : 'Oky Irawan');
 
+  $signerUser = null;
+  if (!empty($signerName)) {
+      $signerUser = \App\Models\User::whereRaw('LOWER(TRIM(nama)) = ?', [strtolower(trim($signerName))])->first()
+          ?? \App\Models\User::where('nama', 'LIKE', '%' . trim($signerName) . '%')->first();
+  }
+  $spbSignatureUrl = \App\Models\User::resolveSignatureUrl(
+      $signerUser->tanda_tangan ?? null,
+      $signerUser->id ?? null,
+      $signerName
+  );
+
   $spbNomor = 'SPB-' . str_pad((string) ($spb->id ?? 0), 4, '0', STR_PAD_LEFT);
   $tanggalFormatted = $formatTanggal ?? ($spb->tanggal_spb_formatted ?? now()->locale('id')->translatedFormat('d F Y'));
   $tanggalInput = $spb->tanggal_spb_input ?? now()->format('Y-m-d');
@@ -173,26 +184,37 @@
       min-height: 5.4em;
     }
     .spb-brand-box {
-      width: 13.5em;
+      width: 15.5em;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 0.7em 1.1em 0.5em 1.3em;
+      padding: 0.6em 0.9em 0.5em 1.1em;
       background: #FFFFFF;
     }
     .spb-brand-logo {
-      height: 3.4em;
+      height: 3.1em;
       width: auto;
       object-fit: contain;
     }
     .spb-brand-text {
       margin-top: 0.2em;
-      font-size: 0.85em;
+      font-size: 0.82em;
       font-weight: 800;
       letter-spacing: 0.04em;
+      line-height: 1.2;
+      text-align: center;
       color: #111827;
+    }
+    .spb-brand-tagline {
+      margin-top: 0.18em;
+      font-size: 0.58em;
+      font-weight: 600;
+      letter-spacing: 0.005em;
+      line-height: 1.25;
+      text-align: center;
+      color: #374151;
     }
     .spb-orange-banner {
       position: relative;
@@ -445,10 +467,29 @@
       justify-content: center;
     }
     .sig-stamp {
+      position: absolute;
       height: 3.4em;
       width: auto;
+      left: 50%;
+      transform: translateX(-72%);
       opacity: 0.85;
       object-fit: contain;
+      z-index: 1;
+    }
+    .sig-stamp.sig-stamp-only {
+      position: static;
+      left: auto;
+      transform: none;
+    }
+    .sig-ttd {
+      position: absolute;
+      height: 3.6em;
+      width: auto;
+      left: 50%;
+      transform: translateX(-28%);
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      z-index: 2;
     }
     .sig-line {
       border-top: 1px solid #1C1917;
@@ -553,6 +594,7 @@
     }
     html.orient-landscape .sig-space { height: 2.8em; }
     html.orient-landscape .sig-stamp { height: 2.6em; }
+    html.orient-landscape .sig-ttd { height: 2.8em; }
     html.orient-landscape .spb-footer { padding: 0.62em 2em 0.66em 4em; }
 
     .spb-sheet.is-measuring {
@@ -710,6 +752,10 @@
       <div class="spb-brand-box">
         <img src="{{ asset('images/Ibekami.png') }}" alt="Ibekami" class="spb-brand-logo" onerror="this.src='{{ asset('images/Logo IBEKAMI.png') }}'">
         <div class="spb-brand-text">IBEKAMI.ID</div>
+        <div class="spb-brand-tagline">
+          <div>Ikhtiar Berkah</div>
+          <div>Ekonomi Kreatif Asli Medan Indonesia</div>
+        </div>
       </div>
       <div class="spb-orange-banner">
         <h1>Surat Pengantar Barang</h1>
@@ -804,7 +850,10 @@
 
           <div class="sig-box">
             <div class="sig-space">
-              <img src="{{ asset('images/Logo IBEKAMI.png') }}" class="sig-stamp" alt="Stempel IBEKAMI" onerror="this.style.display='none'">
+              <img src="{{ asset('images/stempel-ibekami.png') }}?v=20261216" class="sig-stamp {{ empty($spbSignatureUrl) ? 'sig-stamp-only' : '' }}" alt="Stempel IBEKAMI" onerror="this.style.display='none'">
+              @if(!empty($spbSignatureUrl))
+                <img src="{{ $spbSignatureUrl . (str_contains($spbSignatureUrl, '?') ? '&' : '?') . 'v=20261216' }}" class="sig-ttd" alt="TTD {{ $signerName }}" onerror="this.style.display='none'">
+              @endif
             </div>
             <div class="sig-line"></div>
             <div class="sig-name">{{ $signerName }}</div>

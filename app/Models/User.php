@@ -74,6 +74,10 @@ class User extends Authenticatable
             if (($adminId == 8 || ($adminName && stripos($adminName, 'Namira') !== false))) {
                 return self::formatSignatureUrl('images/ttd.png');
             }
+            // Fallback khusus untuk Bang Wawan / Wawan
+            if ($adminName && stripos($adminName, 'Wawan') !== false) {
+                return self::formatSignatureUrl('images/signatures/ttd_wawan.png');
+            }
             return null;
         }
 

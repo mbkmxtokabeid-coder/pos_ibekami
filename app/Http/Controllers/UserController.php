@@ -134,7 +134,7 @@ class UserController extends Controller
     if ($request->hasFile('tanda_tangan')) {
       $data['tanda_tangan'] = $this->uploadSignature($request->file('tanda_tangan'), $user->id, $user->tanda_tangan);
     } elseif ($request->boolean('hapus_tanda_tangan')) {
-      if ($user->tanda_tangan && !in_array($user->tanda_tangan, ['ttd_namira.png', 'ttd.png'])) {
+      if ($user->tanda_tangan && !in_array($user->tanda_tangan, ['ttd_namira.png', 'ttd_wawan.png', 'ttd.png'])) {
         $oldFile = public_path('images/signatures/' . $user->tanda_tangan);
         if (file_exists($oldFile)) {
           @unlink($oldFile);
@@ -192,7 +192,7 @@ class UserController extends Controller
     if ($request->hasFile('tanda_tangan')) {
       $data['tanda_tangan'] = $this->uploadSignature($request->file('tanda_tangan'), $user->id, $user->tanda_tangan);
     } elseif ($request->boolean('hapus_tanda_tangan')) {
-      if ($user->tanda_tangan && !in_array($user->tanda_tangan, ['ttd_namira.png', 'ttd.png'])) {
+      if ($user->tanda_tangan && !in_array($user->tanda_tangan, ['ttd_namira.png', 'ttd_wawan.png', 'ttd.png'])) {
         $oldFile = public_path('images/signatures/' . $user->tanda_tangan);
         if (file_exists($oldFile)) {
           @unlink($oldFile);
@@ -242,7 +242,7 @@ class UserController extends Controller
       if (!file_exists($dir)) {
         @mkdir($dir, 0755, true);
       }
-      if ($existingFileName && !in_array($existingFileName, ['ttd_namira.png', 'ttd.png'])) {
+      if ($existingFileName && !in_array($existingFileName, ['ttd_namira.png', 'ttd_wawan.png', 'ttd.png'])) {
         $oldFile = $dir . '/' . $existingFileName;
         if (file_exists($oldFile)) {
           @unlink($oldFile);

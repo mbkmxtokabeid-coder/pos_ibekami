@@ -446,17 +446,17 @@
       width: 100%;
     }
     .inv-brand-box {
-      width: 175px;
+      width: 210px;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 12px 16px 8px 20px;
+      padding: 10px 14px 8px 16px;
       background: #FFFFFF;
     }
     .inv-brand-logo {
-      height: 46px;
+      height: 40px;
       max-width: 100%;
       width: auto;
       object-fit: contain;
@@ -466,7 +466,18 @@
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.04em;
+      line-height: 1.2;
+      text-align: center;
       color: #111827;
+    }
+    .inv-brand-tagline {
+      margin-top: 2px;
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.005em;
+      line-height: 1.25;
+      text-align: center;
+      color: #374151;
     }
     .inv-orange-banner {
       position: relative;
@@ -1179,14 +1190,17 @@
         min-height: 68px;
       }
       .inv-brand-box {
-        width: 112px;
-        padding: 10px 10px 8px 12px;
+        width: 148px;
+        padding: 8px 10px 8px 12px;
       }
       .inv-brand-logo {
-        height: 34px;
+        height: 30px;
       }
       .inv-brand-text {
         font-size: 9.5px;
+      }
+      .inv-brand-tagline {
+        font-size: 6.8px;
       }
       .inv-orange-banner {
         border-bottom-left-radius: 26px;
@@ -1345,14 +1359,17 @@
       min-height: 78px !important;
     }
     .pdf-export-active .inv-brand-box {
-      width: 165px !important;
-      padding: 10px 14px 8px 18px !important;
+      width: 205px !important;
+      padding: 8px 12px 6px 14px !important;
     }
     .pdf-export-active .inv-brand-logo {
-      height: 44px !important;
+      height: 38px !important;
     }
     .pdf-export-active .inv-brand-text {
-      font-size: 11px !important;
+      font-size: 10.5px !important;
+    }
+    .pdf-export-active .inv-brand-tagline {
+      font-size: 7.5px !important;
     }
     .pdf-export-active .inv-orange-banner {
       border-bottom-left-radius: 36px !important;
@@ -1439,9 +1456,10 @@
     }
 
     /* Compact PDF export scaling for A5 & A6 so columns never overflow horizontally */
-    html.print-a5.pdf-export-active .inv-brand-box { width: 118px !important; padding: 8px 10px !important; }
-    html.print-a5.pdf-export-active .inv-brand-logo { height: 34px !important; }
-    html.print-a5.pdf-export-active .inv-brand-text { font-size: 9px !important; }
+    html.print-a5.pdf-export-active .inv-brand-box { width: 150px !important; padding: 6px 8px !important; }
+    html.print-a5.pdf-export-active .inv-brand-logo { height: 28px !important; }
+    html.print-a5.pdf-export-active .inv-brand-text { font-size: 8.5px !important; }
+    html.print-a5.pdf-export-active .inv-brand-tagline { font-size: 6px !important; }
     html.print-a5.pdf-export-active .inv-orange-banner { padding: 10px 18px 12px 22px !important; }
     html.print-a5.pdf-export-active .inv-orange-banner h1 { font-size: 22px !important; }
     html.print-a5.pdf-export-active .inv-body { padding: 12px 14px !important; }
@@ -1458,9 +1476,10 @@
     html.print-a5.pdf-export-active .footer-left,
     html.print-a5.pdf-export-active .footer-right { font-size: 9px !important; }
 
-    html.print-a6.pdf-export-active .inv-brand-box { width: 92px !important; padding: 6px 8px !important; }
-    html.print-a6.pdf-export-active .inv-brand-logo { height: 26px !important; }
-    html.print-a6.pdf-export-active .inv-brand-text { font-size: 7.5px !important; }
+    html.print-a6.pdf-export-active .inv-brand-box { width: 115px !important; padding: 5px 6px !important; }
+    html.print-a6.pdf-export-active .inv-brand-logo { height: 22px !important; }
+    html.print-a6.pdf-export-active .inv-brand-text { font-size: 7px !important; }
+    html.print-a6.pdf-export-active .inv-brand-tagline { font-size: 5px !important; }
     html.print-a6.pdf-export-active .inv-orange-banner { padding: 8px 14px 8px 16px !important; }
     html.print-a6.pdf-export-active .inv-orange-banner h1 { font-size: 18px !important; }
     html.print-a6.pdf-export-active .inv-body { padding: 8px 10px !important; }
@@ -1629,14 +1648,17 @@
         min-height: 22mm;
       }
       .inv-brand-box {
-        width: 44mm;
-        padding: 3mm 4mm 2mm 4mm;
+        width: 54mm;
+        padding: 2.5mm 3.5mm 2mm 4mm;
       }
       .inv-brand-logo {
-        height: 13mm;
+        height: 11.5mm;
       }
       .inv-brand-text {
         font-size: 8.5pt;
+      }
+      .inv-brand-tagline {
+        font-size: 6pt;
       }
       .inv-orange-banner {
         border-bottom-left-radius: 10mm;
@@ -1694,14 +1716,17 @@
         min-height: 15mm;
       }
       html.print-a5 .inv-brand-box {
-        width: 31mm;
-        padding: 2mm 3mm 1.5mm 3mm;
+        width: 39mm;
+        padding: 1.8mm 2.5mm 1.5mm 3mm;
       }
       html.print-a5 .inv-brand-logo {
-        height: 9.5mm;
+        height: 8.5mm;
       }
       html.print-a5 .inv-brand-text {
         font-size: 6.5pt;
+      }
+      html.print-a5 .inv-brand-tagline {
+        font-size: 4.6pt;
       }
       html.print-a5 .inv-orange-banner {
         border-bottom-left-radius: 7mm;
@@ -1778,14 +1803,17 @@
         min-height: 12.5mm;
       }
       html.print-a6 .inv-brand-box {
-        width: 28mm;
-        padding: 1.8mm 2.5mm 1.2mm 4mm;
+        width: 32mm;
+        padding: 1.5mm 2mm 1.2mm 3mm;
       }
       html.print-a6 .inv-brand-logo {
-        height: 8mm;
+        height: 7mm;
       }
       html.print-a6 .inv-brand-text {
         font-size: 5.5pt;
+      }
+      html.print-a6 .inv-brand-tagline {
+        font-size: 3.9pt;
       }
       html.print-a6 .inv-orange-banner {
         border-bottom-left-radius: 5mm;
@@ -1893,6 +1921,10 @@
     <div class="inv-brand-box">
       <img src="{{ asset('images/Ibekami.png') }}" alt="Logo IBEKAMI" class="inv-brand-logo" onerror="this.src='{{ asset('images/Logo IBEKAMI.png') }}'">
       <div class="inv-brand-text">IBEKAMI.ID</div>
+      <div class="inv-brand-tagline">
+        <div>Ikhtiar Berkah</div>
+        <div>Ekonomi Kreatif Asli Medan Indonesia</div>
+      </div>
     </div>
     <div class="inv-orange-banner">
       <h1>Invoice</h1>
@@ -2020,14 +2052,7 @@
 
       <div class="inv-bottom-sigs sig-grid">
         <div class="sig-box">
-          <div class="sig-space">
-            @if($isLunas)
-              <svg class="sig-paraf" viewBox="0 0 180 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Paraf Diterima">
-                <path d="M18 52 C26 24, 42 12, 46 28 C50 44, 34 58, 48 48 C62 38, 76 16, 84 26 C90 34, 72 52, 88 46 C104 40, 118 22, 128 30 C134 36, 120 50, 138 44 C150 40, 160 32, 168 34" stroke="#1E293B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M26 58 C66 53, 114 50, 158 52" stroke="#1E293B" stroke-width="1.6" stroke-linecap="round" opacity="0.75"/>
-              </svg>
-            @endif
-          </div>
+          <div class="sig-space"></div>
           <div class="sig-line"></div>
           <div class="sig-name">{{ $penjualan->customer ?: '-' }}</div>
           <div class="sig-role">Diterima oleh</div>
@@ -2036,7 +2061,7 @@
         <div class="sig-box">
           <div class="sig-space">
             @if($isLunas)
-              <img src="{{ asset('images/Logo IBEKAMI.png') }}" class="sig-stamp" alt="Stempel Lunas">
+              <img src="{{ asset('images/stempel-ibekami.png') }}" class="sig-stamp" alt="Stempel Lunas">
               @php $signatureUrl = $penjualan->tanda_tangan_url ?? null; @endphp
               @if($signatureUrl)
                 <img src="{{ $signatureUrl }}" class="sig-ttd" onerror="this.style.display='none'" alt="TTD {{ $admin }}">

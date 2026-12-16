@@ -111,9 +111,12 @@ class Penjualan extends Model
             return $adminUser->tanda_tangan_url;
         }
 
-        // 3. Fallback historis jika invoice lama tercatat atas nama Namira
+        // 3. Fallback historis jika invoice lama tercatat atas nama Namira atau Wawan
         if ($this->admin == 8 || ($adminName && stripos($adminName, 'Namira') !== false)) {
             return User::formatSignatureUrl('images/ttd.png');
+        }
+        if ($adminName && stripos($adminName, 'Wawan') !== false) {
+            return User::formatSignatureUrl('images/signatures/ttd_wawan.png');
         }
 
         return null;
