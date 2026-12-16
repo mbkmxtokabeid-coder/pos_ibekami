@@ -498,6 +498,23 @@
       border-color: #FECACA !important;
       color: #DC2626 !important;
     }
+    .badge-status-waiting {
+      background: rgba(56, 189, 248, 0.14) !important;
+      border: 1px solid rgba(56, 189, 248, 0.35) !important;
+      color: #38BDF8 !important;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    body.theme-light .badge-status-waiting {
+      background: #F0F9FF !important;
+      border-color: #BAE6FD !important;
+      color: #0284C7 !important;
+    }
     .badge-access-locked {
       background-color: rgba(245, 158, 11, 0.14) !important;
       border: 1px solid rgba(245, 158, 11, 0.28) !important;
@@ -867,7 +884,7 @@ Klik tautan berikut untuk membuka halaman persetujuan:
                         <span>Lunas</span>
                       </span>
                     @elseif($item->status === 'Pending')
-                      <span class="badge-status-pending" style="background: rgba(56, 189, 248, 0.14); color: #38BDF8; border-color: rgba(56, 189, 248, 0.35);">
+                      <span class="badge-status-waiting">
                         <i class="ri-hourglass-fill fs-13" aria-hidden="true"></i>
                         <span>Pending</span>
                       </span>

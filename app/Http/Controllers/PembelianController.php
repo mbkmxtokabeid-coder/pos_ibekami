@@ -210,27 +210,51 @@ class PembelianController extends Controller
             return redirect()->back();
         }
 
-        if (!$request->has('deskripsi') || !is_array($request->deskripsi) || count($request->deskripsi) === 0) {
-            Alert::error('Error', 'Barang pembelian harus diisi minimal 1 item.');
-            return redirect()->back()->withInput();
-        }
-
-        foreach ($request->deskripsi as $key => $deskripsi) {
-            if (empty($deskripsi) || empty($request->qty[$key]) || empty($request->satuan[$key]) || (!isset($request->harga[$key]) && $request->harga[$key] !== '0')) {
-                Alert::error('Error', 'Harap lengkapi semua rincian barang pembelian.');
-                return redirect()->back()->withInput();
+        // Normalisasi nominal jika masih ada pemisah ribuan (titik/koma)
+        $rawItems = $request->input('items', []);
+        if (is_array($rawItems)) {
+            foreach ($rawItems as $idx => $item) {
+                if (isset($item['harga_barang'])) {
+                    $rawItems[$idx]['harga_barang'] = str_replace(['.', ','], '', (string) $item['harga_barang']);
+                }
             }
         }
+        $request->merge([
+            'items'    => $rawItems,
+            'terbayar' => $request->filled('terbayar')
+                ? str_replace(['.', ','], '', (string) $request->input('terbayar'))
+                : 0,
+        ]);
 
-        $terbayar = intval(str_replace(['.', ','], '', $request->terbayar ?? '0'));
-        $sisa = intval(str_replace(['.', ','], '', $request->sisa ?? '0'));
-        $jumlahTot = intval(str_replace(['.', ','], '', $request->jumlahTotal ?? '0'));
-        if ($request->status === 'Lunas') {
-            $terbayar = $jumlahTot;
-            $sisa = 0;
-        }
+        $request->validate([
+            'nomor_inv'            => ['required', 'string', 'max:100'],
+            'tanggal'              => ['required', 'date'],
+            'tanggal_jto'          => ['nullable', 'date'],
+            'anggaran'             => ['required', 'exists:budget,id'],
+            'terbayar'             => ['nullable', 'numeric', 'min:0'],
+            'status'               => ['required', 'in:Lunas,Belum Lunas,Pending'],
+            'items'                => ['required', 'array', 'min:1'],
+            'items.*.deskripsi'    => ['required', 'string'],
+            'items.*.harga_barang' => ['required', 'numeric', 'min:0'],
+            'items.*.qty'          => ['required', 'integer', 'min:1'],
+            'items.*.satuan'       => ['nullable', 'string'],
+        ]);
 
-        DB::transaction(function () use ($pembelian, $request, $terbayar, $sisa, $jumlahTot, $id) {
+        $jumlahTot = (int) round(collect($request->items)->sum(function ($item) {
+            return (float) ($item['harga_barang'] ?? 0) * (int) ($item['qty'] ?? 0);
+        }));
+
+        $terbayar = $request->status === 'Lunas'
+            ? $jumlahTot
+            : min((int) round((float) ($request->terbayar ?? 0)), $jumlahTot);
+        $sisa = max(0, $jumlahTot - $terbayar);
+
+        $tglJto = $request->tanggal_jto ?: $request->tanggal;
+        $tglLunas = $request->status === 'Lunas'
+            ? ($pembelian->tgl_lunas ?: $request->tanggal)
+            : null;
+
+        DB::transaction(function () use ($pembelian, $request, $terbayar, $sisa, $jumlahTot, $tglJto, $tglLunas, $id) {
             $oldAnggaranId = $pembelian->anggaran;
             $newAnggaranId = $request->anggaran;
             $oldTerbayar = (float) $pembelian->terbayar;
@@ -254,37 +278,40 @@ class PembelianController extends Controller
             $this->adjustVendor($pembelian->id_vendor, $selisih_total, $selisih_bayar, $selisih_sisa);
 
             $pembelian->update([
-                'anggaran' => $request->anggaran,
-                'id_vendor' => $pembelian->id_vendor,
-                'nomor_inv' => $request->no_inv,
-                'tanggal' => $request->tgl,
-                'tgl_jto' => $request->tgl_jto,
-                'status' => $request->status,
-                'terbayar' => $terbayar,
-                'sisa' => $sisa,
+                'anggaran'     => $request->anggaran,
+                'id_vendor'    => $pembelian->id_vendor,
+                'nomor_inv'    => $request->nomor_inv,
+                'tanggal'      => $request->tanggal,
+                'tanggal_jto'  => $tglJto,
+                'tgl_jto'      => $tglJto,
+                'tgl_lunas'    => $tglLunas,
+                'status'       => $request->status,
+                'terbayar'     => $terbayar,
+                'sisa'         => $sisa,
                 'jumlah_harga' => $jumlahTot,
             ]);
 
             PembelianBarang::where('pembelian_id', $id)->delete();
 
-            foreach ($request->deskripsi as $key => $deskripsi) {
-                $harga_barang = intval(str_replace(['.', ','], '', $request->harga[$key] ?? '0'));
-                $qty = intval($request->qty[$key] ?? 1);
-                $satuan = $request->satuan[$key] ?? 'Pcs';
+            foreach ($request->items as $item) {
+                $harga_barang = (int) round((float) ($item['harga_barang'] ?? 0));
+                $qty = (int) ($item['qty'] ?? 1);
+                $satuan = $item['satuan'] ?? 'Pcs';
                 $total = $harga_barang * $qty;
 
                 PembelianBarang::create([
-                    'id' => Uuid::uuid4()->toString(),
+                    'id'           => Uuid::uuid4()->toString(),
                     'pembelian_id' => $pembelian->id,
-                    'deskripsi' => $deskripsi,
-                    'satuan' => $satuan,
+                    'deskripsi'    => $item['deskripsi'],
+                    'satuan'       => $satuan,
                     'harga_barang' => $harga_barang,
-                    'qty' => $qty,
-                    'total' => $total,
+                    'qty'          => $qty,
+                    'total'        => $total,
                 ]);
             }
         });
 
+        \Illuminate\Support\Facades\Cache::forget('dashboard_page_data_cache');
         Alert::success('Berhasil', 'Data Pembelian Berhasil diupdate');
         return redirect(route('pembelian.list', ['uid' => $pembelian->id_vendor]));
     }

@@ -489,6 +489,7 @@
                     <option value="semua">Semua Status</option>
                     <option value="Lunas">Lunas</option>
                     <option value="Belum Lunas">Belum Lunas</option>
+                    <option value="Pending">Pending</option>
                   </select>
                 </div>
               </div>

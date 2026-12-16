@@ -146,7 +146,7 @@
       position: relative;
       width: 100%;
       max-width: 860px;
-      min-height: 620px;
+      min-height: 0;
       margin: 0 auto;
       background: #FFFFFF;
       border-radius: 8px;
@@ -279,7 +279,7 @@
       position: relative;
       z-index: 2;
       padding: 1.45em 2.2em 1.5em 2.2em;
-      flex: 1 1 auto;
+      flex: 0 0 auto;
       display: flex;
       flex-direction: column;
       min-height: 0;
@@ -358,7 +358,7 @@
 
     /* TABLE AREA */
     .spb-table-wrap {
-      flex: 1 1 auto;
+      flex: 0 0 auto;
       min-height: 0;
     }
     .spb-table {
@@ -420,7 +420,7 @@
 
     /* BOTTOM BLOCK (Note + Signatures) */
     .spb-bottom-grid {
-      margin-top: auto;
+      margin-top: 1.1em;
       display: grid;
       grid-template-columns: 38% 1fr;
       gap: 1.5em;
@@ -633,7 +633,7 @@
       width: var(--paper-w) !important;
       max-width: none !important;
       min-height: 0 !important;
-      height: var(--paper-h) !important;
+      height: auto !important;
       padding: var(--safe-pad-y) var(--safe-pad-x) !important;
       border-radius: 0 !important;
       box-shadow: none !important;
@@ -682,7 +682,7 @@
         width: var(--paper-w) !important;
         max-width: none !important;
         min-height: 0 !important;
-        height: calc(var(--paper-h) - var(--page-margin-bottom)) !important;
+        height: auto !important;
         padding: var(--safe-pad-y) var(--safe-pad-x) 2mm var(--safe-pad-x) !important;
         margin: 0 !important;
         border-radius: 0 !important;
@@ -919,6 +919,9 @@
       }
 
       var needsMulti = isOverflowing();
+      if (needsMulti) {
+        sheet.style.setProperty('--spb-fit', '1');
+      }
       sheet.classList.remove('is-measuring');
       sheet.classList.toggle('is-multipage', needsMulti);
     }

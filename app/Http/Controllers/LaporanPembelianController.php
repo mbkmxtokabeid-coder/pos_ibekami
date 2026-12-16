@@ -137,7 +137,7 @@ class LaporanPembelianController extends Controller
             $pembelians = Pembelian::whereDate('tanggal', $tglMulai)->where('status','<>','batal')->orderby('tanggal','asc')->get();
             $tglMulaiFormat = Carbon::parse($tglMulai)->isoFormat('DD MMMM YYYY');
 
-            $grandTotal = $pembelians->sum('total_pembayaran');
+            $grandTotal = $pembelians->sum('jumlah_harga');
         } else {
             $pembelians = Pembelian::whereBetween('tanggal', [$tglMulai, $tglAkhir])->where('status','<>','batal')->orderby('tanggal','asc')->get();
             $tglMulaiFormat = Carbon::parse($tglMulai)->isoFormat('DD MMMM YYYY');
