@@ -116,19 +116,28 @@ class LaporanPembelianController extends Controller
     $vendor = vendor::find($request->vendor); // Mengambil data invoice berdasarkan ID
     $perusahaanModel = Perusahaan::find(1) ?? Perusahaan::first();
     $namaPerusahaan = $perusahaanModel ? $perusahaanModel->nama_perusahaan : 'PT IBEKAMI';
-    $namaVendor = $vendor ? $vendor->nama_vendor : 'Semua Invoice';
+    $namaVendor = $vendor ? $vendor->nama_vendor : 'Semua Vendor';
     $tglMulai = null;
     $tglAkhir = null;
     $tglAkhirFormat = null;
+    $parseCustomDate = function ($rawDate) {
+        $cleaned = trim((string) $rawDate);
+        try {
+            return Carbon::createFromFormat('d M, Y', $cleaned)->toDateString();
+        } catch (\Throwable $e) {
+            return Carbon::parse(str_replace(',', '', $cleaned))->toDateString();
+        }
+    };
+
     if (strpos($tgl_custom, ' to ') !== false) {
         // Jika terdapat kata "to" dalam string
         $tglArray = explode(' to ', $tgl_custom);
 
-        $tglMulai = Carbon::createFromFormat('d M, Y', trim($tglArray[0]))->toDateString();
-        $tglAkhir = Carbon::createFromFormat('d M, Y', trim($tglArray[1]))->toDateString();
+        $tglMulai = $parseCustomDate($tglArray[0]);
+        $tglAkhir = $parseCustomDate($tglArray[1]);
     } else {
         // Jika tidak terdapat kata "to" dalam string
-        $tglMulai = date('Y-m-d', strtotime(trim($tgl_custom)));
+        $tglMulai = $parseCustomDate($tgl_custom);
     }
 
     if ($request->vendor == 'semua') {
@@ -160,7 +169,7 @@ class LaporanPembelianController extends Controller
         }
     }
 
-    $periode = 'Tanggal ' . $tglAkhirFormat != null ? $tglMulaiFormat . ' - ' . $tglAkhirFormat : $tglMulaiFormat;
+    $periode = 'Tanggal ' . ($tglAkhirFormat !== null ? $tglMulaiFormat . ' - ' . $tglAkhirFormat : $tglMulaiFormat);
 
     if ($pembelians->isEmpty()) {
         Alert::error('Data pada tanggal tersebut tidak tersedia');
