@@ -966,7 +966,17 @@
                   $totalPembelian = (float) $vendor->total_pembelian;
                   $terbayar = (float) $vendor->pembelian_terbayar;
                   $sisa = (float) $vendor->pembelian_sisa;
-                  $percent = $totalPembelian > 0 ? min(100, max(0, round(($terbayar / $totalPembelian) * 100))) : 0;
+                  $rawPercent = $totalPembelian > 0 ? min(100, max(0, ($terbayar / $totalPembelian) * 100)) : 0;
+                  if ($totalPembelian <= 0 || $terbayar <= 0) {
+                    $displayPercent = 0;
+                    $percentLabel = '0';
+                  } elseif ($sisa <= 0) {
+                    $displayPercent = 100;
+                    $percentLabel = '100';
+                  } else {
+                    $displayPercent = min(99.99, max(0.01, floor($rawPercent * 100) / 100));
+                    $percentLabel = rtrim(rtrim(number_format($displayPercent, 2, ',', '.'), '0'), ',');
+                  }
                 @endphp
                 <tr class="vendor-row"
                     data-vendor-name="{{ strtolower($vendor->nama_vendor) }}"
@@ -980,9 +990,9 @@
                     </a>
                     <div class="vendor-progress-wrapper mt-1">
                       <div class="vendor-progress-track">
-                        <div class="vendor-progress-fill" style="width: {{ $percent }}%;"></div>
+                        <div class="vendor-progress-fill" style="width: {{ number_format($displayPercent, 2, '.', '') }}%;"></div>
                       </div>
-                      <div class="vendor-progress-text">{{ $percent }}% terbayar</div>
+                      <div class="vendor-progress-text">{{ $percentLabel }}% terbayar</div>
                     </div>
                   </td>
                   <td class="text-end tokabe-cell-nominal num">
