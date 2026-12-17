@@ -621,6 +621,32 @@
       background: var(--ibk-danger-soft) !important;
       color: var(--ibk-danger) !important;
     }
+    .dropdown-item-unlock,
+    .dropdown-item-unlock i {
+      color: #A78BFA !important;
+    }
+    .dropdown-item-unlock:hover,
+    .dropdown-item-unlock:hover i {
+      background: rgba(167, 139, 250, 0.14) !important;
+      color: #C4B5FD !important;
+    }
+    body.theme-light .dropdown-item-unlock,
+    html.theme-light .dropdown-item-unlock,
+    html[data-layout-mode="light"] .dropdown-item-unlock,
+    body.theme-light .dropdown-item-unlock i,
+    html.theme-light .dropdown-item-unlock i,
+    html[data-layout-mode="light"] .dropdown-item-unlock i {
+      color: #7C3AED !important;
+    }
+    body.theme-light .dropdown-item-unlock:hover,
+    html.theme-light .dropdown-item-unlock:hover,
+    html[data-layout-mode="light"] .dropdown-item-unlock:hover,
+    body.theme-light .dropdown-item-unlock:hover i,
+    html.theme-light .dropdown-item-unlock:hover i,
+    html[data-layout-mode="light"] .dropdown-item-unlock:hover i {
+      background: #F5F3FF !important;
+      color: #6D28D9 !important;
+    }
     .dropdown-item-lunas,
     .dropdown-item-lunas i {
       color: #34D399 !important;
@@ -974,14 +1000,14 @@ Klik tautan berikut untuk membuka halaman persetujuan:
                         {{-- ADMIN: Request Unlock via WA jika status masih Terkunci --}}
                         @if($isAdmin && !$isUnlocked)
                           <li>
-                            <a class="dropdown-item" href="https://wa.me/{{ $waOwner1 }}?text={{ $pesanUnlock }}" target="_blank" rel="noopener">
-                              <i class="ri-whatsapp-line fs-15 text-success" aria-hidden="true"></i>
+                            <a class="dropdown-item dropdown-item-unlock fw-semibold" href="https://wa.me/{{ $waOwner1 }}?text={{ $pesanUnlock }}" target="_blank" rel="noopener">
+                              <i class="lab la-whatsapp fs-16" aria-hidden="true"></i>
                               <span>Request Unlock (Owner 1)</span>
                             </a>
                           </li>
                           <li>
-                            <a class="dropdown-item" href="https://wa.me/{{ $waOwner2 }}?text={{ $pesanUnlock }}" target="_blank" rel="noopener">
-                              <i class="ri-whatsapp-line fs-15 text-success" aria-hidden="true"></i>
+                            <a class="dropdown-item dropdown-item-unlock fw-semibold" href="https://wa.me/{{ $waOwner2 }}?text={{ $pesanUnlock }}" target="_blank" rel="noopener">
+                              <i class="lab la-whatsapp fs-16" aria-hidden="true"></i>
                               <span>Request Unlock (Owner 2)</span>
                             </a>
                           </li>
