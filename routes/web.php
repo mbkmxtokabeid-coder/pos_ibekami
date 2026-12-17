@@ -221,10 +221,11 @@ Route::group(['middleware' => ['auth']], function () {
             Route::put('/update-pembelian/{uid}', [PembelianController::class, 'update'])->name('pembelian.update');
             Route::delete('/delete-pembelian/{uid}', [PembelianController::class, 'destroy'])->name('pembelian.delete');
             Route::delete('/pembelian/{uid}', [PembelianController::class, 'destroy'])->name('pembelian.destroy');
-            Route::get('/lunas-pembelian/{uid}', [PembelianController::class, 'lunas'])->middleware('role:Pemilik')->name('pembelian.lunas');
+            Route::match(['get', 'post'], '/lunas-pembelian/{uid}', [PembelianController::class, 'lunas'])->middleware('role:Pemilik')->name('pembelian.lunas');
             Route::post('/pembelian/unlock/{id}', [PembelianController::class, 'unlock'])->middleware('role:Pemilik')->name('pembelian.unlock');
             Route::get('/pembelian/lock/{id}', [PembelianController::class, 'lock'])->middleware('role:Pemilik')->name('pembelian.lock');
             Route::get('/pembelian-approval/{id}', [PembelianController::class, 'approvalPage'])->middleware('role:Pemilik')->name('pembelian.approval.page');
+            Route::get('/pembelian-pelunasan/{id}', [PembelianController::class, 'pelunasanPage'])->middleware('role:Pemilik')->name('pembelian.pelunasan.page');
 
             // ROUTE DAFTAR CUSTOMER
             Route::get('/daftar-pelanggan', [CustomerController::class, 'index'])->name('daftar.pelanggan');

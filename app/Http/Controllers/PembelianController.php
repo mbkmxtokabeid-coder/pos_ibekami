@@ -343,8 +343,15 @@ class PembelianController extends Controller
             return redirect('/profile');
         }
 
-        DB::transaction(function () use ($uid) {
+        $alreadyLunas = false;
+
+        DB::transaction(function () use ($uid, &$alreadyLunas) {
             $pembelian = Pembelian::lockForUpdate()->findOrFail($uid);
+            if ($pembelian->status === 'Lunas') {
+                $alreadyLunas = true;
+                return;
+            }
+
             $sisa = $pembelian->sisa;
 
             if ($sisa > 0) {
@@ -360,6 +367,12 @@ class PembelianController extends Controller
             ]);
         });
 
+        if ($alreadyLunas) {
+            Alert::info('Info', 'Pembelian ini sudah berstatus Lunas.');
+            return redirect()->back();
+        }
+
+        \Illuminate\Support\Facades\Cache::forget('dashboard_page_data_cache');
         Alert::success('Berhasil', 'Pembelian berhasil dilunasi.');
         return redirect()->back();
     }
@@ -415,5 +428,16 @@ class PembelianController extends Controller
 
         $pembelian = Pembelian::with(['vendor', 'barang'])->findOrFail($id);
         return view('pages.pembelian.approval', compact('pembelian'));
+    }
+
+    public function pelunasanPage($id)
+    {
+        if (strtolower(auth()->user()->role) !== 'pemilik') {
+            Alert::error('Akses Ditolak', 'Hanya Pemilik yang memiliki hak akses ini.');
+            return redirect('/profile');
+        }
+
+        $pembelian = Pembelian::with(['vendor', 'barang'])->findOrFail($id);
+        return view('pages.pembelian.pelunasan', compact('pembelian'));
     }
 }

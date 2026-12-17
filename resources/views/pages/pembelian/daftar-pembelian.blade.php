@@ -621,6 +621,32 @@
       background: var(--ibk-danger-soft) !important;
       color: var(--ibk-danger) !important;
     }
+    .dropdown-item-lunas,
+    .dropdown-item-lunas i {
+      color: #34D399 !important;
+    }
+    .dropdown-item-lunas:hover,
+    .dropdown-item-lunas:hover i {
+      background: rgba(52, 211, 153, 0.14) !important;
+      color: #6EE7B7 !important;
+    }
+    body.theme-light .dropdown-item-lunas,
+    html.theme-light .dropdown-item-lunas,
+    html[data-layout-mode="light"] .dropdown-item-lunas,
+    body.theme-light .dropdown-item-lunas i,
+    html.theme-light .dropdown-item-lunas i,
+    html[data-layout-mode="light"] .dropdown-item-lunas i {
+      color: #059669 !important;
+    }
+    body.theme-light .dropdown-item-lunas:hover,
+    html.theme-light .dropdown-item-lunas:hover,
+    html[data-layout-mode="light"] .dropdown-item-lunas:hover,
+    body.theme-light .dropdown-item-lunas:hover i,
+    html.theme-light .dropdown-item-lunas:hover i,
+    html[data-layout-mode="light"] .dropdown-item-lunas:hover i {
+      background: #ECFDF5 !important;
+      color: #047857 !important;
+    }
     .dropdown-divider {
       border-color: var(--ibk-border) !important;
       margin: 4px 0 !important;
@@ -830,12 +856,17 @@
                   // Kontak Owner
                   $waOwner1 = '628116029999';
                   $waOwner2 = '628116179999';
+                  $waOwnerLunas1 = '628116179999';
+                  $waOwnerLunas2 = '628116029999';
 
                   // Pesan Request Unlock ke Owner via WhatsApp
                   $pesanUnlock = urlencode("Halo, saya ingin meminta approval untuk membuka akses riwayat pembelian *#{$item->nomor_inv}* dari vendor *{$vendor->nama_vendor}*. Mohon untuk segera ditinjau.
 
 Klik tautan berikut untuk membuka halaman persetujuan:
 " . url("/pembelian-approval/{$item->id}"));
+
+                  // Pesan Request Pelunasan Pembelian ke Owner via WhatsApp
+                  $pesanLunas = urlencode("Halo, saya ingin Request perubahan status pelunasan untuk nota pembelian *#{$item->nomor_inv}* dari vendor *{$vendor->nama_vendor}*. Mohon untuk segera ditinjau 🙏 \n\nKlik link berikut untuk membuka halaman ubah status pelunasan:\n" . url("/pembelian-pelunasan/{$item->id}"));
                   $tglStr = optional($item->tanggal)->translatedFormat('d M Y') . ' ' . optional($item->tanggal)->format('Y-m-d d/m/Y');
                   $jtoStr = optional($item->effective_tanggal_jto)->translatedFormat('d M Y') . ' ' . optional($item->effective_tanggal_jto)->format('Y-m-d d/m/Y');
                   $barangStr = $item->pembelian_barang ? $item->pembelian_barang->pluck('deskripsi')->filter()->implode(' ') : '';
@@ -984,8 +1015,24 @@ Klik tautan berikut untuk membuka halaman persetujuan:
                           @endif
                         @endif
 
-                        {{-- Lunasi (jika belum lunas) --}}
-                        @if($item->status !== 'Lunas')
+                        {{-- ADMIN: Request Pelunasan via WA jika status belum Lunas --}}
+                        @if($isAdmin && $item->status !== 'Lunas')
+                          <li>
+                            <a class="dropdown-item dropdown-item-lunas fw-semibold" href="https://wa.me/{{ $waOwnerLunas1 }}?text={{ $pesanLunas }}" target="_blank" rel="noopener">
+                              <i class="lab la-whatsapp fs-16" aria-hidden="true"></i>
+                              <span>Request Pelunasan (Owner 1)</span>
+                            </a>
+                          </li>
+                          <li>
+                            <a class="dropdown-item dropdown-item-lunas fw-semibold" href="https://wa.me/{{ $waOwnerLunas2 }}?text={{ $pesanLunas }}" target="_blank" rel="noopener">
+                              <i class="lab la-whatsapp fs-16" aria-hidden="true"></i>
+                              <span>Request Pelunasan (Owner 2)</span>
+                            </a>
+                          </li>
+                        @endif
+
+                        {{-- OWNER: Lunasi Nota langsung (jika belum lunas) --}}
+                        @if($isOwner && $item->status !== 'Lunas')
                           <li>
                             <a class="dropdown-item" href="{{ route('pembelian.lunas', ['uid' => $item->id]) }}" onclick="return confirm('Apakah Anda yakin ingin melunasi pembelian ini?')">
                               <i class="ri-check-line fs-15 text-success" aria-hidden="true"></i>
