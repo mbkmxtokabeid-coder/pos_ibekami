@@ -506,10 +506,35 @@ function renderChartKategori(data) {
             breakpoint: 480,
             options: {
                 chart: {
-                    height: 230
+                    height: 265
+                },
+                plotOptions: {
+                    pie: {
+                        donut: {
+                            size: '74%',
+                            labels: {
+                                name: {
+                                    fontSize: '10px',
+                                    offsetY: -4
+                                },
+                                value: {
+                                    fontSize: '14px',
+                                    offsetY: 4
+                                },
+                                total: {
+                                    fontSize: '10px'
+                                }
+                            }
+                        }
+                    }
                 },
                 legend: {
-                    position: 'bottom'
+                    position: 'bottom',
+                    fontSize: '11px',
+                    itemMargin: {
+                        horizontal: 6,
+                        vertical: 3
+                    }
                 }
             }
         }]

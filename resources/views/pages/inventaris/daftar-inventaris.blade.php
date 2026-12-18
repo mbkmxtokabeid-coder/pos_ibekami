@@ -802,6 +802,25 @@ body.theme-light .ibk-btn-primary:hover {
     border-color: #C2410C !important;
     color: #FFFFFF !important;
 }
+
+@media (max-width: 575.98px) {
+    .ibk-page-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 12px !important;
+    }
+    .ibk-page-header > .d-flex {
+        flex-wrap: wrap !important;
+        width: 100% !important;
+        gap: 8px !important;
+    }
+    .ibk-page-header .ref-theme-toggle,
+    .ibk-page-header .ibk-btn-primary {
+        font-size: 12px !important;
+        padding: 7px 12px !important;
+        white-space: nowrap !important;
+    }
+}
 </style>
 @endsection
 

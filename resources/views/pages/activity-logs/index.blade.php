@@ -374,6 +374,56 @@
     margin: 0 !important;
     align-items: center;
   }
+
+  @media (max-width: 767.98px) {
+    .al-card-header {
+      padding: 14px 16px !important;
+      flex-direction: column;
+      align-items: flex-start !important;
+      gap: 4px;
+    }
+    .al-toolbar {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+      padding: 14px !important;
+    }
+    .al-toolbar .al-search-wrap {
+      grid-column: 1 / -1 !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+    }
+    .al-toolbar .al-search-wrap .al-input {
+      width: 100% !important;
+      font-size: 12px !important;
+      padding-left: 34px !important;
+      padding-right: 10px !important;
+      box-sizing: border-box !important;
+    }
+    .al-toolbar .al-select,
+    .al-toolbar input[type="date"].al-input {
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      font-size: 12px !important;
+      padding: 8px 26px 8px 10px !important;
+      box-sizing: border-box !important;
+    }
+    .al-toolbar input[type="date"].al-input {
+      padding: 8px 10px !important;
+    }
+    .al-toolbar #btnResetFilter {
+      width: 100% !important;
+      justify-content: center !important;
+    }
+    .al-card .dataTables_wrapper > .row:last-child {
+      padding: 14px 12px !important;
+      flex-direction: column !important;
+      gap: 10px !important;
+      text-align: center !important;
+    }
+  }
 </style>
 @endsection
 
@@ -453,7 +503,7 @@
       <div class="al-toolbar">
         <div class="al-search-wrap">
           <i class="las la-search"></i>
-          <input type="text" id="filterSearch" class="al-input" placeholder="Cari pengguna, invoice, atau deskripsi...">
+          <input type="text" id="filterSearch" class="al-input" placeholder="Cari user, invoice, deskripsi...">
         </div>
 
         @if(!empty($availableRoles))
@@ -610,7 +660,7 @@ $(function () {
       emptyTable: 'Belum ada aktivitas yang tercatat.',
       info: 'Menampilkan _START_ - _END_ dari _TOTAL_ aktivitas',
       infoEmpty: '0 aktivitas',
-      paginate: { previous: 'Sebelumnya', next: 'Berikutnya' }
+      paginate: { previous: '&lsaquo;', next: '&rsaquo;' }
     }
   });
 

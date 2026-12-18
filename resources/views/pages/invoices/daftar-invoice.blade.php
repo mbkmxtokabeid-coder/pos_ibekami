@@ -1862,35 +1862,192 @@ body.theme-light .dataTables_paginate .paginate_button.disabled {
 /* ==========================================================================
    5. RESPONSIVE BREAKPOINTS (§7)
    ========================================================================== */
-@media (max-width: 640px) {
+.ibk-invoice-wrapper {
+    overflow-x: clip;
+}
+.ibk-kpi-number {
+    white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+    .ibk-invoice-wrapper .container-fluid.ibk-content-layer {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+        max-width: 100%;
+    }
     .ibk-header {
         flex-direction: column;
-        align-items: flex-start;
+        align-items: stretch;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+    .ibk-header > .d-flex {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        gap: 8px !important;
+    }
+    .ibk-page-title-box h1 {
+        font-size: 21px;
     }
     .ibk-timeframe-group {
-        overflow-x: auto;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: 100%;
         max-width: 100%;
-        padding-bottom: 6px;
+        border-radius: 14px;
+        padding: 4px;
+        gap: 4px;
     }
+    .ibk-timeframe-btn {
+        width: 100%;
+        padding: 6px 4px !important;
+        font-size: 11.5px !important;
+        text-align: center;
+        justify-content: center;
+        display: inline-flex;
+        align-items: center;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .ibk-header .ref-theme-toggle,
+    .ibk-header .ibk-btn-primary {
+        height: 36px !important;
+        font-size: 12.5px !important;
+        padding: 0 12px !important;
+    }
+
+    /* Custom Filter Panel */
+    .ibk-custom-filter-card {
+        padding: 12px !important;
+        gap: 10px !important;
+    }
+    .ibk-filter-submode {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .ibk-filter-submode-btn {
+        padding: 6px 4px;
+        text-align: center;
+    }
+    #card-inputs-container,
+    #card-ctrl-range,
+    #card-ctrl-month {
+        flex-wrap: wrap;
+        max-width: 100%;
+    }
+
+    /* Summary Cards */
     .ibk-summary-grid {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+    .ibk-kpi-card {
+        padding: 14px 16px;
+        min-height: auto;
+        border-radius: 14px;
     }
     .ibk-kpi-card:first-child {
         grid-column: span 2;
     }
+    .ibk-kpi-number {
+        font-size: 18px;
+        margin: 6px 0 4px 0;
+    }
+
+    /* Table Card & Toolbar */
+    .ibk-table-card {
+        width: 100%;
+        max-width: 100%;
+    }
+    .ibk-table-header {
+        padding: 14px 14px 12px 14px;
+    }
+    .ibk-table-title {
+        font-size: 15.5px;
+    }
     .ibk-toolbar {
+        padding: 12px 14px;
         flex-direction: column;
         align-items: stretch;
+        gap: 10px;
     }
     .ibk-search-box {
+        min-width: 0 !important;
+        width: 100%;
         max-width: 100%;
     }
     .ibk-status-segmented {
-        overflow-x: auto;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         width: 100%;
+        max-width: 100%;
+        gap: 4px;
+    }
+    .ibk-status-tab {
+        justify-content: center;
+        padding: 6px 8px;
+        font-size: 12px;
     }
     .ibk-toolbar-tools {
+        width: 100%;
         justify-content: space-between;
+    }
+    .ibk-filter-popover {
+        left: 0;
+        right: auto;
+        width: min(320px, calc(100vw - 44px));
+        max-width: calc(100vw - 44px);
+    }
+    .ibk-table-wrap {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+    .ibk-table-footer {
+        padding: 14px 12px !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 10px !important;
+    }
+    #tokabeCustomInfo {
+        min-height: auto !important;
+        justify-content: center !important;
+        text-align: center;
+    }
+    #tokabeCustomPaginate {
+        margin-left: 0 !important;
+        justify-content: center !important;
+        width: 100%;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .ibk-summary-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    .ibk-kpi-card:first-child {
+        grid-column: span 1;
+    }
+    .ibk-kpi-number {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 380px) {
+    .ibk-timeframe-btn {
+        font-size: 10.5px !important;
+        padding: 6px 2px !important;
+    }
+    .ibk-header .ref-theme-toggle,
+    .ibk-header .ibk-btn-primary {
+        font-size: 12px !important;
+        padding: 0 10px !important;
+        gap: 5px !important;
     }
 }
 

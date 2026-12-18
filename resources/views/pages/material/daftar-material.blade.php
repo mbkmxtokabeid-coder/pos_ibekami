@@ -92,6 +92,17 @@ body.theme-light {
     color: var(--ibk-text);
     min-height: calc(100vh - 120px);
 }
+.ibk-catalog-wrapper > .container-fluid {
+    padding-left: 24px;
+    padding-right: 24px;
+    box-sizing: border-box;
+}
+@media (max-width: 767.98px) {
+    .ibk-catalog-wrapper > .container-fluid {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+}
 
 .num, .price, .numeric, td.numeric, th.numeric, input.numeric {
     font-variant-numeric: tabular-nums !important;

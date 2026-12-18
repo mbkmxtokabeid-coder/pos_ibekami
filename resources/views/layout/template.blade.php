@@ -1065,7 +1065,7 @@
     .navbar-menu .navbar-nav .sub-menu-list:before {
         content: "";
         position: absolute;
-        left: 33px;
+        left: 26px;
         top: 4px;
         bottom: 8px;
         width: 1px;
@@ -1073,10 +1073,10 @@
         transition: opacity 0.16s ease;
     }
     .navbar-menu .navbar-nav .sub-menu-list .nav-link {
-        padding: 0 12px 0 46px !important;
+        padding: 0 12px !important;
         height: 36px !important;
-        margin: 1px 8px !important;
-        border-radius: 6px !important;
+        margin: 2px 10px 2px 36px !important;
+        border-radius: 8px !important;
         font-size: 13px !important;
         color: #8b949e !important;
         display: flex !important;
@@ -1389,12 +1389,162 @@
         transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1) 0.06s,
                     transform 0.22s cubic-bezier(0.16, 1, 0.3, 1) 0.06s !important;
     }
-    /* Header Topbar Removed */
+    /* Header Topbar Removed on Desktop */
     #page-topbar {
         display: none !important;
     }
     .page-content {
         padding-top: 24px !important;
+    }
+
+    /* =========================================================
+       MOBILE TOPBAR & SLIDE-OUT SIDEBAR DRAWER (< 768px)
+       ========================================================= */
+    .ibk-mobile-topbar {
+        display: none;
+    }
+    @media (max-width: 767.98px) {
+        .ibk-mobile-topbar {
+            display: flex !important;
+            align-items: center;
+            justify-content: space-between;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            padding: 0 14px;
+            background: var(--shadcn-sidebar-bg);
+            border-bottom: 1px solid var(--shadcn-sidebar-border);
+            box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+            z-index: 1001;
+        }
+        .ibk-mobile-topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .ibk-mobile-menu-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: 1px solid var(--shadcn-sidebar-border);
+            background: var(--shadcn-sidebar-surface);
+            color: var(--shadcn-sidebar-text);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 150ms ease, transform 120ms ease;
+        }
+        .ibk-mobile-menu-btn:active {
+            transform: scale(0.94);
+        }
+        .ibk-mobile-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            min-width: 0;
+        }
+        .ibk-mobile-brand-logo {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            object-fit: contain;
+            background: rgba(245, 158, 11, 0.12);
+            padding: 3px;
+            flex-shrink: 0;
+        }
+        .ibk-mobile-brand-name {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--shadcn-sidebar-text);
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+        }
+        .ibk-mobile-brand-tag {
+            font-size: 9.5px;
+            font-weight: 700;
+            color: #D97706;
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            padding: 1px 6px;
+            border-radius: 999px;
+            letter-spacing: 0.04em;
+        }
+        .main-content {
+            margin-left: 0 !important;
+            padding-top: 56px !important;
+        }
+        .page-content {
+            padding-top: 16px !important;
+        }
+
+        /* Sidebar tersembunyi di luar layar kiri saat tertutup */
+        .app-menu.navbar-menu.shadcn-sidebar {
+            position: fixed !important;
+            top: 0 !important;
+            bottom: 0 !important;
+            left: 0 !important;
+            width: 265px !important;
+            max-width: 84vw !important;
+            height: 100vh !important;
+            height: 100dvh !important;
+            display: flex !important;
+            flex-direction: column !important;
+            margin-left: 0 !important;
+            transform: translateX(-105%) !important;
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1) !important;
+            z-index: 1050 !important;
+            visibility: hidden;
+        }
+        .app-menu.navbar-menu.shadcn-sidebar #scrollbar {
+            flex: 1 1 auto !important;
+            min-height: 0 !important;
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch !important;
+        }
+        /* Sidebar terbuka saat tombol hamburger diklik */
+        body.ibk-mobile-nav-open {
+            overflow: hidden !important;
+        }
+        body.ibk-mobile-nav-open .app-menu.navbar-menu.shadcn-sidebar {
+            transform: translateX(0) !important;
+            visibility: visible !important;
+        }
+        /* Pastikan teks menu, badge, & panah submenu terlihat penuh di drawer mobile */
+        body.ibk-mobile-nav-open .shadcn-sidebar .org-info,
+        body.ibk-mobile-nav-open .shadcn-sidebar .menu-text,
+        body.ibk-mobile-nav-open .shadcn-sidebar .menu-chevron,
+        body.ibk-mobile-nav-open .shadcn-sidebar .user-info-text,
+        body.ibk-mobile-nav-open .shadcn-sidebar .user-chevron,
+        body.ibk-mobile-nav-open .shadcn-sidebar .sidebar-section-label {
+            opacity: 1 !important;
+            width: auto !important;
+            max-width: none !important;
+            visibility: visible !important;
+            display: inline-flex !important;
+        }
+        body.ibk-mobile-nav-open .shadcn-sidebar .org-info,
+        body.ibk-mobile-nav-open .shadcn-sidebar .user-info-text {
+            display: flex !important;
+        }
+        body.ibk-mobile-nav-open .shadcn-sidebar .menu-text {
+            display: inline-block !important;
+        }
+        body.ibk-mobile-nav-open .vertical-overlay {
+            display: block !important;
+            position: fixed !important;
+            inset: 0 !important;
+            background: rgba(15, 23, 42, 0.55) !important;
+            backdrop-filter: blur(2px);
+            z-index: 1045 !important;
+            cursor: pointer;
+        }
     }
 
     /* =========================================================
@@ -2000,6 +2150,10 @@
 /* =========================================================
    TOKABE SIGNATURE PAGINATION (IDENTICAL TO DAFTAR INVOICE)
    ========================================================= */
+html[data-layout="vertical"][data-sidebar-size="sm"] {
+    min-height: 100vh !important;
+}
+
 .main-content {
     position: relative !important;
     display: flex !important;
@@ -2477,6 +2631,346 @@ body.theme-light .ibk-segmented-nav .tombol.btn-info,
 html.theme-light .ibk-segmented-nav .tombol.btn-info {
     color: #EA580C !important;
 }
+
+/* =========================================================
+   RESPONSIVE PAGINATION & TABLE FOOTER (Semua Halaman)
+   ========================================================= */
+@media (max-width: 767.98px) {
+    .ibk-table-footer,
+    .dataTables_wrapper > .row:last-child,
+    div.dataTables_wrapper div.row:last-child {
+        padding: 14px 12px !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 10px !important;
+    }
+    #tokabeCustomInfo,
+    .ibk-table-footer #tokabeCustomInfo,
+    .dataTables_wrapper .dataTables_info {
+        min-width: 0 !important;
+        width: 100% !important;
+        justify-content: center !important;
+        text-align: center !important;
+        font-size: 12px !important;
+    }
+    #tokabeCustomPaginate,
+    .ibk-table-footer #tokabeCustomPaginate,
+    .dataTables_wrapper .dataTables_paginate,
+    div.dataTables_wrapper div.dataTables_paginate {
+        margin-left: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        display: flex !important;
+        justify-content: center !important;
+    }
+    #layout-wrapper #tokabeCustomPaginate ul.pagination,
+    #layout-wrapper .dataTables_paginate ul.pagination,
+    #layout-wrapper div.dataTables_wrapper div.dataTables_paginate ul.pagination {
+        display: inline-flex !important;
+        flex-wrap: nowrap !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+        gap: 3px !important;
+        padding: 5px 6px !important;
+        height: auto !important;
+        min-height: 38px !important;
+        border-radius: 12px !important;
+        max-width: 100% !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        scrollbar-width: none !important;
+        -webkit-overflow-scrolling: touch !important;
+        box-sizing: border-box !important;
+    }
+    #layout-wrapper #tokabeCustomPaginate ul.pagination::-webkit-scrollbar,
+    #layout-wrapper .dataTables_paginate ul.pagination::-webkit-scrollbar,
+    #layout-wrapper div.dataTables_wrapper div.dataTables_paginate ul.pagination::-webkit-scrollbar {
+        display: none !important;
+    }
+    #layout-wrapper .dataTables_paginate ul.pagination li.page-item,
+    #layout-wrapper div.dataTables_wrapper div.dataTables_paginate li.page-item {
+        flex-shrink: 0 !important;
+    }
+    #layout-wrapper .dataTables_paginate ul.pagination li.page-item .page-link,
+    #layout-wrapper .dataTables_paginate .page-link,
+    #layout-wrapper .dataTables_paginate .paginate_button,
+    #layout-wrapper div.dataTables_wrapper div.dataTables_paginate .page-link,
+    #layout-wrapper div.dataTables_wrapper div.dataTables_paginate .paginate_button {
+        min-width: 28px !important;
+        height: 28px !important;
+        padding: 0 7px !important;
+        font-size: 11.5px !important;
+        line-height: 1 !important;
+        border-radius: 8px !important;
+    }
+    #layout-wrapper .dataTables_paginate ul.pagination li.page-item.previous .page-link,
+    #layout-wrapper .dataTables_paginate ul.pagination li.page-item.next .page-link {
+        border-color: transparent !important;
+        background: transparent !important;
+    }
+}
+
+@media (max-width: 575.98px) {
+    #layout-wrapper .ibk-table-footer,
+    #layout-wrapper .dataTables_wrapper > .row:last-child,
+    #layout-wrapper div.dataTables_wrapper div.row:last-child,
+    #layout-wrapper .al-card .dataTables_wrapper > .row:last-child {
+        padding: 12px 8px !important;
+    }
+    #layout-wrapper .dataTables_wrapper > .row:last-child > [class*="col-"] {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+    /* Di layar HP (< 576px), konsisten maksimal 7 tombol seperti: < 1 2 [3] 4 22 > / < 1 3 [4] 5 22 > */
+    #layout-wrapper .dataTables_paginate ul.pagination li.page-item:not(.previous):not(.next):not(.active):not(:nth-child(2)):not(:nth-last-child(2)):not(:has(+ li.active)):not(.active + li):not(.previous + .active + li + li) {
+        display: none !important;
+    }
+    #layout-wrapper .dataTables_paginate ul.pagination li.page-item.disabled:not(.previous):not(.next) {
+        display: none !important;
+    }
+    #layout-wrapper #tokabeCustomPaginate ul.pagination,
+    #layout-wrapper .dataTables_paginate ul.pagination,
+    #layout-wrapper div.dataTables_wrapper div.dataTables_paginate ul.pagination {
+        width: auto !important;
+        max-width: 100% !important;
+        justify-content: center !important;
+        gap: 3px !important;
+        padding: 4px 6px !important;
+        min-height: 40px !important;
+        overflow: visible !important;
+    }
+    /* Pastikan <li> tidak ikut mendapat padding/border ganda dari .paginate_button */
+    #layout-wrapper .dataTables_paginate ul.pagination li.page-item,
+    #layout-wrapper .dataTables_paginate ul.pagination li.paginate_button,
+    #layout-wrapper div.dataTables_wrapper div.dataTables_paginate li.page-item,
+    #layout-wrapper div.dataTables_wrapper div.dataTables_paginate li.paginate_button {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex: 0 0 auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        min-width: 0 !important;
+        height: auto !important;
+        border: none !important;
+        background: transparent !important;
+    }
+    #layout-wrapper .dataTables_paginate ul.pagination li.page-item .page-link,
+    #layout-wrapper .dataTables_paginate a.paginate_button,
+    #layout-wrapper div.dataTables_wrapper div.dataTables_paginate .page-link,
+    #layout-wrapper div.dataTables_wrapper div.dataTables_paginate a.paginate_button {
+        min-width: 30px !important;
+        width: auto !important;
+        height: 30px !important;
+        padding: 0 8px !important;
+        font-size: 12px !important;
+        border-radius: 8px !important;
+    }
+    #layout-wrapper .dataTables_paginate ul.pagination li.page-item.active .page-link,
+    #layout-wrapper .dataTables_paginate a.paginate_button.current,
+    #layout-wrapper div.dataTables_wrapper div.dataTables_paginate li.page-item.active .page-link {
+        transform: none !important;
+        animation: none !important;
+    }
+
+    /* Scrollbar horizontal tabel yang jelas & rapi penuh kiri-kanan */
+    #layout-wrapper .table-responsive,
+    #layout-wrapper .dataTables_scrollBody {
+        scrollbar-width: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+    #layout-wrapper .table-responsive::-webkit-scrollbar,
+    #layout-wrapper .dataTables_scrollBody::-webkit-scrollbar {
+        display: block !important;
+        height: 7px !important;
+    }
+    #layout-wrapper .table-responsive::-webkit-scrollbar-track,
+    #layout-wrapper .dataTables_scrollBody::-webkit-scrollbar-track {
+        background: rgba(148, 163, 184, 0.16) !important;
+        border-radius: 999px !important;
+    }
+    #layout-wrapper .table-responsive::-webkit-scrollbar-thumb,
+    #layout-wrapper .dataTables_scrollBody::-webkit-scrollbar-thumb {
+        background: rgba(100, 116, 139, 0.45) !important;
+        border-radius: 999px !important;
+    }
+    body.theme-light #layout-wrapper .table-responsive::-webkit-scrollbar-track,
+    html.theme-light #layout-wrapper .table-responsive::-webkit-scrollbar-track,
+    body.theme-light #layout-wrapper .dataTables_scrollBody::-webkit-scrollbar-track,
+    html.theme-light #layout-wrapper .dataTables_scrollBody::-webkit-scrollbar-track {
+        background: #F1F5F9 !important;
+    }
+    body.theme-light #layout-wrapper .table-responsive::-webkit-scrollbar-thumb,
+    html.theme-light #layout-wrapper .table-responsive::-webkit-scrollbar-thumb,
+    body.theme-light #layout-wrapper .dataTables_scrollBody::-webkit-scrollbar-thumb,
+    html.theme-light #layout-wrapper .dataTables_scrollBody::-webkit-scrollbar-thumb {
+        background: #CBD5E1 !important;
+    }
+
+    /* Global Responsive Page Header Actions (Mode Gelap + Tombol Tambah) agar tidak mepet kanan di HP */
+    #layout-wrapper .ibk-page-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 12px !important;
+    }
+    #layout-wrapper .ibk-page-header > .d-flex,
+    #layout-wrapper .ibk-page-header .ibk-header-actions {
+        flex-wrap: wrap !important;
+        width: 100% !important;
+        gap: 8px !important;
+    }
+    #layout-wrapper .ibk-page-header .ref-theme-toggle,
+    #layout-wrapper .ibk-page-header .ibk-btn-primary,
+    #layout-wrapper .ibk-page-header .btn-ibk-primary {
+        font-size: 12px !important;
+        padding: 7px 12px !important;
+        white-space: nowrap !important;
+    }
+
+    /* Global Responsive DataTables Search Input & Length Selector di HP (penuh & teks tidak terpotong) */
+    html body #layout-wrapper .dataTables_wrapper > .row:first-child {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        padding: 12px 14px !important;
+        gap: 10px !important;
+    }
+    html body #layout-wrapper .dataTables_wrapper > .row:first-child > [class*="col-"] {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 0 0 100% !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+    html body #layout-wrapper .dataTables_wrapper .dataTables_filter {
+        width: 100% !important;
+        max-width: 100% !important;
+        text-align: left !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+    }
+    html body #layout-wrapper .dataTables_wrapper .dataTables_filter label {
+        width: 100% !important;
+        max-width: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: stretch !important;
+        margin: 0 !important;
+    }
+    html body #layout-wrapper .dataTables_wrapper .dataTables_filter input,
+    html body #layout-wrapper .dataTables_wrapper .dataTables_filter input[type="search"] {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin-left: 0 !important;
+        padding-right: 12px !important;
+        font-size: 12.5px !important;
+        box-sizing: border-box !important;
+    }
+    html body #layout-wrapper .dataTables_wrapper .dataTables_length {
+        width: 100% !important;
+        text-align: center !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Global Responsive Tab Switcher (Penjualan | Pembelian | Pelanggan) di semua halaman Laporan */
+    #layout-wrapper .ibk-tab-switch {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 4px !important;
+        gap: 2px !important;
+        box-sizing: border-box !important;
+    }
+    #layout-wrapper .ibk-tab-switch .ibk-tab-link {
+        justify-content: center !important;
+        padding: 7px 4px !important;
+        font-size: 11.5px !important;
+        gap: 4px !important;
+        min-width: 0 !important;
+        white-space: nowrap !important;
+    }
+}
+@media (max-width: 400px) {
+    #layout-wrapper .ibk-tab-switch .ibk-tab-link {
+        font-size: 11px !important;
+        padding: 7px 3px !important;
+    }
+    #layout-wrapper .ibk-tab-switch .ibk-tab-link i {
+        display: none !important;
+    }
+}
+
+/* =========================================================
+   GLOBAL DATATABLES RESPONSIVE (+ BUTTON) SPACING & ALIGNMENT
+   Berlaku di HP, Tablet, maupun Laptop (Daftar Barang, Material, Inventaris, dll.)
+   ========================================================= */
+#layout-wrapper table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control,
+#layout-wrapper table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control {
+    position: relative !important;
+    padding-left: 30px !important;
+    padding-right: 8px !important;
+    text-align: left !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+}
+#layout-wrapper table.dataTable.dtr-inline.collapsed > thead > tr > th:first-child {
+    padding-left: 30px !important;
+    padding-right: 8px !important;
+    text-align: left !important;
+}
+#layout-wrapper table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control::before,
+#layout-wrapper table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control::before {
+    left: 6px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    margin-top: 0 !important;
+}
+#layout-wrapper table.dataTable > tbody > tr.child {
+    background: rgba(255, 255, 255, 0.02) !important;
+}
+body.theme-light #layout-wrapper table.dataTable > tbody > tr.child,
+html.theme-light #layout-wrapper table.dataTable > tbody > tr.child {
+    background: #F8FAFC !important;
+}
+#layout-wrapper table.dataTable > tbody > tr.child > td.child {
+    padding: 12px 16px !important;
+    white-space: normal !important;
+}
+#layout-wrapper table.dataTable > tbody > tr.child ul.dtr-details {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    list-style: none !important;
+}
+#layout-wrapper table.dataTable > tbody > tr.child ul.dtr-details > li {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 8px 0 !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
+}
+#layout-wrapper table.dataTable > tbody > tr.child ul.dtr-details > li:last-child {
+    border-bottom: none !important;
+}
+#layout-wrapper table.dataTable > tbody > tr.child span.dtr-title {
+    font-weight: 600 !important;
+    font-size: 12px !important;
+    min-width: 110px !important;
+    color: var(--ibk-text-muted, #64748B) !important;
+}
+#layout-wrapper table.dataTable > tbody > tr.child span.dtr-data {
+    font-size: 13px !important;
+    text-align: right !important;
+}
 </style>
 </head>
 
@@ -2495,6 +2989,20 @@ html.theme-light .ibk-segmented-nav .tombol.btn-info {
                 </div>
             </div>
         </div>
+
+        {{-- MOBILE TOPBAR (Hanya tampil di layar < 768px) --}}
+        <header class="ibk-mobile-topbar" id="ibkMobileTopbar">
+            <div class="ibk-mobile-topbar-left">
+                <button type="button" class="ibk-mobile-menu-btn" id="ibkMobileMenuBtn" aria-label="Buka menu navigasi" aria-expanded="false">
+                    <i class="ri-menu-2-line" id="ibkMobileMenuIcon"></i>
+                </button>
+                <a href="{{ url('/') }}" class="ibk-mobile-brand">
+                    <img src="{{ asset('images/Ibekami.png') }}" alt="Ibekami" class="ibk-mobile-brand-logo" onerror="this.onerror=null;this.src='{{ asset('images/ibekamiputih.png') }}';">
+                    <span class="ibk-mobile-brand-name">Ibekami</span>
+                    <span class="ibk-mobile-brand-tag">POS</span>
+                </a>
+            </div>
+        </header>
 
         {{-- SIDEBAR COMPONENT --}}
         @include('layout.sidebar')
@@ -2544,6 +3052,44 @@ html.theme-light .ibk-segmented-nav .tombol.btn-info {
                     sessionStorage.setItem("data-sidebar-size", newSize);
                 });
             }
+
+            // 1b. Mobile Sidebar Drawer Toggle (< 768px)
+            var mobileMenuBtn = document.getElementById("ibkMobileMenuBtn");
+            var mobileMenuIcon = document.getElementById("ibkMobileMenuIcon");
+            var verticalOverlay = document.querySelector(".vertical-overlay");
+
+            function setMobileNavOpen(open) {
+                document.body.classList.toggle("ibk-mobile-nav-open", open);
+                if (mobileMenuBtn) {
+                    mobileMenuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+                }
+                if (mobileMenuIcon) {
+                    mobileMenuIcon.className = open ? "ri-close-line" : "ri-menu-2-line";
+                }
+            }
+
+            if (mobileMenuBtn) {
+                mobileMenuBtn.addEventListener("click", function (e) {
+                    e.stopPropagation();
+                    var isOpen = document.body.classList.contains("ibk-mobile-nav-open");
+                    setMobileNavOpen(!isOpen);
+                });
+            }
+            if (verticalOverlay) {
+                verticalOverlay.addEventListener("click", function () {
+                    setMobileNavOpen(false);
+                });
+            }
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape" && document.body.classList.contains("ibk-mobile-nav-open")) {
+                    setMobileNavOpen(false);
+                }
+            });
+            window.addEventListener("resize", function () {
+                if (window.innerWidth >= 768 && document.body.classList.contains("ibk-mobile-nav-open")) {
+                    setMobileNavOpen(false);
+                }
+            });
 
             // 2. Keep sidebar expanded while dropdown is open
             var sidebar = document.querySelector(".navbar-menu");

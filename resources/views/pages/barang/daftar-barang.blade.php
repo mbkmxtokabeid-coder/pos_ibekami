@@ -845,6 +845,19 @@ body.theme-light .ibk-btn-primary:hover {
     border-color: #C2410C !important;
     color: #FFFFFF !important;
 }
+
+@media (max-width: 767.98px) {
+    .ibk-kpi-value {
+        font-size: 20px;
+        white-space: nowrap;
+    }
+    .ibk-table-footer {
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 14px 12px !important;
+    }
+}
 </style>
 @endsection
 

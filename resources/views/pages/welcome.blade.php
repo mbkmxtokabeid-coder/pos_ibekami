@@ -1425,6 +1425,303 @@ input.payment-ctrl.active, input.barang-ctrl.active {
         transition: none !important;
     }
 }
+
+/* ==========================================================================
+   12. RESPONSIVE POLISH (Mobile S 320px, Mobile M 375px, Mobile L, Tablet)
+   ========================================================================== */
+.ref-status-dot,
+.ref-status-pill,
+.ref-teal-badge,
+.ref-period-pill {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+.ref-status-left {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.ref-status-amount {
+    white-space: nowrap;
+}
+
+@media (max-width: 991.98px) {
+    .ref-header-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .ref-header-bar > .d-flex {
+        flex-wrap: wrap;
+        width: 100%;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .ref-glass-card {
+        padding: 16px !important;
+    }
+    .ref-card-title {
+        font-size: 15px;
+    }
+    .ref-card-subtitle {
+        font-size: 12px;
+    }
+
+    /* Card Kewajiban Tagihan per Vendor: ubah baris tabel menjadi kartu rapi */
+    #card-hutang-vendor .table-responsive {
+        overflow-x: visible;
+    }
+    #tableDaftarVendor thead {
+        display: none;
+    }
+    #tableDaftarVendor,
+    #tableDaftarVendor tbody {
+        display: block;
+        width: 100%;
+    }
+    #tableDaftarVendor tbody tr {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px 12px;
+        padding: 12px 13px;
+        margin-bottom: 10px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    body.theme-light #tableDaftarVendor tbody tr,
+    html.theme-light #tableDaftarVendor tbody tr {
+        background: #FAF9F7;
+        border-color: #E7E5E4;
+    }
+    #tableDaftarVendor tbody tr:last-child {
+        margin-bottom: 0;
+    }
+    #tableDaftarVendor tbody td {
+        display: block;
+        padding: 0;
+        border-bottom: none !important;
+        white-space: normal;
+        width: auto !important;
+    }
+    #tableDaftarVendor tbody td[colspan="4"] {
+        grid-column: 1 / -1;
+        text-align: center !important;
+        padding: 16px 8px !important;
+    }
+    #tableDaftarVendor tbody td:not([colspan]):nth-child(1) {
+        grid-column: 1 / -1;
+        font-size: 13px;
+        line-height: 1.35;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 6px;
+    }
+    #tableDaftarVendor tbody td:not([colspan]):nth-child(2) {
+        grid-column: 1 / -1;
+        padding: 2px 0 4px 0;
+    }
+    #tableDaftarVendor tbody td:not([colspan]):nth-child(3) {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left !important;
+        gap: 2px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+    #tableDaftarVendor tbody td:not([colspan]):nth-child(3)::before {
+        content: "Total beli";
+        font-size: 10.5px;
+        font-weight: 500;
+        color: var(--text-secondary);
+    }
+    #tableDaftarVendor tbody td:not([colspan]):nth-child(4) {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        text-align: right !important;
+        gap: 2px;
+        white-space: nowrap;
+    }
+    #tableDaftarVendor tbody td:not([colspan]):nth-child(4)::before {
+        content: "Sisa tagihan";
+        font-size: 10.5px;
+        font-weight: 500;
+        color: var(--text-secondary);
+    }
+    #tableDaftarVendor .ref-debt-pill,
+    #tableDaftarVendor .ref-paid-pill {
+        font-size: 11.5px;
+        padding: 2px 8px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .ref-glass-card {
+        padding: 14px !important;
+    }
+
+    /* Filter tabs di Kewajiban Tagihan per Vendor: grid 2x2 agar tidak terpotong */
+    #card-hutang-vendor > .d-flex > .d-flex {
+        width: 100%;
+    }
+    #card-hutang-vendor .dash-segmented-group {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        width: 100%;
+        gap: 4px;
+        overflow: visible;
+    }
+    #card-hutang-vendor .dash-btn-filter {
+        justify-content: center;
+        padding: 6px 8px;
+        font-size: 11.5px;
+        width: 100%;
+    }
+
+    /* Tabel Kontribusi Kategori Barang: ubah jadi kartu 2 baris rapi di mobile (<576px) agar teks tidak pernah terpotong */
+    #table-kategori-container {
+        max-height: 290px !important;
+        overflow-x: hidden;
+    }
+    #table-kategori-container .ref-clean-table thead {
+        display: none;
+    }
+    #table-kategori-container .ref-clean-table,
+    #table-kategori-container .ref-clean-table tbody {
+        display: block;
+        width: 100%;
+    }
+    #table-kategori-container .ref-clean-table tbody tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-rows: auto auto;
+        align-items: center;
+        gap: 4px 10px;
+        padding: 10px 11px;
+        margin-bottom: 8px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    body.theme-light #table-kategori-container .ref-clean-table tbody tr,
+    html.theme-light #table-kategori-container .ref-clean-table tbody tr {
+        background: #FAF9F7;
+        border-color: #E7E5E4;
+    }
+    #table-kategori-container .ref-clean-table tbody tr:last-child {
+        margin-bottom: 0;
+    }
+    #table-kategori-container .ref-clean-table tbody td {
+        display: block;
+        padding: 0;
+        border-bottom: none !important;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+    #table-kategori-container .ref-clean-table tbody td:nth-child(1) {
+        grid-column: 1;
+        grid-row: 1;
+        white-space: normal;
+        word-break: normal;
+        overflow-wrap: break-word;
+        font-size: 12.5px;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+    #table-kategori-container .ref-clean-table tbody td:nth-child(4) {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+    }
+    #table-kategori-container .ref-clean-table tbody td:nth-child(2) {
+        grid-column: 1;
+        grid-row: 2;
+        text-align: left !important;
+        font-size: 11.5px;
+        color: var(--text-secondary);
+    }
+    #table-kategori-container .ref-clean-table tbody td:nth-child(2)::before {
+        content: "Qty: ";
+        font-weight: 500;
+    }
+    #table-kategori-container .ref-clean-table tbody td:nth-child(3) {
+        grid-column: 2;
+        grid-row: 2;
+        justify-self: end;
+        font-size: 12px;
+        font-weight: 700;
+    }
+    #table-kategori-container .ref-pct-pill {
+        padding: 2px 7px;
+        font-size: 10.5px;
+    }
+
+    /* Status Pembayaran: rapi tanpa wrap patah di layar kecil */
+    .ref-status-row {
+        padding: 10px 12px;
+        gap: 6px 10px;
+    }
+    .ref-status-left {
+        gap: 7px;
+        font-size: 12.5px;
+    }
+    .ref-status-right {
+        gap: 7px;
+    }
+    .ref-status-amount {
+        font-size: 12.5px;
+    }
+    .ref-status-pill {
+        font-size: 10.5px;
+        padding: 2px 7px;
+        min-width: 40px;
+    }
+
+    /* Jenis Barang progress bars di layar kecil */
+    .ref-jenis-row {
+        grid-template-columns: 92px 1fr 48px;
+        gap: 8px;
+    }
+    .ref-jenis-row.ref-jenis-row--nominal {
+        grid-template-columns: 92px 1fr 94px;
+        gap: 8px;
+    }
+    .ref-jenis-name,
+    .ref-jenis-val {
+        font-size: 11.5px;
+    }
+}
+
+@media (max-width: 400px) {
+    /* Mobile S (320px - 400px): susun Status Pembayaran 2 baris rapi */
+    .ref-status-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding: 10px 12px;
+    }
+    .ref-status-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .ref-status-amount {
+        font-size: 13px;
+    }
+
+    /* Mobile S: vendor card nominal tetap nyaman */
+    #tableDaftarVendor tbody tr {
+        padding: 10px 11px;
+        gap: 5px 8px;
+    }
+    #tableDaftarVendor tbody td:not([colspan]):nth-child(3),
+    #tableDaftarVendor .ref-debt-pill,
+    #tableDaftarVendor .ref-paid-pill {
+        font-size: 11px;
+    }
+}
 </style>
 @endsection
 

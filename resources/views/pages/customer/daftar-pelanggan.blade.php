@@ -810,6 +810,102 @@
       color: var(--ibk-text-dim) !important;
       cursor: not-allowed !important;
     }
+
+    /* Responsive Mobile Polish for Laporan Daftar Pelanggan */
+    @media (max-width: 767.98px) {
+      .ibk-page-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 12px !important;
+      }
+      .ibk-header-actions {
+        width: 100% !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 10px !important;
+      }
+      .ibk-tab-switch {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 4px !important;
+        gap: 2px !important;
+        box-sizing: border-box !important;
+      }
+      .ibk-tab-link {
+        justify-content: center !important;
+        padding: 7px 6px !important;
+        font-size: 12px !important;
+        gap: 4px !important;
+        min-width: 0 !important;
+        white-space: nowrap !important;
+      }
+      .ibk-card-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 12px !important;
+        padding: 16px !important;
+      }
+      .ibk-filter-bar {
+        padding: 14px 16px !important;
+      }
+      .ibk-toolbar-row {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+      }
+      .ibk-toolbar-left {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        width: 100% !important;
+        gap: 10px !important;
+      }
+      .ibk-toolbar-divider {
+        display: none !important;
+      }
+      .ibk-search-wrap {
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+      }
+      .ibk-toolbar-left form {
+        width: 100% !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 8px !important;
+      }
+      .ibk-filter-label {
+        width: 100% !important;
+      }
+      .ibk-category-select {
+        flex: 1 1 150px !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+      .btn-ibk-filter,
+      .btn-ibk-reset {
+        flex-shrink: 0 !important;
+      }
+      .ibk-toolbar-right {
+        width: 100% !important;
+        justify-content: flex-start !important;
+        padding-top: 10px !important;
+        border-top: 1px solid var(--ibk-border) !important;
+      }
+    }
+    @media (max-width: 400px) {
+      .ibk-tab-link {
+        font-size: 11px !important;
+        padding: 7px 3px !important;
+        gap: 3px !important;
+      }
+      .ibk-tab-link i {
+        display: none !important;
+      }
+    }
   </style>
 @endsection
 
