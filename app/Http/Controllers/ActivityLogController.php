@@ -7,6 +7,7 @@ use App\Services\ActivityLogger;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use RealRashid\SweetAlert\Facades\Alert;
 
 class ActivityLogController extends Controller
 {
@@ -19,7 +20,8 @@ class ActivityLogController extends Controller
     {
         $user = Auth::user();
         if (!$this->isOwner($user)) {
-            abort(403, 'Hanya Pemilik yang dapat melihat Log Activity.');
+            Alert::error('Kamu tidak memiliki akses Pemilik');
+            return redirect('/');
         }
 
         $isOwner = true;
