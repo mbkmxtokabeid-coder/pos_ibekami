@@ -941,14 +941,19 @@ div.dataTables_processing {
     font-weight: 500;
 }
 
-/* Col 7: Deskripsi Single-line Ellipsis */
+/* Col 7: Deskripsi Auto-Wrap */
 .tokabe-desc-wrap {
-    max-width: 240px;
+    min-width: 240px;
+    max-width: 300px;
 }
 .tokabe-desc-item {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal !important;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    line-height: 1.45;
+    padding-left: 10px;
+    text-indent: -10px;
+    margin-bottom: 2px;
     font-size: 12px;
     color: var(--ibk-text-muted);
 }

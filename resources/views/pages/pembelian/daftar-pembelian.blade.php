@@ -446,6 +446,52 @@
     .tokabe-table tbody tr:hover td {
       background-color: var(--ibk-surface-hover) !important;
     }
+    .tokabe-table tbody tr.expanded td {
+      background-color: rgba(249, 115, 22, 0.045) !important;
+    }
+    .tokabe-table tbody tr.expanded td:first-child {
+      box-shadow: inset 3px 0 0 var(--ibk-brand);
+    }
+    body.theme-light .tokabe-table tbody tr.expanded td,
+    html.theme-light .tokabe-table tbody tr.expanded td,
+    html[data-layout-mode="light"] .tokabe-table tbody tr.expanded td {
+      background-color: #FFFBEB !important;
+    }
+
+    /* Kolom Deskripsi — Expandable & Auto-Wrap */
+    .tokabe-desc-wrap {
+      min-width: 250px;
+      max-width: 420px;
+    }
+    .tokabe-desc-item {
+      white-space: normal;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      line-height: 1.45;
+      padding-left: 10px;
+      text-indent: -10px;
+      margin-bottom: 2px;
+      font-size: 12px;
+      color: var(--ibk-text-muted);
+    }
+    body.theme-light .tokabe-desc-item,
+    html.theme-light .tokabe-desc-item,
+    html[data-layout-mode="light"] .tokabe-desc-item {
+      color: #64748B !important;
+    }
+    .tokabe-desc-more,
+    .tokabe-desc-less {
+      font-size: 11px;
+      color: var(--ibk-brand-text);
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 3px;
+      display: inline-block;
+    }
+    .tokabe-desc-more:hover,
+    .tokabe-desc-less:hover {
+      text-decoration: underline;
+    }
 
     /* Invoice Text (Dashboard-Matched Clean Typography) */
     .tokabe-inv-text {
@@ -864,6 +910,7 @@
                 <th scope="col" class="text-center">TGL JTO</th>
                 <th scope="col" class="text-center">STATUS BAYAR</th>
                 <th scope="col" class="text-center" style="width: 120px;">AKSES EDIT</th>
+                <th scope="col" style="min-width: 320px;">DESKRIPSI</th>
                 <th scope="col" class="text-end">TOTAL (RP)</th>
                 <th scope="col" class="text-end">TERBAYAR (RP)</th>
                 <th scope="col" class="text-end">SISA (RP)</th>
@@ -895,7 +942,13 @@ Klik tautan berikut untuk membuka halaman persetujuan:
                   $pesanLunas = urlencode("Halo, saya ingin Request perubahan status pelunasan untuk nota pembelian *#{$item->nomor_inv}* dari vendor *{$vendor->nama_vendor}*. Mohon untuk segera ditinjau 🙏 \n\nKlik link berikut untuk membuka halaman ubah status pelunasan:\n" . url("/pembelian-pelunasan/{$item->id}"));
                   $tglStr = optional($item->tanggal)->translatedFormat('d M Y') . ' ' . optional($item->tanggal)->format('Y-m-d d/m/Y');
                   $jtoStr = optional($item->effective_tanggal_jto)->translatedFormat('d M Y') . ' ' . optional($item->effective_tanggal_jto)->format('Y-m-d d/m/Y');
-                  $barangStr = $item->pembelian_barang ? $item->pembelian_barang->pluck('deskripsi')->filter()->implode(' ') : '';
+                  $deskripsiItems = ($item->pembelian_barang ?? collect())
+                      ->pluck('deskripsi')
+                      ->map(fn($d) => trim((string) $d))
+                      ->filter()
+                      ->values();
+                  $totalDeskripsiItems = $deskripsiItems->count();
+                  $barangStr = $deskripsiItems->implode(' ');
                   $aksesStr = $isUnlocked ? 'terbuka unlock' : 'terkunci lock';
                   $nominalStr = implode(' ', [
                       (string) (int) $item->jumlah_harga,
@@ -964,6 +1017,29 @@ Klik tautan berikut untuk membuka halaman persetujuan:
                         <span>Terkunci</span>
                       </span>
                     @endif
+                  </td>
+                  <td>
+                    <div class="tokabe-desc-wrap">
+                      @if($totalDeskripsiItems === 0)
+                        <span class="text-muted fs-12">-</span>
+                      @else
+                        @foreach($deskripsiItems->take(2) as $descText)
+                          <div class="tokabe-desc-item" title="{{ $descText }}">- {{ $descText }}</div>
+                        @endforeach
+
+                        @if($totalDeskripsiItems > 2)
+                          <div class="tokabe-desc-extra" style="display: none;">
+                            @foreach($deskripsiItems->slice(2) as $descText)
+                              <div class="tokabe-desc-item" title="{{ $descText }}">- {{ $descText }}</div>
+                            @endforeach
+                          </div>
+                          <div class="tokabe-desc-action-wrap">
+                            <span class="tokabe-desc-more" role="button" title="Klik untuk melebarkan rincian">+ {{ $totalDeskripsiItems - 2 }} item lagi</span>
+                            <span class="tokabe-desc-less" role="button" title="Klik untuk mengecilkan" style="display: none;"><i class="las la-angle-up"></i> Sembunyikan</span>
+                          </div>
+                        @endif
+                      @endif
+                    </div>
                   </td>
                   <td class="text-end tokabe-cell-nominal num">
                     {{ number_format($item->jumlah_harga, 0, ',', '.') }}
@@ -1087,14 +1163,14 @@ Klik tautan berikut untuk membuka halaman persetujuan:
                 </tr>
               @empty
                 <tr>
-                  <td colspan="10" class="text-center py-5 text-muted">
+                  <td colspan="11" class="text-center py-5 text-muted">
                     <i class="ri-inbox-line fs-32 d-block mb-2 text-secondary" aria-hidden="true"></i>
                     <span class="fs-14">Belum ada transaksi pembelian untuk vendor ini.</span>
                   </td>
                 </tr>
               @endforelse
               <tr id="noPembelianFoundRow" class="d-none">
-                <td colspan="10" class="text-center py-5 text-muted">
+                <td colspan="11" class="text-center py-5 text-muted">
                   <i class="ri-search-eye-line fs-28 d-block mb-2 text-secondary"></i>
                   <span class="fs-13">Tidak ada nota pembelian yang cocok dengan filter ini.</span>
                 </td>
@@ -1245,9 +1321,48 @@ Klik tautan berikut untuk membuka halaman persetujuan:
     sortSelect.addEventListener('change', applyPembelianFilterAndSort);
   }
 
+  function togglePembelianDesc(element) {
+    var tr = $(element).closest('tr');
+    if (!tr.length) return;
+
+    var extraSections = tr.find('.tokabe-desc-extra');
+    if (!extraSections.length) return;
+
+    var isExpanded = tr.hasClass('expanded');
+    var moreBtns = tr.find('.tokabe-desc-more');
+    var lessBtns = tr.find('.tokabe-desc-less');
+
+    if (isExpanded) {
+      tr.removeClass('expanded shown');
+      extraSections.stop(true, false).slideUp(180);
+      lessBtns.hide();
+      moreBtns.show();
+    } else {
+      tr.addClass('expanded shown');
+      extraSections.stop(true, false).slideDown(200);
+      moreBtns.hide();
+      lessBtns.show();
+    }
+  }
+
   $(document).ready(function() {
     initPageTheme();
     applyPembelianFilterAndSort();
+
+    $(document).on('click', '.tokabe-desc-more, .tokabe-desc-less', function(e) {
+      e.stopPropagation();
+      togglePembelianDesc(this);
+    });
+
+    $(document).on('click', '#pembelianTableBody tr.pembelian-row', function(e) {
+      if ($(e.target).closest('a, button, select, input, textarea, .dropdown, .dropdown-menu').length) {
+        return;
+      }
+      if (window.getSelection && window.getSelection().toString().length > 0) {
+        return;
+      }
+      togglePembelianDesc(this);
+    });
   });
 </script>
 @endsection
