@@ -292,13 +292,15 @@
                 </li>
                 @endif
 
-                {{-- ===== LOG ACTIVITY (Semua Role — Cakupan dikontrol per Role) ===== --}}
+                {{-- ===== LOG ACTIVITY (Khusus Role Pemilik / Owner) ===== --}}
+                @if (Auth::check() && strtolower(trim((string) Auth::user()->role)) === 'pemilik')
                 <li class="nav-item mt-2">
                     <a class="nav-link menu-link {{ (Request::is('activity-logs*') || Request::routeIs('activity-logs.*')) ? 'active' : '' }}" href="{{ route('activity-logs.index') }}">
                         <span class="icon-box"><i class="ri-history-line menu-icon"></i></span>
                         <span class="menu-text">Log Activity</span>
                     </a>
                 </li>
+                @endif
             </ul>
         </div>
     </div>

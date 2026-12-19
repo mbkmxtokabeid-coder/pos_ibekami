@@ -10,12 +10,20 @@ use Illuminate\Support\Facades\Auth;
 
 class ActivityLogController extends Controller
 {
+    private function isOwner($user): bool
+    {
+        return $user && strtolower(trim((string) ($user->role ?? ''))) === 'pemilik';
+    }
+
     public function index()
     {
         $user = Auth::user();
-        $role = strtolower(trim((string) ($user->role ?? '')));
-        $isOwner = $role === 'pemilik';
-        $isAdmin = in_array($role, ['admin', 'admintkb'], true);
+        if (!$this->isOwner($user)) {
+            abort(403, 'Hanya Pemilik yang dapat melihat Log Activity.');
+        }
+
+        $isOwner = true;
+        $isAdmin = false;
 
         $todayStart = Carbon::now('Asia/Jakarta')->startOfDay();
 
@@ -76,8 +84,11 @@ class ActivityLogController extends Controller
     public function data(Request $request)
     {
         $user = Auth::user();
-        $roleLower = strtolower(trim((string) ($user->role ?? '')));
-        $isOwner = $roleLower === 'pemilik';
+        if (!$this->isOwner($user)) {
+            return response()->json(['message' => 'Akses ditolak. Hanya Pemilik yang dapat melihat Log Activity.'], 403);
+        }
+
+        $isOwner = true;
 
         $query = ActivityLog::visibleTo($user);
         $recordsTotal = (clone $query)->count();
@@ -170,13 +181,17 @@ class ActivityLogController extends Controller
     public function show($id)
     {
         $user = Auth::user();
+        if (!$this->isOwner($user)) {
+            return response()->json(['message' => 'Akses ditolak. Hanya Pemilik yang dapat melihat detail log ini.'], 403);
+        }
+
         $log = ActivityLog::findOrFail($id);
 
         if (!$log->isVisibleTo($user)) {
             return response()->json(['message' => 'Akses ditolak untuk melihat detail log ini.'], 403);
         }
 
-        $isOwner = strtolower(trim((string) ($user->role ?? ''))) === 'pemilik';
+        $isOwner = true;
 
         return response()->json([
             'id' => $log->id,

@@ -43,9 +43,8 @@ class ActivityLog extends Model
 
     /**
      * Role-based visibility scope:
-     * - Pemilik: semua log (semua role & modul)
-     * - Admin / Admintkb: aktivitas sendiri + semua tim non-Pemilik (tidak bisa melihat aktivitas Pemilik)
-     * - Role lain (Stockist, Produksi, Magang, dll.): hanya aktivitas miliknya sendiri
+     * - Hanya Pemilik (Owner) yang dapat melihat semua log (semua role & modul)
+     * - Role lain tidak memiliki akses melihat log aktivitas
      */
     public function scopeVisibleTo(Builder $query, ?User $user): Builder
     {
@@ -59,14 +58,7 @@ class ActivityLog extends Model
             return $query;
         }
 
-        if (in_array($role, ['admin', 'admintkb'], true)) {
-            return $query->where(function (Builder $q) use ($user) {
-                $q->where('user_id', $user->id)
-                  ->orWhereRaw('LOWER(user_role) != ?', ['pemilik']);
-            });
-        }
-
-        return $query->where('user_id', $user->id);
+        return $query->whereRaw('1 = 0');
     }
 
     public function isVisibleTo(?User $user): bool
@@ -75,16 +67,6 @@ class ActivityLog extends Model
             return false;
         }
 
-        $role = strtolower(trim((string) $user->role));
-        if ($role === 'pemilik') {
-            return true;
-        }
-
-        if (in_array($role, ['admin', 'admintkb'], true)) {
-            return ((int) $this->user_id === (int) $user->id)
-                || (strtolower(trim((string) $this->user_role)) !== 'pemilik');
-        }
-
-        return (int) $this->user_id === (int) $user->id;
+        return strtolower(trim((string) $user->role)) === 'pemilik';
     }
 }
