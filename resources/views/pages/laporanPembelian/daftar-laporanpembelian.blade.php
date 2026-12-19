@@ -408,6 +408,177 @@
       color: #FFFFFF !important;
       border-color: #059669 !important;
     }
+
+    /* Searchable Vendor Combobox (Hanya untuk Laporan Pembelian Vendor & Status) */
+    .ibk-report-card.has-vendor-search {
+      overflow: visible !important;
+      position: relative;
+      z-index: 15;
+    }
+    .ibk-report-card.has-vendor-search .ibk-report-card-header {
+      border-top-left-radius: 12px;
+      border-top-right-radius: 12px;
+    }
+    .ibk-vsearch {
+      position: relative;
+      width: 100%;
+    }
+    .ibk-vsearch-trigger {
+      width: 100%;
+      height: 36px;
+      padding: 6px 32px 6px 12px;
+      background-color: var(--ibk-input-bg);
+      background-image: var(--ibk-select-arrow);
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 14px 10px;
+      border: 1px solid var(--ibk-input-border);
+      border-radius: 8px;
+      color: var(--ibk-input-text);
+      font-size: 13px;
+      font-weight: 400;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .ibk-vsearch-trigger-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: block;
+      width: 100%;
+    }
+    .ibk-vsearch.is-open .ibk-vsearch-trigger,
+    .ibk-vsearch-trigger:focus {
+      border-color: var(--ibk-brand);
+      box-shadow: 0 0 0 3px var(--ibk-brand-soft);
+      outline: none;
+    }
+    .ibk-vsearch-panel {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      z-index: 1050;
+      background: var(--ibk-surface);
+      border: 1px solid var(--ibk-border);
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+    }
+    body.theme-light .ibk-vsearch-panel,
+    html.theme-light .ibk-vsearch-panel {
+      box-shadow: 0 12px 28px rgba(28, 25, 23, 0.12);
+    }
+    .ibk-vsearch.is-open .ibk-vsearch-panel {
+      display: block;
+    }
+    .ibk-vsearch-input-wrap {
+      position: relative;
+      padding: 8px;
+      border-bottom: 1px solid var(--ibk-border-subtle);
+      background: var(--ibk-surface-hover);
+    }
+    .ibk-vsearch-input-icon {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ibk-text-dim);
+      font-size: 14px;
+      pointer-events: none;
+    }
+    .ibk-vsearch-input {
+      width: 100%;
+      height: 34px;
+      padding: 5px 28px 5px 30px;
+      background: var(--ibk-input-bg);
+      border: 1px solid var(--ibk-input-border);
+      border-radius: 7px;
+      color: var(--ibk-input-text);
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .ibk-vsearch-input::placeholder {
+      color: var(--ibk-text-dim);
+    }
+    .ibk-vsearch-input:focus {
+      border-color: var(--ibk-brand);
+      box-shadow: 0 0 0 2px var(--ibk-brand-soft);
+    }
+    .ibk-vsearch-clear {
+      display: none;
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      border: none;
+      background: transparent;
+      color: var(--ibk-text-muted);
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      padding: 0;
+      font-size: 14px;
+    }
+    .ibk-vsearch-clear:hover {
+      color: var(--ibk-text);
+      background: var(--ibk-border);
+    }
+    .ibk-vsearch-clear.is-visible {
+      display: inline-flex;
+    }
+    .ibk-vsearch-list {
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 4px;
+      margin: 0;
+      list-style: none;
+    }
+    .ibk-vsearch-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: var(--ibk-text);
+      cursor: pointer;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+    .ibk-vsearch-option:hover,
+    .ibk-vsearch-option.is-highlighted {
+      background: var(--ibk-surface-hover);
+    }
+    .ibk-vsearch-option.is-selected {
+      background: var(--ibk-brand-soft);
+      color: var(--ibk-brand);
+      font-weight: 600;
+    }
+    .ibk-vsearch-option .ibk-vsearch-check {
+      opacity: 0;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .ibk-vsearch-option.is-selected .ibk-vsearch-check {
+      opacity: 1;
+    }
+    .ibk-vsearch-empty {
+      padding: 14px 10px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--ibk-text-muted);
+      display: none;
+    }
   </style>
 @endsection
 
@@ -456,7 +627,7 @@
       <div class="ibk-report-grid">
 
         <!-- 1. LAPORAN PEMBELIAN UTAMA (Vendor & Status) -->
-        <section class="ibk-report-card" aria-labelledby="title-pembelian-vendor">
+        <section class="ibk-report-card has-vendor-search" aria-labelledby="title-pembelian-vendor">
           <div class="ibk-report-card-header">
             <div class="ibk-report-heading">
               <span class="ibk-report-icon" aria-hidden="true">
@@ -474,13 +645,41 @@
               @csrf
               <div class="ibk-field-grid">
                 <div>
-                  <label class="tokabe-label" for="vendorSelect">Semua Pembelian (Vendor)</label>
-                  <select name="vendor" class="form-select" id="vendorSelect">
+                  <label class="tokabe-label" for="vendorSearchTrigger">Semua Pembelian (Vendor)</label>
+                  <select name="vendor" class="d-none" id="vendorSelect" tabindex="-1" aria-hidden="true">
                     <option value="semua" selected>Semua Vendor</option>
                     @foreach ($katVen as $id => $namaVendor)
                       <option value="{{ $id }}">{{ $namaVendor }}</option>
                     @endforeach
                   </select>
+
+                  <div class="ibk-vsearch" id="vendorSearchBox">
+                    <button type="button" class="ibk-vsearch-trigger" id="vendorSearchTrigger" aria-haspopup="listbox" aria-expanded="false">
+                      <span class="ibk-vsearch-trigger-text" id="vendorSearchLabel">Semua Vendor</span>
+                    </button>
+                    <div class="ibk-vsearch-panel" id="vendorSearchPanel" role="dialog" aria-label="Cari Vendor">
+                      <div class="ibk-vsearch-input-wrap">
+                        <i class="ri-search-line ibk-vsearch-input-icon" aria-hidden="true"></i>
+                        <input type="text" class="ibk-vsearch-input" id="vendorSearchInput" placeholder="Ketik nama vendor..." autocomplete="off" aria-label="Cari nama vendor">
+                        <button type="button" class="ibk-vsearch-clear" id="vendorSearchClear" title="Hapus pencarian" aria-label="Hapus pencarian">
+                          <i class="ri-close-line"></i>
+                        </button>
+                      </div>
+                      <ul class="ibk-vsearch-list" id="vendorSearchList" role="listbox">
+                        <li class="ibk-vsearch-option is-selected" role="option" aria-selected="true" data-value="semua" data-label="Semua Vendor">
+                          <span>Semua Vendor</span>
+                          <i class="ri-check-line ibk-vsearch-check" aria-hidden="true"></i>
+                        </li>
+                        @foreach ($katVen as $id => $namaVendor)
+                          <li class="ibk-vsearch-option" role="option" aria-selected="false" data-value="{{ $id }}" data-label="{{ $namaVendor }}">
+                            <span>{{ $namaVendor }}</span>
+                            <i class="ri-check-line ibk-vsearch-check" aria-hidden="true"></i>
+                          </li>
+                        @endforeach
+                      </ul>
+                      <div class="ibk-vsearch-empty" id="vendorSearchEmpty">Vendor tidak ditemukan</div>
+                    </div>
+                  </div>
                 </div>
 
                 <div>
@@ -685,6 +884,144 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     initPageTheme();
+
+    // Searchable Vendor Dropdown — khusus Laporan Pembelian (Vendor & Status)
+    var box = document.getElementById('vendorSearchBox');
+    var selectEl = document.getElementById('vendorSelect');
+    var trigger = document.getElementById('vendorSearchTrigger');
+    var labelEl = document.getElementById('vendorSearchLabel');
+    var input = document.getElementById('vendorSearchInput');
+    var clearBtn = document.getElementById('vendorSearchClear');
+    var listEl = document.getElementById('vendorSearchList');
+    var emptyEl = document.getElementById('vendorSearchEmpty');
+
+    if (box && selectEl && trigger && input && listEl) {
+      var options = Array.prototype.slice.call(listEl.querySelectorAll('.ibk-vsearch-option'));
+      var highlightedIdx = -1;
+
+      function getVisibleOptions() {
+        return options.filter(function (opt) { return opt.style.display !== 'none'; });
+      }
+
+      function setHighlight(idx) {
+        var visible = getVisibleOptions();
+        options.forEach(function (opt) { opt.classList.remove('is-highlighted'); });
+        if (!visible.length) {
+          highlightedIdx = -1;
+          return;
+        }
+        highlightedIdx = (idx + visible.length) % visible.length;
+        visible[highlightedIdx].classList.add('is-highlighted');
+        visible[highlightedIdx].scrollIntoView({ block: 'nearest' });
+      }
+
+      function filterOptions(query) {
+        var q = (query || '').trim().toLowerCase();
+        var visibleCount = 0;
+
+        options.forEach(function (opt) {
+          var text = (opt.getAttribute('data-label') || '').toLowerCase();
+          var matched = q === '' || text.indexOf(q) !== -1;
+          opt.style.display = matched ? '' : 'none';
+          if (matched) visibleCount++;
+        });
+
+        if (emptyEl) {
+          emptyEl.style.display = visibleCount === 0 ? 'block' : 'none';
+        }
+        if (clearBtn) {
+          clearBtn.classList.toggle('is-visible', q.length > 0);
+        }
+        highlightedIdx = -1;
+      }
+
+      function selectOption(opt) {
+        if (!opt) return;
+        var val = opt.getAttribute('data-value');
+        var lbl = opt.getAttribute('data-label');
+
+        selectEl.value = val;
+        if (labelEl) labelEl.textContent = lbl;
+
+        options.forEach(function (o) {
+          var active = o === opt;
+          o.classList.toggle('is-selected', active);
+          o.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+        closePanel();
+        trigger.focus();
+      }
+
+      function openPanel() {
+        box.classList.add('is-open');
+        trigger.setAttribute('aria-expanded', 'true');
+        input.value = '';
+        filterOptions('');
+        setTimeout(function () { input.focus(); }, 10);
+      }
+
+      function closePanel() {
+        box.classList.remove('is-open');
+        trigger.setAttribute('aria-expanded', 'false');
+        highlightedIdx = -1;
+        options.forEach(function (opt) { opt.classList.remove('is-highlighted'); });
+      }
+
+      trigger.addEventListener('click', function () {
+        if (box.classList.contains('is-open')) {
+          closePanel();
+        } else {
+          openPanel();
+        }
+      });
+
+      input.addEventListener('input', function () {
+        filterOptions(input.value);
+      });
+
+      input.addEventListener('keydown', function (e) {
+        var visible = getVisibleOptions();
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          setHighlight(highlightedIdx + 1);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          setHighlight(highlightedIdx <= 0 ? visible.length - 1 : highlightedIdx - 1);
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          if (highlightedIdx >= 0 && visible[highlightedIdx]) {
+            selectOption(visible[highlightedIdx]);
+          } else if (visible.length > 0) {
+            selectOption(visible[0]);
+          }
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          closePanel();
+          trigger.focus();
+        }
+      });
+
+      if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+          input.value = '';
+          filterOptions('');
+          input.focus();
+        });
+      }
+
+      options.forEach(function (opt) {
+        opt.addEventListener('click', function () {
+          selectOption(opt);
+        });
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!box.contains(e.target)) {
+          closePanel();
+        }
+      });
+    }
   });
 </script>
 @endsection
