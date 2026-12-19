@@ -749,9 +749,9 @@
           <p>Kelola surat tugas operasional, perjalanan kurir, dan monitoring biaya operasional transportasi.</p>
         </div>
         <div class="header-actions">
-          <button type="button" class="ref-theme-toggle" id="themeToggleBtn" title="Ganti Mode Tampilan">
-            <i class="ri-moon-line" id="themeIcon"></i>
-            <span id="themeLabel">Mode Terang</span>
+          <button type="button" class="ref-theme-toggle" id="btn-theme-toggle" onclick="toggleDashboardTheme(event)" title="Beralih Mode Tampilan" aria-label="Ganti Tema Tampilan">
+            <i class="ri-sun-line fs-14" id="theme-toggle-icon"></i>
+            <span id="theme-toggle-text">Mode Terang</span>
           </button>
           <a href="{{ url('/tambah-spj') }}" class="btn-create-spj">
             <i class="ri-add-line"></i>
@@ -1042,48 +1042,5 @@
       setTimeout(function() { syncCustomFooter('#table-spj'); }, 200);
       setTimeout(function() { syncCustomFooter('#table-spj'); }, 500);
     });
-  </script>
-
-  <script>
-    (function () {
-      'use strict';
-
-      // Theme Toggle Functionality
-      var themeToggleBtn = document.getElementById('themeToggleBtn');
-      var themeIcon = document.getElementById('themeIcon');
-      var themeLabel = document.getElementById('themeLabel');
-
-      function applyTheme(isLight) {
-        if (isLight) {
-          document.body.classList.add('theme-light');
-          document.documentElement.classList.add('theme-light');
-          if (themeIcon) {
-            themeIcon.className = 'ri-sun-line';
-            themeIcon.style.color = '#EA580C';
-          }
-          if (themeLabel) themeLabel.textContent = 'Mode Gelap';
-        } else {
-          document.body.classList.remove('theme-light');
-          document.documentElement.classList.remove('theme-light');
-          if (themeIcon) {
-            themeIcon.className = 'ri-moon-line';
-            themeIcon.style.color = '';
-          }
-          if (themeLabel) themeLabel.textContent = 'Mode Terang';
-        }
-      }
-
-      var savedTheme = localStorage.getItem('tokabe_theme');
-      applyTheme(savedTheme === 'light');
-
-      if (themeToggleBtn) {
-        themeToggleBtn.addEventListener('click', function () {
-          var isCurrentlyLight = document.body.classList.contains('theme-light');
-          var nextIsLight = !isCurrentlyLight;
-          applyTheme(nextIsLight);
-          localStorage.setItem('tokabe_theme', nextIsLight ? 'light' : 'dark');
-        });
-      }
-    })();
   </script>
 @endsection
