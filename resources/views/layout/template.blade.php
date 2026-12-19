@@ -1949,6 +1949,42 @@
         color: #FAFAFA !important;
         fill: #FAFAFA !important;
     }
+    html[data-layout-mode="dark"]:not(.theme-light) .flatpickr-current-month .flatpickr-monthDropdown-months,
+    html[data-theme="dark"]:not(.theme-light) .flatpickr-current-month .flatpickr-monthDropdown-months,
+    body.theme-dark .flatpickr-current-month .flatpickr-monthDropdown-months {
+        background: #14100D !important;
+        color: #FAFAFA !important;
+        color-scheme: dark !important;
+    }
+    html[data-layout-mode="dark"]:not(.theme-light) .flatpickr-current-month .flatpickr-monthDropdown-months option,
+    html[data-layout-mode="dark"]:not(.theme-light) .flatpickr-current-month .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month,
+    html[data-theme="dark"]:not(.theme-light) .flatpickr-current-month .flatpickr-monthDropdown-months option,
+    html[data-theme="dark"]:not(.theme-light) .flatpickr-current-month .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month,
+    body.theme-dark .flatpickr-current-month .flatpickr-monthDropdown-months option,
+    body.theme-dark .flatpickr-current-month .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month {
+        background-color: #181411 !important;
+        color: #FAFAFA !important;
+    }
+    html[data-layout-mode="dark"]:not(.theme-light) .flatpickr-current-month .numInputWrapper span,
+    html[data-theme="dark"]:not(.theme-light) .flatpickr-current-month .numInputWrapper span,
+    body.theme-dark .flatpickr-current-month .numInputWrapper span {
+        border-color: rgba(255, 255, 255, 0.16) !important;
+    }
+    html[data-layout-mode="dark"]:not(.theme-light) .flatpickr-current-month .numInputWrapper span:hover,
+    html[data-theme="dark"]:not(.theme-light) .flatpickr-current-month .numInputWrapper span:hover,
+    body.theme-dark .flatpickr-current-month .numInputWrapper span:hover {
+        background: rgba(245, 158, 11, 0.22) !important;
+    }
+    html[data-layout-mode="dark"]:not(.theme-light) .flatpickr-current-month .numInputWrapper span.arrowUp::after,
+    html[data-theme="dark"]:not(.theme-light) .flatpickr-current-month .numInputWrapper span.arrowUp::after,
+    body.theme-dark .flatpickr-current-month .numInputWrapper span.arrowUp::after {
+        border-bottom-color: #FAFAFA !important;
+    }
+    html[data-layout-mode="dark"]:not(.theme-light) .flatpickr-current-month .numInputWrapper span.arrowDown::after,
+    html[data-theme="dark"]:not(.theme-light) .flatpickr-current-month .numInputWrapper span.arrowDown::after,
+    body.theme-dark .flatpickr-current-month .numInputWrapper span.arrowDown::after {
+        border-top-color: #FAFAFA !important;
+    }
     html[data-layout-mode="dark"]:not(.theme-light) .flatpickr-weekdays,
     body.theme-dark .flatpickr-weekdays {
         background: #14100D !important;
