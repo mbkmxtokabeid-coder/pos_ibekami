@@ -17,9 +17,11 @@ use App\Models\Spk;
 use App\Models\User;
 use App\Services\ActivityLogger;
 use Carbon\Carbon;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use PDF;
@@ -1178,7 +1180,24 @@ class InvoiceController extends Controller
             $penjualan->tgl_selesai = $request->tgl_selesai;
             $penjualan->jumlah_item = $item;
             $penjualan->dp = $dp;
+            // Pastikan kolom layanan & biaya_express tersedia otomatis
+            if (! Schema::hasColumn('penjualan', 'layanan') || ! Schema::hasColumn('penjualan', 'biaya_express')) {
+                Schema::table('penjualan', function (Blueprint $table) {
+                    if (! Schema::hasColumn('penjualan', 'layanan')) {
+                        $table->string('layanan', 20)->default('Reguler')->after('jenis_pembayaran');
+                    }
+                    if (! Schema::hasColumn('penjualan', 'biaya_express')) {
+                        $table->bigInteger('biaya_express')->default(0)->after('layanan');
+                    }
+                });
+            }
+
+            $layanan = in_array($request->layanan, ['Reguler', 'Express'], true) ? $request->layanan : 'Reguler';
+            $biayaExpress = ($layanan === 'Express') ? $cleanNominal($request->biaya_express ?? 0) : 0;
+
             $penjualan->jenis_pembayaran = $request->jns_pem;
+            $penjualan->layanan = $layanan;
+            $penjualan->biaya_express = $biayaExpress;
             $penjualan->no_rek = $norek;
             $penjualan->total_harga = $tot_harga;
             $penjualan->status = $status;
@@ -1207,22 +1226,25 @@ class InvoiceController extends Controller
 
             // Server-side recalculation guard
             if ($jenisPotongan == 'PPN' && $nilai_potongan > 0) {
-                $expectedPem = $tot_harga + round($tot_harga * ($nilai_potongan / 100));
+                $expectedPem = $tot_harga + round($tot_harga * ($nilai_potongan / 100)) + $biayaExpress;
                 if ($tot_pem <= 0 || abs($tot_pem - $expectedPem) > 5) {
                     $tot_pem = $expectedPem;
                 }
             } elseif ($jenisPotongan == 'Diskon' && $nilai_potongan > 0) {
-                $expectedPem = $tot_harga - round($tot_harga * ($nilai_potongan / 100));
+                $expectedPem = max(0, $tot_harga - round($tot_harga * ($nilai_potongan / 100))) + $biayaExpress;
                 if ($tot_pem <= 0 || abs($tot_pem - $expectedPem) > 5) {
-                    $tot_pem = max(0, $expectedPem);
+                    $tot_pem = $expectedPem;
                 }
             } elseif ($jenisPotongan == 'Potongan' && $nilai_potongan > 0) {
-                $expectedPem = $tot_harga - $nilai_potongan;
+                $expectedPem = max(0, $tot_harga - $nilai_potongan) + $biayaExpress;
                 if ($tot_pem <= 0 || abs($tot_pem - $expectedPem) > 5) {
-                    $tot_pem = max(0, $expectedPem);
+                    $tot_pem = $expectedPem;
                 }
-            } elseif ($tot_pem <= 0) {
-                $tot_pem = $tot_harga;
+            } else {
+                $expectedPem = $tot_harga + $biayaExpress;
+                if ($tot_pem <= 0 || abs($tot_pem - $expectedPem) > 5) {
+                    $tot_pem = $expectedPem;
+                }
             }
 
             if ($status == 'Lunas') {
@@ -1306,13 +1328,13 @@ class InvoiceController extends Controller
                 $penjualan->total_harga = $tot_harga;
 
                 if ($jenisPotongan == 'PPN' && $nilai_potongan > 0) {
-                    $tot_pem = $tot_harga + round($tot_harga * ($nilai_potongan / 100));
+                    $tot_pem = $tot_harga + round($tot_harga * ($nilai_potongan / 100)) + $biayaExpress;
                 } elseif ($jenisPotongan == 'Diskon' && $nilai_potongan > 0) {
-                    $tot_pem = max(0, $tot_harga - round($tot_harga * ($nilai_potongan / 100)));
+                    $tot_pem = max(0, $tot_harga - round($tot_harga * ($nilai_potongan / 100))) + $biayaExpress;
                 } elseif ($jenisPotongan == 'Potongan' && $nilai_potongan > 0) {
-                    $tot_pem = max(0, $tot_harga - $nilai_potongan);
+                    $tot_pem = max(0, $tot_harga - $nilai_potongan) + $biayaExpress;
                 } else {
-                    $tot_pem = $tot_harga;
+                    $tot_pem = $tot_harga + $biayaExpress;
                 }
 
                 $sisa_pemb = ($status == 'Lunas') ? 0 : max(0, $tot_pem - $dp);

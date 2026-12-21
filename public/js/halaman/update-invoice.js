@@ -112,6 +112,14 @@ function totalPembayaran() {
     total = totalHarga;
   }
 
+  var selectLayanan = document.getElementById('select-layanan');
+  var inputExpress = document.getElementById('input-biaya-express');
+  var biayaExpress = (selectLayanan && selectLayanan.value === 'Express' && inputExpress)
+    ? parseNominal(inputExpress.value)
+    : 0;
+
+  total = total + biayaExpress;
+
   var totalPemElem = document.getElementById('total-pembelian');
   if (totalPemElem) {
     totalPemElem.value = formatNominal(total);

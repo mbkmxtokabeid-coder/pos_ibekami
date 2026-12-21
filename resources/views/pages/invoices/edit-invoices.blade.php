@@ -1013,6 +1013,31 @@
                                   <div class="col-lg-12"></div>
                                 </div>
                                 <div class="col-lg-8">
+                                  @php
+                                    $currentLayanan = old('layanan', $inv->layanan ?? 'Reguler');
+                                    $currentBiayaExpress = old('biaya_express', (int) ($inv->biaya_express ?? 0));
+                                    $isExpressActive = ($currentLayanan === 'Express');
+                                  @endphp
+                                  <div class="row mb-1">
+                                    <div class="col-lg-4">
+                                      <label for="select-layanan" class="form-label col-form-label col-form-label-md">Layanan</label>
+                                    </div>
+                                    <div class="col-lg-6">
+                                      <select class="form-select bg-light border-0" id="select-layanan" name="layanan">
+                                        <option value="Reguler" {{ $currentLayanan === 'Reguler' ? 'selected' : '' }}>Reguler</option>
+                                        <option value="Express" {{ $currentLayanan === 'Express' ? 'selected' : '' }}>Express</option>
+                                      </select>
+                                    </div>
+                                  </div>
+                                  <div class="row mb-1" id="div-biaya-express-row" style="{{ $isExpressActive ? 'display: flex;' : 'display: none;' }}">
+                                    <div class="col-lg-4">
+                                      <label for="input-biaya-express" class="form-label col-form-label col-form-label-md text-warning fw-semibold mb-0">Biaya Express</label>
+                                      <small class="text-muted d-block" style="font-size: 11px;">(Default Rp 60.000, bisa diubah)</small>
+                                    </div>
+                                    <div class="col-lg-6">
+                                      <input id="input-biaya-express" name="biaya_express" type="text" class="form-control bg-light border-0 text-warning fw-bold" placeholder="60.000" value="{{ $isExpressActive ? number_format((int) preg_replace('/[^0-9]/', '', (string) $currentBiayaExpress), 0, ',', '.') : '0' }}">
+                                    </div>
+                                  </div>
                                   <div class="row mb-1">
                                     <div class="col-lg-4">
                                     <label for="jenisPembayaran" class="form-label col-form-label col-form-label-md">Jenis Pembayaran</label>
@@ -1683,5 +1708,45 @@
             isThemeTransitioning = false;
         }
     }
+
+    // Handler Pilihan Layanan (Reguler / Express dengan default 60.000 yang bisa diedit) pada Edit Invoice
+    (function initEditInvoiceLayanan() {
+        var selectLayanan = document.getElementById('select-layanan');
+        var expressRow = document.getElementById('div-biaya-express-row');
+        var expressInput = document.getElementById('input-biaya-express');
+
+        if (!selectLayanan || !expressRow || !expressInput) return;
+
+        function syncEditLayanan(isUserChange) {
+            var val = selectLayanan.value || 'Reguler';
+            if (val === 'Express') {
+                expressRow.style.display = 'flex';
+                var digits = (expressInput.value || '').toString().replace(/[^0-9]/g, '');
+                if (isUserChange && (digits === '' || digits === '0')) {
+                    expressInput.value = '60.000';
+                }
+            } else {
+                expressRow.style.display = 'none';
+                expressInput.value = '0';
+            }
+            if (typeof totalPembayaran === 'function') {
+                totalPembayaran();
+            }
+        }
+
+        selectLayanan.addEventListener('change', function () {
+            syncEditLayanan(true);
+        });
+
+        expressInput.addEventListener('input', function () {
+            var raw = expressInput.value.toString().replace(/[^0-9]/g, '');
+            if (raw !== '') {
+                expressInput.value = parseInt(raw, 10).toLocaleString('id-ID');
+            }
+            if (typeof totalPembayaran === 'function') {
+                totalPembayaran();
+            }
+        });
+    })();
 </script>
 @endsection
