@@ -82,8 +82,12 @@
     }
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
+      margin-bottom: 14px;
+    }
+    .kpi-grid.cols-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       margin-bottom: 20px;
     }
     .kpi-card {
@@ -91,6 +95,8 @@
       border-left: 3px solid #1E293B;
       padding: 12px 16px;
     }
+    .kpi-card.is-info { border-left-color: #2563EB; }
+    .kpi-card.is-danger { border-left-color: #DC2626; }
     .kpi-card.is-warning { border-left-color: #D97706; }
     .kpi-card.is-success { border-left-color: #16A34A; }
     .kpi-label {
@@ -224,8 +230,13 @@
 </head>
 <body>
 @php
-  $activePenjualans = $penjualans->filter(fn($p) => empty($p->deleted_at) && ($p->status ?? '') !== 'Batal');
+  $activePenjualans = $penjualans->filter(fn($p) => empty($p->deleted_at) && strtolower(trim($p->status ?? '')) !== 'batal');
+  $batalDanDihapusPenjualans = $penjualans->filter(fn($p) => !empty($p->deleted_at) || strtolower(trim($p->status ?? '')) === 'batal');
+  $jumlahInvoice = $penjualans->count();
+  $jumlahInvoiceBersih = $activePenjualans->count();
+  $jumlahInvoiceBatalDihapus = $batalDanDihapusPenjualans->count();
   $sumTagihan = $activePenjualans->sum('total_pembayaran');
+  $sumTagihanBatalDihapus = $batalDanDihapusPenjualans->sum('total_pembayaran');
   $sumLunas = $activePenjualans->filter(fn($p) => strtolower(trim($p->status ?? '')) === 'lunas')->sum('total_pembayaran');
   $sumBelum = $activePenjualans->filter(fn($p) => strtolower(trim($p->status ?? '')) !== 'lunas')->sum('total_pembayaran');
   $brandLabel = !empty($namaPerusahaan) ? $namaPerusahaan : (!empty($namaInvoice) ? $namaInvoice : 'Ibeka');
@@ -249,11 +260,26 @@
   <div class="kpi-grid">
     <div class="kpi-card">
       <div class="kpi-label">Jumlah invoice</div>
-      <div class="kpi-value">{{ $penjualans->count() }}</div>
+      <div class="kpi-value">{{ $jumlahInvoice }}</div>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Total tagihan</div>
+    <div class="kpi-card is-info">
+      <div class="kpi-label">Jumlah Invoice Bersih</div>
+      <div class="kpi-value">{{ $jumlahInvoiceBersih }}</div>
+    </div>
+    <div class="kpi-card is-danger">
+      <div class="kpi-label">Jumlah Invoice yang dibatalkan &amp; dihapus</div>
+      <div class="kpi-value">{{ $jumlahInvoiceBatalDihapus }}</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid cols-4">
+    <div class="kpi-card is-info">
+      <div class="kpi-label">Total Tagihan Bersih</div>
       <div class="kpi-value">Rp {{ number_format($sumTagihan, 0, ',', '.') }}</div>
+    </div>
+    <div class="kpi-card is-danger">
+      <div class="kpi-label">Total Tagihan yang dibatalkan &amp; dihapus</div>
+      <div class="kpi-value">Rp {{ number_format($sumTagihanBatalDihapus, 0, ',', '.') }}</div>
     </div>
     <div class="kpi-card is-warning">
       <div class="kpi-label">Belum lunas</div>
