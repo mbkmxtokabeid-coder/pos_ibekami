@@ -1161,6 +1161,33 @@ class InvoiceController extends Controller
 
         $norek = $request->norek ?: 'BNI';
 
+        // Pastikan kolom layanan, biaya_express, pengantaran, ongkir, & alamat_pengiriman tersedia SEBELUM transaksi DB
+        if (
+            ! Schema::hasColumn('penjualan', 'layanan') ||
+            ! Schema::hasColumn('penjualan', 'biaya_express') ||
+            ! Schema::hasColumn('penjualan', 'pengantaran') ||
+            ! Schema::hasColumn('penjualan', 'ongkir') ||
+            ! Schema::hasColumn('penjualan', 'alamat_pengiriman')
+        ) {
+            Schema::table('penjualan', function (Blueprint $table) {
+                if (! Schema::hasColumn('penjualan', 'layanan')) {
+                    $table->string('layanan', 20)->default('Reguler')->after('jenis_pembayaran');
+                }
+                if (! Schema::hasColumn('penjualan', 'biaya_express')) {
+                    $table->bigInteger('biaya_express')->default(0)->after('layanan');
+                }
+                if (! Schema::hasColumn('penjualan', 'pengantaran')) {
+                    $table->string('pengantaran', 30)->default('Ambil di Tempat')->after('biaya_express');
+                }
+                if (! Schema::hasColumn('penjualan', 'ongkir')) {
+                    $table->bigInteger('ongkir')->default(0)->after('pengantaran');
+                }
+                if (! Schema::hasColumn('penjualan', 'alamat_pengiriman')) {
+                    $table->text('alamat_pengiriman')->nullable()->after('ongkir');
+                }
+            });
+        }
+
         DB::transaction(function () use ($penjualan, $request, $nmr_inv, $status, $tanggalPenjualan, $item, $dp, $norek, $tot_harga, $tot_pem, $sisa_pemb, $cleanNominal, $id, $lokasiPengerjaan) {
             // 1. KEMBALIKAN (RESTORE) STOK BARANG & MATERIAL SEBELUMNYA
             $this->restoreInvoiceStock($penjualan);
@@ -1180,24 +1207,22 @@ class InvoiceController extends Controller
             $penjualan->tgl_selesai = $request->tgl_selesai;
             $penjualan->jumlah_item = $item;
             $penjualan->dp = $dp;
-            // Pastikan kolom layanan & biaya_express tersedia otomatis
-            if (! Schema::hasColumn('penjualan', 'layanan') || ! Schema::hasColumn('penjualan', 'biaya_express')) {
-                Schema::table('penjualan', function (Blueprint $table) {
-                    if (! Schema::hasColumn('penjualan', 'layanan')) {
-                        $table->string('layanan', 20)->default('Reguler')->after('jenis_pembayaran');
-                    }
-                    if (! Schema::hasColumn('penjualan', 'biaya_express')) {
-                        $table->bigInteger('biaya_express')->default(0)->after('layanan');
-                    }
-                });
-            }
-
             $layanan = in_array($request->layanan, ['Reguler', 'Express'], true) ? $request->layanan : 'Reguler';
             $biayaExpress = ($layanan === 'Express') ? $cleanNominal($request->biaya_express ?? 0) : 0;
+            $pengantaran = in_array($request->pengantaran, ['Ambil di Tempat', 'Dikirim'], true) ? $request->pengantaran : 'Ambil di Tempat';
+            $ongkir = ($pengantaran === 'Dikirim') ? $cleanNominal($request->ongkir ?? 0) : 0;
+            $alamatPengiriman = ($pengantaran === 'Dikirim') ? trim((string) ($request->alamat_pengiriman ?? '')) : null;
+            if ($alamatPengiriman === '') {
+                $alamatPengiriman = null;
+            }
+            $biayaTambahan = $biayaExpress + $ongkir;
 
             $penjualan->jenis_pembayaran = $request->jns_pem;
             $penjualan->layanan = $layanan;
             $penjualan->biaya_express = $biayaExpress;
+            $penjualan->pengantaran = $pengantaran;
+            $penjualan->ongkir = $ongkir;
+            $penjualan->alamat_pengiriman = $alamatPengiriman;
             $penjualan->no_rek = $norek;
             $penjualan->total_harga = $tot_harga;
             $penjualan->status = $status;
@@ -1226,22 +1251,22 @@ class InvoiceController extends Controller
 
             // Server-side recalculation guard
             if ($jenisPotongan == 'PPN' && $nilai_potongan > 0) {
-                $expectedPem = $tot_harga + round($tot_harga * ($nilai_potongan / 100)) + $biayaExpress;
+                $expectedPem = $tot_harga + round($tot_harga * ($nilai_potongan / 100)) + $biayaTambahan;
                 if ($tot_pem <= 0 || abs($tot_pem - $expectedPem) > 5) {
                     $tot_pem = $expectedPem;
                 }
             } elseif ($jenisPotongan == 'Diskon' && $nilai_potongan > 0) {
-                $expectedPem = max(0, $tot_harga - round($tot_harga * ($nilai_potongan / 100))) + $biayaExpress;
+                $expectedPem = max(0, $tot_harga - round($tot_harga * ($nilai_potongan / 100))) + $biayaTambahan;
                 if ($tot_pem <= 0 || abs($tot_pem - $expectedPem) > 5) {
                     $tot_pem = $expectedPem;
                 }
             } elseif ($jenisPotongan == 'Potongan' && $nilai_potongan > 0) {
-                $expectedPem = max(0, $tot_harga - $nilai_potongan) + $biayaExpress;
+                $expectedPem = max(0, $tot_harga - $nilai_potongan) + $biayaTambahan;
                 if ($tot_pem <= 0 || abs($tot_pem - $expectedPem) > 5) {
                     $tot_pem = $expectedPem;
                 }
             } else {
-                $expectedPem = $tot_harga + $biayaExpress;
+                $expectedPem = $tot_harga + $biayaTambahan;
                 if ($tot_pem <= 0 || abs($tot_pem - $expectedPem) > 5) {
                     $tot_pem = $expectedPem;
                 }
@@ -1328,13 +1353,13 @@ class InvoiceController extends Controller
                 $penjualan->total_harga = $tot_harga;
 
                 if ($jenisPotongan == 'PPN' && $nilai_potongan > 0) {
-                    $tot_pem = $tot_harga + round($tot_harga * ($nilai_potongan / 100)) + $biayaExpress;
+                    $tot_pem = $tot_harga + round($tot_harga * ($nilai_potongan / 100)) + $biayaTambahan;
                 } elseif ($jenisPotongan == 'Diskon' && $nilai_potongan > 0) {
-                    $tot_pem = max(0, $tot_harga - round($tot_harga * ($nilai_potongan / 100))) + $biayaExpress;
+                    $tot_pem = max(0, $tot_harga - round($tot_harga * ($nilai_potongan / 100))) + $biayaTambahan;
                 } elseif ($jenisPotongan == 'Potongan' && $nilai_potongan > 0) {
-                    $tot_pem = max(0, $tot_harga - $nilai_potongan) + $biayaExpress;
+                    $tot_pem = max(0, $tot_harga - $nilai_potongan) + $biayaTambahan;
                 } else {
-                    $tot_pem = $tot_harga + $biayaExpress;
+                    $tot_pem = $tot_harga + $biayaTambahan;
                 }
 
                 $sisa_pemb = ($status == 'Lunas') ? 0 : max(0, $tot_pem - $dp);

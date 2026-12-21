@@ -193,9 +193,21 @@ class PenjualanController extends Controller
         $tot_harga = $cleanNominal($request->tot_harga);
         $layanan = in_array($request->layanan, ['Reguler', 'Express'], true) ? $request->layanan : 'Reguler';
         $biayaExpress = ($layanan === 'Express' && !$isTanpaHarga) ? $cleanNominal($request->biaya_express) : 0;
+        $pengantaran = in_array($request->pengantaran, ['Ambil di Tempat', 'Dikirim'], true) ? $request->pengantaran : 'Ambil di Tempat';
+        $ongkir = ($pengantaran === 'Dikirim' && !$isTanpaHarga) ? $cleanNominal($request->ongkir) : 0;
+        $alamatPengiriman = ($pengantaran === 'Dikirim') ? trim((string) ($request->alamat_pengiriman ?? '')) : null;
+        if ($alamatPengiriman === '') {
+            $alamatPengiriman = null;
+        }
 
-        // Pastikan kolom layanan & biaya_express tersedia otomatis (baik di lokal maupun hosting)
-        if (!Schema::hasColumn('penjualan', 'layanan') || !Schema::hasColumn('penjualan', 'biaya_express')) {
+        // Pastikan kolom layanan, biaya_express, pengantaran, ongkir, & alamat_pengiriman tersedia otomatis
+        if (
+            !Schema::hasColumn('penjualan', 'layanan') ||
+            !Schema::hasColumn('penjualan', 'biaya_express') ||
+            !Schema::hasColumn('penjualan', 'pengantaran') ||
+            !Schema::hasColumn('penjualan', 'ongkir') ||
+            !Schema::hasColumn('penjualan', 'alamat_pengiriman')
+        ) {
             Schema::table('penjualan', function (Blueprint $table) {
                 if (!Schema::hasColumn('penjualan', 'layanan')) {
                     $table->string('layanan', 20)->default('Reguler')->after('jenis_pembayaran');
@@ -203,12 +215,21 @@ class PenjualanController extends Controller
                 if (!Schema::hasColumn('penjualan', 'biaya_express')) {
                     $table->bigInteger('biaya_express')->default(0)->after('layanan');
                 }
+                if (!Schema::hasColumn('penjualan', 'pengantaran')) {
+                    $table->string('pengantaran', 30)->default('Ambil di Tempat')->after('biaya_express');
+                }
+                if (!Schema::hasColumn('penjualan', 'ongkir')) {
+                    $table->bigInteger('ongkir')->default(0)->after('pengantaran');
+                }
+                if (!Schema::hasColumn('penjualan', 'alamat_pengiriman')) {
+                    $table->text('alamat_pengiriman')->nullable()->after('ongkir');
+                }
             });
         }
 
         $tot_pem = $cleanNominal($request->tot_pem);
-        if ($tot_pem === 0 && ($tot_harga + $biayaExpress) > 0) {
-            $tot_pem = $tot_harga + $biayaExpress;
+        if ($tot_pem === 0 && ($tot_harga + $biayaExpress + $ongkir) > 0) {
+            $tot_pem = $tot_harga + $biayaExpress + $ongkir;
         }
 
         $dp = $cleanNominal($request->dp);
@@ -252,6 +273,9 @@ class PenjualanController extends Controller
             $existingPenjualan->jenis_pembayaran = $jns_pem;
             $existingPenjualan->layanan = $layanan;
             $existingPenjualan->biaya_express = $biayaExpress;
+            $existingPenjualan->pengantaran = $pengantaran;
+            $existingPenjualan->ongkir = $ongkir;
+            $existingPenjualan->alamat_pengiriman = $alamatPengiriman;
             $existingPenjualan->no_rek = $norek;
             $existingPenjualan->total_harga = $tot_harga;
             $existingPenjualan->status = $status;
@@ -370,6 +394,9 @@ class PenjualanController extends Controller
                 'jenis_pembayaran' => $jns_pem,
                 'layanan' => $layanan,
                 'biaya_express' => $biayaExpress,
+                'pengantaran' => $pengantaran,
+                'ongkir' => $ongkir,
+                'alamat_pengiriman' => $alamatPengiriman,
                 'no_rek' => $norek,
                 'total_harga' => $tot_harga,
                 'status' => $status,

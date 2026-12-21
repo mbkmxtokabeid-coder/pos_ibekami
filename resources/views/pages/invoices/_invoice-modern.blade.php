@@ -1945,6 +1945,9 @@
             <div class="bill-to-line"><span class="bill-dot"></span><span>Perusahaan: {{ $penjualan->perusahaan }}</span></div>
           @endif
           <div class="bill-to-line"><span class="bill-dot"></span><span>{{ $penjualan->no_telepon ?: '-' }}</span></div>
+          @if (($penjualan->pengantaran ?? '') === 'Dikirim' && !empty($penjualan->alamat_pengiriman))
+            <div class="bill-to-line"><span class="bill-dot"></span><span>Alamat Kirim: {{ $penjualan->alamat_pengiriman }}</span></div>
+          @endif
         </div>
       </div>
 
@@ -2090,6 +2093,13 @@
           <div class="total-line">
             <span>Biaya Express</span>
             <span class="total-line-val">+ Rp {{ number_format((float)$penjualan->biaya_express, 0, ',', '.') }}</span>
+          </div>
+        @endif
+
+        @if (($penjualan->pengantaran ?? '') === 'Dikirim' && !empty($penjualan->ongkir) && (float)$penjualan->ongkir > 0)
+          <div class="total-line">
+            <span>Ongkir</span>
+            <span class="total-line-val">+ Rp {{ number_format((float)$penjualan->ongkir, 0, ',', '.') }}</span>
           </div>
         @endif
 

@@ -1661,13 +1661,17 @@ body.theme-light .btn-batal-custom:hover {
         var biayaExpress = (layananVal === 'Express')
             ? (parseFloat($('#input-biaya-express').val() ? $('#input-biaya-express').val().toString().replace(/[^0-9]/g, '') : 0) || 0)
             : 0;
+        var pengantaranVal = $('#select-pengantaran').val() || 'Ambil di Tempat';
+        var ongkirVal = (pengantaranVal === 'Dikirim')
+            ? (parseFloat($('#input-ongkir').val() ? $('#input-ongkir').val().toString().replace(/[^0-9]/g, '') : 0) || 0)
+            : 0;
         var ppnVal = parseFloat($('#input-ppn').val()) || 0;
         var pphVal = parseFloat($('#input-pph').val()) || 0;
 
         var ppnNominal = (ppnVal * totalHarga) / 100;
         var pphNominal = (pphVal * totalHarga) / 100;
 
-        var totalAkhir = Math.round(totalHarga + biayaExpress + ppnNominal - pphNominal);
+        var totalAkhir = Math.round(totalHarga + biayaExpress + ongkirVal + ppnNominal - pphNominal);
         $('#total-pembelian').val(totalAkhir.toLocaleString('id-ID'));
 
         var jnsPem = $('#choices-payment-type').val();
@@ -1738,7 +1742,34 @@ body.theme-light .btn-batal-custom:hover {
         calcTotals();
     });
 
+    // Handler Pilihan Pengantaran (Ambil di Tempat vs Dikirim + Ongkir & Alamat Pengiriman)
+    window.syncPengantaranUI = function() {
+        var pengantaran = $('#select-pengantaran').val() || 'Ambil di Tempat';
+        if (pengantaran === 'Dikirim') {
+            $('#div-ongkir-row').show();
+            $('#div-alamat-pengiriman-row').show();
+        } else {
+            $('#div-ongkir-row').hide();
+            $('#div-alamat-pengiriman-row').hide();
+            $('#input-ongkir').val('0');
+        }
+        calcTotals();
+    };
+
+    $(document).on('change', '#select-pengantaran', function() {
+        window.syncPengantaranUI();
+    });
+
+    $(document).on('input', '#input-ongkir', function() {
+        var raw = $(this).val().toString().replace(/[^0-9]/g, '');
+        if (raw !== '') {
+            $(this).val(parseInt(raw, 10).toLocaleString('id-ID'));
+        }
+        calcTotals();
+    });
+
     window.syncLayananUI(false);
+    window.syncPengantaranUI();
 
     // Toggle Spesifikasi Material & Ukuran berdasarkan Pilihan Pengerjaan (Dengan Material vs Tanpa Material)
     window.syncLokasiPengerjaanUI = function() {
@@ -2191,6 +2222,39 @@ body.theme-light .btn-batal-custom:hover {
                                         </div>
                                         <div class="col-sm-8">
                                             <input id="input-biaya-express" name="biaya_express" type="text" class="form-control inv-dark-control numeric text-warning fw-bold" placeholder="60.000" value="{{ old('biaya_express', '0') }}">
+                                        </div>
+                                    </div>
+
+                                    <!-- Pengantaran (Ambil di Tempat / Dikirim) -->
+                                    <div class="row align-items-center mb-2">
+                                        <label for="select-pengantaran" class="col-sm-4 col-form-label inv-form-label">
+                                            Pengantaran <span class="inv-required-mark">*</span>
+                                        </label>
+                                        <div class="col-sm-8">
+                                            <select class="form-select inv-dark-control" id="select-pengantaran" name="pengantaran">
+                                                <option value="Ambil di Tempat" {{ old('pengantaran', 'Ambil di Tempat') === 'Ambil di Tempat' ? 'selected' : '' }}>Ambil di Tempat</option>
+                                                <option value="Dikirim" {{ old('pengantaran') === 'Dikirim' ? 'selected' : '' }}>Dikirim</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <!-- Ongkir (Conditional saat Dikirim) -->
+                                    <div class="row align-items-center mb-2" id="div-ongkir-row" style="display: none;">
+                                        <label for="input-ongkir" class="col-sm-4 col-form-label inv-form-label">
+                                            Ongkir
+                                        </label>
+                                        <div class="col-sm-8">
+                                            <input id="input-ongkir" name="ongkir" type="text" class="form-control inv-dark-control numeric fw-semibold" placeholder="0" value="{{ old('ongkir', '0') }}">
+                                        </div>
+                                    </div>
+
+                                    <!-- Alamat Pengiriman (Conditional saat Dikirim) -->
+                                    <div class="row align-items-start mb-2" id="div-alamat-pengiriman-row" style="display: none;">
+                                        <label for="input-alamat-pengiriman" class="col-sm-4 col-form-label inv-form-label">
+                                            Alamat Pengiriman
+                                        </label>
+                                        <div class="col-sm-8">
+                                            <textarea id="input-alamat-pengiriman" name="alamat_pengiriman" rows="2" class="form-control inv-dark-control" placeholder="Masukkan alamat lengkap tujuan pengiriman...">{{ old('alamat_pengiriman') }}</textarea>
                                         </div>
                                     </div>
 

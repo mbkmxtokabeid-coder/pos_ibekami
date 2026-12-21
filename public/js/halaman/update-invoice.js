@@ -118,7 +118,13 @@ function totalPembayaran() {
     ? parseNominal(inputExpress.value)
     : 0;
 
-  total = total + biayaExpress;
+  var selectPengantaran = document.getElementById('select-pengantaran');
+  var inputOngkir = document.getElementById('input-ongkir');
+  var biayaOngkir = (selectPengantaran && selectPengantaran.value === 'Dikirim' && inputOngkir)
+    ? parseNominal(inputOngkir.value)
+    : 0;
+
+  total = total + biayaExpress + biayaOngkir;
 
   var totalPemElem = document.getElementById('total-pembelian');
   if (totalPemElem) {

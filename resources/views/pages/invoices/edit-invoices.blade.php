@@ -1017,6 +1017,10 @@
                                     $currentLayanan = old('layanan', $inv->layanan ?? 'Reguler');
                                     $currentBiayaExpress = old('biaya_express', (int) ($inv->biaya_express ?? 0));
                                     $isExpressActive = ($currentLayanan === 'Express');
+                                    $currentPengantaran = old('pengantaran', $inv->pengantaran ?? 'Ambil di Tempat');
+                                    $currentOngkir = old('ongkir', (int) ($inv->ongkir ?? 0));
+                                    $currentAlamatKirim = old('alamat_pengiriman', $inv->alamat_pengiriman ?? '');
+                                    $isDikirimActive = ($currentPengantaran === 'Dikirim');
                                   @endphp
                                   <div class="row mb-1">
                                     <div class="col-lg-4">
@@ -1036,6 +1040,33 @@
                                     </div>
                                     <div class="col-lg-6">
                                       <input id="input-biaya-express" name="biaya_express" type="text" class="form-control bg-light border-0 text-warning fw-bold" placeholder="60.000" value="{{ $isExpressActive ? number_format((int) preg_replace('/[^0-9]/', '', (string) $currentBiayaExpress), 0, ',', '.') : '0' }}">
+                                    </div>
+                                  </div>
+                                  <div class="row mb-1">
+                                    <div class="col-lg-4">
+                                      <label for="select-pengantaran" class="form-label col-form-label col-form-label-md">Pengantaran</label>
+                                    </div>
+                                    <div class="col-lg-6">
+                                      <select class="form-select bg-light border-0" id="select-pengantaran" name="pengantaran">
+                                        <option value="Ambil di Tempat" {{ $currentPengantaran === 'Ambil di Tempat' ? 'selected' : '' }}>Ambil di Tempat</option>
+                                        <option value="Dikirim" {{ $currentPengantaran === 'Dikirim' ? 'selected' : '' }}>Dikirim</option>
+                                      </select>
+                                    </div>
+                                  </div>
+                                  <div class="row mb-1" id="div-ongkir-row" style="{{ $isDikirimActive ? 'display: flex;' : 'display: none;' }}">
+                                    <div class="col-lg-4">
+                                      <label for="input-ongkir" class="form-label col-form-label col-form-label-md">Ongkir</label>
+                                    </div>
+                                    <div class="col-lg-6">
+                                      <input id="input-ongkir" name="ongkir" type="text" class="form-control bg-light border-0" placeholder="0" value="{{ $isDikirimActive ? number_format((int) preg_replace('/[^0-9]/', '', (string) $currentOngkir), 0, ',', '.') : '0' }}">
+                                    </div>
+                                  </div>
+                                  <div class="row mb-1" id="div-alamat-pengiriman-row" style="{{ $isDikirimActive ? 'display: flex;' : 'display: none;' }}">
+                                    <div class="col-lg-4">
+                                      <label for="input-alamat-pengiriman" class="form-label col-form-label col-form-label-md">Alamat Pengiriman</label>
+                                    </div>
+                                    <div class="col-lg-6">
+                                      <textarea id="input-alamat-pengiriman" name="alamat_pengiriman" rows="2" class="form-control bg-light border-0" placeholder="Masukkan alamat lengkap tujuan pengiriman...">{{ $currentAlamatKirim }}</textarea>
                                     </div>
                                   </div>
                                   <div class="row mb-1">
@@ -1747,6 +1778,38 @@
                 totalPembayaran();
             }
         });
+
+        // Handler Pengantaran (Ambil di Tempat vs Dikirim + Ongkir & Alamat Pengiriman)
+        var selectPengantaran = document.getElementById('select-pengantaran');
+        var ongkirRow = document.getElementById('div-ongkir-row');
+        var alamatRow = document.getElementById('div-alamat-pengiriman-row');
+        var ongkirInput = document.getElementById('input-ongkir');
+
+        if (selectPengantaran && ongkirRow && alamatRow && ongkirInput) {
+            selectPengantaran.addEventListener('change', function () {
+                if (selectPengantaran.value === 'Dikirim') {
+                    ongkirRow.style.display = 'flex';
+                    alamatRow.style.display = 'flex';
+                } else {
+                    ongkirRow.style.display = 'none';
+                    alamatRow.style.display = 'none';
+                    ongkirInput.value = '0';
+                }
+                if (typeof totalPembayaran === 'function') {
+                    totalPembayaran();
+                }
+            });
+
+            ongkirInput.addEventListener('input', function () {
+                var raw = ongkirInput.value.toString().replace(/[^0-9]/g, '');
+                if (raw !== '') {
+                    ongkirInput.value = parseInt(raw, 10).toLocaleString('id-ID');
+                }
+                if (typeof totalPembayaran === 'function') {
+                    totalPembayaran();
+                }
+            });
+        }
     })();
 </script>
 @endsection
