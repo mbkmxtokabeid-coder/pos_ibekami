@@ -1220,7 +1220,7 @@
 <script src="{{asset('libs/choices.js/public/assets/scripts/choices.min.js')}}"></script>
 <script src="{{asset('libs/flatpickr/flatpickr.min.js')}}"></script>
 <script src="{{asset('vendor/jsvalidation/js/jsvalidation.js')}}"></script>
-<script src="{{asset('js/halaman/update-invoice.js')}}?v=20261211"></script>
+<script src="{{asset('js/halaman/update-invoice.js')}}?v=20261221"></script>
 <script src="{{asset('js/halaman/invoice.js')}}"></script>
 <script src="{{asset('js/halaman/draft-invoice-ibekami.js')}}"></script>
 
@@ -1740,13 +1740,74 @@
         }
     }
 
-    // Handler Pilihan Layanan (Reguler / Express dengan default 60.000 yang bisa diedit) pada Edit Invoice
+    // Handler Pilihan Layanan (Reguler / Express) & Pengantaran (Ambil di Tempat / Dikirim) pada Edit Invoice
     (function initEditInvoiceLayanan() {
         var selectLayanan = document.getElementById('select-layanan');
         var expressRow = document.getElementById('div-biaya-express-row');
         var expressInput = document.getElementById('input-biaya-express');
+        var selectPengantaran = document.getElementById('select-pengantaran');
+        var ongkirRow = document.getElementById('div-ongkir-row');
+        var alamatRow = document.getElementById('div-alamat-pengiriman-row');
+        var ongkirInput = document.getElementById('input-ongkir');
 
         if (!selectLayanan || !expressRow || !expressInput) return;
+
+        function parseNum(val) {
+            if (val === null || val === undefined) return 0;
+            var digits = String(val).replace(/[^0-9]/g, '');
+            return digits ? parseInt(digits, 10) : 0;
+        }
+
+        function formatNum(num) {
+            return Math.round(num || 0).toLocaleString('id-ID');
+        }
+
+        // Override totalPembayaran secara langsung agar kebal cache JS dan selalu menghitung Express + Ongkir
+        window.totalPembayaran = function () {
+            var totalHargaElem = document.getElementById('total-harga');
+            var totalHarga = totalHargaElem ? parseNum(totalHargaElem.value) : 0;
+            var selectLain = document.getElementById('choices-potongan');
+            var inputPotElem = document.getElementById('input-potongan');
+            var inputPotongan = inputPotElem ? parseNum(inputPotElem.value) : 0;
+            var total = totalHarga;
+
+            if (selectLain) {
+                if (selectLain.value === 'Diskon') {
+                    total = Math.max(0, totalHarga - Math.round((inputPotongan * totalHarga) / 100));
+                } else if (selectLain.value === 'Potongan') {
+                    total = Math.max(0, totalHarga - inputPotongan);
+                } else if (selectLain.value === 'PPN') {
+                    total = totalHarga + Math.round((inputPotongan * totalHarga) / 100);
+                }
+            }
+
+            var biayaExpress = (selectLayanan && selectLayanan.value === 'Express') ? parseNum(expressInput.value) : 0;
+            var biayaOngkir = (selectPengantaran && selectPengantaran.value === 'Dikirim' && ongkirInput) ? parseNum(ongkirInput.value) : 0;
+
+            total = total + biayaExpress + biayaOngkir;
+
+            var totalPemElem = document.getElementById('total-pembelian');
+            if (totalPemElem) {
+                totalPemElem.value = formatNum(total);
+            }
+
+            if (typeof window.sisaPembayaran === 'function') {
+                window.sisaPembayaran();
+            } else {
+                var sisaElem = document.getElementById('sisa-pembayaran');
+                var dpElem = document.getElementById('input-dp');
+                var jnsPemElem = document.getElementById('choices-payment-type');
+                var jnsPem = jnsPemElem ? jnsPemElem.value : '';
+                if (sisaElem) {
+                    if (jnsPem === 'Cash Lunas' || jnsPem === 'Transfer Lunas') {
+                        sisaElem.value = '0';
+                    } else {
+                        var dpVal = dpElem ? parseNum(dpElem.value) : 0;
+                        sisaElem.value = formatNum(Math.max(0, total - dpVal));
+                    }
+                }
+            }
+        };
 
         function syncEditLayanan(isUserChange) {
             var val = selectLayanan.value || 'Reguler';
@@ -1760,9 +1821,7 @@
                 expressRow.style.display = 'none';
                 expressInput.value = '0';
             }
-            if (typeof totalPembayaran === 'function') {
-                totalPembayaran();
-            }
+            window.totalPembayaran();
         }
 
         selectLayanan.addEventListener('change', function () {
@@ -1774,16 +1833,8 @@
             if (raw !== '') {
                 expressInput.value = parseInt(raw, 10).toLocaleString('id-ID');
             }
-            if (typeof totalPembayaran === 'function') {
-                totalPembayaran();
-            }
+            window.totalPembayaran();
         });
-
-        // Handler Pengantaran (Ambil di Tempat vs Dikirim + Ongkir & Alamat Pengiriman)
-        var selectPengantaran = document.getElementById('select-pengantaran');
-        var ongkirRow = document.getElementById('div-ongkir-row');
-        var alamatRow = document.getElementById('div-alamat-pengiriman-row');
-        var ongkirInput = document.getElementById('input-ongkir');
 
         if (selectPengantaran && ongkirRow && alamatRow && ongkirInput) {
             selectPengantaran.addEventListener('change', function () {
@@ -1795,9 +1846,7 @@
                     alamatRow.style.display = 'none';
                     ongkirInput.value = '0';
                 }
-                if (typeof totalPembayaran === 'function') {
-                    totalPembayaran();
-                }
+                window.totalPembayaran();
             });
 
             ongkirInput.addEventListener('input', function () {
@@ -1805,9 +1854,7 @@
                 if (raw !== '') {
                     ongkirInput.value = parseInt(raw, 10).toLocaleString('id-ID');
                 }
-                if (typeof totalPembayaran === 'function') {
-                    totalPembayaran();
-                }
+                window.totalPembayaran();
             });
         }
     })();
