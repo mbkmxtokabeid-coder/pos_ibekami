@@ -1963,6 +1963,8 @@
           <div class="inv-info-label">Pembayaran :</div>
           <div class="inv-info-val">{{ $metodeDisplay }}</div>
         @endif
+        <div class="inv-info-label">Layanan :</div>
+        <div class="inv-info-val" @if(($penjualan->layanan ?? 'Reguler') === 'Express') style="color: #EA580C;" @endif>{{ $penjualan->layanan ?: 'Reguler' }}</div>
       </div>
     </section>
 
@@ -2083,6 +2085,13 @@
           <span>Total</span>
           <span class="total-line-val">Rp {{ number_format($totalHargaNum, 0, ',', '.') }}</span>
         </div>
+
+        @if (!empty($penjualan->biaya_express) && (float)$penjualan->biaya_express > 0)
+          <div class="total-line">
+            <span>Biaya Express</span>
+            <span class="total-line-val">+ Rp {{ number_format((float)$penjualan->biaya_express, 0, ',', '.') }}</span>
+          </div>
+        @endif
 
         @if (!empty($penjualan->diskon) && (float)$penjualan->diskon > 0)
           <div class="total-line">

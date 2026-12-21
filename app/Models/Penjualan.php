@@ -40,6 +40,8 @@ class Penjualan extends Model
         'dp',
         'potongan',
         'jenis_pembayaran',
+        'layanan',
+        'biaya_express',
         'no_rek',
         'total_harga',
         'status',

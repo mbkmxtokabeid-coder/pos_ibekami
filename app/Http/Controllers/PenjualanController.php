@@ -15,8 +15,10 @@ use App\Models\Spk; // Ditambahkan agar bisa mengakses tabel SPK untuk penghapus
 use Carbon\Carbon;
 use DateTimezone;
 use Illuminate\Http\Request;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use App\Models\InvoiceUpdateLog;
 use RealRashid\SweetAlert\Facades\Alert;
@@ -189,9 +191,24 @@ class PenjualanController extends Controller
         };
 
         $tot_harga = $cleanNominal($request->tot_harga);
+        $layanan = in_array($request->layanan, ['Reguler', 'Express'], true) ? $request->layanan : 'Reguler';
+        $biayaExpress = ($layanan === 'Express' && !$isTanpaHarga) ? $cleanNominal($request->biaya_express) : 0;
+
+        // Pastikan kolom layanan & biaya_express tersedia otomatis (baik di lokal maupun hosting)
+        if (!Schema::hasColumn('penjualan', 'layanan') || !Schema::hasColumn('penjualan', 'biaya_express')) {
+            Schema::table('penjualan', function (Blueprint $table) {
+                if (!Schema::hasColumn('penjualan', 'layanan')) {
+                    $table->string('layanan', 20)->default('Reguler')->after('jenis_pembayaran');
+                }
+                if (!Schema::hasColumn('penjualan', 'biaya_express')) {
+                    $table->bigInteger('biaya_express')->default(0)->after('layanan');
+                }
+            });
+        }
+
         $tot_pem = $cleanNominal($request->tot_pem);
-        if ($tot_pem === 0 && $tot_harga > 0) {
-            $tot_pem = $tot_harga;
+        if ($tot_pem === 0 && ($tot_harga + $biayaExpress) > 0) {
+            $tot_pem = $tot_harga + $biayaExpress;
         }
 
         $dp = $cleanNominal($request->dp);
@@ -233,6 +250,8 @@ class PenjualanController extends Controller
             $existingPenjualan->dp = $dp;
             $existingPenjualan->potongan = $potongan;
             $existingPenjualan->jenis_pembayaran = $jns_pem;
+            $existingPenjualan->layanan = $layanan;
+            $existingPenjualan->biaya_express = $biayaExpress;
             $existingPenjualan->no_rek = $norek;
             $existingPenjualan->total_harga = $tot_harga;
             $existingPenjualan->status = $status;
@@ -349,6 +368,8 @@ class PenjualanController extends Controller
                 'dp' => $dp,
                 'potongan' => $potongan,
                 'jenis_pembayaran' => $jns_pem,
+                'layanan' => $layanan,
+                'biaya_express' => $biayaExpress,
                 'no_rek' => $norek,
                 'total_harga' => $tot_harga,
                 'status' => $status,

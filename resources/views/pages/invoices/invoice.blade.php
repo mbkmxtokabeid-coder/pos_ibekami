@@ -1613,9 +1613,13 @@ body.theme-light .btn-batal-custom:hover {
                 $("#loading-spinner").hide();
                 $('#loading-overlay').hide();
 
-                var msg = "Terjadi kesalahan! Data belum lengkap atau stok tidak mencukupi.";
+                var msg = "Terjadi kesalahan saat menyimpan invoice. Silakan periksa kembali data Anda atau coba lagi.";
                 if (xhr.responseJSON && xhr.responseJSON.message) {
-                    msg = xhr.responseJSON.message;
+                    var rawMsg = String(xhr.responseJSON.message);
+                    var isTechnicalError = xhr.status >= 500 || /SQLSTATE|Column not found|Exception|syntax error|Undefined/i.test(rawMsg);
+                    if (!isTechnicalError) {
+                        msg = rawMsg;
+                    }
                 }
 
                 Swal.fire({
@@ -1653,13 +1657,17 @@ body.theme-light .btn-batal-custom:hover {
     // Tax & Totals Calculation
     window.calcTotals = function() {
         var totalHarga = parseFloat($('#total-harga').val() ? $('#total-harga').val().toString().replace(/[.,]/g, '') : 0) || 0;
+        var layananVal = $('#select-layanan').val() || 'Reguler';
+        var biayaExpress = (layananVal === 'Express')
+            ? (parseFloat($('#input-biaya-express').val() ? $('#input-biaya-express').val().toString().replace(/[^0-9]/g, '') : 0) || 0)
+            : 0;
         var ppnVal = parseFloat($('#input-ppn').val()) || 0;
         var pphVal = parseFloat($('#input-pph').val()) || 0;
 
         var ppnNominal = (ppnVal * totalHarga) / 100;
         var pphNominal = (pphVal * totalHarga) / 100;
 
-        var totalAkhir = Math.round(totalHarga + ppnNominal - pphNominal);
+        var totalAkhir = Math.round(totalHarga + biayaExpress + ppnNominal - pphNominal);
         $('#total-pembelian').val(totalAkhir.toLocaleString('id-ID'));
 
         var jnsPem = $('#choices-payment-type').val();
@@ -1701,6 +1709,36 @@ body.theme-light .btn-batal-custom:hover {
     $(document).on('input change', '#input-ppn, #input-pph, #total-harga', function() {
         calcTotals();
     });
+
+    // Handler Pilihan Layanan (Reguler vs Express dengan default 60.000 yang bisa diedit)
+    window.syncLayananUI = function(isUserChange) {
+        var layanan = $('#select-layanan').val() || 'Reguler';
+        if (layanan === 'Express') {
+            $('#div-biaya-express-row').show();
+            var curVal = ($('#input-biaya-express').val() || '').toString().replace(/[^0-9]/g, '');
+            if (isUserChange || curVal === '' || curVal === '0') {
+                $('#input-biaya-express').val('60.000');
+            }
+        } else {
+            $('#div-biaya-express-row').hide();
+            $('#input-biaya-express').val('0');
+        }
+        calcTotals();
+    };
+
+    $(document).on('change', '#select-layanan', function() {
+        window.syncLayananUI(true);
+    });
+
+    $(document).on('input', '#input-biaya-express', function() {
+        var raw = $(this).val().toString().replace(/[^0-9]/g, '');
+        if (raw !== '') {
+            $(this).val(parseInt(raw, 10).toLocaleString('id-ID'));
+        }
+        calcTotals();
+    });
+
+    window.syncLayananUI(false);
 
     // Toggle Spesifikasi Material & Ukuran berdasarkan Pilihan Pengerjaan (Dengan Material vs Tanpa Material)
     window.syncLokasiPengerjaanUI = function() {
@@ -2130,6 +2168,32 @@ body.theme-light .btn-batal-custom:hover {
                         <div id="section-detail-pembayaran" class="mt-4 pt-3">
                             <div class="row">
                                 <div class="col-lg-6 col-md-9 col-12">
+                                    <!-- Layanan (Reguler / Express) -->
+                                    <div class="row align-items-center mb-2">
+                                        <label for="select-layanan" class="col-sm-4 col-form-label inv-form-label">
+                                            Layanan <span class="inv-required-mark">*</span>
+                                        </label>
+                                        <div class="col-sm-8">
+                                            <select class="form-select inv-dark-control" id="select-layanan" name="layanan">
+                                                <option value="Reguler" {{ old('layanan', 'Reguler') === 'Reguler' ? 'selected' : '' }}>Reguler</option>
+                                                <option value="Express" {{ old('layanan') === 'Express' ? 'selected' : '' }}>Express</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <!-- Biaya Express (Default 60.000, bisa diedit) -->
+                                    <div class="row align-items-center mb-2" id="div-biaya-express-row" style="display: none;">
+                                        <div class="col-sm-4">
+                                            <label for="input-biaya-express" class="col-form-label text-warning fs-13 fw-semibold mb-0">
+                                                Biaya Express
+                                            </label>
+                                            <small class="text-muted d-block" style="font-size: 11px;">(Default Rp 60.000, bisa diubah)</small>
+                                        </div>
+                                        <div class="col-sm-8">
+                                            <input id="input-biaya-express" name="biaya_express" type="text" class="form-control inv-dark-control numeric text-warning fw-bold" placeholder="60.000" value="{{ old('biaya_express', '0') }}">
+                                        </div>
+                                    </div>
+
                                     <!-- Jenis Pembayaran -->
                                     <div class="row align-items-center mb-2">
                                         <label for="choices-payment-type" class="col-sm-4 col-form-label inv-form-label">
