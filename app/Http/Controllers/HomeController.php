@@ -1009,10 +1009,10 @@ class HomeController extends Controller
             $tahun = $now->copy()->subYear()->year;
             $periodLabel = 'Tahun Lalu (' . $tahun . ')';
         } elseif ($filter === 'custom') {
-            if ($customType === 'date') {
+            if ($customType === 'date' || $customType === 'range') {
                 $start = $request->input('start_date');
                 $end = $request->input('end_date') ?: $start;
-                if ($start === $end) {
+                if ($customType === 'date' && $start === $end) {
                     $viewType = 'day';
                     $startDate = $start;
                     $endDate = $end;
@@ -1114,11 +1114,14 @@ class HomeController extends Controller
             $totalPositif = 0;
             $totalNegatif = 0;
 
+            $isCustomRange = ($filter === 'custom' && $customType === 'range');
             $isSingleMonth = ($startC->format('Y-m') === $endC->format('Y-m'));
 
             while ($startC->lte($endC)) {
                 $tglStr = $startC->toDateString();
-                $categories[] = $isSingleMonth ? $startC->format('d') : $startC->format('d M');
+                $categories[] = ($isCustomRange || !$isSingleMonth)
+                    ? $startC->translatedFormat('d M')
+                    : $startC->format('d');
 
                 $transaksi = isset($salesDaily[$tglStr]) ? (int)$salesDaily[$tglStr] : 0;
                 $totalTransaksiAsli += $transaksi;
