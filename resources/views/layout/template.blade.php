@@ -2145,42 +2145,176 @@
         color: #94A3B8 !important;
     }
 
-    /* Flatpickr Timepicker Dark Styling */
+    /* Flatpickr Timepicker Styling (Light & Dark Mode) */
     .flatpickr-calendar.hasTime.noCalendar {
-        background: #161e2e !important;
-        border: 1px solid rgba(255, 255, 255, 0.16) !important;
-        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5) !important;
+        background: #FFFFFF !important;
+        border: 1px solid #E2E8F0 !important;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12) !important;
         border-radius: 10px !important;
         padding: 6px 10px !important;
         width: auto !important;
     }
     .flatpickr-time {
-        background: transparent !important;
-        border: none !important;
-        height: 40px !important;
-        line-height: 40px !important;
+        background: #FFFFFF !important;
+        border-top: 1px solid #E2E8F0 !important;
+        border-bottom-left-radius: 12px !important;
+        border-bottom-right-radius: 12px !important;
+        height: auto !important;
+        min-height: 46px !important;
+        line-height: normal !important;
+        padding: 6px 14px !important;
+        overflow: hidden !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+    }
+    .flatpickr-calendar.hasTime.noCalendar .flatpickr-time {
+        border-top: none !important;
+        border-radius: 8px !important;
+    }
+    .flatpickr-time .numInputWrapper {
+        flex: 1 1 0 !important;
+        width: auto !important;
+        height: 34px !important;
+        border-radius: 8px !important;
+        overflow: hidden !important;
+        position: relative !important;
     }
     .flatpickr-time .numInputWrapper input {
-        color: #ffffff !important;
+        color: #0F172A !important;
+        background: transparent !important;
         font-weight: 700 !important;
         font-size: 15px !important;
+        height: 34px !important;
+        line-height: 34px !important;
+        padding: 0 20px 0 6px !important;
+        text-align: center !important;
+        box-sizing: border-box !important;
     }
     .flatpickr-time .flatpickr-time-separator {
-        color: #94a3b8 !important;
+        flex: 0 0 auto !important;
+        width: 14px !important;
+        color: #475569 !important;
         font-weight: 700 !important;
+        font-size: 15px !important;
+        height: 34px !important;
+        line-height: 34px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        float: none !important;
+    }
+    .flatpickr-time .flatpickr-am-pm {
+        color: #0F172A !important;
+        background: transparent !important;
+        font-weight: 700 !important;
+        height: 34px !important;
+        line-height: 34px !important;
+        border-radius: 8px !important;
+        padding: 0 8px !important;
+    }
+    .flatpickr-time .numInputWrapper input:hover,
+    .flatpickr-time .numInputWrapper input:focus,
+    .flatpickr-time .flatpickr-am-pm:hover,
+    .flatpickr-time .flatpickr-am-pm:focus {
+        background: #FFF7ED !important;
+        color: #EA580C !important;
     }
     .flatpickr-time .numInputWrapper span {
-        opacity: 0.75 !important;
+        opacity: 0.78 !important;
+        border: none !important;
+        width: 20px !important;
+        right: 2px !important;
+        padding: 0 !important;
+    }
+    .flatpickr-time .numInputWrapper span.arrowUp {
+        top: 2px !important;
+        height: 15px !important;
+    }
+    .flatpickr-time .numInputWrapper span.arrowDown {
+        top: auto !important;
+        bottom: 2px !important;
+        height: 15px !important;
     }
     .flatpickr-time .numInputWrapper span.arrowUp:after {
-        border-bottom-color: #38bdf8 !important;
+        border-bottom-color: #475569 !important;
+        top: 50% !important;
+        left: 50% !important;
+        transform: translate(-50%, -45%) !important;
     }
     .flatpickr-time .numInputWrapper span.arrowDown:after {
-        border-top-color: #38bdf8 !important;
+        border-top-color: #475569 !important;
+        top: 50% !important;
+        left: 50% !important;
+        transform: translate(-50%, -55%) !important;
     }
     .flatpickr-time .numInputWrapper span:hover {
         opacity: 1 !important;
-        background: rgba(56, 189, 248, 0.25) !important;
+        background: #FFF7ED !important;
+    }
+
+    /* Flatpickr Timepicker Dark Mode */
+    html[data-layout-mode="dark"]:not(.theme-light) .flatpickr-calendar.hasTime.noCalendar,
+    html[data-theme="dark"]:not(.theme-light) .flatpickr-calendar.hasTime.noCalendar,
+    body.theme-dark .flatpickr-calendar.hasTime.noCalendar {
+        background: #181411 !important;
+        border: 1px solid rgba(245, 158, 11, 0.28) !important;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55) !important;
+    }
+    html[data-layout-mode="dark"]:not(.theme-light) .flatpickr-time,
+    html[data-theme="dark"]:not(.theme-light) .flatpickr-time,
+    body.theme-dark .flatpickr-time {
+        background: #14100D !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+    html[data-layout-mode="dark"]:not(.theme-light) .flatpickr-time .numInputWrapper input,
+    html[data-theme="dark"]:not(.theme-light) .flatpickr-time .numInputWrapper input,
+    body.theme-dark .flatpickr-time .numInputWrapper input,
+    html[data-layout-mode="dark"]:not(.theme-light) .flatpickr-time .flatpickr-am-pm,
+    html[data-theme="dark"]:not(.theme-light) .flatpickr-time .flatpickr-am-pm,
+    body.theme-dark .flatpickr-time .flatpickr-am-pm {
+        color: #FAFAFA !important;
+    }
+    html[data-layout-mode="dark"]:not(.theme-light) .flatpickr-time .flatpickr-time-separator,
+    html[data-theme="dark"]:not(.theme-light) .flatpickr-time .flatpickr-time-separator,
+    body.theme-dark .flatpickr-time .flatpickr-time-separator {
+        color: #A8A29E !important;
+    }
+    html[data-layout-mode="dark"]:not(.theme-light) .flatpickr-time .numInputWrapper input:hover,
+    html[data-layout-mode="dark"]:not(.theme-light) .flatpickr-time .numInputWrapper input:focus,
+    html[data-layout-mode="dark"]:not(.theme-light) .flatpickr-time .flatpickr-am-pm:hover,
+    html[data-layout-mode="dark"]:not(.theme-light) .flatpickr-time .flatpickr-am-pm:focus,
+    html[data-theme="dark"]:not(.theme-light) .flatpickr-time .numInputWrapper input:hover,
+    html[data-theme="dark"]:not(.theme-light) .flatpickr-time .numInputWrapper input:focus,
+    html[data-theme="dark"]:not(.theme-light) .flatpickr-time .flatpickr-am-pm:hover,
+    html[data-theme="dark"]:not(.theme-light) .flatpickr-time .flatpickr-am-pm:focus,
+    body.theme-dark .flatpickr-time .numInputWrapper input:hover,
+    body.theme-dark .flatpickr-time .numInputWrapper input:focus,
+    body.theme-dark .flatpickr-time .flatpickr-am-pm:hover,
+    body.theme-dark .flatpickr-time .flatpickr-am-pm:focus {
+        background: rgba(245, 158, 11, 0.16) !important;
+        color: #F59E0B !important;
+    }
+    html[data-layout-mode="dark"]:not(.theme-light) .flatpickr-time .numInputWrapper span,
+    html[data-theme="dark"]:not(.theme-light) .flatpickr-time .numInputWrapper span,
+    body.theme-dark .flatpickr-time .numInputWrapper span {
+        border-color: rgba(255, 255, 255, 0.14) !important;
+    }
+    html[data-layout-mode="dark"]:not(.theme-light) .flatpickr-time .numInputWrapper span.arrowUp:after,
+    html[data-theme="dark"]:not(.theme-light) .flatpickr-time .numInputWrapper span.arrowUp:after,
+    body.theme-dark .flatpickr-time .numInputWrapper span.arrowUp:after {
+        border-bottom-color: #FAFAFA !important;
+    }
+    html[data-layout-mode="dark"]:not(.theme-light) .flatpickr-time .numInputWrapper span.arrowDown:after,
+    html[data-theme="dark"]:not(.theme-light) .flatpickr-time .numInputWrapper span.arrowDown:after,
+    body.theme-dark .flatpickr-time .numInputWrapper span.arrowDown:after {
+        border-top-color: #FAFAFA !important;
+    }
+    html[data-layout-mode="dark"]:not(.theme-light) .flatpickr-time .numInputWrapper span:hover,
+    html[data-theme="dark"]:not(.theme-light) .flatpickr-time .numInputWrapper span:hover,
+    body.theme-dark .flatpickr-time .numInputWrapper span:hover {
+        background: rgba(245, 158, 11, 0.22) !important;
     }
 
 /* =========================================================

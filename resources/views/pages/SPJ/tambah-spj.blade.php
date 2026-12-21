@@ -158,26 +158,6 @@
     border-color: var(--ibk-brand-border);
   }
 
-  .ref-theme-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 13px;
-    font-size: 12.5px;
-    font-weight: 500;
-    color: var(--ibk-text-muted);
-    background: var(--ibk-surface);
-    border: 1px solid var(--ibk-border);
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-  .ref-theme-toggle:hover {
-    color: var(--ibk-text);
-    border-color: var(--ibk-brand-border);
-    background: var(--ibk-surface-hover);
-  }
-
   /* Form Card Container */
   .ibk-form-card {
     background: var(--ibk-card-bg);
@@ -349,6 +329,38 @@
     font-size: 11.5px !important;
     margin-top: 4px !important;
   }
+
+  /* Margin & Jarak Antar Bagian Data Penugasan & Kendaraan vs Personil & Rincian Tugas */
+  .spj-form-card-body {
+    padding: 28px 28px 24px 28px !important;
+  }
+  .spj-sections-row {
+    --bs-gutter-x: 0;
+    --bs-gutter-y: 0;
+  }
+  .spj-section-col {
+    padding-bottom: 8px;
+  }
+  .spj-section-col .section-divider {
+    margin: 0 0 20px 0 !important;
+    padding-bottom: 10px !important;
+  }
+  @media (min-width: 992px) {
+    .spj-section-left {
+      padding-right: 32px !important;
+    }
+    .spj-section-right {
+      padding-left: 32px !important;
+    }
+  }
+  @media (max-width: 991.98px) {
+    .spj-form-card-body {
+      padding: 20px 16px !important;
+    }
+    .spj-section-right {
+      margin-top: 24px;
+    }
+  }
 </style>
 @endsection
 
@@ -371,9 +383,9 @@
             <i class="ri-arrow-left-line"></i>
             <span>Kembali ke Daftar</span>
           </a>
-          <button type="button" class="ref-theme-toggle" id="themeToggleBtn" title="Ganti Mode Tampilan">
-            <i class="ri-moon-line" id="themeIcon"></i>
-            <span id="themeLabel">Mode Terang</span>
+          <button type="button" class="ref-theme-toggle" id="btn-theme-toggle" onclick="toggleDashboardTheme(event)" title="Ganti Mode Tampilan" aria-label="Ganti Mode Tampilan">
+            <i class="ri-sun-line fs-14" id="theme-toggle-icon"></i>
+            <span id="theme-toggle-text">Mode Terang</span>
           </button>
         </div>
       </div>
@@ -390,13 +402,13 @@
           </span>
         </div>
 
-        <div class="ibk-card-body">
+        <div class="ibk-card-body spj-form-card-body">
           <form action="{{ url('/store-spj') }}" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate id="formTambahSPJ">
             @csrf
 
-            <div class="row g-4">
+            <div class="row spj-sections-row">
               {{-- KOLOM KIRI: Data Penugasan & Kendaraan --}}
-              <div class="col-lg-6">
+              <div class="col-lg-6 spj-section-col spj-section-left">
                 <div class="section-divider mt-0">
                   <i class="ri-compass-3-line" style="color: var(--ibk-brand);"></i>
                   <span>Data Penugasan & Kendaraan</span>
@@ -495,7 +507,7 @@
               </div>
 
               {{-- KOLOM KANAN: Personil & Rincian Tugas --}}
-              <div class="col-lg-6">
+              <div class="col-lg-6 spj-section-col spj-section-right">
                 <div class="section-divider mt-0">
                   <i class="ri-user-star-line" style="color: var(--ibk-brand);"></i>
                   <span>Personil & Rincian Tugas</span>
@@ -589,45 +601,24 @@
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="{{ asset('js/halaman/spj.js') }}"></script>
 <script>
+  function initPageTheme() {
+    var isLight = document.body.classList.contains('theme-light') || document.documentElement.classList.contains('theme-light');
+    var icon = document.getElementById('theme-toggle-icon');
+    var text = document.getElementById('theme-toggle-text');
+    if (icon) {
+      icon.className = isLight ? 'ri-moon-line fs-14' : 'ri-sun-line fs-14';
+    }
+    if (text) {
+      text.textContent = isLight ? 'Mode Gelap' : 'Mode Terang';
+    }
+  }
+
   (function () {
     'use strict';
 
-    // Theme Toggle Functionality
-    var themeToggleBtn = document.getElementById('themeToggleBtn');
-    var themeIcon = document.getElementById('themeIcon');
-    var themeLabel = document.getElementById('themeLabel');
-
-    function applyTheme(isLight) {
-      if (isLight) {
-        document.body.classList.add('theme-light');
-        document.documentElement.classList.add('theme-light');
-        if (themeIcon) {
-          themeIcon.className = 'ri-sun-line';
-          themeIcon.style.color = '#EA580C';
-        }
-        if (themeLabel) themeLabel.textContent = 'Mode Gelap';
-      } else {
-        document.body.classList.remove('theme-light');
-        document.documentElement.classList.remove('theme-light');
-        if (themeIcon) {
-          themeIcon.className = 'ri-moon-line';
-          themeIcon.style.color = '';
-        }
-        if (themeLabel) themeLabel.textContent = 'Mode Terang';
-      }
-    }
-
-    var savedTheme = localStorage.getItem('tokabe_theme');
-    applyTheme(savedTheme === 'light');
-
-    if (themeToggleBtn) {
-      themeToggleBtn.addEventListener('click', function () {
-        var isCurrentlyLight = document.body.classList.contains('theme-light');
-        var nextIsLight = !isCurrentlyLight;
-        applyTheme(nextIsLight);
-        localStorage.setItem('tokabe_theme', nextIsLight ? 'light' : 'dark');
-      });
-    }
+    document.addEventListener('DOMContentLoaded', function () {
+      initPageTheme();
+    });
 
     // Initialize flatpickr time pickers
     if (typeof flatpickr !== 'undefined') {

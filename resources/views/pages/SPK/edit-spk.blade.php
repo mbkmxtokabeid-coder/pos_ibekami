@@ -153,26 +153,6 @@
     border-color: var(--ibk-brand-border);
   }
 
-  .ref-theme-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 13px;
-    font-size: 12.5px;
-    font-weight: 500;
-    color: var(--ibk-text-muted);
-    background: var(--ibk-surface);
-    border: 1px solid var(--ibk-border);
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-  .ref-theme-toggle:hover {
-    color: var(--ibk-text);
-    border-color: var(--ibk-brand-border);
-    background: var(--ibk-surface-hover);
-  }
-
   /* Form Card Container */
   .ibk-form-card {
     background: var(--ibk-card-bg);
@@ -364,6 +344,75 @@
     font-size: 11.5px !important;
     margin-top: 4px !important;
   }
+
+  /* Input + Satuan Menyatu (Spesifikasi Produksi & Bahan) */
+  .spec-vertical-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .input-unit-group {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    border: 1px solid var(--ibk-input-border);
+    border-radius: 8px;
+    background: var(--ibk-input-bg);
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .input-unit-group:focus-within {
+    border-color: var(--ibk-brand);
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15);
+  }
+  .input-unit-group .input-unit-field {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 9px 13px !important;
+    color: var(--ibk-input-text) !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    outline: none !important;
+  }
+  .input-unit-group .input-unit-field::placeholder {
+    color: var(--ibk-input-placeholder) !important;
+    font-weight: 400 !important;
+  }
+  .input-unit-group .input-unit-select,
+  .input-unit-group .input-unit-static {
+    flex: 0 0 auto;
+    min-width: 96px;
+    border: none !important;
+    border-left: 1px solid var(--ibk-input-border) !important;
+    border-radius: 0 !important;
+    background-color: var(--ibk-surface-hover) !important;
+    color: var(--ibk-text) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    padding: 9px 12px !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+  .input-unit-group .input-unit-select {
+    cursor: pointer;
+    padding-right: 28px !important;
+  }
+  .input-unit-group .input-unit-select option {
+    background: var(--ibk-surface);
+    color: var(--ibk-text);
+  }
+  .input-unit-group .input-unit-static {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 72px;
+    color: var(--ibk-text-muted) !important;
+    user-select: none;
+  }
 </style>
 @endsection
 
@@ -386,9 +435,9 @@
             <i class="ri-arrow-left-line"></i>
             <span>Kembali ke Daftar</span>
           </a>
-          <button type="button" class="ref-theme-toggle" id="themeToggleBtn" title="Ganti Mode Tampilan">
-            <i class="ri-moon-line" id="themeIcon"></i>
-            <span id="themeLabel">Mode Terang</span>
+          <button type="button" class="ref-theme-toggle" id="btn-theme-toggle" onclick="toggleDashboardTheme(event)" title="Ganti Mode Tampilan" aria-label="Ganti Mode Tampilan">
+            <i class="ri-sun-line fs-14" id="theme-toggle-icon"></i>
+            <span id="theme-toggle-text">Mode Terang</span>
           </button>
         </div>
       </div>
@@ -490,53 +539,123 @@
                 </div>
               </div>
 
-              <div class="col-md-3">
-                <label class="form-label-custom">
-                  Jumlah <span class="required-star">*</span>
-                </label>
-                <input type="text" class="input-custom num" id="cleave-numeral" name="jumlah" value="{{ $spk->jumlah }}" placeholder="Contoh: 100" required>
-              </div>
+              @php
+                $satuanOptions = ['Set', 'Pcs', 'Und', 'Blok', 'Rim', 'Lbr', 'Kotak'];
+                $currentSatuan = trim((string) ($spk->satuan ?? ''));
+                if ($currentSatuan !== '' && !in_array($currentSatuan, $satuanOptions, true)) {
+                  array_unshift($satuanOptions, $currentSatuan);
+                }
 
-              <div class="col-md-3">
-                <label class="form-label-custom">
-                  Satuan <span class="required-star">*</span>
-                </label>
-                <select class="input-custom" id="choices-orderBy" name="satuan" required>
-                  <option value="{{ $spk->satuan }}">{{ $spk->satuan }}</option>
-                  @foreach(['Pcs', 'Set', 'Und', 'Blok', 'Rim', 'Lbr', 'Kotak'] as $option)
-                    @if($option !== $spk->satuan)
-                      <option value="{{ $option }}">{{ $option }}</option>
-                    @endif
-                  @endforeach
-                </select>
-              </div>
+                // Parse Ketebalan (hapus akhiran mm bila sudah ada agar tidak dobel)
+                $rawKetebalan = trim((string) ($spk->ketebalan ?? ''));
+                $ketebalanVal = preg_replace('/\s*mm$/i', '', $rawKetebalan);
+                if ($ketebalanVal === '-') {
+                  $ketebalanVal = '';
+                }
 
-              <div class="col-md-6">
-                <label class="form-label-custom">
-                  Jenis Bahan
-                </label>
-                <textarea class="input-custom" rows="1" placeholder="Contoh: Akrilik Bening 3mm, Kayu Jati, Kuningan..." name="jenis_bahan">{{ $spk->jenis_bahan }}</textarea>
-              </div>
+                // Parse Ukuran & Satuan Ukuran
+                $ukuranUnits = ['cm', 'mm', 'm', 'cm²', 'm²', 'A3', 'A3+', 'A4', 'A5', 'A6', 'F4'];
+                $rawUkuran = trim((string) ($spk->ukuran ?? ''));
+                $ukuranVal = $rawUkuran === '-' ? '' : $rawUkuran;
+                $ukuranUnitSelected = 'cm';
 
-              <div class="col-md-4">
-                <label class="form-label-custom">
-                  Ketebalan
-                </label>
-                <textarea class="input-custom" rows="1" placeholder="Contoh: 2mm / 3mm / 5mm..." name="ketebalan">{{ $spk->ketebalan }}</textarea>
-              </div>
+                if ($ukuranVal !== '') {
+                  foreach ($ukuranUnits as $u) {
+                    if (strcasecmp($ukuranVal, $u) === 0) {
+                      $ukuranUnitSelected = $u;
+                      $ukuranVal = '';
+                      break;
+                    }
+                    $pattern = '/\s+' . preg_quote($u, '/') . '$/iu';
+                    $patternTight = '/' . preg_quote($u, '/') . '$/iu';
+                    if (preg_match($pattern, $ukuranVal)) {
+                      $ukuranUnitSelected = $u;
+                      $ukuranVal = trim(preg_replace($pattern, '', $ukuranVal));
+                      break;
+                    } elseif (in_array($u, ['cm', 'mm', 'cm²', 'm²'], true) && preg_match($patternTight, $ukuranVal)) {
+                      $ukuranUnitSelected = $u;
+                      $ukuranVal = trim(preg_replace($patternTight, '', $ukuranVal));
+                      break;
+                    }
+                  }
+                }
+              @endphp
 
-              <div class="col-md-4">
-                <label class="form-label-custom">
-                  Ukuran
-                </label>
-                <textarea class="input-custom" rows="1" placeholder="Contoh: 15 x 20 cm..." name="ukuran">{{ $spk->ukuran }}</textarea>
-              </div>
+              <div class="col-12">
+                <div class="spec-vertical-stack">
+                  {{-- 1. Jumlah + Satuan menyatu --}}
+                  <div>
+                    <label class="form-label-custom" for="cleave-numeral">
+                      Jumlah <span class="required-star">*</span>
+                    </label>
+                    <div class="input-unit-group">
+                      <input type="text" class="input-unit-field num" id="cleave-numeral" name="jumlah" value="{{ $spk->jumlah }}" placeholder="Contoh: 100" required>
+                      <select class="input-unit-select" id="satuanSelect" name="satuan" aria-label="Satuan Jumlah" required>
+                        @foreach($satuanOptions as $option)
+                          <option value="{{ $option }}" {{ $currentSatuan === $option ? 'selected' : '' }}>{{ $option }}</option>
+                        @endforeach
+                      </select>
+                    </div>
+                  </div>
 
-              <div class="col-md-4">
-                <label class="form-label-custom">
-                  Lain-Lain
-                </label>
-                <textarea class="input-custom" rows="1" placeholder="Catatan tambahan pengerjaan..." name="lain">{{ $spk->lain }}</textarea>
+                  {{-- 2. Jenis Bahan --}}
+                  <div>
+                    <label class="form-label-custom" for="jenisBahanInput">
+                      Jenis Bahan
+                    </label>
+                    <textarea class="input-custom" id="jenisBahanInput" rows="2" placeholder="Contoh: Akrilik Bening 3mm, Kayu Jati, Kuningan..." name="jenis_bahan">{{ $spk->jenis_bahan }}</textarea>
+                  </div>
+
+                  {{-- 3. Ketebalan + Satuan mm --}}
+                  <div>
+                    <label class="form-label-custom" for="ketebalanValueInput">
+                      Ketebalan
+                    </label>
+                    <div class="input-unit-group">
+                      <input type="text" class="input-unit-field num" id="ketebalanValueInput" value="{{ $ketebalanVal }}" placeholder="Contoh: 2 / 3 / 5">
+                      <select class="input-unit-select" id="ketebalanUnitSelect" aria-label="Satuan Ketebalan">
+                        <option value="mm" selected>mm</option>
+                      </select>
+                    </div>
+                    <input type="hidden" name="ketebalan" id="ketebalanHiddenInput" value="{{ $spk->ketebalan }}">
+                  </div>
+
+                  {{-- 4. Ukuran + Satuan (cm, mm, m, cm², m², A3, A3+, A4, A5, A6, F4) --}}
+                  <div>
+                    <label class="form-label-custom" for="ukuranValueInput">
+                      Ukuran
+                    </label>
+                    <div class="input-unit-group">
+                      <input type="text" class="input-unit-field" id="ukuranValueInput" value="{{ $ukuranVal }}" placeholder="Contoh: 12x23 (atau kosongkan jika langsung pilih ukuran kertas)">
+                      <select class="input-unit-select" id="ukuranUnitSelect" aria-label="Satuan Ukuran">
+                        <optgroup label="Satuan Ukuran">
+                          <option value="cm" {{ $ukuranUnitSelected === 'cm' ? 'selected' : '' }}>cm</option>
+                          <option value="mm" {{ $ukuranUnitSelected === 'mm' ? 'selected' : '' }}>mm</option>
+                          <option value="m" {{ $ukuranUnitSelected === 'm' ? 'selected' : '' }}>m</option>
+                          <option value="cm²" {{ $ukuranUnitSelected === 'cm²' ? 'selected' : '' }}>cm²</option>
+                          <option value="m²" {{ $ukuranUnitSelected === 'm²' ? 'selected' : '' }}>m²</option>
+                        </optgroup>
+                        <optgroup label="Ukuran Kertas">
+                          <option value="A3" {{ $ukuranUnitSelected === 'A3' ? 'selected' : '' }}>A3</option>
+                          <option value="A3+" {{ $ukuranUnitSelected === 'A3+' ? 'selected' : '' }}>A3+</option>
+                          <option value="A4" {{ $ukuranUnitSelected === 'A4' ? 'selected' : '' }}>A4</option>
+                          <option value="A5" {{ $ukuranUnitSelected === 'A5' ? 'selected' : '' }}>A5</option>
+                          <option value="A6" {{ $ukuranUnitSelected === 'A6' ? 'selected' : '' }}>A6</option>
+                          <option value="F4" {{ $ukuranUnitSelected === 'F4' ? 'selected' : '' }}>F4</option>
+                        </optgroup>
+                      </select>
+                    </div>
+                    <input type="hidden" name="ukuran" id="ukuranHiddenInput" value="{{ $spk->ukuran }}">
+                  </div>
+
+                  {{-- 5. Lain-Lain --}}
+                  <div>
+                    <label class="form-label-custom" for="lainLainInput">
+                      Lain-Lain
+                    </label>
+                    <textarea class="input-custom" id="lainLainInput" rows="2" placeholder="Catatan tambahan pengerjaan..." name="lain">{{ $spk->lain }}</textarea>
+                  </div>
+                </div>
               </div>
 
               {{-- Section Divider 3 --}}
@@ -619,45 +738,104 @@
 <script src="{{ asset('js/halaman/form-masks.js') }}"></script>
 
 <script>
+  function initPageTheme() {
+    var isLight = document.body.classList.contains('theme-light') || document.documentElement.classList.contains('theme-light');
+    var icon = document.getElementById('theme-toggle-icon');
+    var text = document.getElementById('theme-toggle-text');
+    if (icon) {
+      icon.className = isLight ? 'ri-moon-line fs-14' : 'ri-sun-line fs-14';
+    }
+    if (text) {
+      text.textContent = isLight ? 'Mode Gelap' : 'Mode Terang';
+    }
+  }
+
   (function () {
     'use strict';
 
-    // Theme Toggle Functionality
-    var themeToggleBtn = document.getElementById('themeToggleBtn');
-    var themeIcon = document.getElementById('themeIcon');
-    var themeLabel = document.getElementById('themeLabel');
+    document.addEventListener('DOMContentLoaded', function () {
+      initPageTheme();
 
-    function applyTheme(isLight) {
-      if (isLight) {
-        document.body.classList.add('theme-light');
-        document.documentElement.classList.add('theme-light');
-        if (themeIcon) {
-          themeIcon.className = 'ri-sun-line';
-          themeIcon.style.color = '#EA580C';
+      // Sinkronkan input Ketebalan + satuan mm ke hidden input
+      var ketebalanValEl = document.getElementById('ketebalanValueInput');
+      var ketebalanUnitEl = document.getElementById('ketebalanUnitSelect');
+      var ketebalanHiddenEl = document.getElementById('ketebalanHiddenInput');
+
+      function syncKetebalan() {
+        if (!ketebalanValEl || !ketebalanHiddenEl) return;
+        var val = ketebalanValEl.value.trim();
+        var unit = ketebalanUnitEl ? ketebalanUnitEl.value : 'mm';
+        if (val === '' || val === '-') {
+          ketebalanHiddenEl.value = '';
+        } else if (/mm$/i.test(val)) {
+          ketebalanHiddenEl.value = val;
+        } else {
+          ketebalanHiddenEl.value = val + ' ' + unit;
         }
-        if (themeLabel) themeLabel.textContent = 'Mode Gelap';
-      } else {
-        document.body.classList.remove('theme-light');
-        document.documentElement.classList.remove('theme-light');
-        if (themeIcon) {
-          themeIcon.className = 'ri-moon-line';
-          themeIcon.style.color = '';
-        }
-        if (themeLabel) themeLabel.textContent = 'Mode Terang';
       }
-    }
 
-    var savedTheme = localStorage.getItem('tokabe_theme');
-    applyTheme(savedTheme === 'light');
+      if (ketebalanValEl) ketebalanValEl.addEventListener('input', syncKetebalan);
+      if (ketebalanUnitEl) ketebalanUnitEl.addEventListener('change', syncKetebalan);
 
-    if (themeToggleBtn) {
-      themeToggleBtn.addEventListener('click', function () {
-        var isCurrentlyLight = document.body.classList.contains('theme-light');
-        var nextIsLight = !isCurrentlyLight;
-        applyTheme(nextIsLight);
-        localStorage.setItem('tokabe_theme', nextIsLight ? 'light' : 'dark');
-      });
-    }
+      // Sinkronkan input Ukuran + satuan (cm/mm/m/A4/dll) ke hidden input
+      var ukuranValEl = document.getElementById('ukuranValueInput');
+      var ukuranUnitEl = document.getElementById('ukuranUnitSelect');
+      var ukuranHiddenEl = document.getElementById('ukuranHiddenInput');
+      var paperPresets = {
+        'A3': '29.7 x 42 cm (A3)',
+        'A3+': '32 x 48 cm (A3+)',
+        'A4': '21 x 29.7 cm (A4)',
+        'A5': '14.8 x 21 cm (A5)',
+        'A6': '10.5 x 14.8 cm (A6)',
+        'F4': '21.5 x 33 cm (F4)'
+      };
+      var paperPresetValues = Object.values(paperPresets);
+      var unitPlaceholders = {
+        'cm': 'Contoh: 12 x 23 cm',
+        'mm': 'Contoh: 120 x 230 mm',
+        'm': 'Contoh: 2 x 1 m',
+        'cm²': 'Contoh: 100 cm²',
+        'm²': 'Contoh: 2 m²'
+      };
+
+      function syncUkuran() {
+        if (!ukuranValEl || !ukuranHiddenEl || !ukuranUnitEl) return;
+        var val = ukuranValEl.value.trim();
+        var unit = ukuranUnitEl.value;
+        if (val === '' || val === '-') {
+          ukuranHiddenEl.value = paperPresets[unit] ? paperPresets[unit] : '';
+        } else if (paperPresets[unit] || val.toLowerCase().endsWith(unit.toLowerCase())) {
+          ukuranHiddenEl.value = val;
+        } else {
+          ukuranHiddenEl.value = val + ' ' + unit;
+        }
+      }
+
+      if (ukuranValEl) ukuranValEl.addEventListener('input', syncUkuran);
+      if (ukuranUnitEl) {
+        ukuranUnitEl.addEventListener('change', function () {
+          var unit = ukuranUnitEl.value;
+          if (paperPresets[unit]) {
+            ukuranValEl.value = paperPresets[unit];
+            ukuranValEl.placeholder = paperPresets[unit];
+          } else {
+            if (paperPresetValues.indexOf(ukuranValEl.value.trim()) !== -1) {
+              ukuranValEl.value = '';
+            }
+            ukuranValEl.placeholder = unitPlaceholders[unit] || ('Contoh: 12 x 23 ' + unit);
+          }
+          syncUkuran();
+        });
+      }
+
+      var formEdit = document.getElementById('formEditSPK');
+      if (formEdit) {
+        formEdit.addEventListener('submit', function () {
+          syncKetebalan();
+          syncUkuran();
+        });
+      }
+    });
 
     // Initialize flatpickr on date input if flatpickr exists
     if (typeof flatpickr !== 'undefined') {

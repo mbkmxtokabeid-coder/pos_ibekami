@@ -307,6 +307,66 @@
     padding: 16px;
     text-align: center;
   }
+
+  /* Input + Satuan Menyatu & Susunan Vertikal (Spesifikasi Teknis & Bahan) */
+  .spec-vertical-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .input-unit-group {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    border: 1px solid var(--ibk-input-border);
+    border-radius: 8px;
+    background: var(--ibk-input-bg);
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .input-unit-group:focus-within {
+    border-color: #EA580C;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.2);
+  }
+  .input-unit-group .input-unit-field {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 40px !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 8px 14px !important;
+    color: var(--ibk-input-text) !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    outline: none !important;
+  }
+  .input-unit-group .input-unit-field::placeholder {
+    color: var(--ibk-input-placeholder) !important;
+    font-weight: 400 !important;
+  }
+  .input-unit-group .input-unit-select {
+    flex: 0 0 auto;
+    min-width: 104px;
+    height: 40px !important;
+    border: none !important;
+    border-left: 1px solid var(--ibk-input-border) !important;
+    border-radius: 0 !important;
+    background-color: var(--ibk-surface-hover) !important;
+    color: var(--ibk-text) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    padding: 8px 28px 8px 12px !important;
+    outline: none !important;
+    box-shadow: none !important;
+    cursor: pointer;
+  }
+  .input-unit-group .input-unit-select option,
+  .input-unit-group .input-unit-select optgroup {
+    background: var(--ibk-surface);
+    color: var(--ibk-text);
+  }
 </style>
 @endsection
 
@@ -409,95 +469,130 @@
           </div>
         </div>
 
-        {{-- Card 2: Rincian Spesifikasi & Bahan --}}
-        <div class="ibk-form-card">
-          <div class="ibk-form-header">
-            <h5 class="ibk-form-title">
-              <i class="ri-tools-line"></i>
-              <span>Spesifikasi Teknis & Bahan</span>
-            </h5>
-          </div>
-          <div class="p-4">
-            <div class="row g-3">
-              <div class="col-md-3">
-                <label class="tokabe-label">Jumlah (Qty) <span class="required-star">*</span></label>
-                <input type="text" class="form-control text-end num" id="cleave-numeral" name="jumlah" placeholder="0" required>
+        {{-- Row 2 Kolom Sejajar: Spesifikasi Teknis & Bahan (Kiri) + Target Waktu & Lampiran Desain (Kanan) --}}
+        <div class="row g-4 align-items-stretch">
+          {{-- Kolom Kiri (Setengah): Rincian Spesifikasi & Bahan --}}
+          <div class="col-lg-6 d-flex">
+            <div class="ibk-form-card w-100 d-flex flex-column">
+              <div class="ibk-form-header">
+                <h5 class="ibk-form-title">
+                  <i class="ri-tools-line"></i>
+                  <span>Spesifikasi Teknis & Bahan</span>
+                </h5>
               </div>
+              <div class="p-4 flex-grow-1">
+                <div class="spec-vertical-stack">
+                  {{-- 1. Jumlah (Qty) + Satuan menyatu --}}
+                  <div>
+                    <label class="tokabe-label" for="cleave-numeral">Jumlah (Qty) <span class="required-star">*</span></label>
+                    <div class="input-unit-group">
+                      <input type="text" class="input-unit-field num" id="cleave-numeral" name="jumlah" placeholder="Contoh: 100" required>
+                      <select class="input-unit-select" id="satuanSelect" name="satuan" aria-label="Satuan Jumlah" required>
+                        <option value="Pcs" selected>Pcs</option>
+                        <option value="Set">Set</option>
+                        <option value="Und">Und</option>
+                        <option value="Blok">Blok</option>
+                        <option value="Rim">Rim</option>
+                        <option value="Lbr">Lbr</option>
+                        <option value="Kotak">Kotak</option>
+                      </select>
+                    </div>
+                  </div>
 
-              <div class="col-md-3">
-                <label class="tokabe-label">Satuan <span class="required-star">*</span></label>
-                <select class="form-select" name="satuan" required>
-                  <option value="">Pilih Satuan</option>
-                  <option value="Pcs" selected>Pcs</option>
-                  <option value="Set">Set</option>
-                  <option value="Und">Und</option>
-                  <option value="Blok">Blok</option>
-                  <option value="Rim">Rim</option>
-                  <option value="Lbr">Lbr</option>
-                  <option value="Kotak">Kotak</option>
-                </select>
-              </div>
+                  {{-- 2. Jenis Bahan --}}
+                  <div>
+                    <label class="tokabe-label" for="jenisBahanInput">Jenis Bahan</label>
+                    <textarea class="form-control" id="jenisBahanInput" rows="2" placeholder="Contoh: Akrilik Bening 3mm, Ivory 260gr" name="jenis_bahan"></textarea>
+                  </div>
 
-              <div class="col-md-6">
-                <label class="tokabe-label">Jenis Bahan</label>
-                <textarea class="form-control" rows="1" placeholder="Contoh: Akrilik Bening 3mm, Ivory 260gr" name="jenis_bahan"></textarea>
-              </div>
+                  {{-- 3. Ketebalan + Satuan mm --}}
+                  <div>
+                    <label class="tokabe-label" for="ketebalanValueInput">Ketebalan</label>
+                    <div class="input-unit-group">
+                      <input type="text" class="input-unit-field num" id="ketebalanValueInput" placeholder="Contoh: 2 / 3 / 5">
+                      <select class="input-unit-select" id="ketebalanUnitSelect" aria-label="Satuan Ketebalan">
+                        <option value="mm" selected>mm</option>
+                      </select>
+                    </div>
+                    <input type="hidden" name="ketebalan" id="ketebalanHiddenInput" value="">
+                  </div>
 
-              <div class="col-md-4">
-                <label class="tokabe-label">Ketebalan</label>
-                <textarea class="form-control" rows="1" placeholder="Contoh: 2mm / 3mm / 5mm" name="ketebalan"></textarea>
-              </div>
+                  {{-- 4. Ukuran Dimensi + Satuan (cm, mm, m, cm², m², A3, A3+, A4, A5, A6, F4) --}}
+                  <div>
+                    <label class="tokabe-label" for="ukuranValueInput">Ukuran Dimensi</label>
+                    <div class="input-unit-group">
+                      <input type="text" class="input-unit-field" id="ukuranValueInput" placeholder="Contoh: 15 x 20 cm">
+                      <select class="input-unit-select" id="ukuranUnitSelect" aria-label="Satuan Ukuran Dimensi">
+                        <optgroup label="Satuan Ukuran">
+                          <option value="cm" selected>cm</option>
+                          <option value="mm">mm</option>
+                          <option value="m">m</option>
+                          <option value="cm²">cm²</option>
+                          <option value="m²">m²</option>
+                        </optgroup>
+                        <optgroup label="Ukuran Kertas">
+                          <option value="A3">A3</option>
+                          <option value="A3+">A3+</option>
+                          <option value="A4">A4</option>
+                          <option value="A5">A5</option>
+                          <option value="A6">A6</option>
+                          <option value="F4">F4</option>
+                        </optgroup>
+                      </select>
+                    </div>
+                    <input type="hidden" name="ukuran" id="ukuranHiddenInput" value="">
+                  </div>
 
-              <div class="col-md-4">
-                <label class="tokabe-label">Ukuran Dimensi</label>
-                <textarea class="form-control" rows="1" placeholder="Contoh: 15 x 20 cm, A4" name="ukuran"></textarea>
-              </div>
-
-              <div class="col-md-4">
-                <label class="tokabe-label">Catatan Tambahan</label>
-                <textarea class="form-control" rows="1" placeholder="Finishing, laminasi, atau catatan khusus" name="lain"></textarea>
+                  {{-- 5. Catatan Tambahan --}}
+                  <div>
+                    <label class="tokabe-label" for="catatanTambahanInput">Catatan Tambahan</label>
+                    <textarea class="form-control" id="catatanTambahanInput" rows="2" placeholder="Finishing, laminasi, atau catatan khusus" name="lain"></textarea>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        {{-- Card 3: Target Penyelesaian & Lampiran Desain --}}
-        <div class="ibk-form-card">
-          <div class="ibk-form-header">
-            <h5 class="ibk-form-title">
-              <i class="ri-calendar-event-line"></i>
-              <span>Target Waktu & Lampiran Desain</span>
-            </h5>
-          </div>
-          <div class="p-4">
-            <div class="row g-4 align-items-center">
-              <div class="col-lg-6">
-                <label class="tokabe-label">Target Penyelesaian (Tanggal & Jam) <span class="required-star">*</span></label>
-                <div class="position-relative">
-                  <input type="text" class="form-control" id="targetDateInput" placeholder="Pilih target penyelesaian (d/m/Y H:i)" name="tgl_selesai" required style="cursor: pointer;">
-                  <i class="ri-calendar-2-line position-absolute text-muted" style="right: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: 16px;"></i>
-                </div>
-                <small class="text-muted fs-12 mt-1 d-block">Penting untuk perhitungan timeline otomatis sistem.</small>
+          {{-- Kolom Kanan (Setengah): Target Penyelesaian & Lampiran Desain --}}
+          <div class="col-lg-6 d-flex">
+            <div class="ibk-form-card w-100 d-flex flex-column">
+              <div class="ibk-form-header">
+                <h5 class="ibk-form-title">
+                  <i class="ri-calendar-event-line"></i>
+                  <span>Target Waktu & Lampiran Desain</span>
+                </h5>
               </div>
+              <div class="p-4 d-flex flex-column flex-grow-1 justify-content-between">
+                <div class="spec-vertical-stack">
+                  <div>
+                    <label class="tokabe-label">Target Penyelesaian (Tanggal & Jam) <span class="required-star">*</span></label>
+                    <div class="position-relative">
+                      <input type="text" class="form-control" id="targetDateInput" placeholder="Pilih target penyelesaian (d/m/Y H:i)" name="tgl_selesai" required style="cursor: pointer;">
+                      <i class="ri-calendar-2-line position-absolute text-muted" style="right: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: 16px;"></i>
+                    </div>
+                    <small class="text-muted fs-12 mt-1 d-block">Penting untuk perhitungan timeline otomatis sistem.</small>
+                  </div>
 
-              <div class="col-lg-6">
-                <label class="tokabe-label">Contoh Desain / File Gambar</label>
-                <div class="upload-box-wrapper">
-                  <input type="file" name="contoh_design" class="form-control mb-2" id="upload" accept="image/*,.pdf">
-                  <small class="text-muted fs-12 d-block">Maksimal ukuran file: 2 MB (Format: JPG, PNG, WEBP, PDF)</small>
+                  <div>
+                    <label class="tokabe-label">Contoh Desain / File Gambar</label>
+                    <div class="upload-box-wrapper">
+                      <input type="file" name="contoh_design" class="form-control mb-2" id="upload" accept="image/*,.pdf">
+                      <small class="text-muted fs-12 d-block">Maksimal ukuran file: 2 MB (Format: JPG, PNG, WEBP, PDF)</small>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-end gap-3 mt-4 pt-3" style="border-top: 1px solid var(--ibk-border) !important;">
+                  <a href="{{ url('/daftar-spk') }}" class="ibk-btn-cancel">
+                    <i class="ri-close-line fs-16" aria-hidden="true"></i>
+                    <span>Batal</span>
+                  </a>
+                  <button type="submit" class="ibk-btn-primary">
+                    <i class="ri-save-line fs-16" aria-hidden="true"></i>
+                    <span>Simpan SPK</span>
+                  </button>
                 </div>
               </div>
-            </div>
-
-            <div class="d-flex align-items-center gap-3 mt-4 pt-3" style="border-top: 1px solid var(--ibk-border) !important;">
-              <button type="submit" class="ibk-btn-primary">
-                <i class="ri-save-line fs-16" aria-hidden="true"></i>
-                <span>Simpan SPK</span>
-              </button>
-              <a href="{{ url('/daftar-spk') }}" class="ibk-btn-cancel">
-                <i class="ri-close-line fs-16" aria-hidden="true"></i>
-                <span>Batal</span>
-              </a>
             </div>
           </div>
         </div>
@@ -530,12 +625,93 @@
   $(document).ready(function() {
     initPageTheme();
 
+    // Sinkronkan input Ketebalan + satuan mm ke hidden input
+    var ketebalanValEl = document.getElementById('ketebalanValueInput');
+    var ketebalanUnitEl = document.getElementById('ketebalanUnitSelect');
+    var ketebalanHiddenEl = document.getElementById('ketebalanHiddenInput');
+
+    function syncKetebalan() {
+      if (!ketebalanValEl || !ketebalanHiddenEl) return;
+      var val = ketebalanValEl.value.trim();
+      var unit = ketebalanUnitEl ? ketebalanUnitEl.value : 'mm';
+      if (val === '' || val === '-') {
+        ketebalanHiddenEl.value = '';
+      } else if (/mm$/i.test(val)) {
+        ketebalanHiddenEl.value = val;
+      } else {
+        ketebalanHiddenEl.value = val + ' ' + unit;
+      }
+    }
+
+    if (ketebalanValEl) ketebalanValEl.addEventListener('input', syncKetebalan);
+    if (ketebalanUnitEl) ketebalanUnitEl.addEventListener('change', syncKetebalan);
+
+    // Sinkronkan input Ukuran Dimensi + satuan (cm/mm/m/A4/dll) ke hidden input
+    // Otomatis mengisi dimensi standar saat memilih ukuran kertas (A3, A3+, A4, A5, A6, F4)
+    var ukuranValEl = document.getElementById('ukuranValueInput');
+    var ukuranUnitEl = document.getElementById('ukuranUnitSelect');
+    var ukuranHiddenEl = document.getElementById('ukuranHiddenInput');
+    var paperPresets = {
+      'A3': '29.7 x 42 cm (A3)',
+      'A3+': '32 x 48 cm (A3+)',
+      'A4': '21 x 29.7 cm (A4)',
+      'A5': '14.8 x 21 cm (A5)',
+      'A6': '10.5 x 14.8 cm (A6)',
+      'F4': '21.5 x 33 cm (F4)'
+    };
+    var paperPresetValues = Object.values(paperPresets);
+    var unitPlaceholders = {
+      'cm': 'Contoh: 15 x 20 cm',
+      'mm': 'Contoh: 150 x 200 mm',
+      'm': 'Contoh: 2 x 1 m',
+      'cm²': 'Contoh: 100 cm²',
+      'm²': 'Contoh: 2 m²'
+    };
+
+    function syncUkuran() {
+      if (!ukuranValEl || !ukuranHiddenEl || !ukuranUnitEl) return;
+      var val = ukuranValEl.value.trim();
+      var unit = ukuranUnitEl.value;
+      if (val === '' || val === '-') {
+        ukuranHiddenEl.value = paperPresets[unit] ? paperPresets[unit] : '';
+      } else if (paperPresets[unit] || val.toLowerCase().endsWith(unit.toLowerCase())) {
+        ukuranHiddenEl.value = val;
+      } else {
+        ukuranHiddenEl.value = val + ' ' + unit;
+      }
+    }
+
+    if (ukuranValEl) ukuranValEl.addEventListener('input', syncUkuran);
+    if (ukuranUnitEl) {
+      ukuranUnitEl.addEventListener('change', function () {
+        var unit = ukuranUnitEl.value;
+        if (paperPresets[unit]) {
+          // Otomatis tampilkan ukuran kertas di kolom input
+          ukuranValEl.value = paperPresets[unit];
+          ukuranValEl.placeholder = paperPresets[unit];
+        } else {
+          // Jika sebelumnya berisi preset kertas, bersihkan agar user bisa ketik angka sendiri
+          if (paperPresetValues.indexOf(ukuranValEl.value.trim()) !== -1) {
+            ukuranValEl.value = '';
+          }
+          ukuranValEl.placeholder = unitPlaceholders[unit] || ('Contoh: 15 x 20 ' + unit);
+        }
+        syncUkuran();
+      });
+    }
+
+    $('form').on('submit', function() {
+      syncKetebalan();
+      syncUkuran();
+    });
+
     if (typeof flatpickr !== 'undefined') {
       flatpickr("#targetDateInput", {
         enableTime: true,
         dateFormat: "d/m/Y H:i",
         time_24hr: true,
-        allowInput: true
+        allowInput: true,
+        position: "above"
       });
       flatpickr("#date-field", {
         dateFormat: "d/m/Y",

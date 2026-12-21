@@ -144,26 +144,6 @@
     border-color: var(--ibk-brand-border);
   }
 
-  .ref-theme-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 13px;
-    font-size: 12.5px;
-    font-weight: 500;
-    color: var(--ibk-text-muted);
-    background: var(--ibk-surface);
-    border: 1px solid var(--ibk-border);
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-  .ref-theme-toggle:hover {
-    color: var(--ibk-text);
-    border-color: var(--ibk-brand-border);
-    background: var(--ibk-surface-hover);
-  }
-
   .btn-print-cta {
     display: inline-flex;
     align-items: center;
@@ -366,9 +346,9 @@
             <i class="ri-arrow-left-line"></i>
             <span>Kembali ke Daftar</span>
           </a>
-          <button type="button" class="ref-theme-toggle" id="themeToggleBtn" title="Ganti Mode Tampilan">
-            <i class="ri-moon-line" id="themeIcon"></i>
-            <span id="themeLabel">Mode Terang</span>
+          <button type="button" class="ref-theme-toggle" id="btn-theme-toggle" onclick="toggleDashboardTheme(event)" title="Ganti Mode Tampilan" aria-label="Ganti Mode Tampilan">
+            <i class="ri-sun-line fs-14" id="theme-toggle-icon"></i>
+            <span id="theme-toggle-text">Mode Terang</span>
           </button>
           <a href="{{ url('/edit-spk/' . $spk->id) }}" class="btn-edit-cta">
             <i class="ri-edit-line"></i>
@@ -524,45 +504,20 @@
 
 @section('plugins')
 <script>
-  (function () {
-    'use strict';
-
-    // Theme Toggle Functionality
-    var themeToggleBtn = document.getElementById('themeToggleBtn');
-    var themeIcon = document.getElementById('themeIcon');
-    var themeLabel = document.getElementById('themeLabel');
-
-    function applyTheme(isLight) {
-      if (isLight) {
-        document.body.classList.add('theme-light');
-        document.documentElement.classList.add('theme-light');
-        if (themeIcon) {
-          themeIcon.className = 'ri-sun-line';
-          themeIcon.style.color = '#EA580C';
-        }
-        if (themeLabel) themeLabel.textContent = 'Mode Gelap';
-      } else {
-        document.body.classList.remove('theme-light');
-        document.documentElement.classList.remove('theme-light');
-        if (themeIcon) {
-          themeIcon.className = 'ri-moon-line';
-          themeIcon.style.color = '';
-        }
-        if (themeLabel) themeLabel.textContent = 'Mode Terang';
-      }
+  function initPageTheme() {
+    var isLight = document.body.classList.contains('theme-light') || document.documentElement.classList.contains('theme-light');
+    var icon = document.getElementById('theme-toggle-icon');
+    var text = document.getElementById('theme-toggle-text');
+    if (icon) {
+      icon.className = isLight ? 'ri-moon-line fs-14' : 'ri-sun-line fs-14';
     }
-
-    var savedTheme = localStorage.getItem('tokabe_theme');
-    applyTheme(savedTheme === 'light');
-
-    if (themeToggleBtn) {
-      themeToggleBtn.addEventListener('click', function () {
-        var isCurrentlyLight = document.body.classList.contains('theme-light');
-        var nextIsLight = !isCurrentlyLight;
-        applyTheme(nextIsLight);
-        localStorage.setItem('tokabe_theme', nextIsLight ? 'light' : 'dark');
-      });
+    if (text) {
+      text.textContent = isLight ? 'Mode Gelap' : 'Mode Terang';
     }
-  })();
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    initPageTheme();
+  });
 </script>
 @endsection
