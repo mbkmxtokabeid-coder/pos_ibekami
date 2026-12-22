@@ -3095,10 +3095,53 @@ html.theme-light .ibk-segmented-nav .tombol.btn-info {
 }
 #layout-wrapper table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control::before,
 #layout-wrapper table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control::before {
-    left: 6px !important;
+    content: "" !important;
+    position: absolute !important;
+    left: 11px !important;
     top: 50% !important;
-    transform: translateY(-50%) !important;
+    width: 7px !important;
+    height: 7px !important;
     margin-top: 0 !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    border-right: 2px solid #94A3B8 !important;
+    border-bottom: 2px solid #94A3B8 !important;
+    border-radius: 1px !important;
+    box-shadow: none !important;
+    transform: translateY(-65%) rotate(45deg) !important;
+    transition: transform 0.2s ease, border-color 0.2s ease !important;
+    box-sizing: border-box !important;
+    line-height: 1 !important;
+    text-indent: 0 !important;
+}
+body.theme-light #layout-wrapper table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control::before,
+html.theme-light #layout-wrapper table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control::before,
+body.theme-light #layout-wrapper table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control::before,
+html.theme-light #layout-wrapper table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control::before {
+    border-right-color: #64748B !important;
+    border-bottom-color: #64748B !important;
+}
+#layout-wrapper table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control:hover::before,
+#layout-wrapper table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control:hover::before {
+    border-right-color: #EA580C !important;
+    border-bottom-color: #EA580C !important;
+}
+#layout-wrapper table.dataTable.dtr-inline.collapsed > tbody > tr.parent > td.dtr-control::before,
+#layout-wrapper table.dataTable.dtr-inline.collapsed > tbody > tr.parent > th.dtr-control::before {
+    content: "" !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    border-right-color: #F59E0B !important;
+    border-bottom-color: #F59E0B !important;
+    transform: translateY(-30%) rotate(-135deg) !important;
+}
+body.theme-light #layout-wrapper table.dataTable.dtr-inline.collapsed > tbody > tr.parent > td.dtr-control::before,
+html.theme-light #layout-wrapper table.dataTable.dtr-inline.collapsed > tbody > tr.parent > td.dtr-control::before,
+body.theme-light #layout-wrapper table.dataTable.dtr-inline.collapsed > tbody > tr.parent > th.dtr-control::before,
+html.theme-light #layout-wrapper table.dataTable.dtr-inline.collapsed > tbody > tr.parent > th.dtr-control::before {
+    border-right-color: #EA580C !important;
+    border-bottom-color: #EA580C !important;
 }
 #layout-wrapper table.dataTable > tbody > tr.child {
     background: rgba(255, 255, 255, 0.02) !important;

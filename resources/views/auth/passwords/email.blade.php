@@ -1,126 +1,560 @@
 <!doctype html>
-<html lang="en" data-layout="vertical" data-topbar="light" data-sidebar="light" data-sidebar-size="lg" data-sidebar-image="none" data-preloader="disable">
+<html lang="id" class="dark" data-theme="dark">
 
 <head>
-
     <meta charset="utf-8" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Ikhtiar Berkah Kasir</title>
+    <title>Lupa Kata Sandi — Ibekami</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta content="Kasir Ikhtiar Berkah" name="description" />
-    <meta content="Ikhtiar Berkah" name="author" />
+    <meta content="Atur Ulang Kata Sandi Sistem Kasir Ibekami" name="description" />
+    <meta content="Ibekami" name="author" />
 
-    <!-- App favicon -->
-    <link rel="shortcut icon" href="{{asset('images/Ibekami.png')}}">
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+    <link rel="shortcut icon" href="{{ asset('images/Ibekami.png') }}">
 
-    <!-- Layout config Js -->
-    <script src="{{asset('js/layout.js')}}"></script>
-    <!-- Bootstrap Css -->
-    <link href="{{asset('css/bootstrap.min.css')}}" rel="stylesheet" type="text/css" />
-    <!-- Icons Css -->
-    <link href="{{asset('css/icons.min.css')}}" rel="stylesheet" type="text/css" />
-    <!-- App Css-->
-    <link href="{{asset('css/app.min.css')}}" rel="stylesheet" type="text/css" />
+    <!-- Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+    <!-- Icons -->
+    <link href="{{ asset('css/icons.min.css') }}" rel="stylesheet" type="text/css" />
+
+    <style>
+        :root,
+        .dark {
+            --background: #070709;
+            --foreground: #FAFAFA;
+
+            --glass-card-bg: linear-gradient(
+                145deg,
+                rgba(255, 255, 255, 0.055) 0%,
+                rgba(255, 255, 255, 0.015) 55%,
+                rgba(245, 158, 11, 0.025) 100%
+            );
+            --glass-card-border: rgba(255, 255, 255, 0.16);
+            --glass-card-shadow:
+                0 24px 54px rgba(0, 0, 0, 0.45),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+                inset 0 -1px 0 0 rgba(255, 255, 255, 0.06),
+                inset 1px 0 0 0 rgba(255, 255, 255, 0.10);
+
+            --glass-input-bg: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.05) 0%,
+                rgba(255, 255, 255, 0.015) 100%
+            );
+            --glass-input-bg-hover: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.085) 0%,
+                rgba(255, 255, 255, 0.03) 100%
+            );
+            --glass-input-bg-focus: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.09) 0%,
+                rgba(245, 158, 11, 0.04) 100%
+            );
+            --glass-input-border: rgba(255, 255, 255, 0.18);
+            --glass-input-border-hover: rgba(255, 255, 255, 0.30);
+            --glass-input-shadow:
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+                inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
+                0 4px 14px rgba(0, 0, 0, 0.15);
+
+            --primary: #F59E0B;
+            --primary-hover: #FBBF24;
+            --primary-foreground: #09090B;
+
+            --muted-foreground: #A1A5B2;
+            --placeholder: rgba(255, 255, 255, 0.38);
+            --footer-text: rgba(255, 255, 255, 0.42);
+
+            --destructive: #EF4444;
+            --destructive-bg: rgba(239, 68, 68, 0.12);
+            --destructive-border: rgba(239, 68, 68, 0.32);
+
+            --success: #10B981;
+            --success-bg: rgba(16, 185, 129, 0.12);
+            --success-border: rgba(16, 185, 129, 0.32);
+
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --ease: 160ms cubic-bezier(0.2, 0, 0, 1);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100vh;
+            background-color: var(--background);
+            color: var(--foreground);
+            font-family: var(--font-sans);
+            font-size: 14px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .side-rays-bg {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+            background: radial-gradient(ellipse at 85% 10%, rgba(245, 158, 11, 0.22), transparent 55%);
+        }
+
+        .side-rays-canvas {
+            position: absolute;
+            inset: 0;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .auth-viewport {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .brand-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            text-decoration: none;
+            color: var(--foreground);
+            margin-bottom: 24px;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03));
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 20px rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(16px) saturate(150%);
+            -webkit-backdrop-filter: blur(16px) saturate(150%);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 7px;
+        }
+
+        .brand-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--foreground);
+        }
+
+        .heading-block {
+            margin-bottom: 22px;
+        }
+
+        .heading-title {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            color: var(--foreground);
+            margin: 0 0 8px 0;
+            line-height: 1.2;
+        }
+
+        .heading-subtitle {
+            font-size: 14px;
+            color: var(--muted-foreground);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .auth-card {
+            position: relative;
+            background: var(--glass-card-bg);
+            border: 1px solid var(--glass-card-border);
+            border-radius: 18px;
+            padding: 24px;
+            backdrop-filter: blur(14px) saturate(160%);
+            -webkit-backdrop-filter: blur(14px) saturate(160%);
+            box-shadow: var(--glass-card-shadow);
+        }
+
+        .alert-banner {
+            padding: 11px 13px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            margin-bottom: 16px;
+            line-height: 1.5;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .alert-banner.is-error {
+            background-color: var(--destructive-bg);
+            border: 1px solid var(--destructive-border);
+            color: #FCA5A5;
+        }
+
+        .alert-banner.is-success {
+            background-color: var(--success-bg);
+            border: 1px solid var(--success-border);
+            color: #6EE7B7;
+        }
+
+        .field-group {
+            margin-bottom: 18px;
+        }
+
+        .field-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .field-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--foreground);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+        }
+
+        .form-input {
+            width: 100%;
+            height: 44px;
+            padding: 0 14px;
+            background: var(--glass-input-bg);
+            border: 1px solid var(--glass-input-border);
+            border-radius: 10px;
+            color: var(--foreground);
+            font-family: var(--font-sans);
+            font-size: 14px;
+            backdrop-filter: blur(14px) saturate(150%);
+            -webkit-backdrop-filter: blur(14px) saturate(150%);
+            box-shadow: var(--glass-input-shadow);
+            transition: border-color var(--ease), box-shadow var(--ease), background var(--ease);
+        }
+
+        .form-input::placeholder {
+            color: var(--placeholder);
+        }
+
+        .form-input:hover {
+            background: var(--glass-input-bg-hover);
+            border-color: var(--glass-input-border-hover);
+        }
+
+        .form-input:focus,
+        .form-input:focus-visible {
+            outline: none;
+            background: var(--glass-input-bg-focus);
+            border-color: rgba(245, 158, 11, 0.75);
+            box-shadow:
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.25),
+                0 0 0 3px rgba(245, 158, 11, 0.22),
+                0 8px 24px rgba(245, 158, 11, 0.12);
+        }
+
+        .form-input.is-invalid {
+            border-color: var(--destructive);
+        }
+
+        .form-input:-webkit-autofill,
+        .form-input:-webkit-autofill:hover,
+        .form-input:-webkit-autofill:focus {
+            -webkit-text-fill-color: var(--foreground) !important;
+            caret-color: var(--foreground);
+            -webkit-box-shadow:
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.20),
+                0 0 0 1000px rgba(255, 255, 255, 0.04) inset !important;
+            transition: background-color 99999s ease-in-out 0s;
+        }
+
+        .field-error {
+            font-size: 12px;
+            color: #F87171;
+            margin-top: 6px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            height: 44px;
+            background: linear-gradient(180deg, #FBBF24 0%, #F59E0B 100%);
+            border: 1px solid #FDE68A;
+            border-radius: 10px;
+            color: var(--primary-foreground);
+            font-family: var(--font-sans);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 20px rgba(245, 158, 11, 0.25);
+            transition: filter var(--ease), transform var(--ease), box-shadow var(--ease);
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            filter: brightness(1.06);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 24px rgba(245, 158, 11, 0.32);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .back-row {
+            margin-top: 18px;
+            text-align: center;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--muted-foreground);
+            text-decoration: none;
+            transition: color var(--ease);
+        }
+
+        .back-link:hover {
+            color: var(--foreground);
+        }
+
+        .auth-footer {
+            margin-top: 26px;
+            text-align: center;
+            font-size: 12.5px;
+            color: var(--footer-text);
+        }
+    </style>
 </head>
-    <body class="auth-bg 100-vh">
-        <div class="account-pages">
-            <div class="container">
-                <div class="row justify-content-center">
-                    <div class="col-md-11">
-                        <div class="auth-full-page-content d-flex min-vh-100 py-sm-1 py-1">
-                            <div class="w-100">
-                                <div class="d-flex flex-column h-100 py-0 py-xl-4">
 
-                                    <div class="text-center mb-3">
-                                        <a href="index.html">
-                                            <span class="logo-lg">
-                                                <img src="{{ asset('storage/images/perusahaan/698c05828c9a6.png') }}" onerror="this.onerror=null;this.src='{{ asset('images/perusahaan/698c05828c9a6.png') }}';" alt="Logo Ibekami" height="80">
-                                            </span>
-                                        </a>
-                                    </div>
+<body>
+    <!-- WebGL2 Golden SideRays Background -->
+    <div id="sideRaysContainer" class="side-rays-bg" aria-hidden="true">
+        <canvas id="sideRaysCanvas" class="side-rays-canvas" aria-hidden="true"></canvas>
+    </div>
 
-                                    <div class="card my-auto overflow-hidden col-lg-6 align-self-center">
-                                        <form action="{{ route('password.email') }}" method="POST" id="login_form">
-                                          @csrf
-                                        <div class="row g-0">
-                                         <div class="col-lg-12">
-                                          <div class="p-lg-5 p-4">
-                                           <div class="text-center">
-                                            <h5 class="mb-0">Reset Password</h5>
-                                             <p class="text-muted mt-2">Silahkan masukkan email Anda</p>
-                                           </div>
-                                           
-                                           @if (session('status'))
-                                            <div class="alert alert-info" role="alert">
-                                                {{ session('status') }}
-                                            </div>
-                                        @endif
-                                           
-                                            @if(session()->has('error'))
-                                              <div class="alert alert-danger alert-dismissible fade show text-center" role="alert">
-                                                {{ session('error') }}
-                                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                                              </div>
-                                            @endif
+    <main class="auth-viewport">
+        <div class="auth-container">
+            <a href="{{ route('login') }}" class="brand-row">
+                <span class="brand-icon">
+                    <img src="{{ asset('images/Ibekami.png') }}" alt="Ibekami" width="20" height="20">
+                </span>
+                <span class="brand-title">Ibekami</span>
+            </a>
 
-                                           <div class="mt-4">
-                                            <form action="index.html" class="auth-input">
-                                             <div class="mb-3">
-                                               <input type="email" class="form-control @error('email') is-invalid @enderror" id="username" name="email" value="{{ old('email') }}" required autocomplete="email" autofocus placeholder="Masukkan Email">
-
-                                               @error('email')
-                                                <span class="invalid-feedback" role="alert">
-                                                    <strong>{{ $message }}</strong>
-                                                </span>
-                                               @enderror
-
-                                             </div>
-
-                                            <div class="mt-2">
-                                               <button class="btn btn-primary w-100" type="submit">Send Password Reset Link</button>
-                                              </div>
-
-                                            </form>
-                                           </div>
-                                          </div>
-                                         </div>
-
-                                        </div>
-                                    </div>
-                                    <!-- end card -->
-                                  </form>
-                                    <div class="mt-5 text-center">
-                                        <p class="mb-0 text-muted">©
-                                            <script>document.write(new Date().getFullYear())</script> Ikhtiar Berkah
-
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- end col -->
-                </div>
-                <!-- end row -->
+            <div class="heading-block">
+                <h1 class="heading-title">Lupa kata sandi?</h1>
+                <p class="heading-subtitle">Masukkan email akun Anda, kami akan mengirimkan tautan untuk mengatur ulang kata sandi.</p>
             </div>
-            <!-- end container -->
+
+            <section class="auth-card">
+                @if (session('status'))
+                    <div class="alert-banner is-success" role="alert">
+                        {{ session('status') }}
+                    </div>
+                @endif
+
+                @if (session()->has('error'))
+                    <div class="alert-banner is-error" role="alert">
+                        {{ session('error') }}
+                    </div>
+                @endif
+
+                <form action="{{ route('password.email') }}" method="POST" id="forgotForm" novalidate>
+                    @csrf
+
+                    <div class="field-group">
+                        <div class="field-header">
+                            <label for="inputEmail" class="field-label">Email</label>
+                        </div>
+                        <input
+                            type="email"
+                            class="form-input @error('email') is-invalid @enderror"
+                            id="inputEmail"
+                            name="email"
+                            value="{{ old('email') }}"
+                            placeholder="nama@ibekami.id"
+                            required
+                            autocomplete="email"
+                            autofocus>
+                        @error('email')
+                            <div class="field-error" role="alert">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <button type="submit" class="btn-submit" id="submitForgotBtn">
+                        Kirim Link Reset Kata Sandi
+                    </button>
+                </form>
+
+                <div class="back-row">
+                    <a href="{{ route('login') }}" class="back-link">
+                        <i class="las la-arrow-left" aria-hidden="true"></i>
+                        <span>Kembali ke halaman masuk</span>
+                    </a>
+                </div>
+            </section>
+
+            <footer class="auth-footer">
+                &copy; {{ date('Y') }} Ibekami, Ikhtiar Berkah
+            </footer>
         </div>
+    </main>
 
-    <!-- JAVASCRIPT -->
+    <script>
+        (function() {
+            var form = document.getElementById('forgotForm');
+            var btn = document.getElementById('submitForgotBtn');
+            if (form && btn) {
+                form.addEventListener('submit', function() {
+                    btn.disabled = true;
+                    btn.textContent = 'Mengirim...';
+                });
+            }
 
-    <script src="{{asset('libs/bootstrap/js/bootstrap.bundle.min.js')}}"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="{{asset('libs/simplebar/simplebar.min.js')}}"></script>
-    <script src="{{asset('libs/node-waves/waves.min.js')}}"></script>
-    <script src="{{asset('libs/feather-icons/feather.min.js')}}"></script>
-    <script src="{{asset('js/plugins.js')}}"></script>
+            // WebGL2 SideRays Background (matching login screen)
+            const container = document.getElementById('sideRaysContainer');
+            const canvas = document.getElementById('sideRaysCanvas');
+            if (!container || !canvas) return;
 
-    <!-- password-addon init -->
+            const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
+            if (!gl) return;
 
-    <script src="{{asset('js/pages/password-addon.init.js')}}"></script>
-    {{-- <script src="{{asset('js/app.js')}}"></script> --}}
+            const VERTEX = `#version 300 es
+const vec2 corners[3] = vec2[3](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
+void main() { gl_Position = vec4(corners[gl_VertexID], 0.0, 1.0); }`;
 
+            const FRAGMENT = `#version 300 es
+precision highp float;
+uniform vec2 uResolution;
+uniform float uTime;
+out vec4 fragColor;
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = p - i;
+  vec2 w = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), w.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), w.x), w.y);
+}
+float shafts(float u, float t, float seed, float aa) {
+  float sway = 0.4 * sin(t * 0.31 + seed) + 0.24 * sin(t * 0.17 + seed * 2.3);
+  float n = 0.7 * noise(vec2(u + sway + seed, t * 0.3)) + 0.3 * noise(vec2(u * 2.4 + sway * 1.5 + seed * 1.7, t * 0.45 + 3.0));
+  float s = mix(smoothstep(0.22, 0.78, n), 0.5, aa);
+  return mix(0.05, 1.0, s);
+}
+float motes(vec2 p, float cell, float t, float seed) {
+  p += vec2(t * 0.021, -t * 0.013) + seed * 7.31;
+  vec2 grid = p / cell, id = floor(grid), f = grid - id;
+  float h = hash(id + seed);
+  if (h > 0.5) return 0.0;
+  vec2 center = 0.25 + 0.5 * vec2(hash(id + 1.7 + seed), hash(id + 3.1 + seed));
+  center += 0.1 * vec2(sin(t * 0.7 + h * 31.0), cos(t * 0.6 + h * 23.0));
+  float size = mix(0.035, 0.09, hash(id + 5.3 + seed));
+  float edge = length(fwidth(grid)) * 0.7;
+  float twinkle = 0.55 + 0.45 * sin(t * 1.9 + h * 41.0);
+  return (1.0 - smoothstep(size - edge, size + edge, length(f - center))) * twinkle;
+}
+void main() {
+  float aspect = uResolution.x / uResolution.y;
+  vec2 q = (gl_FragCoord.xy - 0.5 * uResolution) / uResolution.y;
+  vec2 source = vec2(aspect * 0.5 + 0.1, 0.62);
+  float heading = -2.48 - 0.192 + 0.035 * sin(uTime * 0.21);
+  vec2 v = q - source;
+  float r = length(v);
+  float angle = mod(atan(v.y, v.x) - heading + 3.14159265, 6.28318531) - 3.14159265;
+  float u = angle * 5.0;
+  float aa = smoothstep(0.12, 0.45, fwidth(u));
+  float spread = 0.585;
+  float fanA = exp(-pow((angle + spread * 0.22) / spread, 2.0) * 1.4);
+  float fanB = exp(-pow((angle - spread * 0.22) / (spread * 1.15), 2.0) * 1.4);
+  float lightA = fanA * shafts(u, uTime, 0.0, aa);
+  float lightB = fanB * shafts(u * 0.83, uTime * 0.6, 17.0, aa);
+  float reach = 1.0 / (1.0 + pow(r / 0.4, 0.78));
+  vec3 cA = vec3(1.0, 0.769, 0.42), cB = vec3(0.961, 0.62, 0.043);
+  vec3 glowColor = mix(cA, cB, 0.5);
+  vec3 light = (cA * lightA * 0.5 + cB * lightB * 0.5) * 2.0 * reach + glowColor * 1.38 * exp(-pow(r / 0.4, 2.0));
+  float sparkle = motes(q, 0.06, uTime, 0.0) + 0.7 * motes(q, 0.038, uTime * 0.8, 9.0);
+  light += mix(glowColor, vec3(1.0), 0.6) * sparkle * (lightA + lightB) * reach * 0.7;
+  light *= 1.76;
+  float peak = max(light.r, max(light.g, light.b));
+  float mapped = 1.0 - exp(-peak);
+  vec3 tone = mix(light * (mapped / max(peak, 1e-4)), vec3(mapped), smoothstep(0.7, 1.0, mapped) * 0.55);
+  vec3 shown = clamp(tone * 0.95, 0.0, 1.0);
+  float alpha = max(shown.r, max(shown.g, shown.b));
+  fragColor = vec4(min(clamp(shown * alpha, 0.0, 1.0), vec3(alpha)), alpha);
+}`;
+
+            function compile(type, src) {
+                const s = gl.createShader(type);
+                gl.shaderSource(s, src);
+                gl.compileShader(s);
+                return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+            }
+            const vs = compile(gl.VERTEX_SHADER, VERTEX);
+            const fs = compile(gl.FRAGMENT_SHADER, FRAGMENT);
+            if (!vs || !fs) return;
+            const prog = gl.createProgram();
+            gl.attachShader(prog, vs);
+            gl.attachShader(prog, fs);
+            gl.linkProgram(prog);
+            if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+
+            const uRes = gl.getUniformLocation(prog, 'uResolution');
+            const uTime = gl.getUniformLocation(prog, 'uTime');
+            const vao = gl.createVertexArray();
+            let t = Math.random() * 100, last = performance.now();
+
+            function resize() {
+                const r = container.getBoundingClientRect();
+                const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+                canvas.width = Math.max(1, Math.round(r.width * dpr));
+                canvas.height = Math.max(1, Math.round(r.height * dpr));
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            function draw(now) {
+                t += Math.min((now - last) / 1000, 0.05);
+                last = now;
+                gl.viewport(0, 0, canvas.width, canvas.height);
+                gl.useProgram(prog);
+                gl.bindVertexArray(vao);
+                gl.uniform2f(uRes, canvas.width, canvas.height);
+                gl.uniform1f(uTime, t);
+                gl.drawArrays(gl.TRIANGLES, 0, 3);
+                requestAnimationFrame(draw);
+            }
+            requestAnimationFrame(draw);
+        })();
+    </script>
 </body>
+
 </html>

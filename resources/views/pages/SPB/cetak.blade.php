@@ -659,6 +659,309 @@
       overflow: visible !important;
     }
 
+    /* MOBILE CARD LIST (hidden on desktop/tablet/print; shown on < 640px) */
+    .spb-cards-mobile {
+      display: none;
+    }
+
+    /* =======================================================
+       RESPONSIVE: TABLET & HP LANDSCAPE (640px - 860px)
+       ======================================================= */
+    @media screen and (max-width: 860px) {
+      body {
+        padding: 14px 12px 24px 12px;
+      }
+      .spb-brand-box {
+        width: 148px;
+        padding: 10px 12px 8px 14px;
+      }
+      .spb-brand-logo {
+        height: 36px;
+      }
+      .spb-orange-banner {
+        padding: 14px 20px 16px 24px;
+        border-bottom-left-radius: 28px;
+      }
+      .spb-orange-banner h1 {
+        font-size: 22px;
+      }
+      .spb-body {
+        padding: 16px 20px 20px 20px;
+      }
+      .spb-meta-row {
+        flex-wrap: wrap;
+        gap: 14px 18px;
+      }
+      .spb-table thead th,
+      .spb-table tbody td {
+        padding: 8px 6px;
+        font-size: 12px;
+      }
+      .spb-bottom-grid {
+        grid-template-columns: 36% 1fr;
+        gap: 14px;
+      }
+      .spb-note-card {
+        margin-left: -20px;
+        padding: 12px 14px 12px 20px;
+      }
+      .spb-footer {
+        padding: 14px 20px 14px 58px;
+      }
+      .footer-right {
+        padding-right: 18px;
+      }
+    }
+
+    /* =======================================================
+       RESPONSIVE: HP PORTRAIT (< 640px: semua tipe HP)
+       ======================================================= */
+    @media screen and (max-width: 639.98px) {
+      body {
+        padding: 10px 10px 24px 10px;
+      }
+      .spb-sheet {
+        border-radius: 10px;
+        font-size: 13px;
+      }
+      .spb-header {
+        min-height: 70px;
+      }
+      .spb-brand-box {
+        width: 118px;
+        padding: 8px 8px 8px 10px;
+      }
+      .spb-brand-logo {
+        height: 28px;
+      }
+      .spb-brand-text {
+        font-size: 9.5px;
+      }
+      .spb-brand-tagline {
+        font-size: 6.5px;
+      }
+      .spb-orange-banner {
+        border-bottom-left-radius: 22px;
+        padding: 11px 14px 12px 16px;
+      }
+      .spb-orange-banner h1 {
+        font-size: 17px;
+        line-height: 1.2;
+      }
+      .spb-banner-sub {
+        font-size: 10.5px;
+        margin-top: 3px;
+      }
+      .banner-orb-1 { width: 38px; height: 38px; right: 4px; top: -16px; }
+      .banner-orb-2 { width: 34px; height: 34px; right: 6px; bottom: -18px; }
+      .banner-orb-3 { width: 10px; height: 10px; right: 44px; bottom: 8px; }
+
+      .spb-body {
+        padding: 16px 14px 18px 14px;
+      }
+      .spb-meta-row {
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .ship-to-wrap {
+        flex-direction: column;
+        gap: 4px;
+        flex: none;
+        width: 100%;
+      }
+      .ship-to-label {
+        font-size: 12.5px;
+        padding-top: 0;
+      }
+      .ship-to-name {
+        font-size: 17px;
+        word-break: break-word;
+      }
+      .ship-to-line {
+        font-size: 13px;
+      }
+      .spb-info-grid {
+        width: 100%;
+        grid-template-columns: auto 1fr;
+        gap: 6px 12px;
+        font-size: 13px;
+        background: #FAFAF9;
+        border: 1px solid #F1F5F9;
+        border-radius: 10px;
+        padding: 12px 14px;
+      }
+      .spb-info-val {
+        white-space: normal;
+        overflow-wrap: break-word;
+      }
+
+      /* Switch table to clean mobile cards on phone screens */
+      .spb-table {
+        display: none;
+      }
+      .spb-cards-mobile {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .spb-m-card {
+        background: #FFFFFF;
+        border: 1px solid #F1F5F9;
+        border-radius: 10px;
+        padding: 12px 13px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      }
+      .spb-m-card-head {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+      .spb-m-no {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        background: #FDF1E6;
+        color: #C2410C;
+        font-size: 11.5px;
+        font-weight: 800;
+        flex-shrink: 0;
+      }
+      .spb-m-title {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #111827;
+        line-height: 1.35;
+        overflow-wrap: break-word;
+      }
+      .spb-m-desc {
+        font-weight: 400;
+        color: #4B5563;
+      }
+      .spb-m-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-top: 8px;
+        border-top: 1px dashed #E7E5E4;
+        font-size: 12.5px;
+        flex-wrap: wrap;
+      }
+      .spb-m-qty {
+        font-weight: 700;
+        color: #111827;
+        background: #FFF7ED;
+        color: #C2410C;
+        padding: 2px 9px;
+        border-radius: 999px;
+      }
+      .spb-m-ket {
+        color: #6B7280;
+        overflow-wrap: break-word;
+      }
+
+      .spb-bottom-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        margin-top: 4px;
+        padding-top: 4px;
+      }
+      .spb-note-card {
+        margin-left: 0;
+        border-radius: 10px;
+        padding: 12px 14px;
+      }
+      .sig-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        padding: 4px 0 0 0;
+      }
+      .sig-name {
+        font-size: 12.5px;
+      }
+      .sig-role {
+        font-size: 11px;
+      }
+
+      .spb-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 14px 16px;
+      }
+      .footer-left,
+      .footer-right {
+        text-align: left;
+        padding-right: 0;
+        font-size: 11.5px;
+      }
+      .foot-orb-l2,
+      .foot-orb-r1 {
+        display: none;
+      }
+    }
+
+    /* Force desktop layout during PDF export & paper measurement even on mobile screens */
+    .pdf-export-active .spb-meta-row,
+    .spb-sheet.is-measuring .spb-meta-row {
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      justify-content: space-between !important;
+    }
+    .pdf-export-active .ship-to-wrap,
+    .spb-sheet.is-measuring .ship-to-wrap {
+      flex-direction: row !important;
+      flex: 1 1 56% !important;
+      width: auto !important;
+    }
+    .pdf-export-active .spb-info-grid,
+    .spb-sheet.is-measuring .spb-info-grid {
+      width: auto !important;
+      background: transparent !important;
+      border: none !important;
+      padding: 0.12em 0 0 0 !important;
+    }
+    .pdf-export-active .spb-info-val,
+    .spb-sheet.is-measuring .spb-info-val {
+      white-space: nowrap !important;
+    }
+    .pdf-export-active .spb-table,
+    .spb-sheet.is-measuring .spb-table {
+      display: table !important;
+      width: 100% !important;
+    }
+    .pdf-export-active .spb-cards-mobile,
+    .spb-sheet.is-measuring .spb-cards-mobile {
+      display: none !important;
+    }
+    .pdf-export-active .spb-bottom-grid,
+    .spb-sheet.is-measuring .spb-bottom-grid {
+      grid-template-columns: 38% 1fr !important;
+    }
+    .pdf-export-active .spb-footer,
+    .spb-sheet.is-measuring .spb-footer {
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+    }
+    .pdf-export-active .footer-right,
+    .spb-sheet.is-measuring .footer-right {
+      text-align: right !important;
+      padding-right: 1.8em !important;
+    }
+    .pdf-export-active .foot-orb-l2,
+    .pdf-export-active .foot-orb-r1,
+    .spb-sheet.is-measuring .foot-orb-l2,
+    .spb-sheet.is-measuring .foot-orb-r1 {
+      display: block !important;
+    }
+
     /* PRINT MEDIA (exact paper dimensions + relative em scaling + auto-fit) */
     @media print {
       html, body {
@@ -681,18 +984,62 @@
       .spb-sheet {
         width: var(--paper-w) !important;
         max-width: none !important;
-        min-height: 0 !important;
         height: auto !important;
         padding: var(--safe-pad-y) var(--safe-pad-x) 2mm var(--safe-pad-x) !important;
         margin: 0 !important;
         border-radius: 0 !important;
         box-shadow: none !important;
         transform: none !important;
+        display: flex !important;
+        flex-direction: column !important;
         font-size: calc(10.5pt * var(--spb-scale) * var(--spb-fit)) !important;
         line-height: 1.4 !important;
       }
+      .spb-sheet:not(.is-multipage) {
+        min-height: calc(var(--paper-h) - var(--page-margin-bottom) - 4mm) !important;
+      }
       .spb-body {
         padding: 1.15em 0 0.9em 0 !important;
+        flex: 1 0 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      /* Force desktop horizontal structure even if printed from mobile */
+      .spb-meta-row {
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        justify-content: space-between !important;
+      }
+      .ship-to-wrap {
+        flex-direction: row !important;
+        flex: 1 1 56% !important;
+        width: auto !important;
+      }
+      .spb-info-grid {
+        width: auto !important;
+        background: transparent !important;
+        border: none !important;
+        padding: 0.12em 0 0 0 !important;
+      }
+      .spb-info-val {
+        white-space: nowrap !important;
+      }
+      .spb-table {
+        display: table !important;
+        width: 100% !important;
+        page-break-inside: auto;
+        break-inside: auto;
+      }
+      .spb-cards-mobile {
+        display: none !important;
+      }
+      .spb-bottom-grid {
+        margin-top: auto !important;
+        grid-template-columns: 38% 1fr !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        page-break-after: avoid;
+        break-after: avoid;
       }
       .spb-note-card {
         margin-left: 0 !important;
@@ -700,7 +1047,22 @@
         border-radius: 0.65em !important;
       }
       .spb-footer {
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
         padding: 0.85em 2.2em 0.9em 4.2em !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        page-break-before: avoid;
+        break-before: avoid;
+      }
+      .footer-right {
+        text-align: right !important;
+        padding-right: 1.8em !important;
+      }
+      .foot-orb-l2,
+      .foot-orb-r1 {
+        display: block !important;
       }
       .spb-sheet.is-multipage {
         height: auto !important;
@@ -708,9 +1070,9 @@
         display: block !important;
         overflow: visible !important;
       }
-      .spb-table {
-        page-break-inside: auto;
-        break-inside: auto;
+      .spb-sheet.is-multipage .spb-body {
+        display: block !important;
+        flex: none !important;
       }
       .spb-table thead {
         display: table-header-group;
@@ -718,18 +1080,6 @@
       .spb-table tr {
         page-break-inside: avoid;
         break-inside: avoid;
-      }
-      .spb-bottom-grid {
-        page-break-inside: avoid;
-        break-inside: avoid;
-        page-break-after: avoid;
-        break-after: avoid;
-      }
-      .spb-footer {
-        page-break-inside: avoid;
-        break-inside: avoid;
-        page-break-before: avoid;
-        break-before: avoid;
       }
     }
   </style>
@@ -829,6 +1179,37 @@
             @endforeach
           </tbody>
         </table>
+
+        <!-- MOBILE CARD LIST (< 640px screen only) -->
+        <div class="spb-cards-mobile" aria-label="Daftar Barang SPB">
+          @foreach ($brg_spb as $index => $brg)
+            @php
+              $katObj = isset($barangs[$index]) ? collect($barangs[$index])->first() : null;
+              $katName = $katObj->nama_kategori ?? '';
+              $ketText = trim((string) ($brg->keterangan ?? ''));
+              $ketDisplay = ($ketText !== '' && !preg_match('/^-+$/', $ketText)) ? $ketText : '—';
+            @endphp
+            <article class="spb-m-card">
+              <div class="spb-m-card-head">
+                <span class="spb-m-no">{{ $index + 1 }}</span>
+                <div class="spb-m-title">
+                  @if($katName !== '')
+                    {{ $katName }}
+                    @if(!empty($brg->deskripsi))
+                      <span class="spb-m-desc"> &mdash; {{ $brg->deskripsi }}</span>
+                    @endif
+                  @else
+                    {{ $brg->deskripsi ?: '-' }}
+                  @endif
+                </div>
+              </div>
+              <div class="spb-m-meta">
+                <span class="spb-m-qty">Qty: {{ $brg->qty }} {{ $brg->satuan ?? '' }}</span>
+                <span class="spb-m-ket">Ket: {{ $ketDisplay }}</span>
+              </div>
+            </article>
+          @endforeach
+        </div>
       </div>
 
       <!-- BOTTOM -->

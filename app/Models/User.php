@@ -3,6 +3,7 @@
 namespace App\Models;
 
 
+use App\Notifications\ResetPasswordNotification;
 use App\Traits\LogsActivity;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -60,6 +61,14 @@ class User extends Authenticatable
     public function getNameAttribute()
     {
         return $this->nama;
+    }
+
+    /**
+     * Send the password reset notification in Indonesian.
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
     }
 
     public function getTandaTanganUrlAttribute()

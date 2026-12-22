@@ -1546,7 +1546,7 @@
         break-inside: avoid;
       }
 
-      /* Fluid full-width sheet */
+      /* Fluid full-width sheet — gunakan min-height mm sesuai ukuran kertas (aman dari overflow ke hal. 2, footer tetap nempel di bawah hal. 1) */
       .invoice-sheet {
         width: 100% !important;
         max-width: 100% !important;
@@ -1556,8 +1556,30 @@
         overflow: visible !important;
         display: flex !important;
         flex-direction: column !important;
-        min-height: 100vh;
-        height: auto;
+        height: auto !important;
+      }
+      .invoice-sheet:not(.is-multipage) {
+        min-height: 268mm !important;
+      }
+      html.print-a4.orient-landscape .invoice-sheet:not(.is-multipage) {
+        min-height: 184mm !important;
+      }
+      html.print-a5 .invoice-sheet:not(.is-multipage) {
+        min-height: 186mm !important;
+      }
+      html.print-a5.orient-landscape .invoice-sheet:not(.is-multipage) {
+        min-height: 126mm !important;
+      }
+      html.print-a6 .invoice-sheet:not(.is-multipage) {
+        min-height: 89mm !important;
+      }
+      html.print-a6.orient-portrait .invoice-sheet:not(.is-multipage) {
+        min-height: 132mm !important;
+      }
+      .inv-body {
+        flex: 1 0 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
       }
       .invoice-sheet.is-multipage {
         display: block !important;
