@@ -10,6 +10,7 @@
     var shareText = cfg.shareText || '';
     var pageMarginMode = cfg.pageMarginMode || 'standard'; // 'standard' | 'zero'
     var showPageNumbers = !!cfg.showPageNumbers;
+    var pdfFillPage = !!cfg.pdfFillPage;
     var onConfigChange = typeof cfg.onConfigChange === 'function' ? cfg.onConfigChange : null;
 
     // Load saved localStorage preferences if URL didn't explicitly pass ?size / ?orientation
@@ -236,6 +237,23 @@
         clone.style.width = designW + 'px';
         clone.style.minWidth = designW + 'px';
         clone.style.maxWidth = designW + 'px';
+
+        // Optional (SPB): fill exactly 1 paper height when content fits, so bottom block & footer sit at the page bottom (same on HP/Tablet/Laptop)
+        if (pdfFillPage) {
+          var zeroPagePx = Math.floor(paperHmm * pxPerMm) - 2;
+          clone.classList.remove('is-multipage');
+          clone.style.minHeight = '0';
+          clone.style.height = 'auto';
+          var zeroNaturalH = clone.scrollHeight;
+          if (zeroNaturalH <= zeroPagePx) {
+            clone.style.display = 'flex';
+            clone.style.flexDirection = 'column';
+            clone.style.minHeight = zeroPagePx + 'px';
+          } else {
+            clone.classList.add('is-multipage');
+            clone.style.display = 'block';
+          }
+        }
       } else {
         designW = isLand ? 1060 : 800;
         stage.style.width = designW + 'px';

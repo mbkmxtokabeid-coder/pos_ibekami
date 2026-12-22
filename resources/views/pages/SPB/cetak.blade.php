@@ -632,17 +632,27 @@
     .pdf-export-active .spb-sheet {
       width: var(--paper-w) !important;
       max-width: none !important;
-      min-height: 0 !important;
       height: auto !important;
-      padding: var(--safe-pad-y) var(--safe-pad-x) !important;
+      padding: var(--safe-pad-y) var(--safe-pad-x) 2mm var(--safe-pad-x) !important;
       border-radius: 0 !important;
       box-shadow: none !important;
       margin: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
       font-size: calc(10.5pt * var(--spb-scale) * var(--spb-fit)) !important;
       line-height: 1.4 !important;
     }
+    .pdf-export-active .spb-sheet:not(.is-multipage) {
+      min-height: calc(var(--paper-h) - var(--page-margin-bottom) - 4mm) !important;
+    }
     .pdf-export-active .spb-body {
       padding: 1.15em 0 0.9em 0 !important;
+      flex: 1 0 auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    .pdf-export-active .spb-bottom-grid {
+      margin-top: auto !important;
     }
     .pdf-export-active .spb-note-card {
       margin-left: 0 !important;
@@ -657,6 +667,10 @@
       min-height: 0 !important;
       display: block !important;
       overflow: visible !important;
+    }
+    .pdf-export-active .spb-sheet.is-multipage .spb-body {
+      display: block !important;
+      flex: none !important;
     }
 
     /* MOBILE CARD LIST (hidden on desktop/tablet/print; shown on < 640px) */
@@ -1082,6 +1096,42 @@
         break-inside: avoid;
       }
     }
+
+    /* =======================================================
+       PROPORTIONAL PRINT (A4 / A5 / A6 look identical)
+       HP/Tablet browsers (Android Chrome, Safari) often ignore @page size and
+       print onto the device's default paper (A4). Instead of a fixed mm width
+       (which left A5/A6 tiny & floating in the middle), the sheet now fills the
+       real printable width and scales text, padding & page height to it, so
+       every paper size looks exactly like the A4 layout.
+       ======================================================= */
+    @supports (container-type: inline-size) {
+      @media print {
+        .paper-stage {
+          width: 100% !important;
+          container-type: inline-size;
+        }
+
+        /* Portrait (A-series ratio 1 : 1.4142) — based on A4 210mm */
+        .spb-sheet {
+          width: 100% !important;
+          padding: 3.81cqw 4.29cqw 0.95cqw 4.29cqw !important;
+          font-size: calc(1.764cqw * var(--spb-fit)) !important;
+        }
+        .spb-sheet:not(.is-multipage) {
+          min-height: calc(141.42cqw - var(--page-margin-bottom) - 3mm) !important;
+        }
+
+        /* Landscape — based on A4 landscape 297mm (scale 0.96) */
+        html.orient-landscape .spb-sheet {
+          padding: 2.36cqw 3.03cqw 0.67cqw 3.03cqw !important;
+          font-size: calc(1.197cqw * var(--spb-fit)) !important;
+        }
+        html.orient-landscape .spb-sheet:not(.is-multipage) {
+          min-height: calc(70.71cqw - var(--page-margin-bottom) - 3mm) !important;
+        }
+      }
+    }
   </style>
 </head>
 <body>
@@ -1270,7 +1320,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-<script src="{{ asset('js/print-toolbar.js') }}?v=20261215b"></script>
+<script src="{{ asset('js/print-toolbar.js') }}?v=20261222a"></script>
 <script>
   (function () {
     function fitSpbSheetToPaper() {
@@ -1320,6 +1370,7 @@
       shareTitle: @json($pageTitle),
       shareText: @json($ogDesc),
       pageMarginMode: 'zero',
+      pdfFillPage: true,
       showPageNumbers: true,
       autoPrint: false,
       onConfigChange: function () {
