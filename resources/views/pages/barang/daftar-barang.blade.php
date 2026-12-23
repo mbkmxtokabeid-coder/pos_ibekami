@@ -150,6 +150,41 @@ body.theme-light {
     transform: scale(0.98) !important;
 }
 
+/* Secondary Button (Quiet Outline Action) */
+.ibk-btn-secondary {
+    background: var(--ibk-surface) !important;
+    border: 1px solid var(--ibk-border) !important;
+    color: var(--ibk-text) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    padding: 0 14px !important;
+    height: 38px !important;
+    border-radius: 8px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    cursor: pointer !important;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 100ms ease !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+}
+.ibk-btn-secondary:hover {
+    background: var(--ibk-brand-soft) !important;
+    border-color: var(--ibk-brand-border) !important;
+    color: var(--ibk-brand-text) !important;
+    transform: translateY(-1px) !important;
+}
+.ibk-btn-secondary:active {
+    transform: scale(0.98) !important;
+}
+.ibk-existing-kategori-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
 /* Cards & Surfaces */
 .ibk-card {
     background: var(--ibk-card-bg);
@@ -887,10 +922,14 @@ body.theme-light .ibk-btn-primary:hover {
         <h1>Daftar Barang</h1>
         <div class="ibk-page-subtitle">Katalog produk, kuantitas stok kasir, dan kalkulasi potensi profit</div>
       </div>
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex flex-wrap align-items-center gap-2">
         <button type="button" class="ref-theme-toggle" id="btn-theme-toggle" onclick="toggleDashboardTheme(event)" title="Beralih Mode Tampilan" aria-label="Ganti Tema Tampilan">
           <i class="ri-sun-line fs-14" id="theme-toggle-icon"></i>
           <span id="theme-toggle-text">Mode Terang</span>
+        </button>
+        <button type="button" class="ibk-btn-secondary" data-bs-toggle="modal" data-bs-target="#tambahKategoriModal">
+          <i class="las la-folder-plus fs-16"></i>
+          <span>Tambah Kategori</span>
         </button>
         <button type="button" class="ibk-btn-primary" data-bs-toggle="modal" data-bs-target="#tambahBarangModal">
           <i class="las la-plus fs-16"></i>
@@ -1063,6 +1102,59 @@ body.theme-light .ibk-btn-primary:hover {
       </div>
     </div>
 
+  </div>
+</div>
+
+{{-- MODAL POPUP: TAMBAH KATEGORI BARANG --}}
+<div class="modal fade" id="tambahKategoriModal" tabindex="-1" aria-labelledby="tambahKategoriModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content tokabe-modal-theme">
+      <div class="tokabe-modal-header">
+        <div>
+          <h5 class="modal-title fw-bold d-flex align-items-center gap-2 mb-1" id="tambahKategoriModalLabel" style="color: var(--ibk-text);">
+            <i class="las la-folder-plus fs-20" style="color: var(--ibk-brand);"></i>
+            <span>Tambah Kategori Barang</span>
+          </h5>
+          <p class="text-muted fs-12 mb-0">Tambahkan kategori item baru agar tersedia saat menambah barang.</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <form action="{{ route('kategori_barang.store') }}" method="POST" id="formTambahKategoriModal">
+        @csrf
+        <div class="tokabe-modal-body">
+          <div class="mb-3">
+            <label class="form-label-modern" for="modal-nama-kategori">
+              Nama Kategori <span class="text-danger">*</span>
+            </label>
+            <input type="text" name="nama_kategori" id="modal-nama-kategori" class="form-control form-control-modern @error('nama_kategori') is-invalid @enderror" placeholder="Misal: Akrilik, Plakat, Merchandise" value="{{ old('nama_kategori') }}" maxlength="100" required>
+            @error('nama_kategori')
+              <div class="text-danger fs-12 mt-1">{{ $message }}</div>
+            @enderror
+            <p class="form-help-text">Nama kategori harus unik dan belum terdaftar sebelumnya.</p>
+          </div>
+
+          @if(isset($allKategori) && $allKategori->count() > 0)
+            <div class="pt-2" style="border-top: 1px solid var(--ibk-border);">
+              <span class="form-label-modern mb-1" style="color: var(--ibk-text-muted); font-size: 11.5px;">Kategori Terdaftar Saat Ini ({{ $allKategori->count() }})</span>
+              <div class="ibk-existing-kategori-list">
+                @foreach ($allKategori as $katItem)
+                  <span class="badge-kategori-pill">{{ $katItem->nama_kategori }}</span>
+                @endforeach
+              </div>
+            </div>
+          @endif
+        </div>
+
+        <div class="tokabe-modal-footer">
+          <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="ibk-btn-primary">
+            <i class="las la-save fs-16"></i>
+            <span>Simpan Kategori</span>
+          </button>
+        </div>
+      </form>
+    </div>
   </div>
 </div>
 
@@ -1350,9 +1442,26 @@ body.theme-light .ibk-btn-primary:hover {
 
   $(document).ready(function() {
       initPageTheme();
+      $('#tambahKategoriModal').appendTo('body');
       $('#tambahBarangModal').appendTo('body');
       $('#editBarangModal').appendTo('body');
       $('#deleteModal').appendTo('body');
+
+      @if ($errors->has('nama_kategori'))
+      $('#tambahKategoriModal').modal('show');
+      @endif
+  });
+
+  $('#tambahKategoriModal').on('shown.bs.modal', function () {
+      setTimeout(function() {
+          $('#modal-nama-kategori').focus();
+      }, 50);
+  });
+
+  $('#tambahKategoriModal').on('hidden.bs.modal', function () {
+      $('#formTambahKategoriModal')[0].reset();
+      $('#modal-nama-kategori').removeClass('is-invalid');
+      $('#formTambahKategoriModal .text-danger.fs-12').remove();
   });
 
   // Cleave.js mask untuk Modal Tambah Barang

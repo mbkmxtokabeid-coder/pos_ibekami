@@ -17,6 +17,7 @@ use App\Http\Controllers\SpjController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\VendorController;
+use App\Http\Controllers\KategoriBarangController;
 use App\Http\Controllers\kategoryController;
 use App\Http\Controllers\PerusahaanController;
 use App\Http\Controllers\Auth\LoginController;
@@ -187,6 +188,8 @@ Route::group(['middleware' => ['auth']], function () {
             Route::put('/invoice/update-stok/{id}', [BarangController::class, 'update']);
             Route::post('/barang/toggle-material/{id}', [BarangController::class, 'toggleMaterial'])->name('barang.toggle_material');
             Route::post('/invoice/barang/toggle-material/{id}', [BarangController::class, 'toggleMaterial'])->name('barang.toggle_material_invoice');
+            Route::post('kategori-barang', [KategoriBarangController::class, 'store'])->name('kategori_barang.store');
+            Route::post('/invoice/kategori-barang', [KategoriBarangController::class, 'store']);
             
             // ROUTE MATERIAL
             Route::get('listMaterial', [MaterialController::class, 'index'])->name('listMaterial');
