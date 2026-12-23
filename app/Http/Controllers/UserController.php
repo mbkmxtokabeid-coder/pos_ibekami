@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -147,6 +148,45 @@ class UserController extends Controller
 
     Alert::success('User Berhasil diubah');
     return redirect('daftar-user');
+  }
+
+  public function destroy($id)
+  {
+    $user = User::find($id);
+    if (!$user) {
+      Alert::error('Gagal', 'User tidak ditemukan.');
+      return redirect()->route('user.index');
+    }
+
+    // Cegah penghapusan akun yang sedang dipakai login
+    if ($user->id == Auth::id()) {
+      Alert::error('Gagal', 'Anda tidak dapat menghapus akun yang sedang digunakan.');
+      return redirect()->route('user.index');
+    }
+
+    $nama = $user->nama;
+    $tandaTangan = $user->tanda_tangan;
+
+    try {
+      $user->delete();
+    } catch (QueryException $e) {
+      Alert::error(
+        'Tidak Dapat Dihapus',
+        'Akun "' . $nama . '" masih terhubung dengan riwayat data/transaksi di sistem. Gunakan tombol Non-Aktifkan saja agar riwayat tetap aman.'
+      );
+      return redirect()->route('user.index');
+    }
+
+    // Hapus file tanda tangan khusus milik user jika ada (kecuali file default bersama)
+    if ($tandaTangan && !in_array($tandaTangan, ['ttd_namira.png', 'ttd_wawan.png', 'ttd.png'])) {
+      $oldFile = public_path('images/signatures/' . $tandaTangan);
+      if (file_exists($oldFile)) {
+        @unlink($oldFile);
+      }
+    }
+
+    Alert::success('Berhasil', 'Data karyawan "' . $nama . '" berhasil dihapus.');
+    return redirect()->route('user.index');
   }
 
   public function profiles()

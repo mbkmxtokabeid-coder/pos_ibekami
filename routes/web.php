@@ -54,6 +54,7 @@ Route::group(['middleware' => ['auth']], function () {
             Route::get('/status-user/{id}', [UserController::class, 'status'])->name('user.status');
             Route::get('/edit-user/{id}', [UserController::class, 'edit'])->name('user.edit');
             Route::put('/update-user/{id}', [UserController::class, 'update'])->name('user.update');
+            Route::delete('/delete-user/{id}', [UserController::class, 'destroy'])->name('user.delete');
             
             // ROUTE BUDGET
             Route::get('/tambah-budget', [BudgetController::class, 'tambah'])->name('budget.add');
@@ -90,6 +91,7 @@ Route::group(['middleware' => ['auth']], function () {
             Route::get('/', [HomeController::class, 'index']);
             Route::get('/dashboard/data-barang-dibeli', [HomeController::class, 'getDataBarangDibeli'])->name('dashboard.data-barang-dibeli');
             Route::get('/dashboard/data-payment-activity', [HomeController::class, 'getDataPaymentActivity'])->name('dashboard.data-payment-activity');
+            Route::get('/dashboard/data-invoice-management', [HomeController::class, 'getDataInvoiceManagement'])->name('dashboard.data-invoice-management');
             
             // ROUTE INVOICE
             Route::get('/addInvoice', [PenjualanController::class, 'loadInvoice']);

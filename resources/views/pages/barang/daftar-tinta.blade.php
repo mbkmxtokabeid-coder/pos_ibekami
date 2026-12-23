@@ -1,788 +1,1062 @@
 @section('head')
-<script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css" />
-<link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.2.9/css/responsive.bootstrap.min.css" />
-<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.2.2/css/buttons.dataTables.min.css">
-<link rel="stylesheet" href="{{ asset('libs/flatpickr/flatpickr.min.css') }}">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css" />
+  <link rel="stylesheet" href="{{ asset('libs/flatpickr/flatpickr.min.css') }}">
 
-<style>
-  /* ==========================================================================
-     TOKABE DESIGN SYSTEM - DAFTAR TINTA
-     Palette: Dark Slate (#020617, #0F172A, #161B22, #1E293B, #334155)
-     Primary Accent: Indigo (#4F46E5)
-     ========================================================================== */
+  <style>
+    /* ==========================================================================
+       IBEKAMI DAFTAR TINTA — WARM STONE DUAL-THEME SYSTEM
+       ========================================================================== */
 
-  .num {
-    font-variant-numeric: tabular-nums !important;
-  }
+    :root {
+      --ibk-bg: #0C0A09;
+      --ibk-surface: #14110F;
+      --ibk-surface-hover: #1C1917;
+      --ibk-card-bg: #14110F;
+      --ibk-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+      --ibk-border: rgba(255, 255, 255, 0.08);
+      --ibk-border-subtle: rgba(255, 255, 255, 0.05);
+      --ibk-text: #F5F5F4;
+      --ibk-text-muted: #A8A29E;
+      --ibk-text-dim: #78716C;
 
-  /* Page Header Title & Breadcrumb */
-  .page-title-box h4 {
-    font-size: 19px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    color: #F1F5F9;
-  }
-  .breadcrumb .breadcrumb-item a {
-    color: #94A3B8;
-    text-decoration: none;
-    transition: color 0.15s ease;
-  }
-  .breadcrumb .breadcrumb-item a:hover {
-    color: #F1F5F9;
-  }
-  .breadcrumb .breadcrumb-item.active {
-    color: #64748B;
-  }
+      --ibk-brand: #EA580C;
+      --ibk-brand-hover: #C2410C;
+      --ibk-brand-soft: rgba(234, 88, 12, 0.12);
+      --ibk-brand-border: rgba(234, 88, 12, 0.28);
+      --ibk-brand-text: #FDBA74;
+      --ibk-brand-btn-bg: #EA580C;
+      --ibk-brand-btn-text: #FFFFFF;
 
-  /* Primary Action Button (Indigo) */
-  .btn-add-tinta-primary {
-    background-color: #4F46E5 !important;
-    border-color: #4F46E5 !important;
-    color: #FFFFFF !important;
-    font-weight: 500;
-    font-size: 13.5px;
-    border-radius: 8px;
-    padding: 8px 18px;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    transition: all 0.2s ease;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-    cursor: pointer;
-  }
-  .btn-add-tinta-primary:hover {
-    background-color: #4338CA !important;
-    border-color: #4338CA !important;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
-    color: #FFFFFF !important;
-  }
+      --ibk-success: #10B981;
+      --ibk-success-soft: rgba(16, 185, 129, 0.14);
+      --ibk-success-border: rgba(16, 185, 129, 0.28);
+      --ibk-success-text: #6EE7B7;
 
-  /* Section Container Card */
-  .tokabe-section-card {
-    background: #161B22 !important;
-    border: 1px solid #1E293B !important;
-    border-radius: 12px !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2) !important;
-    margin-bottom: 20px;
-    overflow: hidden;
-  }
-  .tokabe-card-header {
-    background: transparent !important;
-    border-bottom: 1px solid #1E293B !important;
-    padding: 16px 20px !important;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-  .tokabe-card-title {
-    font-size: 15px;
-    font-weight: 600;
-    color: #F1F5F9;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+      --ibk-warning: #F59E0B;
+      --ibk-warning-soft: rgba(245, 158, 11, 0.14);
+      --ibk-warning-border: rgba(245, 158, 11, 0.3);
+      --ibk-warning-text: #FCD34D;
 
-  /* Count Pill Badges */
-  .tokabe-count-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 3px 10px;
-    border-radius: 9999px;
-    font-size: 12px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-  .pill-indigo {
-    background-color: rgba(99, 102, 241, 0.12);
-    color: #818CF8;
-    border: 1px solid rgba(99, 102, 241, 0.25);
-  }
-  .pill-emerald {
-    background-color: rgba(16, 185, 129, 0.12);
-    color: #34D399;
-    border: 1px solid rgba(16, 185, 129, 0.25);
-  }
-  .pill-rose {
-    background-color: rgba(239, 68, 68, 0.12);
-    color: #F87171;
-    border: 1px solid rgba(239, 68, 68, 0.25);
-  }
+      --ibk-danger: #EF4444;
+      --ibk-danger-soft: rgba(239, 68, 68, 0.14);
+      --ibk-danger-border: rgba(239, 68, 68, 0.3);
+      --ibk-danger-text: #FCA5A5;
 
-  /* Compact KPI Metric Cards */
-  .tokabe-kpi-card {
-    background: #0F172A !important;
-    border: 1px solid #1E293B !important;
-    border-radius: 12px !important;
-    position: relative;
-    overflow: hidden;
-    padding: 18px 20px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    height: 100%;
-  }
-  .tokabe-kpi-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    opacity: 0.95;
-  }
-  .tokabe-kpi-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.4);
-    border-color: #334155 !important;
-  }
-  .kpi-accent-sky::before { background: linear-gradient(90deg, #38BDF8, #0284C7); }
-  .kpi-accent-emerald::before { background: linear-gradient(90deg, #10B981, #059669); }
-  .kpi-accent-rose::before { background: linear-gradient(90deg, #EF4444, #DC2626); }
+      --ibk-info-soft: rgba(14, 165, 233, 0.14);
+      --ibk-info-border: rgba(14, 165, 233, 0.3);
+      --ibk-info-text: #7DD3FC;
 
-  .kpi-label {
-    font-size: 11.5px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #94A3B8;
-    margin-bottom: 4px;
-    line-height: 1.3;
-  }
-  .kpi-value-container {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-  }
-  .kpi-value {
-    font-size: 26px;
-    font-weight: 700;
-    color: #F1F5F9;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-  }
-  .kpi-unit {
-    font-size: 14px;
-    font-weight: 500;
-    color: #64748B;
-  }
-  .kpi-icon-box {
-    width: 42px;
-    height: 42px;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    font-size: 20px;
-  }
-  .icon-box-sky {
-    background-color: rgba(56, 189, 248, 0.12);
-    color: #38BDF8;
-    border: 1px solid rgba(56, 189, 248, 0.25);
-  }
-  .icon-box-emerald {
-    background-color: rgba(16, 185, 129, 0.12);
-    color: #34D399;
-    border: 1px solid rgba(16, 185, 129, 0.25);
-  }
-  .icon-box-rose {
-    background-color: rgba(239, 68, 68, 0.12);
-    color: #F87171;
-    border: 1px solid rgba(239, 68, 68, 0.25);
-  }
+      --ibk-input-bg: #1C1917;
+      --ibk-input-border: rgba(255, 255, 255, 0.12);
+      --ibk-input-text: #F5F5F4;
+      --ibk-addon-bg: #262220;
+      --ibk-select-arrow: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23A8A29E' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
 
-  /* Table Reset & Styling (Tokabe Table) */
-  .tokabe-table {
-    border-collapse: separate !important;
-    border-spacing: 0 !important;
-    width: 100% !important;
-    margin-bottom: 0 !important;
-    border: none !important;
-  }
-  .tokabe-table thead th {
-    background: #1E293B !important;
-    color: #94A3B8 !important;
-    font-size: 11px !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.08em !important;
-    text-transform: uppercase !important;
-    padding: 12px 16px !important;
-    border-top: none !important;
-    border-left: none !important;
-    border-right: none !important;
-    border-bottom: 1px solid #334155 !important;
-    white-space: nowrap;
-  }
-  .tokabe-table tbody tr {
-    background-color: transparent !important;
-    transition: background-color 0.15s ease;
-  }
-  .tokabe-table tbody tr:hover {
-    background-color: rgba(30, 41, 59, 0.65) !important;
-  }
-  .tokabe-table tbody td {
-    padding: 14px 16px !important;
-    color: #CBD5E1 !important;
-    border-top: none !important;
-    border-left: none !important;
-    border-right: none !important;
-    border-bottom: 1px solid #1E293B !important;
-    font-size: 13.5px !important;
-    vertical-align: middle !important;
-  }
+      --ibk-th-bg: #181412;
+      --ibk-th-text: #A8A29E;
+      --ibk-td-border: rgba(255, 255, 255, 0.06);
 
-  /* Badges */
-  .badge-kode-barang {
-    font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 12px;
-    font-weight: 600;
-    color: #38BDF8;
-    background: rgba(56, 189, 248, 0.1);
-    border: 1px solid rgba(56, 189, 248, 0.25);
-    padding: 3px 8px;
-    border-radius: 6px;
-    display: inline-block;
-    letter-spacing: 0.03em;
-  }
+      --ibk-modal-bg: #181412;
+      --ibk-modal-header-bg: #14110F;
+      --ibk-modal-border: rgba(255, 255, 255, 0.08);
+    }
 
-  .badge-stock-zero {
-    color: #F87171;
-    background-color: rgba(239, 68, 68, 0.12);
-    border: 1px solid rgba(239, 68, 68, 0.25);
-    padding: 3px 9px;
-    border-radius: 9999px;
-    font-size: 12px;
-    font-weight: 600;
-  }
-  .badge-stock-low {
-    color: #FCD34D;
-    background-color: rgba(245, 158, 11, 0.12);
-    border: 1px solid rgba(245, 158, 11, 0.25);
-    padding: 3px 9px;
-    border-radius: 9999px;
-    font-size: 12px;
-    font-weight: 600;
-  }
-  .badge-stock-safe {
-    color: #34D399;
-    background-color: rgba(16, 185, 129, 0.12);
-    border: 1px solid rgba(16, 185, 129, 0.25);
-    padding: 3px 9px;
-    border-radius: 9999px;
-    font-size: 12px;
-    font-weight: 600;
-  }
+    body.theme-light,
+    html.theme-light,
+    html[data-layout-mode="light"] {
+      --ibk-bg: #F7F6F2;
+      --ibk-surface: #FFFFFF;
+      --ibk-surface-hover: #FAF8F5;
+      --ibk-card-bg: #FFFFFF;
+      --ibk-card-shadow: 0 1px 3px rgba(28, 25, 23, 0.05);
+      --ibk-border: #E6E1D8;
+      --ibk-border-subtle: #F0ECE3;
+      --ibk-text: #1C1917;
+      --ibk-text-muted: #57534E;
+      --ibk-text-dim: #78716C;
 
-  /* Action Buttons */
-  .btn-action-edit-sm {
-    background: rgba(99, 102, 241, 0.1);
-    color: #818CF8;
-    border: 1px solid rgba(99, 102, 241, 0.25);
-    border-radius: 6px;
-    padding: 5px 12px;
-    font-size: 12.5px;
-    font-weight: 500;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    transition: all 0.15s ease;
-    cursor: pointer;
-    text-decoration: none;
-  }
-  .btn-action-edit-sm:hover {
-    background: #4F46E5;
-    color: #FFFFFF;
-    border-color: #4F46E5;
-  }
+      --ibk-brand: #EA580C;
+      --ibk-brand-hover: #C2410C;
+      --ibk-brand-soft: #FFF7ED;
+      --ibk-brand-border: #FED7AA;
+      --ibk-brand-text: #C2410C;
+      --ibk-brand-btn-bg: #EA580C;
+      --ibk-brand-btn-text: #FFFFFF;
 
-  .btn-action-delete-sm {
-    background: rgba(239, 68, 68, 0.1);
-    color: #F87171;
-    border: 1px solid rgba(239, 68, 68, 0.25);
-    border-radius: 6px;
-    padding: 5px 12px;
-    font-size: 12.5px;
-    font-weight: 500;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    transition: all 0.15s ease;
-    cursor: pointer;
-  }
-  .btn-action-delete-sm:hover {
-    background: #DC2626;
-    color: #FFFFFF;
-    border-color: #DC2626;
-  }
+      --ibk-success: #059669;
+      --ibk-success-soft: #ECFDF5;
+      --ibk-success-border: #A7F3D0;
+      --ibk-success-text: #047857;
 
-  /* DataTables Modern Styling */
-  .dataTables_wrapper .dataTables_length,
-  .dataTables_wrapper .dataTables_filter {
-    color: #94A3B8 !important;
-    font-size: 13px !important;
-    padding: 14px 16px !important;
-  }
-  .dataTables_wrapper .dataTables_length select {
-    background-color: var(--ibk-input-bg, #0F172A) !important;
-    border: 1px solid var(--ibk-border, #334155) !important;
-    color: var(--ibk-text, #F8FAFC) !important;
-    border-radius: 6px !important;
-    min-width: 68px !important;
-    height: 32px !important;
-    padding: 3px 28px 3px 10px !important;
-    outline: none !important;
-    cursor: pointer !important;
-    -webkit-appearance: none !important;
-    -moz-appearance: none !important;
-    appearance: none !important;
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
-    background-repeat: no-repeat !important;
-    background-position: right 8px center !important;
-    background-size: 11px 9px !important;
-}
-body.theme-light .dataTables_wrapper .dataTables_length select {
-    background-color: #FFFFFF !important;
-    border-color: #CBD5E1 !important;
-    color: #0F172A !important;
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23475569' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
-}
-  .dataTables_wrapper .dataTables_filter input {
-    background-color: #0F172A !important;
-    border: 1px solid #334155 !important;
-    color: #F1F5F9 !important;
-    border-radius: 8px !important;
-    padding: 6px 12px !important;
-    margin-left: 0 !important;
-    outline: none !important;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  }
-  .dataTables_wrapper .dataTables_filter input:focus {
-    border-color: #4F46E5 !important;
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25) !important;
-  }
-  .dataTables_wrapper .dataTables_info {
-    color: #64748B !important;
-    font-size: 12.5px !important;
-    padding: 14px 16px !important;
-  }
-  .dataTables_wrapper .dataTables_paginate {
-    padding: 12px 16px !important;
-  }
-  .dataTables_wrapper .dataTables_paginate .paginate_button {
-    background-color: #1E293B !important;
-    border: 1px solid #334155 !important;
-    color: #94A3B8 !important;
-    border-radius: 6px !important;
-    margin: 0 3px !important;
-    padding: 4px 10px !important;
-    font-size: 12px !important;
-    transition: all 0.15s ease;
-  }
-  .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
-    background-color: #334155 !important;
-    color: #F1F5F9 !important;
-    border-color: #475569 !important;
-  }
-  .dataTables_wrapper .dataTables_paginate .paginate_button.current,
-  .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
-    background-color: #4F46E5 !important;
-    border-color: #4F46E5 !important;
-    color: #FFFFFF !important;
-    box-shadow: 0 1px 3px rgba(79, 70, 229, 0.4);
-  }
-  .dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
-  .dataTables_wrapper .dataTables_paginate .paginate_button.disabled:hover {
-    opacity: 0.4 !important;
-    cursor: not-allowed !important;
-    background-color: #0F172A !important;
-  }
+      --ibk-warning: #D97706;
+      --ibk-warning-soft: #FFFBEB;
+      --ibk-warning-border: #FDE68A;
+      --ibk-warning-text: #B45309;
 
-  /* Modals Styling */
-  .modal-content.tokabe-modal-dark {
-    background-color: #161B22 !important;
-    border: 1px solid #1E293B !important;
-    border-radius: 16px !important;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7) !important;
-    overflow: hidden;
-  }
-  .tokabe-modal-header {
-    border-bottom: 1px solid #1E293B !important;
-    padding: 18px 24px !important;
-    background-color: transparent !important;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .tokabe-modal-body {
-    padding: 22px 24px !important;
-  }
-  .tokabe-modal-footer {
-    border-top: 1px solid #1E293B !important;
-    padding: 16px 24px !important;
-    background-color: rgba(15, 23, 42, 0.5) !important;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
+      --ibk-danger: #DC2626;
+      --ibk-danger-soft: #FEF2F2;
+      --ibk-danger-border: #FECACA;
+      --ibk-danger-text: #B91C1C;
 
-  .form-label-modern {
-    font-size: 12.5px;
-    font-weight: 500;
-    color: #CBD5E1;
-    margin-bottom: 6px;
-    display: block;
-  }
-  .form-label-modern .required-star {
-    color: #EF4444;
-    margin-left: 2px;
-  }
-  .form-control-modern {
-    background-color: #0F172A !important;
-    border: 1px solid #334155 !important;
-    color: #F1F5F9 !important;
-    border-radius: 8px !important;
-    height: 40px !important;
-    font-size: 13.5px !important;
-    padding: 8px 12px !important;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  }
-  .form-control-modern:focus {
-    border-color: #4F46E5 !important;
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25) !important;
-    outline: none !important;
-  }
-  .form-control-modern::placeholder {
-    color: #64748B !important;
-  }
+      --ibk-info-soft: #F0F9FF;
+      --ibk-info-border: #BAE6FD;
+      --ibk-info-text: #0369A1;
 
-  /* Seamless Input with Unit Addon (No blinding white) */
-  .input-addon-dark {
-    background-color: #1E293B !important;
-    border: 1px solid #334155 !important;
-    color: #94A3B8 !important;
-    font-size: 12.5px !important;
-    font-weight: 500 !important;
-    padding: 0 12px !important;
-    display: flex;
-    align-items: center;
-  }
-  .input-group .form-control-modern {
-    border-top-right-radius: 0 !important;
-    border-bottom-right-radius: 0 !important;
-  }
-  .input-group .input-addon-dark:last-child {
-    border-top-right-radius: 8px !important;
-    border-bottom-right-radius: 8px !important;
-    border-left: none !important;
-  }
-  .form-help-text {
-    font-size: 11.5px;
-    color: #64748B;
-    margin-top: 4px;
-    margin-bottom: 0;
-  }
+      --ibk-input-bg: #FFFFFF;
+      --ibk-input-border: #D6D0C4;
+      --ibk-input-text: #1C1917;
+      --ibk-addon-bg: #F3EFE6;
+      --ibk-select-arrow: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2357534E' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
 
-  .btn-modal-cancel {
-    background-color: #1E293B !important;
-    border: 1px solid #334155 !important;
-    color: #CBD5E1 !important;
-    border-radius: 8px !important;
-    font-weight: 500;
-    font-size: 13px;
-    padding: 8px 18px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.15s ease;
-    cursor: pointer;
-  }
-  .btn-modal-cancel:hover {
-    background-color: #334155 !important;
-    color: #F1F5F9 !important;
-  }
-  .btn-modal-submit {
-    background-color: #4F46E5 !important;
-    border: 1px solid #4F46E5 !important;
-    color: #FFFFFF !important;
-    border-radius: 8px !important;
-    font-weight: 500;
-    font-size: 13px;
-    padding: 8px 20px;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    transition: all 0.15s ease;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-    cursor: pointer;
-  }
-  .btn-modal-submit:hover {
-    background-color: #4338CA !important;
-    border-color: #4338CA !important;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
-  }
-  .btn-modal-delete {
-    background-color: rgba(239, 68, 68, 0.1) !important;
-    border: 1px solid rgba(239, 68, 68, 0.25) !important;
-    color: #F87171 !important;
-    border-radius: 8px !important;
-    font-weight: 500;
-    font-size: 13px;
-    padding: 8px 16px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-  .btn-modal-delete:hover {
-    background-color: #DC2626 !important;
-    color: #FFFFFF !important;
-    border-color: #DC2626 !important;
-  }
-</style>
+      --ibk-th-bg: #F3EFE6;
+      --ibk-th-text: #57534E;
+      --ibk-td-border: #EAE4DC;
+
+      --ibk-modal-bg: #FFFFFF;
+      --ibk-modal-header-bg: #FAF8F5;
+      --ibk-modal-border: #E6E1D8;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums !important;
+    }
+
+    .tinta-page-wrapper {
+      position: relative;
+      width: 100%;
+      padding-bottom: 48px;
+      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+      color: var(--ibk-text);
+    }
+
+    /* Header Section */
+    .ibk-page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .ibk-page-title h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ibk-text);
+      margin: 0;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ibk-page-title h1 i {
+      color: var(--ibk-brand);
+      font-size: 22px;
+    }
+    .ibk-page-subtitle {
+      font-size: 13px;
+      color: var(--ibk-text-muted);
+      margin-top: 4px;
+    }
+    .ibk-header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ibk-btn-primary {
+      background: var(--ibk-brand-btn-bg) !important;
+      border: 1px solid var(--ibk-brand-btn-bg) !important;
+      color: var(--ibk-brand-btn-text) !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      padding: 0 16px !important;
+      height: 38px !important;
+      border-radius: 8px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      cursor: pointer !important;
+      transition: background-color 150ms ease, box-shadow 150ms ease !important;
+      box-shadow: 0 1px 3px rgba(234, 88, 12, 0.25) !important;
+      text-decoration: none !important;
+      white-space: nowrap;
+    }
+    .ibk-btn-primary:hover {
+      background: var(--ibk-brand-hover) !important;
+      border-color: var(--ibk-brand-hover) !important;
+      color: #FFFFFF !important;
+    }
+    .ibk-btn-primary:focus-visible,
+    .ref-theme-toggle:focus-visible,
+    .btn-action-edit-sm:focus-visible,
+    .btn-action-delete-sm:focus-visible,
+    .btn-tokabe-modal-cancel:focus-visible,
+    .btn-tokabe-modal-delete:focus-visible {
+      outline: 2px solid var(--ibk-brand) !important;
+      outline-offset: 2px !important;
+    }
+
+    /* 3 Compact KPI Summary Cards */
+    .ibk-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 767.98px) {
+      .ibk-kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .ibk-kpi-card {
+      background: var(--ibk-card-bg);
+      border: 1px solid var(--ibk-border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      box-shadow: var(--ibk-card-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 150ms ease;
+    }
+    .ibk-kpi-card:hover {
+      border-color: var(--ibk-brand-border);
+    }
+    .ibk-kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ibk-text-muted);
+      margin-bottom: 4px;
+    }
+    .ibk-kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ibk-kpi-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ibk-text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .ibk-kpi-value--danger {
+      color: var(--ibk-danger-text);
+    }
+    .ibk-kpi-value--success {
+      color: var(--ibk-success-text);
+    }
+    .ibk-kpi-unit {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ibk-text-dim);
+    }
+    .ibk-kpi-meta {
+      margin-top: 8px;
+    }
+    .ibk-kpi-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--ibk-brand-soft);
+      border: 1px solid var(--ibk-brand-border);
+      color: var(--ibk-brand);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .ibk-kpi-icon--info {
+      background: var(--ibk-info-soft);
+      border-color: var(--ibk-info-border);
+      color: var(--ibk-info-text);
+    }
+    .ibk-kpi-icon--success {
+      background: var(--ibk-success-soft);
+      border-color: var(--ibk-success-border);
+      color: var(--ibk-success-text);
+    }
+    .ibk-kpi-icon--danger {
+      background: var(--ibk-danger-soft);
+      border-color: var(--ibk-danger-border);
+      color: var(--ibk-danger-text);
+    }
+
+    /* Main Card */
+    .ibk-card {
+      background: var(--ibk-card-bg);
+      border: 1px solid var(--ibk-border);
+      border-radius: 12px;
+      box-shadow: var(--ibk-card-shadow);
+      overflow: hidden;
+    }
+    .ibk-card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--ibk-border);
+      background: var(--ibk-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .ibk-card-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ibk-card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ibk-text);
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ibk-card-title i {
+      color: var(--ibk-brand);
+      font-size: 18px;
+    }
+    .badge-count-pill {
+      background: var(--ibk-brand-soft);
+      color: var(--ibk-brand-text);
+      border: 1px solid var(--ibk-brand-border);
+      padding: 2px 10px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .badge-pill-info {
+      background: var(--ibk-info-soft);
+      color: var(--ibk-info-text);
+      border: 1px solid var(--ibk-info-border);
+    }
+    .badge-pill-success {
+      background: var(--ibk-success-soft);
+      color: var(--ibk-success-text);
+      border: 1px solid var(--ibk-success-border);
+    }
+    .badge-pill-danger {
+      background: var(--ibk-danger-soft);
+      color: var(--ibk-danger-text);
+      border: 1px solid var(--ibk-danger-border);
+    }
+
+    /* Table Styling */
+    .table-responsive {
+      width: 100% !important;
+      display: block !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      border-top: 1px solid var(--ibk-border) !important;
+      border-bottom: 1px solid var(--ibk-border) !important;
+      scrollbar-width: thin;
+      scrollbar-color: var(--ibk-text-dim) transparent;
+    }
+    .table-responsive::-webkit-scrollbar {
+      height: 8px;
+    }
+    .table-responsive::-webkit-scrollbar-track {
+      background: var(--ibk-surface);
+    }
+    .table-responsive::-webkit-scrollbar-thumb {
+      background: rgba(120, 113, 108, 0.45);
+      border-radius: 9999px;
+    }
+    .table-responsive::-webkit-scrollbar-thumb:hover {
+      background: var(--ibk-brand);
+    }
+
+    #tintaTable {
+      min-width: 820px !important;
+      width: 100% !important;
+      margin: 0 !important;
+      border-collapse: separate !important;
+      border-spacing: 0 !important;
+      background: transparent !important;
+    }
+    .tokabe-table thead th {
+      background: var(--ibk-th-bg) !important;
+      color: var(--ibk-th-text) !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.04em !important;
+      border-top: none !important;
+      border-bottom: 1px solid var(--ibk-td-border) !important;
+      padding: 11px 16px !important;
+      vertical-align: middle !important;
+      white-space: nowrap;
+      height: 44px !important;
+    }
+    .tokabe-table tbody tr {
+      height: 58px !important;
+    }
+    .tokabe-table tbody td {
+      border-bottom: 1px solid var(--ibk-td-border) !important;
+      padding: 10px 16px !important;
+      font-size: 13px !important;
+      vertical-align: middle !important;
+      color: var(--ibk-text) !important;
+      background-color: transparent !important;
+    }
+    .tokabe-table tbody tr:hover td {
+      background-color: var(--ibk-surface-hover) !important;
+    }
+
+    /* Badges */
+    .badge-kode-barang {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ibk-info-text);
+      background: var(--ibk-info-soft);
+      border: 1px solid var(--ibk-info-border);
+      padding: 3px 9px;
+      border-radius: 6px;
+      display: inline-block;
+      letter-spacing: 0.03em;
+    }
+    .badge-stock-zero {
+      color: var(--ibk-danger-text);
+      background-color: var(--ibk-danger-soft);
+      border: 1px solid var(--ibk-danger-border);
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .badge-stock-low {
+      color: var(--ibk-warning-text);
+      background-color: var(--ibk-warning-soft);
+      border: 1px solid var(--ibk-warning-border);
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .badge-stock-safe {
+      color: var(--ibk-success-text);
+      background-color: var(--ibk-success-soft);
+      border: 1px solid var(--ibk-success-border);
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    /* Action Buttons */
+    .btn-action-edit-sm {
+      background: var(--ibk-warning-soft) !important;
+      color: var(--ibk-warning-text) !important;
+      border: 1px solid var(--ibk-warning-border) !important;
+      border-radius: 8px;
+      padding: 5px 12px;
+      height: 32px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+      cursor: pointer;
+      text-decoration: none !important;
+    }
+    .btn-action-edit-sm:hover {
+      background: #D97706 !important;
+      color: #FFFFFF !important;
+      border-color: #D97706 !important;
+    }
+
+    .btn-action-delete-sm {
+      background: var(--ibk-danger-soft) !important;
+      color: var(--ibk-danger-text) !important;
+      border: 1px solid var(--ibk-danger-border) !important;
+      border-radius: 8px;
+      padding: 5px 12px;
+      height: 32px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+      cursor: pointer;
+    }
+    .btn-action-delete-sm:hover {
+      background: #DC2626 !important;
+      color: #FFFFFF !important;
+      border-color: #DC2626 !important;
+    }
+
+    /* DataTables Controls & Standard Footer Pagination */
+    .dataTables_wrapper {
+      color: var(--ibk-text-muted) !important;
+      padding: 0 !important;
+      width: 100% !important;
+    }
+    .dataTables_wrapper > .row {
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+    }
+    .dataTables_wrapper .dataTables_length label,
+    .dataTables_wrapper .dataTables_filter label {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      margin: 0 !important;
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      color: var(--ibk-text-muted) !important;
+    }
+    .dataTables_wrapper .dataTables_length select {
+      background-color: var(--ibk-input-bg) !important;
+      border: 1px solid var(--ibk-input-border) !important;
+      color: var(--ibk-input-text) !important;
+      border-radius: 8px !important;
+      padding: 4px 28px 4px 10px !important;
+      font-size: 13px !important;
+      height: 36px !important;
+      cursor: pointer;
+      background-image: var(--ibk-select-arrow) !important;
+      background-repeat: no-repeat !important;
+      background-position: right 8px center !important;
+      background-size: 12px 9px !important;
+      -webkit-appearance: none !important;
+      appearance: none !important;
+    }
+    .dataTables_wrapper .dataTables_filter input {
+      background: var(--ibk-input-bg) !important;
+      border: 1px solid var(--ibk-input-border) !important;
+      color: var(--ibk-input-text) !important;
+      border-radius: 8px !important;
+      padding: 6px 14px !important;
+      margin-left: 0 !important;
+      font-size: 13px !important;
+      height: 36px !important;
+      width: 240px !important;
+      max-width: 100% !important;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .dataTables_wrapper .dataTables_filter input:focus,
+    .dataTables_wrapper .dataTables_length select:focus {
+      border-color: var(--ibk-brand) !important;
+      box-shadow: 0 0 0 3px var(--ibk-brand-soft) !important;
+      outline: none !important;
+    }
+
+    .ibk-table-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 16px 24px;
+      background: var(--ibk-surface);
+    }
+    #tokabeCustomInfo,
+    #tokabeCustomInfo .dataTables_info {
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      color: var(--ibk-text-muted) !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    #tokabeCustomPaginate,
+    #tokabeCustomPaginate .dataTables_paginate {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    #tokabeCustomPaginate ul.pagination,
+    .dataTables_paginate ul.pagination {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+      margin: 0 !important;
+      padding: 4px !important;
+      background: var(--ibk-surface) !important;
+      border: 1px solid var(--ibk-border) !important;
+      border-radius: 12px !important;
+      box-shadow: var(--ibk-card-shadow) !important;
+    }
+    .dataTables_paginate ul.pagination li.page-item .page-link {
+      min-width: 34px !important;
+      height: 34px !important;
+      padding: 0 10px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      border-radius: 8px !important;
+      border: 1px solid transparent !important;
+      background: transparent !important;
+      color: var(--ibk-text-muted) !important;
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      font-variant-numeric: tabular-nums;
+      box-shadow: none !important;
+      transition: all 0.15s ease !important;
+    }
+    .dataTables_paginate ul.pagination li.page-item:not(.active):not(.disabled) .page-link:hover {
+      background: var(--ibk-surface-hover) !important;
+      color: var(--ibk-text) !important;
+      border-color: var(--ibk-border) !important;
+    }
+    .dataTables_paginate ul.pagination li.page-item.active .page-link {
+      background: var(--ibk-brand-btn-bg, #EA580C) !important;
+      border-color: var(--ibk-brand-btn-bg, #EA580C) !important;
+      color: var(--ibk-brand-btn-text, #FFFFFF) !important;
+      font-weight: 600 !important;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28) !important;
+    }
+    .dataTables_paginate ul.pagination li.page-item.disabled .page-link {
+      opacity: 0.4 !important;
+      background: transparent !important;
+      border-color: transparent !important;
+      color: var(--ibk-text-dim) !important;
+      cursor: not-allowed !important;
+    }
+
+    /* Dual-Theme Modal Styles */
+    .modal-content.tokabe-modal {
+      background-color: var(--ibk-modal-bg) !important;
+      border: 1px solid var(--ibk-modal-border) !important;
+      border-radius: 14px !important;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35) !important;
+      overflow: hidden;
+      color: var(--ibk-text);
+      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+    }
+    .tokabe-modal-header {
+      border-bottom: 1px solid var(--ibk-modal-border) !important;
+      padding: 16px 22px !important;
+      background-color: var(--ibk-modal-header-bg) !important;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .tokabe-modal-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--ibk-brand-soft);
+      border: 1px solid var(--ibk-brand-border);
+      color: var(--ibk-brand);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .tokabe-modal-icon--warning {
+      background: var(--ibk-warning-soft);
+      border-color: var(--ibk-warning-border);
+      color: var(--ibk-warning-text);
+    }
+    .tokabe-modal-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ibk-text);
+      margin: 0;
+    }
+    .tokabe-modal-subtitle {
+      font-size: 12px;
+      color: var(--ibk-text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+    html:not(.theme-light) .tokabe-modal .btn-close {
+      filter: invert(1) grayscale(100%) brightness(200%);
+    }
+    .tokabe-modal-body {
+      padding: 20px 22px !important;
+      background-color: var(--ibk-modal-bg) !important;
+    }
+    .tokabe-modal-footer {
+      border-top: 1px solid var(--ibk-modal-border) !important;
+      padding: 14px 22px !important;
+      background-color: var(--ibk-modal-header-bg) !important;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .tokabe-modal-footer--end {
+      justify-content: flex-end;
+    }
+    .form-label-modern {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ibk-text);
+      margin-bottom: 6px;
+      display: block;
+    }
+    .form-label-modern .required-star {
+      color: var(--ibk-danger);
+      margin-left: 2px;
+    }
+    .form-control-modern {
+      background-color: var(--ibk-input-bg) !important;
+      border: 1px solid var(--ibk-input-border) !important;
+      color: var(--ibk-input-text) !important;
+      border-radius: 8px !important;
+      height: 40px !important;
+      font-size: 13.5px !important;
+      padding: 8px 12px !important;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .form-control-modern::placeholder {
+      color: var(--ibk-text-dim) !important;
+    }
+    .form-control-modern:focus {
+      border-color: var(--ibk-brand) !important;
+      box-shadow: 0 0 0 3px var(--ibk-brand-soft) !important;
+      color: var(--ibk-text) !important;
+      outline: none !important;
+    }
+    .input-addon-modern {
+      background-color: var(--ibk-addon-bg) !important;
+      border: 1px solid var(--ibk-input-border) !important;
+      color: var(--ibk-text-muted) !important;
+      font-size: 12.5px !important;
+      font-weight: 600 !important;
+      padding: 0 12px !important;
+      display: flex;
+      align-items: center;
+    }
+    .input-group .form-control-modern {
+      border-top-right-radius: 0 !important;
+      border-bottom-right-radius: 0 !important;
+    }
+    .input-group .input-addon-modern:last-child {
+      border-top-right-radius: 8px !important;
+      border-bottom-right-radius: 8px !important;
+      border-left: none !important;
+    }
+    .form-help-text {
+      font-size: 11.5px;
+      color: var(--ibk-text-dim);
+      margin-top: 5px;
+      margin-bottom: 0;
+    }
+    .btn-tokabe-modal-cancel {
+      background-color: var(--ibk-surface) !important;
+      border: 1px solid var(--ibk-border) !important;
+      color: var(--ibk-text-muted) !important;
+      font-weight: 600 !important;
+      font-size: 13px !important;
+      border-radius: 8px !important;
+      height: 38px !important;
+      padding: 0 16px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease !important;
+    }
+    .btn-tokabe-modal-cancel:hover {
+      background-color: var(--ibk-surface-hover) !important;
+      color: var(--ibk-text) !important;
+    }
+    .btn-tokabe-modal-delete {
+      background-color: var(--ibk-danger-soft) !important;
+      border: 1px solid var(--ibk-danger-border) !important;
+      color: var(--ibk-danger-text) !important;
+      font-weight: 600 !important;
+      font-size: 13px !important;
+      border-radius: 8px !important;
+      height: 38px !important;
+      padding: 0 14px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease !important;
+    }
+    .btn-tokabe-modal-delete:hover {
+      background-color: #DC2626 !important;
+      border-color: #DC2626 !important;
+      color: #FFFFFF !important;
+    }
+
+    @media (max-width: 575.98px) {
+      .ibk-table-footer {
+        padding: 14px 16px;
+        justify-content: center;
+      }
+      .dataTables_wrapper .dataTables_filter input {
+        width: 100% !important;
+      }
+      .tokabe-modal-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+      .tokabe-modal-footer > div {
+        width: 100%;
+        display: flex;
+        gap: 8px;
+      }
+      .tokabe-modal-footer .ibk-btn-primary,
+      .tokabe-modal-footer .btn-tokabe-modal-cancel,
+      .tokabe-modal-footer .btn-tokabe-modal-delete {
+        flex: 1;
+      }
+    }
+  </style>
 @endsection
 
 @extends('layout.template')
-@section('content')
 
+@section('content')
 @php
-    $totalVarian = $tinta->count();
-    $totalStok = $tinta->sum('stok');
-    $stokAman = $tinta->where('stok', '>', 5)->count();
-    $stokKritis = $tinta->where('stok', '<=', 5)->count();
+  $totalVarian = $tinta->count();
+  $totalStok = $tinta->sum('stok');
+  $stokAman = $tinta->where('stok', '>', 5)->count();
+  $stokKritis = $tinta->where('stok', '<=', 5)->count();
 @endphp
 
 <div class="page-content">
   <div class="container-fluid">
+    <div class="tinta-page-wrapper">
 
-    <!-- Page Header & Breadcrumb (Standard Velzon) -->
-    <div class="row mb-3">
-      <div class="col-12">
-        <div class="page-title-box d-sm-flex align-items-center justify-content-between py-2">
-          <div>
-            <h4 class="mb-sm-0 text-white fw-bold">Daftar Tinta</h4>
-          </div>
-          <div class="page-title-right">
-            <ol class="breadcrumb m-0">
-              <li class="breadcrumb-item"><a href="javascript:void(0);">Barang</a></li>
-              <li class="breadcrumb-item active">Daftar Tinta</li>
-            </ol>
-          </div>
+      <!-- 1. Header & Actions -->
+      <div class="ibk-page-header">
+        <div class="ibk-page-title">
+          <h1>
+            <i class="ri-drop-line" aria-hidden="true"></i>
+            <span>Daftar Tinta</span>
+          </h1>
+          <div class="ibk-page-subtitle">Kelola stok tinta produksi, kode inventori, dan pemantauan stok menipis</div>
         </div>
-      </div>
-    </div>
-
-    <!-- Top Action Row -->
-    <div class="row mb-4">
-      <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <div>
-          <button type="button" class="btn btn-add-tinta-primary" data-bs-toggle="modal" data-bs-target="#modalTambahTinta">
-            <i class="las la-plus fs-16"></i>
+        <div class="ibk-header-actions">
+          <button type="button" class="ref-theme-toggle" id="btn-theme-toggle" onclick="toggleDashboardTheme(event)" title="Beralih Mode Tampilan" aria-label="Ganti Tema Tampilan">
+            <i class="ri-sun-line fs-14" id="theme-toggle-icon" aria-hidden="true"></i>
+            <span id="theme-toggle-text">Mode Terang</span>
+          </button>
+          <button type="button" class="ibk-btn-primary" data-bs-toggle="modal" data-bs-target="#modalTambahTinta">
+            <i class="ri-add-line fs-16" aria-hidden="true"></i>
             <span>Tambah Tinta</span>
           </button>
         </div>
       </div>
-    </div>
 
-    <!-- Ringkasan Inventori (Compact 3-Card Grid) -->
-    <div class="row g-3 mb-4">
-      <!-- Total Varian -->
-      <div class="col-md-4">
-        <div class="tokabe-kpi-card kpi-accent-sky">
-          <div class="d-flex align-items-start justify-content-between">
-            <div>
-              <div class="kpi-label">Total Varian Tinta</div>
-              <div class="kpi-value-container">
-                <span class="kpi-value">{{ $totalVarian }}</span>
-                <span class="kpi-unit">Jenis Varian</span>
-              </div>
+      <!-- 2. 3 Compact KPI Summary Cards -->
+      <div class="ibk-kpi-grid">
+        <div class="ibk-kpi-card">
+          <div>
+            <div class="ibk-kpi-label">Total Varian Tinta</div>
+            <div class="ibk-kpi-value-row">
+              <span class="ibk-kpi-value">{{ $totalVarian }}</span>
+              <span class="ibk-kpi-unit">Jenis Varian</span>
             </div>
-            <div class="kpi-icon-box icon-box-sky">
-              <i class="las la-tint"></i>
-            </div>
-          </div>
-          <div class="mt-2">
-            <span class="tokabe-count-pill pill-indigo">
-              <i class="las la-check-circle fs-13"></i>
-              <span>Katalog Produksi</span>
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Total Volume Stok -->
-      <div class="col-md-4">
-        <div class="tokabe-kpi-card kpi-accent-emerald">
-          <div class="d-flex align-items-start justify-content-between">
-            <div>
-              <div class="kpi-label">Total Volume Fisik</div>
-              <div class="kpi-value-container">
-                <span class="kpi-value">{{ number_format($totalStok, 0, ',', '.') }}</span>
-                <span class="kpi-unit">Unit / Botol</span>
-              </div>
-            </div>
-            <div class="kpi-icon-box icon-box-emerald">
-              <i class="las la-boxes"></i>
-            </div>
-          </div>
-          <div class="mt-2">
-            <span class="tokabe-count-pill pill-emerald">
-              <i class="las la-warehouse fs-13"></i>
-              <span>Stok Gudang</span>
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Status Restock -->
-      <div class="col-md-4">
-        <div class="tokabe-kpi-card {{ $stokKritis > 0 ? 'kpi-accent-rose' : 'kpi-accent-emerald' }}">
-          <div class="d-flex align-items-start justify-content-between">
-            <div>
-              <div class="kpi-label">Perlu Pengadaan / Habis</div>
-              <div class="kpi-value-container">
-                <span class="kpi-value {{ $stokKritis > 0 ? 'text-danger' : 'text-success' }}">{{ $stokKritis }}</span>
-                <span class="kpi-unit">Varian</span>
-              </div>
-            </div>
-            <div class="kpi-icon-box {{ $stokKritis > 0 ? 'icon-box-rose' : 'icon-box-emerald' }}">
-              <i class="{{ $stokKritis > 0 ? 'las la-exclamation-triangle' : 'las la-shield-alt' }}"></i>
-            </div>
-          </div>
-          <div class="mt-2">
-            @if ($stokKritis > 0)
-              <span class="tokabe-count-pill pill-rose">
-                <i class="las la-bell fs-13"></i>
-                <span>Stok Menipis / Kosong</span>
+            <div class="ibk-kpi-meta">
+              <span class="badge-count-pill badge-pill-info">
+                <i class="ri-checkbox-circle-line" aria-hidden="true"></i>
+                <span>Katalog Produksi</span>
               </span>
-            @else
-              <span class="tokabe-count-pill pill-emerald">
-                <i class="las la-check-circle fs-13"></i>
-                <span>Semua Stok Aman</span>
+            </div>
+          </div>
+          <span class="ibk-kpi-icon ibk-kpi-icon--info" aria-hidden="true">
+            <i class="ri-drop-line"></i>
+          </span>
+        </div>
+
+        <div class="ibk-kpi-card">
+          <div>
+            <div class="ibk-kpi-label">Total Volume Fisik</div>
+            <div class="ibk-kpi-value-row">
+              <span class="ibk-kpi-value">{{ number_format($totalStok, 0, ',', '.') }}</span>
+              <span class="ibk-kpi-unit">Unit / Botol</span>
+            </div>
+            <div class="ibk-kpi-meta">
+              <span class="badge-count-pill badge-pill-success">
+                <i class="ri-store-2-line" aria-hidden="true"></i>
+                <span>Stok Gudang</span>
               </span>
-            @endif
+            </div>
+          </div>
+          <span class="ibk-kpi-icon ibk-kpi-icon--success" aria-hidden="true">
+            <i class="ri-stack-line"></i>
+          </span>
+        </div>
+
+        <div class="ibk-kpi-card">
+          <div>
+            <div class="ibk-kpi-label">Perlu Pengadaan / Habis</div>
+            <div class="ibk-kpi-value-row">
+              <span class="ibk-kpi-value {{ $stokKritis > 0 ? 'ibk-kpi-value--danger' : 'ibk-kpi-value--success' }}">{{ $stokKritis }}</span>
+              <span class="ibk-kpi-unit">Varian</span>
+            </div>
+            <div class="ibk-kpi-meta">
+              @if ($stokKritis > 0)
+                <span class="badge-count-pill badge-pill-danger">
+                  <i class="ri-notification-3-line" aria-hidden="true"></i>
+                  <span>Stok Menipis / Kosong</span>
+                </span>
+              @else
+                <span class="badge-count-pill badge-pill-success">
+                  <i class="ri-checkbox-circle-line" aria-hidden="true"></i>
+                  <span>Semua Stok Aman</span>
+                </span>
+              @endif
+            </div>
+          </div>
+          <span class="ibk-kpi-icon {{ $stokKritis > 0 ? 'ibk-kpi-icon--danger' : 'ibk-kpi-icon--success' }}" aria-hidden="true">
+            <i class="{{ $stokKritis > 0 ? 'ri-alert-line' : 'ri-shield-check-line' }}"></i>
+          </span>
+        </div>
+      </div>
+
+      <!-- 3. Main Table Card -->
+      <div class="ibk-card">
+        <div class="ibk-card-header">
+          <div class="ibk-card-heading">
+            <h2 class="ibk-card-title">
+              <i class="ri-list-check-2" aria-hidden="true"></i>
+              <span>Daftar Stok Tinta Produksi</span>
+            </h2>
+            <span class="badge-count-pill">{{ $totalVarian }} Data</span>
           </div>
         </div>
-      </div>
-    </div>
 
-    <!-- Table Section Card -->
-    <div class="tokabe-section-card">
-      <div class="tokabe-card-header">
-        <div class="tokabe-card-title">
-          <i class="las la-list-ul fs-18 text-primary"></i>
-          <span>Daftar Stok Tinta Produksi</span>
-          <span class="tokabe-count-pill pill-indigo">{{ $totalVarian }} Data</span>
-        </div>
-      </div>
-
-      <div class="table-responsive">
-        <table id="tintaTable" class="table tokabe-table align-middle dt-responsive nowrap w-100">
-          <thead>
-            <tr>
-              <th class="text-center" style="width: 50px;">No.</th>
-              <th style="width: 140px;">Kode Tinta</th>
-              <th>Nama / Jenis Tinta</th>
-              <th class="text-center" style="width: 130px;">Jumlah Stok</th>
-              <th class="text-center" style="width: 130px;">Status</th>
-              <th style="width: 180px;">Terakhir Diperbarui</th>
-              <th class="text-center" style="width: 130px;">Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            @forelse ($tinta as $ink)
-              @php
+        <div class="card-body p-0">
+          <table id="tintaTable" class="table align-middle tokabe-table w-100">
+            <thead>
+              <tr>
+                <th class="text-center" style="width: 60px;">No.</th>
+                <th style="width: 140px;">Kode Tinta</th>
+                <th>Nama / Jenis Tinta</th>
+                <th class="text-center" style="width: 130px;">Jumlah Stok</th>
+                <th class="text-center" style="width: 120px;">Status</th>
+                <th style="width: 180px;">Terakhir Diperbarui</th>
+                <th class="text-center" style="width: 180px;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              @forelse ($tinta as $ink)
+                @php
                   $stockVal = (float)$ink->stok;
                   $tglFormatted = $ink->tgl_masuk ? date('d/m/Y', strtotime($ink->tgl_masuk)) : date('d/m/Y', strtotime($ink->updated_at));
-              @endphp
-              <tr>
-                <td class="text-center text-muted num">{{ $loop->iteration }}</td>
+                @endphp
+                <tr>
+                  <td class="text-center num" style="color: var(--ibk-text-muted); font-weight: 500;">{{ $loop->iteration }}</td>
 
-                <td>
-                  <span class="badge-kode-barang">{{ $ink->kode_barang }}</span>
-                </td>
+                  <td>
+                    <span class="badge-kode-barang">{{ $ink->kode_barang }}</span>
+                  </td>
 
-                <td>
-                  <span class="fw-semibold text-white">{{ $ink->jenis_barang }}</span>
-                </td>
+                  <td>
+                    <span class="fw-semibold" style="color: var(--ibk-text);">{{ $ink->jenis_barang }}</span>
+                  </td>
 
-                <td class="text-center num">
-                  @if ($stockVal <= 0)
-                    <span class="badge-stock-zero">0 Unit</span>
-                  @elseif ($stockVal <= 5)
-                    <span class="badge-stock-low">{{ number_format($stockVal, 0, ',', '.') }} Unit</span>
-                  @else
-                    <span class="badge-stock-safe">{{ number_format($stockVal, 0, ',', '.') }} Unit</span>
-                  @endif
-                </td>
+                  <td class="text-center num">
+                    @if ($stockVal <= 0)
+                      <span class="badge-stock-zero">0 Unit</span>
+                    @elseif ($stockVal <= 5)
+                      <span class="badge-stock-low">{{ number_format($stockVal, 0, ',', '.') }} Unit</span>
+                    @else
+                      <span class="badge-stock-safe">{{ number_format($stockVal, 0, ',', '.') }} Unit</span>
+                    @endif
+                  </td>
 
-                <td class="text-center">
-                  @if ($stockVal == 0)
-                    <span class="badge-stock-zero">Habis</span>
-                  @elseif ($stockVal <= 5)
-                    <span class="badge-stock-low">Menipis</span>
-                  @else
-                    <span class="badge-stock-safe">Aman</span>
-                  @endif
-                </td>
+                  <td class="text-center">
+                    @if ($stockVal == 0)
+                      <span class="badge-stock-zero">Habis</span>
+                    @elseif ($stockVal <= 5)
+                      <span class="badge-stock-low">Menipis</span>
+                    @else
+                      <span class="badge-stock-safe">Aman</span>
+                    @endif
+                  </td>
 
-                <td class="text-muted" style="font-size: 12.5px;">
-                  {{ date('d M Y, H:i', strtotime($ink->updated_at)) }}
-                </td>
+                  <td style="color: var(--ibk-text-muted); font-size: 12.5px;">
+                    {{ date('d M Y, H:i', strtotime($ink->updated_at)) }}
+                  </td>
 
-                <td class="text-center">
-                  <div class="d-inline-flex gap-1 justify-content-center">
-                    <button type="button" class="btn-action-edit-sm btn-edit-tinta" 
-                      data-id="{{ $ink->id }}"
-                      data-nama="{{ $ink->jenis_barang }}"
-                      data-kode="{{ $ink->kode_barang }}"
-                      data-stok="{{ $stockVal }}"
-                      data-tgl="{{ $tglFormatted }}"
-                      title="Edit Data Tinta">
-                      <i class="las la-pen"></i> Edit
-                    </button>
-                    <button type="button" class="btn-action-delete-sm" title="Hapus Tinta" onclick="confirmDeleteTinta('{{ $ink->id }}', '{{ addslashes($ink->jenis_barang) }}')">
-                      <i class="las la-trash"></i> Hapus
-                    </button>
-                    <form id="delete-form-{{ $ink->id }}" action="{{ route('delete.tinta', ['id' => $ink->id]) }}" method="POST" style="display: none;">
-                      @csrf
-                      @method('DELETE')
-                    </form>
-                  </div>
-                </td>
-              </tr>
-            @empty
-              <tr>
-                <td colspan="7" class="text-center py-5">
-                  <div class="py-4">
-                    <div class="avatar-md mx-auto mb-3" style="width: 52px; height: 52px; background: rgba(99, 102, 241, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                      <i class="las la-tint text-primary fs-24"></i>
+                  <td class="text-center">
+                    <div class="d-inline-flex align-items-center justify-content-center gap-2">
+                      <button type="button" class="btn-action-edit-sm btn-edit-tinta"
+                        data-id="{{ $ink->id }}"
+                        data-nama="{{ $ink->jenis_barang }}"
+                        data-kode="{{ $ink->kode_barang }}"
+                        data-stok="{{ $stockVal }}"
+                        data-tgl="{{ $tglFormatted }}"
+                        title="Edit Data Tinta">
+                        <i class="ri-pencil-line" aria-hidden="true"></i>
+                        <span>Edit</span>
+                      </button>
+                      <button type="button" class="btn-action-delete-sm" title="Hapus Tinta" onclick="confirmDeleteTinta('{{ $ink->id }}', '{{ addslashes($ink->jenis_barang) }}')">
+                        <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                        <span>Hapus</span>
+                      </button>
+                      <form id="delete-form-{{ $ink->id }}" action="{{ route('delete.tinta', ['id' => $ink->id]) }}" method="POST" style="display: none;">
+                        @csrf
+                        @method('DELETE')
+                      </form>
                     </div>
-                    <h5 class="text-white fw-semibold mb-1">Belum Ada Data Tinta</h5>
-                    <p class="text-muted fs-13 mb-3">Stok tinta produksi belum terdata di inventori.</p>
-                    <button type="button" class="btn btn-add-tinta-primary" data-bs-toggle="modal" data-bs-target="#modalTambahTinta">
-                      <i class="las la-plus me-1"></i> Tambah Tinta Sekarang
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            @endforelse
-          </tbody>
-        </table>
-      </div>
-    </div>
+                  </td>
+                </tr>
+              @empty
+                <tr>
+                  <td colspan="7" class="text-center py-5">
+                    <div class="py-3">
+                      <div class="ibk-kpi-icon mx-auto mb-3" style="width: 52px; height: 52px; font-size: 24px;">
+                        <i class="ri-drop-line" aria-hidden="true"></i>
+                      </div>
+                      <h5 class="fw-semibold mb-1" style="color: var(--ibk-text);">Belum Ada Data Tinta</h5>
+                      <p class="fs-13 mb-3" style="color: var(--ibk-text-muted);">Stok tinta produksi belum terdata di inventori.</p>
+                      <button type="button" class="ibk-btn-primary" data-bs-toggle="modal" data-bs-target="#modalTambahTinta">
+                        <i class="ri-add-line" aria-hidden="true"></i>
+                        <span>Tambah Tinta Sekarang</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              @endforelse
+            </tbody>
+          </table>
 
+          <!-- Table Footer matching Ibekami standard -->
+          <div class="ibk-table-footer">
+            <div id="tokabeCustomInfo"></div>
+            <div id="tokabeCustomPaginate"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
   </div>
 </div>
 
@@ -791,16 +1065,18 @@ body.theme-light .dataTables_wrapper .dataTables_length select {
      ======================================================== -->
 <div class="modal fade" id="modalTambahTinta" tabindex="-1" aria-labelledby="modalTambahTintaLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content tokabe-modal-dark">
+    <div class="modal-content tokabe-modal">
       <div class="tokabe-modal-header">
-        <div>
-          <h5 class="modal-title text-white fw-bold d-flex align-items-center gap-2 mb-1" id="modalTambahTintaLabel">
-            <i class="las la-plus-circle fs-20 text-primary"></i>
-            <span>Tambah Tinta Baru</span>
-          </h5>
-          <p class="text-muted fs-12 mb-0">Daftarkan varian tinta baru ke inventori produksi</p>
+        <div class="d-flex align-items-center gap-3">
+          <div class="tokabe-modal-icon" aria-hidden="true">
+            <i class="ri-add-circle-line"></i>
+          </div>
+          <div>
+            <h5 class="tokabe-modal-title" id="modalTambahTintaLabel">Tambah Tinta Baru</h5>
+            <span class="tokabe-modal-subtitle">Daftarkan varian tinta baru ke inventori produksi</span>
+          </div>
         </div>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
       </div>
 
       <form action="{{ route('store.tinta') }}" method="POST" id="formTambahTinta">
@@ -821,28 +1097,28 @@ body.theme-light .dataTables_wrapper .dataTables_length select {
 
           <!-- Kode Tinta & Stok -->
           <div class="row g-3 mb-3">
-            <div class="col-md-6">
+            <div class="col-sm-6">
               <label class="form-label-modern" for="tambah_kode_tinta">
                 Kode Tinta <span class="required-star">*</span>
               </label>
-              <input type="text" name="kode_tinta" id="tambah_kode_tinta" class="form-control form-control-modern font-mono" placeholder="Contoh: TTW, TTB" required style="text-transform: uppercase;">
+              <input type="text" name="kode_tinta" id="tambah_kode_tinta" class="form-control form-control-modern" placeholder="Contoh: TTW, TTB" required style="text-transform: uppercase;">
               <p class="form-help-text">Kode unik inventori barang.</p>
             </div>
 
-            <div class="col-md-6">
+            <div class="col-sm-6">
               <label class="form-label-modern" for="tambah_stok">
                 Stok Awal <span class="required-star">*</span>
               </label>
               <div class="input-group">
                 <input type="number" name="stok" id="tambah_stok" class="form-control form-control-modern num" placeholder="0" value="0" min="0" required>
-                <span class="input-addon-dark">Unit</span>
+                <span class="input-addon-modern">Unit</span>
               </div>
               <p class="form-help-text">Jumlah fisik botol/kaleng tersedia.</p>
             </div>
           </div>
 
           <!-- Tanggal Masuk -->
-          <div class="mb-2">
+          <div class="mb-1">
             <label class="form-label-modern" for="tambah_tgl_masuk">
               Tanggal Masuk / Penerimaan
             </label>
@@ -851,13 +1127,13 @@ body.theme-light .dataTables_wrapper .dataTables_length select {
           </div>
         </div>
 
-        <div class="tokabe-modal-footer">
-          <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">
-            <i class="las la-times"></i>
+        <div class="tokabe-modal-footer tokabe-modal-footer--end">
+          <button type="button" class="btn-tokabe-modal-cancel" data-bs-dismiss="modal">
+            <i class="ri-close-line fs-16" aria-hidden="true"></i>
             <span>Batal</span>
           </button>
-          <button type="submit" class="btn btn-modal-submit">
-            <i class="las la-save fs-16"></i>
+          <button type="submit" class="ibk-btn-primary">
+            <i class="ri-save-3-line fs-16" aria-hidden="true"></i>
             <span>Simpan Tinta</span>
           </button>
         </div>
@@ -871,16 +1147,18 @@ body.theme-light .dataTables_wrapper .dataTables_length select {
      ======================================================== -->
 <div class="modal fade" id="modalEditTinta" tabindex="-1" aria-labelledby="modalEditTintaLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content tokabe-modal-dark">
+    <div class="modal-content tokabe-modal">
       <div class="tokabe-modal-header">
-        <div>
-          <h5 class="modal-title text-white fw-bold d-flex align-items-center gap-2 mb-1" id="modalEditTintaLabel">
-            <i class="las la-pen fs-20 text-warning"></i>
-            <span>Edit Data Tinta</span>
-          </h5>
-          <p class="text-muted fs-12 mb-0">Perbarui spesifikasi atau volume fisik tinta produksi</p>
+        <div class="d-flex align-items-center gap-3">
+          <div class="tokabe-modal-icon tokabe-modal-icon--warning" aria-hidden="true">
+            <i class="ri-pencil-line"></i>
+          </div>
+          <div>
+            <h5 class="tokabe-modal-title" id="modalEditTintaLabel">Edit Data Tinta</h5>
+            <span class="tokabe-modal-subtitle">Perbarui spesifikasi atau volume fisik tinta produksi</span>
+          </div>
         </div>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
       </div>
 
       <form action="" method="POST" id="formEditTinta">
@@ -903,28 +1181,28 @@ body.theme-light .dataTables_wrapper .dataTables_length select {
 
           <!-- Kode Tinta & Stok -->
           <div class="row g-3 mb-3">
-            <div class="col-md-6">
+            <div class="col-sm-6">
               <label class="form-label-modern" for="edit_kode_tinta">
                 Kode Tinta <span class="required-star">*</span>
               </label>
-              <input type="text" name="kode_tinta" id="edit_kode_tinta" class="form-control form-control-modern font-mono" placeholder="Contoh: TTW" required style="text-transform: uppercase;">
+              <input type="text" name="kode_tinta" id="edit_kode_tinta" class="form-control form-control-modern" placeholder="Contoh: TTW" required style="text-transform: uppercase;">
               <p class="form-help-text">Kode unik inventori barang.</p>
             </div>
 
-            <div class="col-md-6">
+            <div class="col-sm-6">
               <label class="form-label-modern" for="edit_stok">
                 Jumlah Stok <span class="required-star">*</span>
               </label>
               <div class="input-group">
                 <input type="number" name="stok" id="edit_stok" class="form-control form-control-modern num" placeholder="0" min="0" required>
-                <span class="input-addon-dark">Unit</span>
+                <span class="input-addon-modern">Unit</span>
               </div>
               <p class="form-help-text">Volume fisik stok terkini di gudang.</p>
             </div>
           </div>
 
           <!-- Tanggal Masuk -->
-          <div class="mb-2">
+          <div class="mb-1">
             <label class="form-label-modern" for="edit_tgl_masuk">
               Tanggal Masuk / Update Terakhir
             </label>
@@ -935,17 +1213,17 @@ body.theme-light .dataTables_wrapper .dataTables_length select {
 
         <div class="tokabe-modal-footer">
           <div>
-            <button type="button" class="btn-modal-delete" id="btnDeleteFromEditModal">
-              <i class="las la-trash"></i>
+            <button type="button" class="btn-tokabe-modal-delete" id="btnDeleteFromEditModal">
+              <i class="ri-delete-bin-line fs-15" aria-hidden="true"></i>
               <span>Hapus Tinta</span>
             </button>
           </div>
           <div class="d-flex align-items-center gap-2">
-            <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">
+            <button type="button" class="btn-tokabe-modal-cancel" data-bs-dismiss="modal">
               Batal
             </button>
-            <button type="submit" class="btn btn-modal-submit">
-              <i class="las la-save fs-16"></i>
+            <button type="submit" class="ibk-btn-primary">
+              <i class="ri-save-3-line fs-16" aria-hidden="true"></i>
               <span>Simpan Perubahan</span>
             </button>
           </div>
@@ -954,49 +1232,101 @@ body.theme-light .dataTables_wrapper .dataTables_length select {
     </div>
   </div>
 </div>
-
 @endsection
 
 @section('plugins')
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
-<script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
 <script src="{{ asset('libs/flatpickr/flatpickr.min.js') }}"></script>
 
 <script>
-  $(document).ready(function() {
+  function initPageTheme() {
+    var isLight = document.body.classList.contains('theme-light') || document.documentElement.classList.contains('theme-light');
+    var icon = document.getElementById('theme-toggle-icon');
+    var text = document.getElementById('theme-toggle-text');
+    if (icon) {
+      icon.className = isLight ? 'ri-moon-line fs-14' : 'ri-sun-line fs-14';
+    }
+    if (text) {
+      text.textContent = isLight ? 'Mode Gelap' : 'Mode Terang';
+    }
+  }
+
+  $(document).ready(function () {
+    initPageTheme();
+
     // Pindahkan modal langsung ke <body> agar terhindar dari stacking context issue
     $('#modalTambahTinta').appendTo('body');
     $('#modalEditTinta').appendTo('body');
 
-    // Inisialisasi DataTables Tokabe
-    if ($.fn.DataTable.isDataTable('#tintaTable')) {
-      $('#tintaTable').DataTable().destroy();
+    function syncCustomFooter(tableId) {
+      var wrapper = $(tableId + '_wrapper');
+      if (!wrapper.length) return;
+      var infoEl = wrapper.find('.dataTables_info');
+      var paginateEl = wrapper.find('.dataTables_paginate');
+
+      if (infoEl.length && $('#tokabeCustomInfo').length) {
+        if ($('#tokabeCustomInfo').children().first()[0] !== infoEl[0]) {
+          $('#tokabeCustomInfo').empty().append(infoEl);
+        }
+      }
+      if (paginateEl.length && $('#tokabeCustomPaginate').length) {
+        if ($('#tokabeCustomPaginate').children().first()[0] !== paginateEl[0]) {
+          $('#tokabeCustomPaginate').empty().append(paginateEl);
+        }
+      }
+      wrapper.children('.row:last-child').each(function () {
+        if ($(this).find('.dataTables_info, .dataTables_paginate').length === 0) {
+          $(this).hide();
+        }
+      });
     }
 
-    $('#tintaTable').DataTable({
-      responsive: true,
-      pageLength: 25,
-      language: {
-        search: "_INPUT_",
-        searchPlaceholder: "Cari tinta...",
-        lengthMenu: "Tampilkan _MENU_ data",
-        info: "Menampilkan _START_ - _END_ dari _TOTAL_ data",
-        infoEmpty: "Menampilkan 0 data",
-        infoFiltered: "(disaring dari _MAX_ total data)",
-        zeroRecords: "Tidak ada data tinta yang cocok",
-        paginate: {
-          first: '<i class="las la-angle-double-left"></i>',
-          previous: '<i class="las la-angle-left"></i>',
-          next: '<i class="las la-angle-right"></i>',
-          last: '<i class="las la-angle-double-right"></i>'
+    // Inisialisasi DataTables (hanya jika ada baris data, agar empty state tetap rapi)
+    @if ($tinta->count() > 0)
+      if ($.fn.DataTable.isDataTable('#tintaTable')) {
+        $('#tintaTable').DataTable().destroy();
+      }
+
+      $('#tintaTable').DataTable({
+        paging: true,
+        pageLength: 25,
+        lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+        ordering: true,
+        order: [[0, 'asc']],
+        autoWidth: false,
+        scrollX: false,
+        deferRender: true,
+        orderClasses: false,
+        columnDefs: [
+          { orderable: false, targets: [6] }
+        ],
+        dom: "<'row p-3 pb-2 align-items-center'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6 d-flex justify-content-md-end'f>>" +
+             "<'table-responsive'tr>" +
+             "<'row d-none'<'col-sm-6'i><'col-sm-6'p>>",
+        drawCallback: function () {
+          syncCustomFooter('#tintaTable');
+        },
+        language: {
+          search: "",
+          searchPlaceholder: "Cari nama / kode tinta...",
+          lengthMenu: "Tampilkan _MENU_ data",
+          info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
+          infoEmpty: "Tidak ada data tinta",
+          infoFiltered: "(disaring dari _MAX_ total data)",
+          zeroRecords: "Tidak ada data tinta yang cocok",
+          paginate: {
+            first: '<i class="ri-skip-back-line"></i>',
+            previous: '<i class="ri-arrow-left-s-line"></i>',
+            next: '<i class="ri-arrow-right-s-line"></i>',
+            last: '<i class="ri-skip-forward-line"></i>'
+          }
         }
-      },
-      order: [[0, 'asc']],
-      columnDefs: [
-        { orderable: false, targets: [6] }
-      ]
-    });
+      });
+
+      setTimeout(function () { syncCustomFooter('#tintaTable'); }, 50);
+      setTimeout(function () { syncCustomFooter('#tintaTable'); }, 200);
+    @endif
 
     // Inisialisasi Flatpickr
     if (typeof flatpickr !== 'undefined') {
@@ -1007,7 +1337,7 @@ body.theme-light .dataTables_wrapper .dataTables_length select {
     }
 
     // Event Handler saat tombol Edit Tinta diklik
-    $(document).on('click', '.btn-edit-tinta', function() {
+    $(document).on('click', '.btn-edit-tinta', function () {
       var id = $(this).data('id');
       var nama = $(this).data('nama');
       var kode = $(this).data('kode');
@@ -1025,7 +1355,7 @@ body.theme-light .dataTables_wrapper .dataTables_length select {
       $('#formEditTinta').attr('action', updateUrl);
 
       // Hubungkan tombol hapus di dalam modal edit
-      $('#btnDeleteFromEditModal').off('click').on('click', function() {
+      $('#btnDeleteFromEditModal').off('click').on('click', function () {
         var editModalEl = document.getElementById('modalEditTinta');
         var modalInstance = bootstrap.Modal.getInstance(editModalEl);
         if (modalInstance) {
@@ -1040,30 +1370,29 @@ body.theme-light .dataTables_wrapper .dataTables_length select {
     });
   });
 
-  // Konfirmasi Hapus Tinta dengan SweetAlert
+  // Konfirmasi Hapus Tinta dengan SweetAlert (Dual-Theme)
   function confirmDeleteTinta(id, name) {
+    var isLight = document.body.classList.contains('theme-light') || document.documentElement.classList.contains('theme-light');
     if (typeof Swal !== 'undefined') {
       Swal.fire({
         title: 'Hapus Tinta?',
-        html: `Apakah Anda yakin ingin menghapus <b>${name}</b>?<br><small class="text-muted">Data stok yang dihapus tidak dapat dipulihkan kembali.</small>`,
+        text: 'Apakah Anda yakin ingin menghapus "' + name + '"? Data stok yang dihapus tidak dapat dipulihkan kembali.',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#DC2626',
-        cancelButtonColor: '#334155',
-        confirmButtonText: '<i class="las la-trash me-1"></i> Ya, Hapus',
+        cancelButtonColor: isLight ? '#64748B' : '#44403C',
+        confirmButtonText: 'Ya, Hapus',
         cancelButtonText: 'Batal',
-        background: '#161B22',
-        color: '#F8FAFC',
-        customClass: {
-          popup: 'border border-dark'
-        }
-      }).then((result) => {
+        reverseButtons: true,
+        background: isLight ? '#FFFFFF' : '#181412',
+        color: isLight ? '#1C1917' : '#F5F5F4'
+      }).then(function (result) {
         if (result.isConfirmed) {
           document.getElementById('delete-form-' + id).submit();
         }
       });
     } else {
-      if (confirm('Apakah Anda yakin ingin menghapus ' + name + '?')) {
+      if (confirm('Apakah Anda yakin ingin menghapus "' + name + '"?')) {
         document.getElementById('delete-form-' + id).submit();
       }
     }

@@ -194,8 +194,7 @@
     }
     .ibk-btn-primary:focus-visible,
     .ref-theme-toggle:focus-visible,
-    .btn-action-edit:focus-visible,
-    .btn-action-toggle:focus-visible,
+    .btn-action-menu:focus-visible,
     .btn-tokabe-modal-cancel:focus-visible {
       outline: 2px solid var(--ibk-brand) !important;
       outline-offset: 2px !important;
@@ -506,58 +505,103 @@
       width: 6px; height: 6px; border-radius: 50%; background-color: var(--ibk-danger);
     }
 
-    /* Action Buttons */
-    .btn-action-edit {
+    /* Action Dropdown Button & Menu */
+    .user-action-dropdown {
+      position: relative;
+      display: inline-flex;
+      justify-content: center;
+    }
+    .btn-action-menu {
       width: 34px;
       height: 34px;
       border-radius: 8px;
-      background: var(--ibk-warning-soft) !important;
-      border: 1px solid var(--ibk-warning-border) !important;
+      background: var(--ibk-surface) !important;
+      border: 1px solid var(--ibk-border) !important;
+      color: var(--ibk-text-muted) !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+    .btn-action-menu::after {
+      display: none !important;
+    }
+    .btn-action-menu:hover,
+    .btn-action-menu[aria-expanded="true"] {
+      background: var(--ibk-brand-soft) !important;
+      border-color: var(--ibk-brand-border) !important;
+      color: var(--ibk-brand-text) !important;
+    }
+    .user-action-menu {
+      background: var(--ibk-modal-bg) !important;
+      border: 1px solid var(--ibk-border) !important;
+      border-radius: 12px !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18) !important;
+      padding: 6px !important;
+      min-width: 185px !important;
+      z-index: 1080 !important;
+    }
+    .user-action-menu .dropdown-item {
+      display: flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      padding: 8px 12px !important;
+      border-radius: 8px !important;
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      color: var(--ibk-text) !important;
+      background: transparent !important;
+      border: none !important;
+      width: 100% !important;
+      text-align: left !important;
+      transition: background-color 140ms ease, color 140ms ease !important;
+    }
+    .user-action-menu .dropdown-item i {
+      font-size: 15px !important;
+      width: 18px !important;
+      text-align: center !important;
+      flex-shrink: 0;
+    }
+    .user-action-menu .user-menu-edit i {
       color: var(--ibk-warning-text) !important;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
-      cursor: pointer;
-      text-decoration: none !important;
     }
-    .btn-action-edit:hover {
-      background: #D97706 !important;
-      color: #FFFFFF !important;
-      border-color: #D97706 !important;
+    .user-action-menu .user-menu-edit:hover {
+      background: var(--ibk-warning-soft) !important;
+      color: var(--ibk-warning-text) !important;
     }
-    .btn-action-toggle {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
-      cursor: pointer;
-      text-decoration: none !important;
+    .user-action-menu .user-menu-deactivate i {
+      color: var(--ibk-brand-text) !important;
     }
-    .btn-action-deactivate {
-      background: var(--ibk-danger-soft) !important;
-      border: 1px solid var(--ibk-danger-border) !important;
-      color: var(--ibk-danger-text) !important;
+    .user-action-menu .user-menu-deactivate:hover {
+      background: var(--ibk-brand-soft) !important;
+      color: var(--ibk-brand-text) !important;
     }
-    .btn-action-deactivate:hover {
-      background: #DC2626 !important;
-      color: #FFFFFF !important;
-      border-color: #DC2626 !important;
-    }
-    .btn-action-activate {
-      background: var(--ibk-success-soft) !important;
-      border: 1px solid var(--ibk-success-border) !important;
+    .user-action-menu .user-menu-activate i {
       color: var(--ibk-success-text) !important;
     }
-    .btn-action-activate:hover {
-      background: #059669 !important;
-      color: #FFFFFF !important;
-      border-color: #059669 !important;
+    .user-action-menu .user-menu-activate:hover {
+      background: var(--ibk-success-soft) !important;
+      color: var(--ibk-success-text) !important;
+    }
+    .user-action-menu .user-menu-delete,
+    .user-action-menu .user-menu-delete i {
+      color: var(--ibk-danger-text) !important;
+    }
+    .user-action-menu .user-menu-delete:hover:not(:disabled) {
+      background: var(--ibk-danger-soft) !important;
+      color: var(--ibk-danger-text) !important;
+    }
+    .user-action-menu .user-menu-delete:disabled {
+      opacity: 0.4 !important;
+      cursor: not-allowed !important;
+    }
+    .user-action-menu .dropdown-divider {
+      border-color: var(--ibk-border) !important;
+      margin: 5px 4px !important;
+      opacity: 1 !important;
     }
 
     /* DataTables Controls & Invoice-Standard Footer Pagination */
@@ -958,7 +1002,7 @@
                 <th>Nomor Telepon</th>
                 <th class="text-center">Tanda Tangan</th>
                 <th class="text-center">Status</th>
-                <th class="text-center" style="width: 110px;">Aksi</th>
+                <th class="text-center" style="width: 90px;">Aksi</th>
               </tr>
             </thead>
             <tbody>
@@ -1045,21 +1089,67 @@
                     @endif
                   </td>
                   <td class="text-center">
-                    <div class="d-inline-flex align-items-center justify-content-center gap-2">
-                      <a href="{{ route('user.edit', $user->id) }}" class="btn-action-edit" title="Edit Karyawan {{ $user->nama }}" aria-label="Edit Karyawan {{ $user->nama }}">
-                        <i class="ri-pencil-line" aria-hidden="true"></i>
-                      </a>
+                    <div class="dropdown user-action-dropdown">
+                      <button type="button"
+                        class="btn-action-menu dropdown-toggle"
+                        data-bs-toggle="dropdown"
+                        data-bs-boundary="viewport"
+                        data-bs-popper-config='{"strategy":"fixed"}'
+                        aria-expanded="false"
+                        title="Menu Aksi {{ $user->nama }}"
+                        aria-label="Menu Aksi {{ $user->nama }}">
+                        <i class="ri-more-2-fill" aria-hidden="true"></i>
+                      </button>
 
-                      @if ($user->status == 'Aktif')
-                        <a href="{{ route('user.status', $user->id) }}" class="btn-action-toggle btn-action-deactivate" title="Nonaktifkan akun {{ $user->nama }}" aria-label="Nonaktifkan akun {{ $user->nama }}">
-                          <i class="ri-user-unfollow-line" aria-hidden="true"></i>
-                        </a>
-                      @else
-                        <a href="{{ route('user.status', $user->id) }}" class="btn-action-toggle btn-action-activate" title="Aktifkan kembali akun {{ $user->nama }}" aria-label="Aktifkan kembali akun {{ $user->nama }}">
-                          <i class="ri-user-follow-line" aria-hidden="true"></i>
-                        </a>
-                      @endif
+                      <ul class="dropdown-menu dropdown-menu-end user-action-menu">
+                        <li>
+                          <a href="{{ route('user.edit', $user->id) }}" class="dropdown-item user-menu-edit">
+                            <i class="ri-pencil-line" aria-hidden="true"></i>
+                            <span>Edit Karyawan</span>
+                          </a>
+                        </li>
+                        <li>
+                          @if ($user->status == 'Aktif')
+                            <a href="{{ route('user.status', $user->id) }}" class="dropdown-item user-menu-deactivate">
+                              <i class="ri-user-unfollow-line" aria-hidden="true"></i>
+                              <span>Non-Aktifkan</span>
+                            </a>
+                          @else
+                            <a href="{{ route('user.status', $user->id) }}" class="dropdown-item user-menu-activate">
+                              <i class="ri-user-follow-line" aria-hidden="true"></i>
+                              <span>Aktifkan Akun</span>
+                            </a>
+                          @endif
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                          @if (Auth::id() != $user->id)
+                            <button type="button"
+                              class="dropdown-item user-menu-delete btn-delete-user"
+                              data-id="{{ $user->id }}"
+                              data-name="{{ $user->nama }}">
+                              <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                              <span>Hapus Karyawan</span>
+                            </button>
+                          @else
+                            <button type="button"
+                              class="dropdown-item user-menu-delete"
+                              disabled
+                              title="Tidak dapat menghapus akun yang sedang digunakan">
+                              <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                              <span>Hapus Karyawan</span>
+                            </button>
+                          @endif
+                        </li>
+                      </ul>
                     </div>
+
+                    @if (Auth::id() != $user->id)
+                      <form id="delete-user-form-{{ $user->id }}" action="{{ route('user.delete', $user->id) }}" method="POST" class="d-none">
+                        @csrf
+                        @method('DELETE')
+                      </form>
+                    @endif
                   </td>
                 </tr>
               @endforeach
@@ -1338,6 +1428,38 @@
           previous: '<i class="ri-arrow-left-s-line"></i>',
           next: '<i class="ri-arrow-right-s-line"></i>',
           last: '<i class="ri-skip-forward-line"></i>'
+        }
+      }
+    });
+
+    $(document).on('click', '.btn-delete-user', function () {
+      var userId = $(this).data('id');
+      var userName = $(this).data('name') || 'karyawan ini';
+      var form = document.getElementById('delete-user-form-' + userId);
+      if (!form) return;
+
+      var isLight = document.body.classList.contains('theme-light') || document.documentElement.classList.contains('theme-light');
+      if (typeof Swal !== 'undefined') {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Hapus Karyawan?',
+          text: 'Akun "' + userName + '" akan dihapus permanen dari sistem.',
+          showCancelButton: true,
+          confirmButtonColor: '#DC2626',
+          cancelButtonColor: isLight ? '#64748B' : '#44403C',
+          confirmButtonText: 'Ya, Hapus',
+          cancelButtonText: 'Batal',
+          reverseButtons: true,
+          background: isLight ? '#FFFFFF' : '#181412',
+          color: isLight ? '#1C1917' : '#F5F5F4'
+        }).then(function (result) {
+          if (result.isConfirmed) {
+            form.submit();
+          }
+        });
+      } else {
+        if (confirm('Apakah Anda yakin ingin menghapus akun "' + userName + '"?')) {
+          form.submit();
         }
       }
     });

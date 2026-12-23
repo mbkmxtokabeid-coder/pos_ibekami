@@ -1722,6 +1722,299 @@ input.payment-ctrl.active, input.barang-ctrl.active {
         font-size: 11px;
     }
 }
+/* ==========================================================================
+   STATISTIK INVOICE MANAGEMENT (2-COLUMN EXECUTIVE LAYOUT MATCHING ARUS KAS)
+   ========================================================================== */
+.inv-mgmt-period-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+.inv-mgmt-seg {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+.inv-mgmt-seg::-webkit-scrollbar {
+    display: none;
+}
+body.theme-light .inv-mgmt-seg {
+    background: #F1F5F9;
+    border-color: #E2E8F0;
+}
+.inv-mgmt-seg-btn {
+    border: none;
+    background: transparent;
+    color: #94A3B8;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+.inv-mgmt-seg-btn:hover { color: #F8FAFC; }
+body.theme-light .inv-mgmt-seg-btn { color: #475569; }
+body.theme-light .inv-mgmt-seg-btn:hover { color: #0F172A; }
+.inv-mgmt-seg-btn.is-active {
+    background: rgba(245, 158, 11, 0.18);
+    color: #FBBF24;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+body.theme-light .inv-mgmt-seg-btn.is-active {
+    background: #FFFFFF;
+    color: #EA580C;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+.inv-mgmt-custom-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: #CBD5E1;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+body.theme-light .inv-mgmt-custom-btn {
+    background: #FFFFFF;
+    border-color: #E2E8F0;
+    color: #475569;
+}
+.inv-mgmt-custom-btn.is-active {
+    border-color: #F59E0B;
+    color: #EA580C;
+}
+.inv-mgmt-hero-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 14px 28px;
+    margin-bottom: 14px;
+}
+.inv-mgmt-hero-col {
+    min-width: 0;
+}
+.inv-mgmt-hero-divider {
+    width: 1px;
+    align-self: stretch;
+    background: rgba(255, 255, 255, 0.08);
+    margin: 2px 0;
+}
+body.theme-light .inv-mgmt-hero-divider {
+    background: #E2E8F0;
+}
+.inv-mgmt-hero-label {
+    font-size: 12px;
+    color: #94A3B8;
+    font-weight: 500;
+    margin-bottom: 3px;
+}
+body.theme-light .inv-mgmt-hero-label { color: #64748B; }
+.inv-mgmt-hero-val {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #F8FAFC;
+    line-height: 1.2;
+}
+body.theme-light .inv-mgmt-hero-val { color: #0F172A; }
+.inv-mgmt-hero-sub {
+    font-size: 12px;
+    font-weight: 600;
+    color: #94A3B8;
+    margin-top: 2px;
+}
+body.theme-light .inv-mgmt-hero-sub { color: #64748B; }
+.inv-mgmt-month-caption {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #94A3B8;
+    margin-top: 6px;
+    letter-spacing: 0.01em;
+}
+body.theme-light .inv-mgmt-month-caption { color: #64748B; }
+.inv-mgmt-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+}
+.inv-mgmt-kpi-box {
+    padding: 11px 13px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+body.theme-light .inv-mgmt-kpi-box {
+    background: #FFFFFF;
+    border-color: #E2E8F0;
+}
+.inv-mgmt-kpi-box--highlight {
+    background: rgba(16, 185, 129, 0.06);
+    border-color: rgba(16, 185, 129, 0.22);
+}
+body.theme-light .inv-mgmt-kpi-box--highlight {
+    background: #F0FDF4;
+    border-color: #BBF7D0;
+}
+.inv-mgmt-kpi-label {
+    font-size: 11.5px;
+    color: #94A3B8;
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+body.theme-light .inv-mgmt-kpi-label { color: #64748B; }
+.inv-mgmt-kpi-val {
+    font-size: 15px;
+    font-weight: 800;
+    color: #F8FAFC;
+    line-height: 1.25;
+}
+body.theme-light .inv-mgmt-kpi-val { color: #0F172A; }
+.inv-mgmt-kpi-sub {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #94A3B8;
+    margin-top: 2px;
+}
+body.theme-light .inv-mgmt-kpi-sub { color: #64748B; }
+.inv-mgmt-chart-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    margin-bottom: 10px;
+}
+.inv-mgmt-mini-controls {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+.inv-mgmt-mini-seg {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+body.theme-light .inv-mgmt-mini-seg {
+    background: #F1F5F9;
+    border-color: #E2E8F0;
+}
+.inv-mgmt-mini-btn {
+    border: none;
+    background: transparent;
+    color: #94A3B8;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+body.theme-light .inv-mgmt-mini-btn { color: #64748B; }
+.inv-mgmt-mini-btn.is-active {
+    background: rgba(245, 158, 11, 0.2);
+    color: #FBBF24;
+}
+body.theme-light .inv-mgmt-mini-btn.is-active {
+    background: #FFFFFF;
+    color: #EA580C;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+.inv-mgmt-legend {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #94A3B8;
+}
+body.theme-light .inv-mgmt-legend { color: #475569; }
+.inv-mgmt-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.inv-mgmt-legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.inv-mgmt-custom-panel {
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+}
+body.theme-light .inv-mgmt-custom-panel {
+    background: #F8FAFC;
+    border-color: #E2E8F0;
+}
+.ref-status-pill--amber {
+    background: rgba(245, 158, 11, 0.14);
+    color: #D97706;
+}
+/* Crisp, Sharp Data Labels on Invoice Management Charts (No blur, No dark box) */
+#invoice_mgmt_chart .apexcharts-data-labels text,
+#invoice_mgmt_donut .apexcharts-data-labels text {
+    filter: none !important;
+    text-shadow: none !important;
+}
+body.theme-light #invoice_mgmt_chart .apexcharts-data-labels text {
+    fill: #0F172A !important;
+}
+body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
+    fill: #F8FAFC !important;
+}
+@media (max-width: 767.98px) {
+    .inv-mgmt-kpi-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    .inv-mgmt-seg {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+    }
+    .inv-mgmt-seg-btn {
+        flex: 0 0 auto;
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+    .inv-mgmt-custom-btn {
+        width: auto;
+    }
+    .inv-mgmt-hero-val { font-size: 22px; }
+}
 </style>
 @endsection
 
@@ -2012,6 +2305,201 @@ input.payment-ctrl.active, input.barang-ctrl.active {
                                 <span class="ref-status-pill ref-status-pill--slate tabular-nums" id="persenBatal">0%</span>
                             </div>
                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ROW 1.5: INVOICE MANAGEMENT (KIRI: DIAGRAM BATANG/GARIS PER STATUS, KANAN: DIAGRAM LINGKARAN PROPORSI KESELURUHAN) -->
+        <div class="row g-3 mb-4">
+            <!-- Left Card: Statistik Invoice Management (Batang & Garis) -->
+            <div class="col-xl-7">
+                <div class="ref-glass-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h4 class="ref-card-title mb-1">Statistik Invoice Management</h4>
+                        <p class="ref-card-subtitle mb-3">Bagaimana tren invoice Lunas, Belum Lunas, dan Batal pada periode ini?</p>
+
+                        <!-- Period Filter Bar (100% identical classes to Arus Kas Masuk) -->
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+                            <div class="segmented-control" role="group" aria-label="Filter Periode Invoice">
+                                <button type="button" class="segmented-item" data-inv-filter="today">Hari Ini</button>
+                                <button type="button" class="segmented-item" data-inv-filter="week">Minggu Ini</button>
+                                <button type="button" class="segmented-item" data-inv-filter="month">Bulan Ini</button>
+                                <button type="button" class="segmented-item active" data-inv-filter="year">Tahun Ini</button>
+                                <button type="button" class="segmented-item" data-inv-filter="last_year">Tahun Lalu</button>
+                            </div>
+                            <button type="button" class="btn-custom-filter" id="inv-mgmt-custom-toggle" title="Filter Kustom">
+                                <i class="ri-equalizer-line"></i> Filter Kustom <i class="ri-arrow-down-s-line"></i>
+                            </button>
+                        </div>
+
+                        <!-- Filter Kustom Panel (Persis gaya Volume & Nilai Penjualan per Jenis) -->
+                        <div id="inv-mgmt-custom-panel" class="mb-3 custom-filter-panel flex-wrap align-items-center" style="display: none; padding: 10px 14px; gap: 10px;">
+                            <div class="segmented-control payment-segmented-control" id="inv-mgmt-submode-group" role="group">
+                                <button type="button" class="segmented-item inv-mgmt-submode active" data-submode="date">Tanggal</button>
+                                <button type="button" class="segmented-item inv-mgmt-submode" data-submode="month_year">Bulan</button>
+                                <button type="button" class="segmented-item inv-mgmt-submode" data-submode="year_only">Tahun</button>
+                                <button type="button" class="segmented-item inv-mgmt-submode" data-submode="range">Rentang</button>
+                            </div>
+                            <div class="d-inline-flex flex-wrap align-items-center gap-2">
+                                <input type="text" id="inv-mgmt-single-date" class="form-control form-control-sm dash-input dash-flatpickr inv-mgmt-cf-ctrl" style="width: 138px; height: 32px; text-align: center; font-weight: 600; cursor: pointer;" value="{{ date('Y-m-d') }}" readonly placeholder="Pilih Tanggal">
+
+                                <div id="inv-mgmt-ctrl-month" class="inv-mgmt-cf-ctrl align-items-center gap-2" style="display: none;">
+                                    <select id="inv-mgmt-bulan" class="form-select form-select-sm dash-select" style="width: 115px; height: 32px;">
+                                        @for ($m = 1; $m <= 12; $m++)
+                                            <option value="{{ $m }}" {{ $m == date('n') ? 'selected' : '' }}>
+                                                {{ \Carbon\Carbon::create(null, $m, 1)->locale('id')->translatedFormat('F') }}
+                                            </option>
+                                        @endfor
+                                    </select>
+                                    <select id="inv-mgmt-tahun-month" class="form-select form-select-sm dash-select" style="width: 84px; height: 32px;">
+                                        @for ($y = (int)date('Y'); $y >= 2022; $y--)
+                                            <option value="{{ $y }}">{{ $y }}</option>
+                                        @endfor
+                                    </select>
+                                </div>
+
+                                <div id="inv-mgmt-ctrl-year" class="inv-mgmt-cf-ctrl align-items-center" style="display: none;">
+                                    <select id="inv-mgmt-tahun-only" class="form-select form-select-sm dash-select" style="width: 92px; height: 32px;">
+                                        @for ($y = (int)date('Y'); $y >= 2022; $y--)
+                                            <option value="{{ $y }}">{{ $y }}</option>
+                                        @endfor
+                                    </select>
+                                </div>
+
+                                <div id="inv-mgmt-ctrl-range" class="inv-mgmt-cf-ctrl align-items-center gap-2" style="display: none;">
+                                    <input type="text" id="inv-mgmt-start-date" class="form-control form-control-sm dash-input dash-flatpickr" style="width: 128px; height: 32px; text-align: center; font-weight: 600; cursor: pointer;" value="{{ date('Y-m-01') }}" readonly placeholder="Dari Tanggal">
+                                    <span class="text-secondary fs-12">s/d</span>
+                                    <input type="text" id="inv-mgmt-end-date" class="form-control form-control-sm dash-input dash-flatpickr" style="width: 128px; height: 32px; text-align: center; font-weight: 600; cursor: pointer;" value="{{ date('Y-m-d') }}" readonly placeholder="Sampai Tanggal">
+                                </div>
+                            </div>
+                            <button type="button" id="inv-mgmt-apply-custom" class="btn btn-dash-primary">Tampilkan</button>
+                        </div>
+
+                        <!-- Total Akumulasi & Total Invoice (Sejajar 2 Kolom Rapi) -->
+                        <div class="inv-mgmt-hero-row">
+                            <div class="inv-mgmt-hero-col">
+                                <div class="inv-mgmt-hero-label">Total Akumulasi Invoice <span style="opacity:0.7;">(Semua Status)</span></div>
+                                <div class="inv-mgmt-hero-val tabular-nums" id="inv-mgmt-total-hero">0 Invoice</div>
+                                <div class="inv-mgmt-hero-sub tabular-nums" id="inv-mgmt-total-hero-sub">Rp 0</div>
+                            </div>
+                            <div class="inv-mgmt-hero-divider d-none d-sm-block"></div>
+                            <div class="inv-mgmt-hero-col">
+                                <div class="inv-mgmt-hero-label">Total Invoice <span style="opacity:0.7;">(Lunas + Belum Lunas)</span></div>
+                                <div class="inv-mgmt-hero-val tabular-nums" style="color: #10B981;" id="inv-mgmt-active-hero">0 Invoice</div>
+                                <div class="inv-mgmt-hero-sub tabular-nums" id="inv-mgmt-active-hero-sub">Rp 0</div>
+                            </div>
+                        </div>
+
+                        <div class="inv-mgmt-kpi-grid">
+                            <div class="inv-mgmt-kpi-box inv-mgmt-kpi-box--highlight">
+                                <div class="inv-mgmt-kpi-label">Lunas</div>
+                                <div class="inv-mgmt-kpi-val tabular-nums" style="color: #10B981;" id="inv-mgmt-lunas-count">0 Invoice</div>
+                                <div class="inv-mgmt-kpi-sub tabular-nums" id="inv-mgmt-lunas-amount">Rp 0</div>
+                            </div>
+                            <div class="inv-mgmt-kpi-box">
+                                <div class="inv-mgmt-kpi-label">Belum Lunas</div>
+                                <div class="inv-mgmt-kpi-val tabular-nums" style="color: #F59E0B;" id="inv-mgmt-belum-count">0 Invoice</div>
+                                <div class="inv-mgmt-kpi-sub tabular-nums" id="inv-mgmt-belum-amount">Rp 0</div>
+                            </div>
+                            <div class="inv-mgmt-kpi-box">
+                                <div class="inv-mgmt-kpi-label">Batal</div>
+                                <div class="inv-mgmt-kpi-val tabular-nums" style="color: #EF4444;" id="inv-mgmt-batal-count">0 Invoice</div>
+                                <div class="inv-mgmt-kpi-sub tabular-nums" id="inv-mgmt-batal-amount">Rp 0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart Header: Controls + Clear Status Legend (Lunas / Belum Lunas / Batal) -->
+                    <div>
+                        <div class="inv-mgmt-chart-bar">
+                            <div class="inv-mgmt-mini-controls">
+                                <div class="inv-mgmt-mini-seg" title="Urutan Periode">
+                                    <button type="button" class="inv-mgmt-mini-btn is-active" data-inv-sort="normal">Normal</button>
+                                    <button type="button" class="inv-mgmt-mini-btn" data-inv-sort="desc">Tertinggi &darr;</button>
+                                    <button type="button" class="inv-mgmt-mini-btn" data-inv-sort="asc">Terendah &uarr;</button>
+                                </div>
+
+                                <div class="inv-mgmt-mini-seg" title="Satuan Nilai">
+                                    <button type="button" class="inv-mgmt-mini-btn is-active" data-inv-metric="count">Qty (Jumlah)</button>
+                                    <button type="button" class="inv-mgmt-mini-btn" data-inv-metric="amount">Nilai (Rp)</button>
+                                </div>
+                            </div>
+
+                            <div class="inv-mgmt-legend">
+                                <span class="inv-mgmt-legend-item">
+                                    <span class="inv-mgmt-legend-dot" style="background: #10B981;"></span> Lunas
+                                </span>
+                                <span class="inv-mgmt-legend-item">
+                                    <span class="inv-mgmt-legend-dot" style="background: #F59E0B;"></span> Belum Lunas
+                                </span>
+                                <span class="inv-mgmt-legend-item">
+                                    <span class="inv-mgmt-legend-dot" style="background: #EF4444;"></span> Batal
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="ref-chart-scroll-wrapper" style="position: relative; min-height: 275px;">
+                            <div id="invoice_mgmt_chart" class="apex-charts" dir="ltr"></div>
+                            <div id="invoice_mgmt_empty" class="text-center py-5 text-secondary" style="display: none;">
+                                <i class="ri-bar-chart-box-line fs-32 d-block mb-2 opacity-50"></i>
+                                <span class="fs-13 fw-medium">Belum ada data invoice pada periode ini.</span>
+                            </div>
+                        </div>
+                        <div id="inv-mgmt-month-caption" class="inv-mgmt-month-caption" style="display: none;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Card: Diagram Lingkaran (Persis gaya Kontribusi Kategori Barang) -->
+            <div class="col-xl-5">
+                <div class="ref-glass-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex flex-wrap align-items-center justify-content-between mb-1 gap-2">
+                            <h4 class="ref-card-title mb-0">Proporsi Status Invoice</h4>
+                            <span class="ref-teal-badge" id="inv-mgmt-period-badge">Tahun Ini</span>
+                        </div>
+                        <p class="ref-card-subtitle mb-2">Ringkasan keseluruhan rasio invoice Lunas, Belum Lunas, dan Batal.</p>
+                    </div>
+
+                    <div id="invoice_mgmt_donut_empty" class="text-center py-5 text-secondary" style="display: none;">
+                        <i class="ri-pie-chart-line fs-32 d-block mb-2 opacity-50"></i>
+                        <span class="fs-13 fw-medium">Belum ada data invoice pada periode ini.</span>
+                    </div>
+                    <div id="invoice_mgmt_donut" class="apex-charts my-1" style="min-height: 225px;" dir="ltr"></div>
+
+                    <!-- Table Rincian Status (4 Kolom Persis Kontribusi Kategori Barang) -->
+                    <div class="table-responsive mt-2">
+                        <table class="ref-clean-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Status</th>
+                                    <th class="text-center">Jumlah</th>
+                                    <th class="text-end">Nilai (Rp)</th>
+                                    <th class="text-end">Pangsa</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inv-mgmt-status-table-body">
+                                <tr>
+                                    <td><span class="d-inline-flex align-items-center gap-2"><span class="ref-status-dot" style="background:#10B981;"></span>Lunas</span></td>
+                                    <td class="text-center tabular-nums" id="inv-tbl-lunas-cnt">0</td>
+                                    <td class="text-end tabular-nums" id="inv-tbl-lunas-rp">Rp 0</td>
+                                    <td class="text-end"><span class="ref-status-pill ref-status-pill--emerald tabular-nums" id="inv-donut-lunas-pct">0%</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="d-inline-flex align-items-center gap-2"><span class="ref-status-dot" style="background:#F59E0B;"></span>Belum Lunas</span></td>
+                                    <td class="text-center tabular-nums" id="inv-tbl-belum-cnt">0</td>
+                                    <td class="text-end tabular-nums" id="inv-tbl-belum-rp">Rp 0</td>
+                                    <td class="text-end"><span class="ref-status-pill ref-status-pill--amber tabular-nums" id="inv-donut-belum-pct">0%</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="d-inline-flex align-items-center gap-2"><span class="ref-status-dot" style="background:#EF4444;"></span>Batal</span></td>
+                                    <td class="text-center tabular-nums" id="inv-tbl-batal-cnt">0</td>
+                                    <td class="text-end tabular-nums" id="inv-tbl-batal-rp">Rp 0</td>
+                                    <td class="text-end"><span class="ref-status-pill ref-status-pill--danger tabular-nums" id="inv-donut-batal-pct">0%</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -2574,6 +3062,10 @@ input.payment-ctrl.active, input.barang-ctrl.active {
                 syncStickyPaymentYAxis();
             }
 
+            if (typeof window.renderInvoiceMgmtChart === 'function') {
+                window.renderInvoiceMgmtChart();
+            }
+
             if (promises.length > 0) {
                 return Promise.all(promises);
             }
@@ -2698,4 +3190,404 @@ input.payment-ctrl.active, input.barang-ctrl.active {
     </script>
     <script src="{{asset('js/halaman/dashboard.js')}}"></script>
     <script src="{{asset('js/halaman/dashboard-barang.js')}}"></script>
+    <script>
+        (function () {
+            var invMgmtState = {
+                filter: 'year',
+                customType: 'date',
+                sort: 'normal',      // 'normal' | 'desc' | 'asc'
+                chartType: 'bar',    // 'bar' | 'line'
+                metric: 'count',     // 'count' | 'amount'
+                data: null,
+                barLineInstance: null,
+                donutInstance: null
+            };
+
+            function formatRp(num) {
+                var n = Math.round(Number(num) || 0);
+                return 'Rp ' + n.toLocaleString('id-ID');
+            }
+
+            function formatShortRp(num) {
+                var n = Number(num) || 0;
+                if (n >= 1e9) return 'Rp ' + (n / 1e9).toFixed(1).replace('.', ',') + ' M';
+                if (n >= 1e6) return 'Rp ' + (n / 1e6).toFixed(1).replace('.', ',') + ' Jt';
+                if (n >= 1e3) return 'Rp ' + Math.round(n / 1e3) + ' Rb';
+                return 'Rp ' + Math.round(n);
+            }
+
+            function fetchInvoiceMgmtData() {
+                var params = new URLSearchParams({ filter: invMgmtState.filter });
+                if (invMgmtState.filter === 'custom') {
+                    params.set('custom_type', invMgmtState.customType);
+                    if (invMgmtState.customType === 'month_year') {
+                        params.set('bulan', document.getElementById('inv-mgmt-bulan').value);
+                        params.set('tahun', document.getElementById('inv-mgmt-tahun-month').value);
+                    } else if (invMgmtState.customType === 'year_only') {
+                        params.set('tahun', document.getElementById('inv-mgmt-tahun-only').value);
+                    } else if (invMgmtState.customType === 'date') {
+                        var singleDate = document.getElementById('inv-mgmt-single-date').value;
+                        params.set('start_date', singleDate);
+                        params.set('end_date', singleDate);
+                    } else {
+                        params.set('start_date', document.getElementById('inv-mgmt-start-date').value);
+                        params.set('end_date', document.getElementById('inv-mgmt-end-date').value);
+                    }
+                }
+
+                fetch("{{ route('dashboard.data-invoice-management') }}?" + params.toString(), {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+                })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.status !== 'success') return;
+                    invMgmtState.data = res;
+                    document.getElementById('inv-mgmt-period-badge').textContent = res.period_label || 'Tahun Ini';
+                    document.getElementById('inv-mgmt-lunas-count').textContent = (res.summary.lunas.count || 0) + ' Invoice';
+                    document.getElementById('inv-mgmt-lunas-amount').textContent = formatRp(res.summary.lunas.amount);
+                    document.getElementById('inv-mgmt-belum-count').textContent = (res.summary.belum_lunas.count || 0) + ' Invoice';
+                    document.getElementById('inv-mgmt-belum-amount').textContent = formatRp(res.summary.belum_lunas.amount);
+                    document.getElementById('inv-mgmt-batal-count').textContent = (res.summary.batal.count || 0) + ' Invoice';
+                    document.getElementById('inv-mgmt-batal-amount').textContent = formatRp(res.summary.batal.amount);
+                    renderInvoiceMgmtChart();
+                })
+                .catch(function (err) {
+                    console.error('Gagal memuat statistik invoice management:', err);
+                });
+            }
+
+            function renderInvoiceMgmtChart() {
+                var chartEl = document.getElementById('invoice_mgmt_chart');
+                var emptyEl = document.getElementById('invoice_mgmt_empty');
+                var donutEl = document.getElementById('invoice_mgmt_donut');
+                var donutEmptyEl = document.getElementById('invoice_mgmt_donut_empty');
+                if (!chartEl || !donutEl || !invMgmtState.data || typeof ApexCharts === 'undefined') return;
+
+                if (invMgmtState.barLineInstance) {
+                    try { invMgmtState.barLineInstance.destroy(); } catch (e) {}
+                    invMgmtState.barLineInstance = null;
+                }
+                if (invMgmtState.donutInstance) {
+                    try { invMgmtState.donutInstance.destroy(); } catch (e) {}
+                    invMgmtState.donutInstance = null;
+                }
+
+                var d = invMgmtState.data;
+                var isAmount = invMgmtState.metric === 'amount';
+                var isLight = document.body.classList.contains('theme-light');
+                var labelColor = isLight ? '#64748B' : '#94A3B8';
+                var gridColor = isLight ? '#E2E8F0' : 'rgba(255, 255, 255, 0.06)';
+                var valFormatter = function (v) {
+                    return isAmount ? formatRp(v) : (Math.round(v) + ' Invoice');
+                };
+
+                // Update Hero Total & Right Donut Summary Rows
+                var lunasVal = isAmount ? d.summary.lunas.amount : d.summary.lunas.count;
+                var belumVal = isAmount ? d.summary.belum_lunas.amount : d.summary.belum_lunas.count;
+                var batalVal = isAmount ? d.summary.batal.amount : d.summary.batal.count;
+                var totalVal = lunasVal + belumVal + batalVal;
+
+                document.getElementById('inv-mgmt-total-hero').textContent = isAmount
+                    ? formatRp(d.summary.total_amount)
+                    : (d.summary.total_count + ' Invoice');
+                document.getElementById('inv-mgmt-total-hero-sub').textContent = isAmount
+                    ? (d.summary.total_count + ' Invoice')
+                    : formatRp(d.summary.total_amount);
+
+                var activeCountVal = (typeof d.summary.active_count !== 'undefined')
+                    ? d.summary.active_count
+                    : ((d.summary.lunas.count || 0) + (d.summary.belum_lunas.count || 0));
+                var activeAmountVal = (typeof d.summary.active_amount !== 'undefined')
+                    ? d.summary.active_amount
+                    : ((d.summary.lunas.amount || 0) + (d.summary.belum_lunas.amount || 0));
+                document.getElementById('inv-mgmt-active-hero').textContent = isAmount
+                    ? formatRp(activeAmountVal)
+                    : (activeCountVal + ' Invoice');
+                document.getElementById('inv-mgmt-active-hero-sub').textContent = isAmount
+                    ? (activeCountVal + ' Invoice')
+                    : formatRp(activeAmountVal);
+
+                var pctLunas = totalVal > 0 ? ((lunasVal / totalVal) * 100).toFixed(1).replace('.', ',') : '0';
+                var pctBelum = totalVal > 0 ? ((belumVal / totalVal) * 100).toFixed(1).replace('.', ',') : '0';
+                var pctBatal = totalVal > 0 ? ((batalVal / totalVal) * 100).toFixed(1).replace('.', ',') : '0';
+
+                document.getElementById('inv-tbl-lunas-cnt').textContent = (d.summary.lunas.count || 0).toLocaleString('id-ID');
+                document.getElementById('inv-tbl-lunas-rp').textContent = formatRp(d.summary.lunas.amount);
+                document.getElementById('inv-donut-lunas-pct').textContent = pctLunas + '%';
+                document.getElementById('inv-tbl-belum-cnt').textContent = (d.summary.belum_lunas.count || 0).toLocaleString('id-ID');
+                document.getElementById('inv-tbl-belum-rp').textContent = formatRp(d.summary.belum_lunas.amount);
+                document.getElementById('inv-donut-belum-pct').textContent = pctBelum + '%';
+                document.getElementById('inv-tbl-batal-cnt').textContent = (d.summary.batal.count || 0).toLocaleString('id-ID');
+                document.getElementById('inv-tbl-batal-rp').textContent = formatRp(d.summary.batal.amount);
+                document.getElementById('inv-donut-batal-pct').textContent = pctBatal + '%';
+
+                if (!totalVal || totalVal <= 0) {
+                    chartEl.style.display = 'none';
+                    emptyEl.style.display = 'block';
+                    donutEl.style.display = 'none';
+                    donutEmptyEl.style.display = 'block';
+                    return;
+                }
+                chartEl.style.display = 'block';
+                emptyEl.style.display = 'none';
+                donutEl.style.display = 'block';
+                donutEmptyEl.style.display = 'none';
+
+                // 1. LEFT CARD: BAR CHART ONLY (Lunas, Belum Lunas, Batal per Periode + Sortable Tertinggi <-> Terendah)
+                var periodRows = (d.periods || []).slice();
+                if (invMgmtState.sort === 'desc') {
+                    periodRows.sort(function (a, b) {
+                        return isAmount ? (b.total_amount - a.total_amount) : (b.total_count - a.total_count);
+                    });
+                } else if (invMgmtState.sort === 'asc') {
+                    periodRows.sort(function (a, b) {
+                        return isAmount ? (a.total_amount - b.total_amount) : (a.total_count - b.total_count);
+                    });
+                }
+
+                // Ensure well-spaced bars & non-overlapping X labels across ALL devices (320px HP, Tablet, Laptop)
+                var xTitleText = d.xaxis_title || '';
+                var perBarPx = xTitleText ? 28 : 44;
+                var minChartW = (periodRows.length * perBarPx) + 54;
+                chartEl.style.minWidth = (periodRows.length > 5) ? (minChartW + 'px') : '';
+                var monthCapEl = document.getElementById('inv-mgmt-month-caption');
+                if (monthCapEl) {
+                    if (xTitleText) {
+                        monthCapEl.textContent = xTitleText;
+                        monthCapEl.style.display = 'block';
+                    } else {
+                        monthCapEl.style.display = 'none';
+                    }
+                }
+
+                var leftOptions = {
+                    chart: {
+                        type: 'bar',
+                        height: 275,
+                        stacked: true,
+                        toolbar: { show: false },
+                        fontFamily: 'Plus Jakarta Sans, sans-serif',
+                        animations: {
+                            enabled: true,
+                            easing: 'easeinout',
+                            speed: 420,
+                            animateGradually: {
+                                enabled: false
+                            },
+                            dynamicAnimation: {
+                                enabled: true,
+                                speed: 350
+                            }
+                        }
+                    },
+                    series: [
+                        { name: 'Lunas', data: periodRows.map(function (r) { return isAmount ? r.lunas_amount : r.lunas_count; }) },
+                        { name: 'Belum Lunas', data: periodRows.map(function (r) { return isAmount ? r.belum_amount : r.belum_count; }) },
+                        { name: 'Batal', data: periodRows.map(function (r) { return isAmount ? r.batal_amount : r.batal_count; }) }
+                    ],
+                    xaxis: {
+                        categories: periodRows.map(function (r) { return r.label; }),
+                        labels: {
+                            rotate: 0,
+                            hideOverlappingLabels: false,
+                            style: { colors: labelColor, fontSize: '11.5px', fontWeight: 600 }
+                        },
+                        axisBorder: { show: false },
+                        axisTicks: { show: false }
+                    },
+                    yaxis: {
+                        labels: {
+                            style: { colors: labelColor, fontSize: '11.5px' },
+                            formatter: function (v) { return isAmount ? formatShortRp(v) : Math.round(v); }
+                        }
+                    },
+                    colors: ['#10B981', '#F59E0B', '#EF4444'],
+                    plotOptions: {
+                        bar: {
+                            borderRadius: 4,
+                            borderRadiusApplication: 'end',
+                            borderRadiusWhenStacked: 'last',
+                            columnWidth: periodRows.length > 14 ? '58%' : '46%'
+                        }
+                    },
+                    stroke: { show: false },
+                    markers: { size: 0 },
+                    dataLabels: { enabled: false },
+                    legend: { show: false },
+                    grid: { borderColor: gridColor, strokeDashArray: 4 },
+                    tooltip: {
+                        theme: isLight ? 'light' : 'dark',
+                        shared: true,
+                        intersect: false,
+                        x: {
+                            formatter: function (val) {
+                                return xTitleText ? ('Tanggal ' + val + ' ' + xTitleText) : val;
+                            }
+                        },
+                        y: { formatter: valFormatter }
+                    }
+                };
+                invMgmtState.barLineInstance = new ApexCharts(chartEl, leftOptions);
+                invMgmtState.barLineInstance.render();
+
+                // 2. RIGHT CARD: DONUT CHART (Persis gaya Kontribusi Kategori Barang: legend kanan + dark custom tooltip)
+                var donutMeta = [
+                    { name: 'Lunas', count: d.summary.lunas.count || 0, amount: d.summary.lunas.amount || 0, pct: pctLunas },
+                    { name: 'Belum Lunas', count: d.summary.belum_lunas.count || 0, amount: d.summary.belum_lunas.amount || 0, pct: pctBelum },
+                    { name: 'Batal', count: d.summary.batal.count || 0, amount: d.summary.batal.amount || 0, pct: pctBatal }
+                ];
+                var donutOptions = {
+                    chart: {
+                        type: 'donut',
+                        height: 235,
+                        fontFamily: 'Plus Jakarta Sans, sans-serif'
+                    },
+                    series: [lunasVal, belumVal, batalVal],
+                    labels: ['Lunas', 'Belum Lunas', 'Batal'],
+                    colors: ['#10B981', '#F59E0B', '#EF4444'],
+                    stroke: { width: 0 },
+                    legend: {
+                        show: true,
+                        position: 'right',
+                        verticalAlign: 'middle',
+                        fontSize: '12.5px',
+                        fontWeight: 500,
+                        labels: { colors: isLight ? '#334155' : '#CBD5E1' },
+                        markers: { width: 8, height: 8, radius: 8 },
+                        itemMargin: { vertical: 5 }
+                    },
+                    responsive: [{
+                        breakpoint: 576,
+                        options: {
+                            chart: { height: 260 },
+                            legend: { position: 'bottom' }
+                        }
+                    }],
+                    dataLabels: { enabled: false },
+                    plotOptions: {
+                        pie: {
+                            donut: {
+                                size: '70%',
+                                labels: {
+                                    show: true,
+                                    name: {
+                                        show: true,
+                                        fontSize: '12px',
+                                        color: labelColor,
+                                        offsetY: -6
+                                    },
+                                    value: {
+                                        show: true,
+                                        fontSize: '20px',
+                                        fontWeight: 800,
+                                        color: isLight ? '#0F172A' : '#FFFFFF',
+                                        offsetY: 4,
+                                        formatter: function (v) { return isAmount ? formatShortRp(v) : (Math.round(v) + ' Inv'); }
+                                    },
+                                    total: {
+                                        show: true,
+                                        showAlways: true,
+                                        label: isAmount ? 'Total Nilai' : 'Total Invoice',
+                                        fontSize: '12px',
+                                        color: labelColor,
+                                        formatter: function () {
+                                            return isAmount ? formatShortRp(totalVal) : (totalVal + ' Inv');
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    tooltip: {
+                        enabled: true,
+                        custom: function (opts) {
+                            var idx = opts.seriesIndex;
+                            var m = donutMeta[idx] || { name: '', count: 0, amount: 0, pct: '0' };
+                            return '<div style="background:#0F172A;color:#F8FAFC;padding:10px 14px;border-radius:10px;min-width:195px;box-shadow:0 10px 25px rgba(0,0,0,0.28);font-family:Plus Jakarta Sans,sans-serif;">'
+                                + '<div style="font-weight:700;font-size:13px;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.12);">' + m.name + '</div>'
+                                + '<div style="display:flex;justify-content:space-between;gap:14px;font-size:12px;margin-bottom:3px;"><span style="color:#94A3B8;">Jumlah:</span><strong>' + m.count + ' Inv (' + m.pct + '%)</strong></div>'
+                                + '<div style="display:flex;justify-content:space-between;gap:14px;font-size:12px;"><span style="color:#94A3B8;">Nilai Total:</span><strong>' + formatRp(m.amount) + '</strong></div>'
+                                + '</div>';
+                        }
+                    }
+                };
+                invMgmtState.donutInstance = new ApexCharts(donutEl, donutOptions);
+                invMgmtState.donutInstance.render();
+            }
+
+            window.renderInvoiceMgmtChart = renderInvoiceMgmtChart;
+
+            document.addEventListener('DOMContentLoaded', function () {
+                document.querySelectorAll('[data-inv-filter]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        document.querySelectorAll('[data-inv-filter]').forEach(function (b) { b.classList.remove('active'); });
+                        btn.classList.add('active');
+                        document.getElementById('inv-mgmt-custom-toggle').classList.remove('active');
+                        document.getElementById('inv-mgmt-custom-panel').style.display = 'none';
+                        invMgmtState.filter = btn.getAttribute('data-inv-filter');
+                        fetchInvoiceMgmtData();
+                    });
+                });
+
+                var customBtn = document.getElementById('inv-mgmt-custom-toggle');
+                var customPanel = document.getElementById('inv-mgmt-custom-panel');
+                if (customBtn && customPanel) {
+                    customBtn.addEventListener('click', function () {
+                        var isOpen = customPanel.style.display === 'flex';
+                        customPanel.style.display = isOpen ? 'none' : 'flex';
+                    });
+                }
+                document.querySelectorAll('.inv-mgmt-submode').forEach(function (subBtn) {
+                    subBtn.addEventListener('click', function () {
+                        document.querySelectorAll('.inv-mgmt-submode').forEach(function (b) { b.classList.remove('active'); });
+                        subBtn.classList.add('active');
+                        var v = subBtn.getAttribute('data-submode');
+                        invMgmtState.customType = v;
+                        document.getElementById('inv-mgmt-single-date').style.display = (v === 'date') ? '' : 'none';
+                        document.getElementById('inv-mgmt-ctrl-month').style.display = (v === 'month_year') ? 'inline-flex' : 'none';
+                        document.getElementById('inv-mgmt-ctrl-year').style.display = (v === 'year_only') ? 'inline-flex' : 'none';
+                        document.getElementById('inv-mgmt-ctrl-range').style.display = (v === 'range') ? 'inline-flex' : 'none';
+                    });
+                });
+                var applyCustomBtn = document.getElementById('inv-mgmt-apply-custom');
+                if (applyCustomBtn) {
+                    applyCustomBtn.addEventListener('click', function () {
+                        document.querySelectorAll('[data-inv-filter]').forEach(function (b) { b.classList.remove('active'); });
+                        customBtn.classList.add('active');
+                        invMgmtState.filter = 'custom';
+                        fetchInvoiceMgmtData();
+                    });
+                }
+
+                document.querySelectorAll('[data-inv-sort]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        document.querySelectorAll('[data-inv-sort]').forEach(function (b) { b.classList.remove('is-active'); });
+                        btn.classList.add('is-active');
+                        invMgmtState.sort = btn.getAttribute('data-inv-sort');
+                        renderInvoiceMgmtChart();
+                    });
+                });
+
+                document.querySelectorAll('[data-inv-chart]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        document.querySelectorAll('[data-inv-chart]').forEach(function (b) { b.classList.remove('is-active'); });
+                        btn.classList.add('is-active');
+                        invMgmtState.chartType = btn.getAttribute('data-inv-chart');
+                        renderInvoiceMgmtChart();
+                    });
+                });
+
+                document.querySelectorAll('[data-inv-metric]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        document.querySelectorAll('[data-inv-metric]').forEach(function (b) { b.classList.remove('is-active'); });
+                        btn.classList.add('is-active');
+                        invMgmtState.metric = btn.getAttribute('data-inv-metric');
+                        renderInvoiceMgmtChart();
+                    });
+                });
+
+                fetchInvoiceMgmtData();
+            });
+        })();
+    </script>
 @endsection

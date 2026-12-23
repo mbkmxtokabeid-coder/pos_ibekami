@@ -1293,4 +1293,223 @@ class HomeController extends Controller
             ]
         ]);
     }
+
+    /**
+     * Mengambil data ringkasan & periode Invoice Management (Lunas, Belum Lunas, Batal) untuk grafik Dashboard
+     */
+    public function getDataInvoiceManagement(Request $request)
+    {
+        Carbon::setLocale('id');
+        $filter = $request->input('filter', 'year');
+        $customType = $request->input('custom_type', 'date');
+        $now = Carbon::now();
+
+        $viewType = 'year';
+        $periodLabel = '';
+        $xaxisTitle = '';
+        $isSingleMonth = false;
+        $startDate = null;
+        $endDate = null;
+        $tahun = $now->year;
+
+        if ($filter === 'today' || $filter === 'day') {
+            $viewType = 'day';
+            $startDate = $now->toDateString();
+            $endDate = $now->toDateString();
+            $periodLabel = 'Hari Ini (' . $now->translatedFormat('d F Y') . ')';
+        } elseif ($filter === 'week') {
+            $viewType = 'range';
+            $startDate = $now->copy()->startOfWeek()->toDateString();
+            $endDate = $now->copy()->endOfWeek()->toDateString();
+            $periodLabel = 'Minggu Ini (' . Carbon::parse($startDate)->translatedFormat('d M') . ' - ' . Carbon::parse($endDate)->translatedFormat('d M Y') . ')';
+        } elseif ($filter === 'month') {
+            $viewType = 'range';
+            $isSingleMonth = true;
+            $startDate = $now->copy()->startOfMonth()->toDateString();
+            $endDate = $now->copy()->endOfMonth()->toDateString();
+            $periodLabel = 'Bulan Ini (' . $now->translatedFormat('F Y') . ')';
+            $xaxisTitle = $now->translatedFormat('F Y');
+        } elseif ($filter === 'year') {
+            $viewType = 'year';
+            $tahun = $now->year;
+            $periodLabel = 'Tahun Ini (' . $tahun . ')';
+        } elseif ($filter === 'lastYear' || $filter === 'last_year') {
+            $viewType = 'year';
+            $tahun = $now->copy()->subYear()->year;
+            $periodLabel = 'Tahun Lalu (' . $tahun . ')';
+        } elseif ($filter === 'custom') {
+            if ($customType === 'date' || $customType === 'range') {
+                $start = $request->input('start_date') ?: $now->toDateString();
+                $end = $request->input('end_date') ?: $start;
+                if ($customType === 'date' && $start === $end) {
+                    $viewType = 'day';
+                    $startDate = $start;
+                    $endDate = $end;
+                    $periodLabel = Carbon::parse($start)->translatedFormat('d F Y');
+                } else {
+                    $viewType = 'range';
+                    $startDate = min($start, $end);
+                    $endDate = max($start, $end);
+                    $periodLabel = Carbon::parse($startDate)->translatedFormat('d M Y') . ' s/d ' . Carbon::parse($endDate)->translatedFormat('d M Y');
+                }
+            } elseif ($customType === 'month_year') {
+                $bulan = (int) $request->input('bulan', $now->month);
+                $tahun = (int) $request->input('tahun', $now->year);
+                $dateObj = Carbon::createFromDate($tahun, $bulan, 1);
+                $viewType = 'range';
+                $isSingleMonth = true;
+                $startDate = $dateObj->copy()->startOfMonth()->toDateString();
+                $endDate = $dateObj->copy()->endOfMonth()->toDateString();
+                $periodLabel = $dateObj->translatedFormat('F Y');
+                $xaxisTitle = $dateObj->translatedFormat('F Y');
+            } elseif ($customType === 'year_only') {
+                $tahun = (int) $request->input('tahun', $now->year);
+                $viewType = 'year';
+                $periodLabel = 'Tahun ' . $tahun;
+            }
+        }
+
+        $query = DB::table('penjualan')
+            ->whereNull('deleted_at')
+            ->select('tgl_penjualan', 'status', 'total_pembayaran', 'total_harga');
+
+        if ($viewType === 'year') {
+            $query->whereYear('tgl_penjualan', $tahun);
+        } else {
+            $query->whereDate('tgl_penjualan', '>=', $startDate)
+                  ->whereDate('tgl_penjualan', '<=', $endDate);
+        }
+
+        $rows = $query->get();
+
+        $summary = [
+            'lunas' => ['count' => 0, 'amount' => 0],
+            'belum_lunas' => ['count' => 0, 'amount' => 0],
+            'batal' => ['count' => 0, 'amount' => 0],
+        ];
+
+        $buckets = [];
+        if ($viewType === 'year') {
+            $monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            for ($m = 1; $m <= 12; $m++) {
+                $key = str_pad((string) $m, 2, '0', STR_PAD_LEFT);
+                $buckets[$key] = [
+                    'key' => $key,
+                    'label' => $monthNames[$m - 1],
+                    'lunas_count' => 0, 'belum_count' => 0, 'batal_count' => 0,
+                    'lunas_amount' => 0, 'belum_amount' => 0, 'batal_amount' => 0,
+                ];
+            }
+        } elseif ($viewType === 'day') {
+            $hourBlocks = ['00-03', '04-07', '08-11', '12-15', '16-19', '20-23'];
+            foreach ($hourBlocks as $idx => $lbl) {
+                $buckets[$idx] = [
+                    'key' => (string) $idx,
+                    'label' => $lbl,
+                    'lunas_count' => 0, 'belum_count' => 0, 'batal_count' => 0,
+                    'lunas_amount' => 0, 'belum_amount' => 0, 'batal_amount' => 0,
+                ];
+            }
+        } else {
+            $cursor = Carbon::parse($startDate);
+            $endObj = Carbon::parse($endDate);
+            $dayDiff = $cursor->diffInDays($endObj);
+            if ($dayDiff > 45) {
+                // Group by month if custom range spans more than 45 days
+                while ($cursor->lte($endObj)) {
+                    $key = $cursor->format('Y-m');
+                    if (!isset($buckets[$key])) {
+                        $buckets[$key] = [
+                            'key' => $key,
+                            'label' => $cursor->translatedFormat('M Y'),
+                            'lunas_count' => 0, 'belum_count' => 0, 'batal_count' => 0,
+                            'lunas_amount' => 0, 'belum_amount' => 0, 'batal_amount' => 0,
+                        ];
+                    }
+                    $cursor->addDay();
+                }
+            } else {
+                while ($cursor->lte($endObj)) {
+                    $key = $cursor->toDateString();
+                    $buckets[$key] = [
+                        'key' => $key,
+                        'label' => $isSingleMonth ? (string) $cursor->day : $cursor->translatedFormat('d M'),
+                        'lunas_count' => 0, 'belum_count' => 0, 'batal_count' => 0,
+                        'lunas_amount' => 0, 'belum_amount' => 0, 'batal_amount' => 0,
+                    ];
+                    $cursor->addDay();
+                }
+            }
+        }
+
+        foreach ($rows as $row) {
+            $statusNorm = strtolower(trim((string) ($row->status ?? '')));
+            $amount = (float) ($row->total_pembayaran ?: $row->total_harga ?: 0);
+
+            if ($statusNorm === 'lunas') {
+                $typeKey = 'lunas';
+            } elseif ($statusNorm === 'batal' || $statusNorm === 'dibatalkan') {
+                $typeKey = 'batal';
+            } else {
+                $typeKey = 'belum_lunas';
+            }
+
+            $summary[$typeKey]['count']++;
+            $summary[$typeKey]['amount'] += $amount;
+
+            if (empty($row->tgl_penjualan)) {
+                continue;
+            }
+            $dt = Carbon::parse($row->tgl_penjualan);
+            if ($viewType === 'year') {
+                $bKey = $dt->format('m');
+            } elseif ($viewType === 'day') {
+                $bKey = (int) floor($dt->hour / 4);
+            } else {
+                $bKey = isset($buckets[$dt->toDateString()]) ? $dt->toDateString() : $dt->format('Y-m');
+            }
+
+            if (isset($buckets[$bKey])) {
+                if ($typeKey === 'lunas') {
+                    $buckets[$bKey]['lunas_count']++;
+                    $buckets[$bKey]['lunas_amount'] += $amount;
+                } elseif ($typeKey === 'batal') {
+                    $buckets[$bKey]['batal_count']++;
+                    $buckets[$bKey]['batal_amount'] += $amount;
+                } else {
+                    $buckets[$bKey]['belum_count']++;
+                    $buckets[$bKey]['belum_amount'] += $amount;
+                }
+            }
+        }
+
+        $periods = [];
+        foreach ($buckets as $b) {
+            $b['total_count'] = $b['lunas_count'] + $b['belum_count'] + $b['batal_count'];
+            $b['total_amount'] = $b['lunas_amount'] + $b['belum_amount'] + $b['batal_amount'];
+            $periods[] = $b;
+        }
+
+        $totalCount = $summary['lunas']['count'] + $summary['belum_lunas']['count'] + $summary['batal']['count'];
+        $totalAmount = $summary['lunas']['amount'] + $summary['belum_lunas']['amount'] + $summary['batal']['amount'];
+        $activeCount = $summary['lunas']['count'] + $summary['belum_lunas']['count'];
+        $activeAmount = $summary['lunas']['amount'] + $summary['belum_lunas']['amount'];
+
+        return response()->json([
+            'status' => 'success',
+            'period_label' => $periodLabel,
+            'xaxis_title' => $xaxisTitle,
+            'view_type' => $viewType,
+            'summary' => [
+                'lunas' => $summary['lunas'],
+                'belum_lunas' => $summary['belum_lunas'],
+                'batal' => $summary['batal'],
+                'active_count' => $activeCount,
+                'active_amount' => $activeAmount,
+                'total_count' => $totalCount,
+                'total_amount' => $totalAmount,
+            ],
+            'periods' => $periods,
+        ]);
+    }
 }
