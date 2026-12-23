@@ -11,6 +11,7 @@
     var pageMarginMode = cfg.pageMarginMode || 'standard'; // 'standard' | 'zero'
     var showPageNumbers = !!cfg.showPageNumbers;
     var pdfFillPage = !!cfg.pdfFillPage;
+    var fullPagePrint = !!cfg.fullPagePrint;
     var onConfigChange = typeof cfg.onConfigChange === 'function' ? cfg.onConfigChange : null;
 
     // Load saved localStorage preferences if URL didn't explicitly pass ?size / ?orientation
@@ -74,7 +75,13 @@
       }
 
       var pageSizeCss, pageMarginCss, pageNumSizeCss, pageRightPadCss;
-      if (normalized === 'a6') {
+      if (fullPagePrint) {
+        // Fill full A4 printable area even when A5/A6 is selected, so Chrome/Android print preview never shrinks into a tiny centered box
+        pageSizeCss = 'A4 ' + normOrient;
+        pageMarginCss = pageMarginMode === 'zero' ? (showPageNumbers ? '0 0 6mm 0' : '0') : (normOrient === 'landscape' ? '9mm' : '10mm');
+        pageNumSizeCss = '8.5pt';
+        pageRightPadCss = '9mm';
+      } else if (normalized === 'a6') {
         pageSizeCss = normOrient === 'portrait' ? '105mm 148mm' : '148mm 105mm';
         pageMarginCss = pageMarginMode === 'zero' ? (showPageNumbers ? '0 0 4mm 0' : '0') : '4mm';
         pageNumSizeCss = '6.5pt';

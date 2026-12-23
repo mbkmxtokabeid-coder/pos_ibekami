@@ -33,26 +33,10 @@
       . ' | ' . $storeKota . ', ' . $tanggalFormatted . ' - IBEKAMI.ID';
   $pdfFileName = $spbNomor . '-' . \Illuminate\Support\Str::slug($spb->customer ?: 'IBEKAMI') . '.pdf';
 
-  $initPageSizeCss = match ($defaultPrintSize) {
-      'a6' => $defaultOrientation === 'landscape' ? '148mm 105mm' : '105mm 148mm',
-      'a5' => 'A5 ' . $defaultOrientation,
-      default => 'A4 ' . $defaultOrientation,
-  };
-  $initPageBottomMargin = match ($defaultPrintSize) {
-      'a6' => '4mm',
-      'a5' => '5mm',
-      default => '6mm',
-  };
-  $initPageRightPad = match ($defaultPrintSize) {
-      'a6' => '4.5mm',
-      'a5' => '6.5mm',
-      default => '9mm',
-  };
-  $initPageNumSize = match ($defaultPrintSize) {
-      'a6' => '6.5pt',
-      'a5' => '7.5pt',
-      default => '8.5pt',
-  };
+  $initPageSizeCss = 'A4 ' . $defaultOrientation;
+  $initPageBottomMargin = '6mm';
+  $initPageRightPad = '9mm';
+  $initPageNumSize = '8.5pt';
 @endphp
 <!doctype html>
 <html lang="id" class="print-{{ $defaultPrintSize }} orient-{{ $defaultOrientation }}">
@@ -601,14 +585,20 @@
       position: fixed !important;
       left: -9999px !important;
       top: 0 !important;
-      width: var(--paper-w) !important;
+      width: 210mm !important;
       max-width: none !important;
       min-height: 0 !important;
-      height: calc(var(--paper-h) - var(--page-margin-bottom)) !important;
-      padding: var(--safe-pad-y) var(--safe-pad-x) 2mm var(--safe-pad-x) !important;
-      font-size: calc(10.5pt * var(--spb-scale) * var(--spb-fit)) !important;
+      height: 291mm !important;
+      padding: 8mm 9mm 2mm 9mm !important;
+      font-size: calc(10.5pt * var(--spb-fit)) !important;
       line-height: 1.4 !important;
       visibility: hidden !important;
+    }
+    html.orient-landscape .spb-sheet.is-measuring {
+      width: 297mm !important;
+      height: 204mm !important;
+      padding: 7mm 9mm 2mm 9mm !important;
+      font-size: calc(10.08pt * var(--spb-fit)) !important;
     }
     .spb-sheet.is-measuring .spb-body {
       padding: 1.15em 0 0.9em 0 !important;
@@ -996,21 +986,29 @@
         overflow: visible !important;
       }
       .spb-sheet {
-        width: var(--paper-w) !important;
-        max-width: none !important;
+        width: 210mm !important;
+        max-width: 100% !important;
         height: auto !important;
-        padding: var(--safe-pad-y) var(--safe-pad-x) 2mm var(--safe-pad-x) !important;
+        padding: 8mm 9mm 2mm 9mm !important;
         margin: 0 !important;
         border-radius: 0 !important;
         box-shadow: none !important;
         transform: none !important;
         display: flex !important;
         flex-direction: column !important;
-        font-size: calc(10.5pt * var(--spb-scale) * var(--spb-fit)) !important;
+        font-size: calc(10.5pt * var(--spb-fit)) !important;
         line-height: 1.4 !important;
       }
       .spb-sheet:not(.is-multipage) {
-        min-height: calc(var(--paper-h) - var(--page-margin-bottom) - 4mm) !important;
+        min-height: 287mm !important;
+      }
+      html.orient-landscape .spb-sheet {
+        width: 297mm !important;
+        padding: 7mm 9mm 2mm 9mm !important;
+        font-size: calc(10.08pt * var(--spb-fit)) !important;
+      }
+      html.orient-landscape .spb-sheet:not(.is-multipage) {
+        min-height: 200mm !important;
       }
       .spb-body {
         padding: 1.15em 0 0.9em 0 !important;
@@ -1094,42 +1092,6 @@
       .spb-table tr {
         page-break-inside: avoid;
         break-inside: avoid;
-      }
-    }
-
-    /* =======================================================
-       PROPORTIONAL PRINT (A4 / A5 / A6 look identical)
-       HP/Tablet browsers (Android Chrome, Safari) often ignore @page size and
-       print onto the device's default paper (A4). Instead of a fixed mm width
-       (which left A5/A6 tiny & floating in the middle), the sheet now fills the
-       real printable width and scales text, padding & page height to it, so
-       every paper size looks exactly like the A4 layout.
-       ======================================================= */
-    @supports (container-type: inline-size) {
-      @media print {
-        .paper-stage {
-          width: 100% !important;
-          container-type: inline-size;
-        }
-
-        /* Portrait (A-series ratio 1 : 1.4142) — based on A4 210mm */
-        .spb-sheet {
-          width: 100% !important;
-          padding: 3.81cqw 4.29cqw 0.95cqw 4.29cqw !important;
-          font-size: calc(1.764cqw * var(--spb-fit)) !important;
-        }
-        .spb-sheet:not(.is-multipage) {
-          min-height: calc(141.42cqw - var(--page-margin-bottom) - 3mm) !important;
-        }
-
-        /* Landscape — based on A4 landscape 297mm (scale 0.96) */
-        html.orient-landscape .spb-sheet {
-          padding: 2.36cqw 3.03cqw 0.67cqw 3.03cqw !important;
-          font-size: calc(1.197cqw * var(--spb-fit)) !important;
-        }
-        html.orient-landscape .spb-sheet:not(.is-multipage) {
-          min-height: calc(70.71cqw - var(--page-margin-bottom) - 3mm) !important;
-        }
       }
     }
   </style>
@@ -1320,7 +1282,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-<script src="{{ asset('js/print-toolbar.js') }}?v=20261222a"></script>
+<script src="{{ asset('js/print-toolbar.js') }}?v=20261223a"></script>
 <script>
   (function () {
     function fitSpbSheetToPaper() {
@@ -1371,6 +1333,7 @@
       shareText: @json($ogDesc),
       pageMarginMode: 'zero',
       pdfFillPage: true,
+      fullPagePrint: true,
       showPageNumbers: true,
       autoPrint: false,
       onConfigChange: function () {
