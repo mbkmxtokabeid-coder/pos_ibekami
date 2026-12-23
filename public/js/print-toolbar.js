@@ -76,8 +76,8 @@
 
       var pageSizeCss, pageMarginCss, pageNumSizeCss, pageRightPadCss;
       if (fullPagePrint) {
-        // Fill full A4 printable area even when A5/A6 is selected, so Chrome/Android print preview never shrinks into a tiny centered box
-        pageSizeCss = 'A4 ' + normOrient;
+        // Use orientation-only @page size so Chrome/Windows (Letter or A4) & Android always print edge-to-edge with margin-top: 0 (hides browser date/title header!)
+        pageSizeCss = normOrient;
         pageMarginCss = pageMarginMode === 'zero' ? (showPageNumbers ? '0 0 6mm 0' : '0') : (normOrient === 'landscape' ? '9mm' : '10mm');
         pageNumSizeCss = '8.5pt';
         pageRightPadCss = '9mm';
@@ -97,9 +97,10 @@
         pageNumSizeCss = '8.5pt';
         pageRightPadCss = '9mm';
       }
+      var hideBrowserHeadersCss = ' @top-left { content: ""; } @top-center { content: ""; } @top-right { content: ""; } @bottom-left { content: ""; } @bottom-center { content: ""; }';
       var pageNumBoxCss = showPageNumbers
-        ? ' @bottom-right { content: counter(page) "/" counter(pages); font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: ' + pageNumSizeCss + '; font-weight: 600; color: #6B7280; padding-right: ' + pageRightPadCss + '; vertical-align: middle; }'
-        : '';
+        ? hideBrowserHeadersCss + ' @bottom-right { content: counter(page) "/" counter(pages); font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: ' + pageNumSizeCss + '; font-weight: 600; color: #6B7280; padding-right: ' + pageRightPadCss + '; vertical-align: middle; }'
+        : hideBrowserHeadersCss + ' @bottom-right { content: ""; }';
       styleEl.textContent = '@page { size: ' + pageSizeCss + '; margin: ' + pageMarginCss + ';' + pageNumBoxCss + ' }';
 
       ['a4', 'a5', 'a6'].forEach(function (s) {
@@ -244,21 +245,19 @@
         clone.style.width = designW + 'px';
         clone.style.minWidth = designW + 'px';
         clone.style.maxWidth = designW + 'px';
-
-        // Optional (SPB): fill exactly 1 paper height when content fits, so bottom block & footer sit at the page bottom (same on HP/Tablet/Laptop)
         if (pdfFillPage) {
-          var zeroPagePx = Math.floor(paperHmm * pxPerMm) - 2;
           clone.classList.remove('is-multipage');
-          clone.style.minHeight = '0';
-          clone.style.height = 'auto';
-          var zeroNaturalH = clone.scrollHeight;
-          if (zeroNaturalH <= zeroPagePx) {
-            clone.style.display = 'flex';
-            clone.style.flexDirection = 'column';
-            clone.style.minHeight = zeroPagePx + 'px';
-          } else {
-            clone.classList.add('is-multipage');
-            clone.style.display = 'block';
+          clone.style.setProperty('min-height', '0', 'important');
+          clone.style.setProperty('height', 'auto', 'important');
+          clone.style.setProperty('display', 'block', 'important');
+          var bodyInit = clone.querySelector('.spb-body, .inv-body');
+          var bottomInit = clone.querySelector('.spb-bottom-grid, .inv-bottom-grid');
+          if (bodyInit) {
+            bodyInit.style.setProperty('display', 'block', 'important');
+            bodyInit.style.setProperty('flex', 'none', 'important');
+          }
+          if (bottomInit) {
+            bottomInit.style.setProperty('margin-top', '14px', 'important');
           }
         }
       } else {
@@ -316,6 +315,22 @@
           });
         });
       }).then(function () {
+        // After fonts & images are 100% loaded, insert a real block spacer before bottom-grid so footer sits at the bottom of page 1
+        if (pageMarginMode === 'zero' && pdfFillPage) {
+          var bottomReserveMm = showPageNumbers ? (isA6 ? 5 : (isA5 ? 6 : 7)) : 2;
+          var targetPagePx = Math.floor((paperHmm - bottomReserveMm) * pxPerMm);
+          var naturalH = Math.ceil(Math.max(clone.scrollHeight, clone.getBoundingClientRect().height));
+          var bottomNode = clone.querySelector('.spb-bottom-grid, .inv-bottom-grid');
+          if (bottomNode && bottomNode.parentNode && naturalH < targetPagePx) {
+            var spacer = document.createElement('div');
+            spacer.className = 'ibk-pdf-spacer';
+            spacer.style.cssText = 'display:block;width:100%;height:' + (targetPagePx - naturalH) + 'px;margin:0;padding:0;';
+            bottomNode.parentNode.insertBefore(spacer, bottomNode);
+          } else if (naturalH > Math.floor(paperHmm * pxPerMm)) {
+            clone.classList.add('is-multipage');
+          }
+        }
+
         var actualW = Math.ceil(Math.max(designW, clone.scrollWidth, clone.getBoundingClientRect().width));
         var actualH = Math.ceil(Math.max(clone.scrollHeight, clone.getBoundingClientRect().height));
         stage.style.width = actualW + 'px';

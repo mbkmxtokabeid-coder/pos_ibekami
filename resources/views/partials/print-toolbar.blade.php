@@ -222,7 +222,7 @@
       width: 100%;
     }
     .no-print-group.no-print-group-actions {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr;
     }
     .no-print-group.no-print-group-actions .btn-print-main {
       grid-column: 1 / -1;
@@ -232,13 +232,31 @@
       padding: 0 12px;
       font-size: 13.5px;
     }
+    .quick-date-bar {
+      padding: 10px 12px;
+    }
     .quick-date-box {
+      display: grid;
+      grid-template-columns: 1fr auto;
       width: 100%;
-      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+    .quick-date-label {
+      grid-column: 1 / -1;
+      font-size: 12.5px;
     }
     .quick-date-input {
-      flex: 1;
+      width: 100%;
       min-width: 0;
+      height: 40px;
+      font-size: 13.5px;
+      padding: 6px 10px;
+    }
+    .quick-date-save {
+      height: 40px;
+      padding: 0 14px;
+      font-size: 13px;
     }
     .no-print-hint {
       font-size: 12.5px;

@@ -33,7 +33,7 @@
       . ' | ' . $storeKota . ', ' . $tanggalFormatted . ' - IBEKAMI.ID';
   $pdfFileName = $spbNomor . '-' . \Illuminate\Support\Str::slug($spb->customer ?: 'IBEKAMI') . '.pdf';
 
-  $initPageSizeCss = 'A4 ' . $defaultOrientation;
+  $initPageSizeCss = $defaultOrientation;
   $initPageBottomMargin = '6mm';
   $initPageRightPad = '9mm';
   $initPageNumSize = '8.5pt';
@@ -65,6 +65,11 @@
     @page {
       size: {{ $initPageSizeCss }};
       margin: 0 0 {{ $initPageBottomMargin }} 0;
+      @top-left { content: ""; }
+      @top-center { content: ""; }
+      @top-right { content: ""; }
+      @bottom-left { content: ""; }
+      @bottom-center { content: ""; }
       @bottom-right {
         content: counter(page) "/" counter(pages);
         font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -537,10 +542,10 @@
     }
     .foot-orb-l2 {
       position: absolute;
-      left: 3.4em;
-      top: 0.8em;
-      width: 1.3em;
-      height: 1.3em;
+      left: 1.8em;
+      top: 0.55em;
+      width: 1.15em;
+      height: 1.15em;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.55);
     }
@@ -579,7 +584,7 @@
     html.orient-landscape .sig-space { height: 2.8em; }
     html.orient-landscape .sig-stamp { height: 2.6em; }
     html.orient-landscape .sig-ttd { height: 2.8em; }
-    html.orient-landscape .spb-footer { padding: 0.62em 2em 0.66em 4em; }
+    html.orient-landscape .spb-footer { padding: 0.62em 2em 0.66em 5em; }
 
     .spb-sheet.is-measuring {
       position: fixed !important;
@@ -622,27 +627,22 @@
     .pdf-export-active .spb-sheet {
       width: var(--paper-w) !important;
       max-width: none !important;
+      min-height: 0 !important;
       height: auto !important;
       padding: var(--safe-pad-y) var(--safe-pad-x) 2mm var(--safe-pad-x) !important;
       border-radius: 0 !important;
       box-shadow: none !important;
       margin: 0 !important;
-      display: flex !important;
-      flex-direction: column !important;
+      display: block !important;
       font-size: calc(10.5pt * var(--spb-scale) * var(--spb-fit)) !important;
       line-height: 1.4 !important;
     }
-    .pdf-export-active .spb-sheet:not(.is-multipage) {
-      min-height: calc(var(--paper-h) - var(--page-margin-bottom) - 4mm) !important;
-    }
     .pdf-export-active .spb-body {
       padding: 1.15em 0 0.9em 0 !important;
-      flex: 1 0 auto !important;
-      display: flex !important;
-      flex-direction: column !important;
+      display: block !important;
     }
     .pdf-export-active .spb-bottom-grid {
-      margin-top: auto !important;
+      margin-top: 14px !important;
     }
     .pdf-export-active .spb-note-card {
       margin-left: 0 !important;
@@ -650,7 +650,7 @@
       border-radius: 0.65em !important;
     }
     .pdf-export-active .spb-footer {
-      padding: 0.85em 2.2em 0.9em 4.2em !important;
+      padding: 0.85em 2.2em 0.9em 6.2em !important;
     }
     .pdf-export-active .spb-sheet.is-multipage {
       height: auto !important;
@@ -986,7 +986,7 @@
         overflow: visible !important;
       }
       .spb-sheet {
-        width: 210mm !important;
+        width: 100% !important;
         max-width: 100% !important;
         height: auto !important;
         padding: 8mm 9mm 2mm 9mm !important;
@@ -1000,15 +1000,15 @@
         line-height: 1.4 !important;
       }
       .spb-sheet:not(.is-multipage) {
-        min-height: 287mm !important;
+        min-height: 268mm !important;
       }
       html.orient-landscape .spb-sheet {
-        width: 297mm !important;
+        width: 100% !important;
         padding: 7mm 9mm 2mm 9mm !important;
         font-size: calc(10.08pt * var(--spb-fit)) !important;
       }
       html.orient-landscape .spb-sheet:not(.is-multipage) {
-        min-height: 200mm !important;
+        min-height: 196mm !important;
       }
       .spb-body {
         padding: 1.15em 0 0.9em 0 !important;
@@ -1062,7 +1062,7 @@
         flex-direction: row !important;
         align-items: center !important;
         justify-content: space-between !important;
-        padding: 0.85em 2.2em 0.9em 4.2em !important;
+        padding: 0.85em 2.2em 0.9em 6.2em !important;
         page-break-inside: avoid;
         break-inside: avoid;
         page-break-before: avoid;
@@ -1282,7 +1282,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-<script src="{{ asset('js/print-toolbar.js') }}?v=20261223a"></script>
+<script src="{{ asset('js/print-toolbar.js') }}?v=20261223f"></script>
 <script>
   (function () {
     function fitSpbSheetToPaper() {
@@ -1340,6 +1340,207 @@
         requestAnimationFrame(fitSpbSheetToPaper);
       }
     });
+
+    // Self-contained SPB PDF generator: renders A4/A5/A6 at crisp ISO 216 proportions with footer ALWAYS anchored at page bottom
+    window.downloadDocumentPdf = function () {
+      var btn = document.getElementById('btn-download-pdf');
+      var sheet = document.getElementById('spb-sheet');
+      if (!sheet) return;
+
+      var h2c = window.html2canvas;
+      var JsPdfCtor = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+      if (typeof h2c !== 'function' || typeof JsPdfCtor !== 'function') {
+        window.print();
+        return;
+      }
+
+      var origText = btn ? btn.textContent : 'Download PDF';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Membuat PDF...';
+      }
+
+      var rootCls = document.documentElement.classList;
+      var isA6 = rootCls.contains('print-a6');
+      var isA5 = rootCls.contains('print-a5');
+      var isLand = rootCls.contains('orient-landscape');
+      var orient = isLand ? 'landscape' : 'portrait';
+      var sizeLabel = isA6 ? 'A6' : (isA5 ? 'A5' : 'A4');
+      var basePdfName = @json($pdfFileName);
+      var pdfFilename = basePdfName.replace(/\.pdf$/i, '') + '-' + sizeLabel + '.pdf';
+
+      // Always render at crisp A4 pixel geometry (ISO 216 ratio 1 : 1.4142 matches A4, A5, and A6 identically)
+      var pxPerMm = 3.7795275591;
+      var baseWmm = isLand ? 297 : 210;
+      var baseHmm = isLand ? 210 : 297;
+      var designW = Math.round(baseWmm * pxPerMm);
+      var targetPagePx = Math.floor((baseHmm - 20) * pxPerMm);
+
+      var origScrollX = window.scrollX || window.pageXOffset || 0;
+      var origScrollY = window.scrollY || window.pageYOffset || 0;
+
+      var stage = document.createElement('div');
+      stage.className = 'ibk-pdf-stage pdf-export-active';
+      stage.style.cssText = 'position:absolute;left:0;top:0;width:' + designW + 'px;margin:0;padding:0;background:#FFFFFF;z-index:99990;overflow:visible;pointer-events:none;';
+
+      var clone = sheet.cloneNode(true);
+      clone.id = 'spb-sheet-pdf-clone';
+      clone.classList.remove('is-multipage', 'is-measuring');
+      clone.style.setProperty('width', designW + 'px', 'important');
+      clone.style.setProperty('min-width', designW + 'px', 'important');
+      clone.style.setProperty('max-width', designW + 'px', 'important');
+      clone.style.setProperty('min-height', '0', 'important');
+      clone.style.setProperty('height', 'auto', 'important');
+      clone.style.setProperty('display', 'block', 'important');
+      clone.style.setProperty('padding', isLand ? '7mm 9mm 2mm 9mm' : '8mm 9mm 2mm 9mm', 'important');
+      clone.style.setProperty('font-size', isLand ? '10.08pt' : '10.5pt', 'important');
+      clone.style.setProperty('margin', '0', 'important');
+      clone.style.setProperty('box-shadow', 'none', 'important');
+      clone.style.setProperty('border-radius', '0', 'important');
+      clone.style.setProperty('transform', 'none', 'important');
+
+      var bodyClone = clone.querySelector('.spb-body');
+      var bottomClone = clone.querySelector('.spb-bottom-grid');
+      var footerClone = clone.querySelector('.spb-footer');
+      var orbL2Clone = clone.querySelector('.foot-orb-l2');
+      if (bodyClone) {
+        bodyClone.style.setProperty('display', 'block', 'important');
+        bodyClone.style.setProperty('flex', 'none', 'important');
+      }
+      if (bottomClone) {
+        bottomClone.style.setProperty('margin-top', '14px', 'important');
+      }
+      if (footerClone) {
+        footerClone.style.setProperty('padding', '0.95em 2.2em 1.15em 6.2em', 'important');
+        footerClone.style.setProperty('min-height', '4.2em', 'important');
+      }
+      if (orbL2Clone) {
+        orbL2Clone.style.setProperty('left', '1.8em', 'important');
+        orbL2Clone.style.setProperty('top', '0.55em', 'important');
+        orbL2Clone.style.setProperty('width', '1.15em', 'important');
+        orbL2Clone.style.setProperty('height', '1.15em', 'important');
+      }
+
+      stage.appendChild(clone);
+      document.documentElement.classList.add('pdf-export-html');
+      document.body.classList.add('pdf-export-active');
+      document.body.appendChild(stage);
+      window.scrollTo(0, 0);
+
+      function waitImages(root) {
+        var imgs = Array.prototype.slice.call(root.querySelectorAll('img'));
+        return Promise.all(imgs.map(function (img) {
+          if (img.complete) return Promise.resolve();
+          return new Promise(function (resolve) {
+            img.onload = resolve;
+            img.onerror = resolve;
+            setTimeout(resolve, 1500);
+          });
+        }));
+      }
+
+      var waitFonts = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+      Promise.all([waitFonts, waitImages(clone)]).then(function () {
+        return new Promise(function (resolve) {
+          requestAnimationFrame(function () { requestAnimationFrame(resolve); });
+        });
+      }).then(function () {
+        var naturalH = Math.ceil(Math.max(clone.scrollHeight, clone.getBoundingClientRect().height));
+        if (bottomClone && bottomClone.parentNode && naturalH < targetPagePx) {
+          var gapPx = targetPagePx - naturalH;
+          var spacer = document.createElement('div');
+          spacer.className = 'ibk-pdf-spacer';
+          spacer.innerHTML = '&nbsp;';
+          spacer.style.cssText = 'display:block;width:100%;height:' + gapPx + 'px;min-height:' + gapPx + 'px;margin:0;padding:0;font-size:1px;line-height:1px;color:transparent;';
+          bottomClone.parentNode.insertBefore(spacer, bottomClone);
+        }
+        return new Promise(function (resolve) {
+          requestAnimationFrame(function () { requestAnimationFrame(resolve); });
+        });
+      }).then(function () {
+        var actualW = designW;
+        var actualH = Math.ceil(Math.max(clone.scrollHeight, clone.getBoundingClientRect().height)) + 18;
+
+        return h2c(clone, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#FFFFFF',
+          logging: false,
+          width: actualW,
+          height: actualH,
+          windowWidth: Math.max(actualW, 1024),
+          windowHeight: actualH,
+          scrollX: 0,
+          scrollY: 0
+        }).then(function (canvas) {
+          var pdf = new JsPdfCtor({
+            unit: 'mm',
+            format: isA6 ? [105, 148] : (isA5 ? 'a5' : 'a4'),
+            orientation: orient,
+            compress: true
+          });
+
+          var pdfPageW = pdf.internal.pageSize.getWidth();
+          var pdfPageH = pdf.internal.pageSize.getHeight();
+          var totalImgHmm = (canvas.height / canvas.width) * pdfPageW;
+
+          if (totalImgHmm <= pdfPageH + 1) {
+            var fitScale = Math.min(1, pdfPageH / totalImgHmm);
+            var drawW = pdfPageW * fitScale;
+            var drawH = totalImgHmm * fitScale;
+            var drawX = (pdfPageW - drawW) / 2;
+            pdf.addImage(canvas.toDataURL('image/jpeg', 0.96), 'JPEG', drawX, 0, drawW, drawH, undefined, 'FAST');
+          } else {
+            var maxSlicePx = Math.floor(canvas.width * (pdfPageH / pdfPageW));
+            var srcY = 0;
+            var pageIdx = 0;
+            while (srcY < canvas.height - 2) {
+              var sliceH = Math.min(maxSlicePx, canvas.height - srcY);
+              var pageCanvas = document.createElement('canvas');
+              pageCanvas.width = canvas.width;
+              pageCanvas.height = sliceH;
+              var ctx = pageCanvas.getContext('2d');
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+              ctx.drawImage(canvas, 0, srcY, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
+              if (pageIdx > 0) pdf.addPage();
+              var sliceHmm = (sliceH / canvas.width) * pdfPageW;
+              pdf.addImage(pageCanvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, pdfPageW, sliceHmm, undefined, 'FAST');
+              srcY += sliceH;
+              pageIdx++;
+            }
+          }
+
+          var totalPages = pdf.getNumberOfPages();
+          var rightPadMm = isA6 ? 4.5 : (isA5 ? 6.5 : 9);
+          var botTextY = pdfPageH - (isA6 ? 1.8 : (isA5 ? 2.4 : 2.8));
+          var numFontSize = isA6 ? 6.5 : (isA5 ? 7.5 : 8.5);
+          for (var p = 1; p <= totalPages; p++) {
+            pdf.setPage(p);
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(numFontSize);
+            pdf.setTextColor(107, 114, 128);
+            pdf.text(p + '/' + totalPages, pdfPageW - rightPadMm, botTextY, { align: 'right' });
+          }
+
+          pdf.save(pdfFilename);
+          if (typeof window.ibkShowToast === 'function') {
+            window.ibkShowToast('PDF ' + sizeLabel + ' berhasil diunduh');
+          }
+        });
+      }).catch(function () {
+        window.print();
+      }).finally(function () {
+        if (stage.parentNode) stage.parentNode.removeChild(stage);
+        document.documentElement.classList.remove('pdf-export-html');
+        document.body.classList.remove('pdf-export-active');
+        window.scrollTo(origScrollX, origScrollY);
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
+      });
+    };
 
     window.addEventListener('load', function () {
       fitSpbSheetToPaper();
