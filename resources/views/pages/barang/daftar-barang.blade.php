@@ -791,6 +791,22 @@ body.theme-light .modal-section-title {
     display: flex;
     align-items: center;
 }
+.input-group .satuan-select-addon {
+    flex: 0 0 96px !important;
+    width: 96px !important;
+    max-width: 96px !important;
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+    border-left: none !important;
+    padding: 6px 26px 6px 10px !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    cursor: pointer;
+}
+.input-group .stok-input-with-satuan {
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
 .form-help-text {
     font-size: 11px;
     color: var(--ibk-text-muted);
@@ -983,12 +999,13 @@ body.theme-light .ibk-btn-primary:hover {
                   {{ date('d M Y, H:i', strtotime($brg->updated_at)) }}
                 </td>
                 <td class="text-end num">
+                  @php $satuanLabel = $brg->satuan ?: 'Pcs'; @endphp
                   @if($brg->stok <= 0)
-                    <span class="badge-stock-zero">0 Pcs</span>
+                    <span class="badge-stock-zero">0 {{ $satuanLabel }}</span>
                   @elseif($brg->stok < 5)
-                    <span class="badge-stock-low">{{ $brg->stok }} Pcs</span>
+                    <span class="badge-stock-low">{{ $brg->stok }} {{ $satuanLabel }}</span>
                   @else
-                    <span class="fw-bold">{{ $brg->stok }} Pcs</span>
+                    <span class="fw-bold">{{ $brg->stok }} {{ $satuanLabel }}</span>
                   @endif
                 </td>
                 <td class="text-end num price text-muted">
@@ -1015,6 +1032,7 @@ body.theme-light .ibk-btn-primary:hover {
                           data-kategori="{{ $kategori[$brg->kategori_id] ?? '-' }}"
                           data-jenis="{{ $brg->jenis_barang }}"
                           data-stok="{{ $brg->stok }}"
+                          data-satuan="{{ $brg->satuan ?: 'Pcs' }}"
                           data-modal="{{ $brg->harga_modal }}"
                           data-jual="{{ $brg->harga_jual }}"
                           data-action="{{ url('/update-stok/'.$brg->id) }}">
@@ -1113,8 +1131,19 @@ body.theme-light .ibk-btn-primary:hover {
                 Stok Awal <span class="text-danger">*</span>
               </label>
               <div class="input-group">
-                <input name="stok" type="text" class="form-control form-control-modern numeric text-end" placeholder="0" value="0" id="modal-stok" required>
-                <span class="input-group-addon-modern">Pcs</span>
+                <input name="stok" type="text" class="form-control form-control-modern stok-input-with-satuan numeric text-end" placeholder="0" value="0" id="modal-stok" required>
+                <select name="satuan" id="modal-satuan" class="form-select form-select-modern satuan-select-addon" aria-label="Satuan barang" required>
+                  <option value="Pcs" selected>Pcs</option>
+                  <option value="Set">Set</option>
+                  <option value="Und">Und</option>
+                  <option value="Blok">Blok</option>
+                  <option value="Rim">Rim</option>
+                  <option value="Lbr">Lbr</option>
+                  <option value="Ktk">Ktk</option>
+                  <option value="Unit">Unit</option>
+                  <option value="Kg">Kg</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
               </div>
               <p class="form-help-text">Jumlah fisik awal di gudang</p>
             </div>
@@ -1212,8 +1241,19 @@ body.theme-light .ibk-btn-primary:hover {
                 Stok Tersedia <span class="text-danger">*</span>
               </label>
               <div class="input-group">
-                <input name="stok" type="text" class="form-control form-control-modern numeric text-end" placeholder="0" id="edit-barang-stok" required>
-                <span class="input-group-addon-modern">Pcs</span>
+                <input name="stok" type="text" class="form-control form-control-modern stok-input-with-satuan numeric text-end" placeholder="0" id="edit-barang-stok" required>
+                <select name="satuan" id="edit-barang-satuan" class="form-select form-select-modern satuan-select-addon" aria-label="Satuan barang" required>
+                  <option value="Pcs">Pcs</option>
+                  <option value="Set">Set</option>
+                  <option value="Und">Und</option>
+                  <option value="Blok">Blok</option>
+                  <option value="Rim">Rim</option>
+                  <option value="Lbr">Lbr</option>
+                  <option value="Ktk">Ktk</option>
+                  <option value="Unit">Unit</option>
+                  <option value="Kg">Kg</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
               </div>
               <p class="form-help-text">Jumlah fisik stok terkini di toko/gudang</p>
             </div>
@@ -1336,6 +1376,7 @@ body.theme-light .ibk-btn-primary:hover {
 
   $('#tambahBarangModal').on('hidden.bs.modal', function () {
       $('#formTambahBarangModal')[0].reset();
+      $('#modal-satuan').val('Pcs');
       if (modalCleaveStok) modalCleaveStok.setRawValue('0');
       if (modalCleaveModal) modalCleaveModal.setRawValue('0');
       if (modalCleaveJual) modalCleaveJual.setRawValue('0');
@@ -1365,6 +1406,7 @@ body.theme-light .ibk-btn-primary:hover {
       const kategori = $(this).data('kategori');
       const jenis = $(this).data('jenis');
       const stok = $(this).data('stok');
+      const satuan = $(this).data('satuan') || 'Pcs';
       const modal = $(this).data('modal');
       const jual = $(this).data('jual');
       
@@ -1377,6 +1419,10 @@ body.theme-light .ibk-btn-primary:hover {
       $('#edit-barang-kategori').val(kategori || '-');
       $('#edit-barang-kode').val(kode || '');
       $('#edit-barang-jenis').val(jenis || '');
+      if ($('#edit-barang-satuan option[value="' + satuan + '"]').length === 0) {
+          $('#edit-barang-satuan').append(new Option(satuan, satuan));
+      }
+      $('#edit-barang-satuan').val(satuan);
 
       if (editCleaveBrgStok) {
           editCleaveBrgStok.setRawValue(String(stok !== undefined ? stok : 0));

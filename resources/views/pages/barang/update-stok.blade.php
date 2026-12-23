@@ -155,6 +155,21 @@
     border-bottom-right-radius: 8px !important;
     border-left: none !important;
   }
+  .input-group .satuan-select-addon {
+    flex: 0 0 105px !important;
+    width: 105px !important;
+    max-width: 105px !important;
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+    border-left: none !important;
+    padding: 8px 28px 8px 12px !important;
+  }
+  .input-group .stok-input-with-satuan {
+    border-top-left-radius: 8px !important;
+    border-bottom-left-radius: 8px !important;
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+  }
 
   /* Form Helper Text */
   .form-help-text {
@@ -316,9 +331,20 @@
                   <label class="form-label-modern">
                     Stok Tersedia <span class="required-star">*</span>
                   </label>
+                  @php
+                    $satuanOptions = ['Pcs', 'Set', 'Und', 'Blok', 'Rim', 'Lbr', 'Ktk', 'Unit', 'Kg', 'Lainnya'];
+                    $currentSatuan = $barang->satuan ?: 'Pcs';
+                  @endphp
                   <div class="input-group">
-                    <input type="text" name="stok" class="form-control form-control-modern numeric text-end" placeholder="0" value="{{ $barang->stok }}" id="cleave-numeral" required>
-                    <span class="input-group-addon-modern">Pcs</span>
+                    <input type="text" name="stok" class="form-control form-control-modern stok-input-with-satuan numeric text-end" placeholder="0" value="{{ $barang->stok }}" id="cleave-numeral" required>
+                    <select name="satuan" class="form-select form-select-modern satuan-select-addon" aria-label="Satuan barang" required>
+                      @foreach ($satuanOptions as $opt)
+                        <option value="{{ $opt }}" {{ $currentSatuan === $opt ? 'selected' : '' }}>{{ $opt }}</option>
+                      @endforeach
+                      @if (!in_array($currentSatuan, $satuanOptions))
+                        <option value="{{ $currentSatuan }}" selected>{{ $currentSatuan }}</option>
+                      @endif
+                    </select>
                   </div>
                   <p class="form-help-text">Jumlah fisik stok terkini di toko/gudang</p>
                 </div>

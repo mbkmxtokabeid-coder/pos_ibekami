@@ -24,6 +24,7 @@ class Barang extends Model
         'kode_barang',
         'kategori_id',
         'stok',
+        'satuan',
         'harga_modal',
         'harga_jual',
         'tgl_masuk',

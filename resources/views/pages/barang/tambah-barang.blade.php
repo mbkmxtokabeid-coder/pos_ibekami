@@ -155,6 +155,21 @@
     border-bottom-right-radius: 8px !important;
     border-left: none !important;
   }
+  .input-group .satuan-select-addon {
+    flex: 0 0 105px !important;
+    width: 105px !important;
+    max-width: 105px !important;
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+    border-left: none !important;
+    padding: 8px 28px 8px 12px !important;
+  }
+  .input-group .stok-input-with-satuan {
+    border-top-left-radius: 8px !important;
+    border-bottom-left-radius: 8px !important;
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+  }
 
   /* Form Helper Text */
   .form-help-text {
@@ -335,8 +350,19 @@
                     Stok Awal <span class="required-star">*</span>
                   </label>
                   <div class="input-group">
-                    <input name="stok" type="text" class="form-control form-control-modern numeric text-end" placeholder="0" value="0" id="cleave-numeral" required>
-                    <span class="input-group-addon-modern">Pcs</span>
+                    <input name="stok" type="text" class="form-control form-control-modern stok-input-with-satuan numeric text-end" placeholder="0" value="0" id="cleave-numeral" required>
+                    <select name="satuan" class="form-select form-select-modern satuan-select-addon" aria-label="Satuan barang" required>
+                      <option value="Pcs" selected>Pcs</option>
+                      <option value="Set">Set</option>
+                      <option value="Und">Und</option>
+                      <option value="Blok">Blok</option>
+                      <option value="Rim">Rim</option>
+                      <option value="Lbr">Lbr</option>
+                      <option value="Ktk">Ktk</option>
+                      <option value="Unit">Unit</option>
+                      <option value="Kg">Kg</option>
+                      <option value="Lainnya">Lainnya</option>
+                    </select>
                   </div>
                   <p class="form-help-text">Jumlah kuantitas awal di gudang</p>
                 </div>

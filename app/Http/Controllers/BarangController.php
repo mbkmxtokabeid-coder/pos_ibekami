@@ -18,10 +18,11 @@ class BarangController extends Controller
 
         // Menambahkan filter is_active = 1 dan menghindari query N+1
         $barang = Barang::where('is_active', 1)
-            ->select('id', 'jenis_barang', 'kode_barang', 'kategori_id', 'stok', 'harga_modal', 'harga_jual', 'is_material_required', 'created_at', 'updated_at')
+            ->select('id', 'jenis_barang', 'kode_barang', 'kategori_id', 'stok', 'satuan', 'harga_modal', 'harga_jual', 'is_material_required', 'created_at', 'updated_at')
             ->get()
             ->map(function ($item) {
                 $item->stok = max(0, $item->stok);
+                $item->satuan = $item->satuan ?: 'Pcs';
                 $item->updated_at = Carbon::parse($item->updated_at)->addHours(7)->format('d F Y H:i:s');
                 $item->formattedModal = number_format(intval($item->harga_modal), 0, ',', ',');
                 $item->formattedJual = number_format(intval($item->harga_jual), 0, ',', ',');
@@ -58,6 +59,7 @@ class BarangController extends Controller
             'jenis_barang' => $request->jenis_barang,
             'kode_barang' => $request->kode_barang,
             'stok' => $noComaStok,
+            'satuan' => $request->input('satuan', 'Pcs') ?: 'Pcs',
             'harga_modal' => $noComaModal,
             'harga_jual' => $noComaJual,
             'is_active' => 1, // Default aktif saat dibuat
@@ -100,6 +102,9 @@ class BarangController extends Controller
 
         $barang->jenis_barang = $request->jenis;
         $barang->stok = $stok;
+        if ($request->filled('satuan')) {
+            $barang->satuan = $request->input('satuan');
+        }
         $barang->harga_modal = $hargaModal;
         $barang->harga_jual = $hargaJual;
         $barang->update();
