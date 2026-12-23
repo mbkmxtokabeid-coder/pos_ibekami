@@ -748,8 +748,11 @@ table.tokabe-invoice-table thead th {
     white-space: nowrap !important;
 }
 .tokabe-th-aksi, .tokabe-col-aksi {
-    width: 68px !important;
-    min-width: 68px !important;
+    width: 64px !important;
+    min-width: 64px !important;
+    max-width: 64px !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
     text-align: center !important;
     position: sticky !important;
     right: 0 !important;
@@ -777,6 +780,31 @@ html:not(.theme-light) .tokabe-col-aksi,
 html.theme-dark .tokabe-th-aksi,
 html.theme-dark .tokabe-col-aksi {
     box-shadow: -8px 0 16px -4px rgba(0, 0, 0, 0.45) !important;
+}
+@media screen and (max-width: 767.98px) {
+    .tokabe-th-aksi,
+    .tokabe-col-aksi,
+    table.tokabe-invoice-table thead th.tokabe-th-aksi,
+    table.tokabe-invoice-table tbody td.tokabe-col-aksi {
+        width: 46px !important;
+        min-width: 46px !important;
+        max-width: 46px !important;
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+    }
+    .tokabe-th-aksi {
+        font-size: 11px !important;
+    }
+    .tokabe-col-aksi .btn:not(.dropdown-item),
+    .tokabe-col-aksi button:not(.dropdown-item) {
+        width: 30px !important;
+        height: 30px !important;
+        min-width: 30px !important;
+        padding: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
 }
 table.tokabe-invoice-table thead th.active-sort {
     color: var(--ibk-brand) !important;
