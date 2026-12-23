@@ -84,6 +84,10 @@
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 14px;
+      margin-bottom: 14px;
+    }
+    .kpi-grid.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       margin-bottom: 20px;
     }
     .kpi-card {
@@ -93,6 +97,7 @@
     }
     .kpi-card.is-success { border-left-color: #16A34A; }
     .kpi-card.is-warning { border-left-color: #D97706; }
+    .kpi-card.is-info { border-left-color: #2563EB; }
     .kpi-label {
       font-size: 11px;
       font-weight: 500;
@@ -178,6 +183,10 @@
 </head>
 <body>
 @php
+  $jumlahTransaksi = $pembelians->count();
+  $jumlahLunas = $pembelians->filter(fn($p) => strtolower(trim($p->status ?? '')) === 'lunas')->count();
+  $jumlahBelumLunas = $pembelians->filter(fn($p) => strtolower(trim($p->status ?? '')) === 'belum lunas')->count();
+  $jumlahPending = $pembelians->filter(fn($p) => strtolower(trim($p->status ?? '')) === 'pending')->count();
   $sumTransaksi = $pembelians->sum('jumlah_harga');
   $sumTerbayar = $pembelians->sum('terbayar');
   $sumSisa = $pembelians->sum('sisa');
@@ -202,8 +211,23 @@
   <div class="kpi-grid">
     <div class="kpi-card">
       <div class="kpi-label">Jumlah transaksi</div>
-      <div class="kpi-value">{{ $pembelians->count() }}</div>
+      <div class="kpi-value">{{ $jumlahTransaksi }}</div>
     </div>
+    <div class="kpi-card is-success">
+      <div class="kpi-label">Jumlah transaksi lunas</div>
+      <div class="kpi-value">{{ $jumlahLunas }}</div>
+    </div>
+    <div class="kpi-card is-warning">
+      <div class="kpi-label">Jumlah transaksi belum lunas</div>
+      <div class="kpi-value">{{ $jumlahBelumLunas }}</div>
+    </div>
+    <div class="kpi-card is-info">
+      <div class="kpi-label">Jumlah transaksi pending</div>
+      <div class="kpi-value">{{ $jumlahPending }}</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid cols-3">
     <div class="kpi-card">
       <div class="kpi-label">Total transaksi</div>
       <div class="kpi-value">Rp {{ number_format($sumTransaksi, 0, ',', '.') }}</div>
