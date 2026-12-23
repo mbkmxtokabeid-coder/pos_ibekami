@@ -748,9 +748,35 @@ table.tokabe-invoice-table thead th {
     white-space: nowrap !important;
 }
 .tokabe-th-aksi, .tokabe-col-aksi {
-    width: 60px !important;
-    min-width: 60px !important;
+    width: 68px !important;
+    min-width: 68px !important;
     text-align: center !important;
+    position: sticky !important;
+    right: 0 !important;
+    background-color: var(--ibk-glass-bg, #FFFFFF) !important;
+    border-left: 1px solid var(--ibk-border-divider) !important;
+    box-shadow: -6px 0 12px -4px rgba(15, 23, 42, 0.08) !important;
+}
+table.tokabe-invoice-table thead th.tokabe-th-aksi {
+    z-index: 6 !important;
+    background-color: var(--ibk-glass-bg, #FFFFFF) !important;
+}
+table.tokabe-invoice-table tbody td.tokabe-col-aksi {
+    z-index: 4 !important;
+    background-color: var(--ibk-glass-bg, #FFFFFF) !important;
+}
+table.tokabe-invoice-table tbody tr:hover td.tokabe-col-aksi {
+    background-color: #FFF9F2 !important;
+}
+html:not(.theme-light) table.tokabe-invoice-table tbody tr:hover td.tokabe-col-aksi,
+html.theme-dark table.tokabe-invoice-table tbody tr:hover td.tokabe-col-aksi {
+    background-color: #1D1813 !important;
+}
+html:not(.theme-light) .tokabe-th-aksi,
+html:not(.theme-light) .tokabe-col-aksi,
+html.theme-dark .tokabe-th-aksi,
+html.theme-dark .tokabe-col-aksi {
+    box-shadow: -8px 0 16px -4px rgba(0, 0, 0, 0.45) !important;
 }
 table.tokabe-invoice-table thead th.active-sort {
     color: var(--ibk-brand) !important;
@@ -806,6 +832,13 @@ table.tokabe-invoice-table tbody td.tokabe-dropdown-open,
 table.tokabe-invoice-table tbody td:has(.show),
 table.tokabe-invoice-table tbody td:has([aria-expanded="true"]) {
     position: relative !important;
+    z-index: 99999 !important;
+}
+table.tokabe-invoice-table tbody td.tokabe-col-aksi.tokabe-dropdown-open,
+table.tokabe-invoice-table tbody td.tokabe-col-aksi:has(.show),
+table.tokabe-invoice-table tbody td.tokabe-col-aksi:has([aria-expanded="true"]) {
+    position: sticky !important;
+    right: 0 !important;
     z-index: 99999 !important;
 }
 
