@@ -5,7 +5,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css" />
-<link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.2.9/css/responsive.bootstrap.min.css" />
 <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.2.2/css/buttons.dataTables.min.css">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
 
@@ -340,8 +339,23 @@ html.theme-light .ibk-segmented-nav .tombol.btn-info {
 }
 
 /* DataTables Styling */
+.ibk-card.ibk-table-card {
+    overflow: visible;
+}
+#alternative-pagination_wrapper > .row {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+#alternative-pagination_wrapper > .row:nth-child(2) > div {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    width: 100% !important;
+}
 .tokabe-table {
     width: 100% !important;
+    min-width: 1120px !important;
     border-collapse: separate !important;
     border-spacing: 0 !important;
     margin: 0 !important;
@@ -374,6 +388,71 @@ body.theme-light .tokabe-table thead th {
     border-bottom: 1px solid var(--ibk-border) !important;
     font-size: 13px !important;
     vertical-align: middle !important;
+    white-space: nowrap !important;
+}
+
+/* Sticky Right Action Column (Identical to Invoice Management) */
+.tokabe-table thead th.tokabe-th-aksi,
+.tokabe-table tbody td.tokabe-col-aksi {
+    width: 72px !important;
+    min-width: 72px !important;
+    max-width: 72px !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    text-align: center !important;
+    position: sticky !important;
+    right: 0 !important;
+    background-color: var(--ibk-card-bg) !important;
+    border-left: 1px solid var(--ibk-border) !important;
+    box-shadow: -8px 0 16px -4px rgba(0, 0, 0, 0.45) !important;
+}
+.tokabe-table thead th.tokabe-th-aksi {
+    z-index: 6 !important;
+    background-color: var(--ibk-card-bg) !important;
+}
+body.theme-light .tokabe-table thead th.tokabe-th-aksi {
+    background-color: #F8FAFC !important;
+    box-shadow: -6px 0 12px -4px rgba(15, 23, 42, 0.08) !important;
+}
+.tokabe-table tbody td.tokabe-col-aksi {
+    z-index: 4 !important;
+    background-color: var(--ibk-card-bg) !important;
+}
+body.theme-light .tokabe-table tbody td.tokabe-col-aksi {
+    background-color: #FFFFFF !important;
+    box-shadow: -6px 0 12px -4px rgba(15, 23, 42, 0.08) !important;
+}
+.tokabe-table tbody tr:hover td.tokabe-col-aksi {
+    background-color: var(--ibk-surface-hover) !important;
+}
+body.theme-light .tokabe-table tbody tr:hover td.tokabe-col-aksi {
+    background-color: #F8FAFC !important;
+}
+
+/* Elevate active dropdown row & sticky cell so menu is never overlapped */
+.tokabe-table tbody tr.tokabe-dropdown-open,
+.tokabe-table tbody tr:has(.show),
+.tokabe-table tbody tr:has([aria-expanded="true"]) {
+    position: relative !important;
+    z-index: 99999 !important;
+}
+.tokabe-table tbody td.tokabe-col-aksi.tokabe-dropdown-open,
+.tokabe-table tbody td.tokabe-col-aksi:has(.show),
+.tokabe-table tbody td.tokabe-col-aksi:has([aria-expanded="true"]) {
+    position: sticky !important;
+    right: 0 !important;
+    z-index: 99999 !important;
+}
+
+@media screen and (max-width: 767.98px) {
+    .tokabe-table thead th.tokabe-th-aksi,
+    .tokabe-table tbody td.tokabe-col-aksi {
+        width: 56px !important;
+        min-width: 56px !important;
+        max-width: 56px !important;
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+    }
 }
 
 /* Badges */
@@ -994,7 +1073,7 @@ body.theme-light .ibk-btn-primary:hover {
     </div>
 
     <!-- 3. Table Section: Daftar Stok Barang -->
-    <div class="ibk-card">
+    <div class="ibk-card ibk-table-card">
       <div class="ibk-card-header">
         <div class="ibk-card-title">
           <i class="las la-boxes"></i>
@@ -1005,8 +1084,8 @@ body.theme-light .ibk-btn-primary:hover {
         </div>
       </div>
 
-      <div class="table-responsive">
-        <table id="alternative-pagination" class="table nowrap dt-responsive align-middle tokabe-table" style="width:100%">
+      <div class="ibk-table-container">
+        <table id="alternative-pagination" class="table nowrap align-middle tokabe-table" style="width:100%">
           <thead>
             <tr>
               <th class="text-center" style="width: 50px;">No.</th>
@@ -1018,7 +1097,7 @@ body.theme-light .ibk-btn-primary:hover {
               <th class="text-end">Harga Modal</th>
               <th class="text-end">Harga Jual</th>
               <th class="text-center" style="width: 90px;">Material</th>
-              <th class="text-center" style="width: 70px;">Aksi</th>
+              <th class="text-center tokabe-th-aksi" style="width: 72px;">Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -1058,9 +1137,9 @@ body.theme-light .ibk-btn-primary:hover {
                     <input class="form-check-input toggle-material-switch" type="checkbox" role="switch" data-id="{{ $brg->id }}" {{ $brg->is_material_required ? 'checked' : '' }} title="Toggle kebutuhan material">
                   </div>
                 </td>
-                <td class="text-center">
-                  <div class="dropdown">
-                    <button class="btn btn-action-ghost" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Menu Aksi">
+                <td class="text-center tokabe-col-aksi">
+                  <div class="dropdown tokabe-action-dropdown">
+                    <button class="btn btn-action-ghost" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" title="Menu Aksi">
                       <i class="las la-ellipsis-h fs-16"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end tokabe-action-menu">
@@ -1419,7 +1498,6 @@ body.theme-light .ibk-btn-primary:hover {
 <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
-<script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
 <script src="{{ asset('libs/cleave.js/cleave.min.js') }}"></script>
 <script src="{{ asset('js/pages/datatables.init.js') }}"></script>
 <script src="{{ asset('js/halaman/barang.js') }}"></script>
@@ -1675,6 +1753,18 @@ $(document).on('click', '.dataTables_paginate .page-link, .dataTables_paginate .
 $(document).on('draw.dt', '#alternative-pagination', function() {
     $('#alternative-pagination').removeClass('dataTable-reloading');
     syncCatalogPagination();
+});
+
+// Elevate active dropdown row & sticky cell above other rows
+$(document).on('show.bs.dropdown', '.tokabe-action-dropdown', function () {
+    $('#alternative-pagination tbody tr, #alternative-pagination tbody td.tokabe-col-aksi').removeClass('tokabe-dropdown-open');
+    $(this).closest('tr').addClass('tokabe-dropdown-open');
+    $(this).closest('td').addClass('tokabe-dropdown-open');
+});
+
+$(document).on('hidden.bs.dropdown', '.tokabe-action-dropdown', function () {
+    $(this).closest('tr').removeClass('tokabe-dropdown-open');
+    $(this).closest('td').removeClass('tokabe-dropdown-open');
 });
 </script>
 
