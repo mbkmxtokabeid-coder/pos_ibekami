@@ -7,8 +7,11 @@ use App\Models\Budget;
 use App\Models\Pembelian;
 use App\Models\PembelianBarang;
 use App\Models\Vendor;
+use App\Services\ActivityLogger;
+use App\Services\PembelianCsvImportService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RealRashid\SweetAlert\Facades\Alert;
@@ -338,7 +341,7 @@ class PembelianController extends Controller
 
     function lunas($uid)
     {
-        if (strtolower(auth()->user()->role) !== 'pemilik') {
+        if (!auth()->user()->isPemilikOrDev()) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik yang memiliki hak akses ini.');
             return redirect('/profile');
         }
@@ -379,7 +382,7 @@ class PembelianController extends Controller
 
     public function unlock($id)
     {
-        if (strtolower(auth()->user()->role) !== 'pemilik') {
+        if (!auth()->user()->isPemilikOrDev()) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik yang memiliki hak akses ini.');
             return redirect('/profile');
         }
@@ -400,7 +403,7 @@ class PembelianController extends Controller
 
     public function lock($id)
     {
-        if (strtolower(auth()->user()->role) !== 'pemilik') {
+        if (!auth()->user()->isPemilikOrDev()) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik yang memiliki hak akses ini.');
             return redirect('/profile');
         }
@@ -421,7 +424,7 @@ class PembelianController extends Controller
 
     public function approvalPage($id)
     {
-        if (strtolower(auth()->user()->role) !== 'pemilik') {
+        if (!auth()->user()->isPemilikOrDev()) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik yang memiliki hak akses ini.');
             return redirect('/profile');
         }
@@ -432,12 +435,260 @@ class PembelianController extends Controller
 
     public function pelunasanPage($id)
     {
-        if (strtolower(auth()->user()->role) !== 'pemilik') {
+        if (!auth()->user()->isPemilikOrDev()) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik yang memiliki hak akses ini.');
             return redirect('/profile');
         }
 
         $pembelian = Pembelian::with(['vendor', 'barang'])->findOrFail($id);
         return view('pages.pembelian.pelunasan', compact('pembelian'));
+    }
+
+    /**
+     * Download template Excel (.xlsx) dinamis khusus vendor {uid}.
+     */
+    public function importTemplate($uid, PembelianCsvImportService $service)
+    {
+        if (!Auth::user() || !Auth::user()->isPemilikOrDev()) {
+            abort(403, 'Hanya Pemilik atau Developer yang dapat mengunduh template import Excel.');
+        }
+
+        $vendor = Vendor::findOrFail($uid);
+        $xlsx = $service->generateTemplateXlsx($vendor);
+        $slug = Str::slug($vendor->nama_vendor) ?: 'vendor';
+        $filename = 'template-import-pembelian-' . $slug . '-' . now('Asia/Jakarta')->format('Y-m-d') . '.xlsx';
+
+        return response($xlsx, 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Cache-Control' => 'no-store, no-cache',
+        ]);
+    }
+
+    /**
+     * Tahap 1: Upload & Preview Excel (.xlsx/.xls) / CSV, atau re-validasi hasil edit inline.
+     */
+    public function importPreview(Request $request, $uid, PembelianCsvImportService $service)
+    {
+        if (!Auth::user() || !Auth::user()->isPemilikOrDev()) {
+            return response()->json(['message' => 'Akses ditolak. Khusus Pemilik atau Developer.'], 403);
+        }
+
+        $vendor = Vendor::findOrFail($uid);
+
+        if ($request->filled('edited_rows')) {
+            $decoded = json_decode((string) $request->input('edited_rows'), true);
+            if (!is_array($decoded)) {
+                return response()->json(['message' => 'Format data edit inline tidak valid.'], 422);
+            }
+            $fileName = (string) $request->input('file_name', 'import-edited.xlsx');
+            $sourceType = (string) $request->input('source_type', 'xlsx');
+            $records = array_values(array_map(function ($row, $idx) {
+                return [
+                    '_row_number' => (int) ($row['row_number'] ?? ($idx + 1)),
+                    'nomor_inv' => $row['nomor_inv'] ?? '',
+                    'tanggal' => $row['tanggal'] ?? '',
+                    'tanggal_jto' => ($row['tanggal_jto'] ?? '') === '-' ? '' : ($row['tanggal_jto'] ?? ''),
+                    'nama_budget' => $row['nama_budget'] ?? '',
+                    'status' => $row['status'] ?? '',
+                    'terbayar' => $row['terbayar'] ?? 0,
+                    'deskripsi' => $row['deskripsi'] ?? '',
+                    'qty' => $row['qty'] ?? '',
+                    'satuan' => $row['satuan'] ?? '',
+                    'harga_barang' => $row['harga_barang'] ?? 0,
+                ];
+            }, $decoded, array_keys($decoded)));
+
+            return response()->json($service->validateRecords($records, $vendor, $fileName, $sourceType));
+        }
+
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:xlsx,xls,csv,txt', 'max:5120'],
+        ], [
+            'file.required' => 'Pilih file Excel (.xlsx) atau CSV terlebih dahulu.',
+            'file.mimes' => 'Format file harus berupa .xlsx, .xls, atau .csv.',
+            'file.max' => 'Ukuran file maksimal 5 MB.',
+        ]);
+
+        $uploadedFile = $request->file('file');
+        $result = $service->parseAndValidate(
+            $uploadedFile->getRealPath(),
+            $vendor,
+            $uploadedFile->getClientOriginalName()
+        );
+
+        return response()->json($result);
+    }
+
+    /**
+     * Tahap 2: Konfirmasi & Simpan seluruh transaksi Excel/CSV valid (All-or-Nothing).
+     * Selalu divalidasi ulang 100% di server (baik dari file maupun hasil edit inline).
+     */
+    public function importStore(Request $request, $uid, PembelianCsvImportService $service)
+    {
+        if (!Auth::user() || !Auth::user()->isPemilikOrDev()) {
+            return response()->json(['message' => 'Akses ditolak. Khusus Pemilik atau Developer.'], 403);
+        }
+
+        $vendor = Vendor::findOrFail($uid);
+
+        if ($request->filled('edited_rows')) {
+            $decoded = json_decode((string) $request->input('edited_rows'), true);
+            if (!is_array($decoded)) {
+                return response()->json(['message' => 'Format data edit inline tidak valid.'], 422);
+            }
+            $originalName = (string) $request->input('file_name', 'import-edited.xlsx');
+            $sourceType = (string) $request->input('source_type', 'xlsx');
+            $records = array_values(array_map(function ($row, $idx) {
+                return [
+                    '_row_number' => (int) ($row['row_number'] ?? ($idx + 1)),
+                    'nomor_inv' => $row['nomor_inv'] ?? '',
+                    'tanggal' => $row['tanggal'] ?? '',
+                    'tanggal_jto' => ($row['tanggal_jto'] ?? '') === '-' ? '' : ($row['tanggal_jto'] ?? ''),
+                    'nama_budget' => $row['nama_budget'] ?? '',
+                    'status' => $row['status'] ?? '',
+                    'terbayar' => $row['terbayar'] ?? 0,
+                    'deskripsi' => $row['deskripsi'] ?? '',
+                    'qty' => $row['qty'] ?? '',
+                    'satuan' => $row['satuan'] ?? '',
+                    'harga_barang' => $row['harga_barang'] ?? 0,
+                ];
+            }, $decoded, array_keys($decoded)));
+
+            $result = $service->validateRecords($records, $vendor, $originalName, $sourceType);
+        } else {
+            $request->validate([
+                'file' => ['required', 'file', 'mimes:xlsx,xls,csv,txt', 'max:5120'],
+            ], [
+                'file.required' => 'File Excel/CSV tidak ditemukan. Silakan upload ulang.',
+                'file.mimes' => 'Format file harus berupa .xlsx, .xls, atau .csv.',
+                'file.max' => 'Ukuran file maksimal 5 MB.',
+            ]);
+
+            $uploadedFile = $request->file('file');
+            $originalName = $uploadedFile->getClientOriginalName();
+            $result = $service->parseAndValidate($uploadedFile->getRealPath(), $vendor, $originalName);
+        }
+
+        if (!$result['can_import']) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Import dibatalkan karena masih ada error atau duplikat pada file CSV.',
+                'preview' => $result,
+            ], 422);
+        }
+
+        $summary = $result['summary'];
+
+        try {
+            DB::transaction(function () use ($result, $vendor) {
+                $transactions = $result['transactions'];
+
+                // Re-validasi duplikat di dalam transaksi (lock) untuk mencegah race condition
+                $nomorList = array_map(fn ($t) => mb_strtolower(trim((string) $t['nomor_inv'])), $transactions);
+                $existingNow = Pembelian::where('id_vendor', $vendor->id)
+                    ->lockForUpdate()
+                    ->pluck('nomor_inv')
+                    ->map(fn ($inv) => mb_strtolower(trim((string) $inv)))
+                    ->all();
+
+                $conflicted = array_values(array_intersect($nomorList, $existingNow));
+                if (!empty($conflicted)) {
+                    throw new \RuntimeException('Nomor invoice duplikat terdeteksi saat menyimpan: ' . implode(', ', $conflicted));
+                }
+
+                ActivityLogger::withoutModelLogging(function () use ($transactions, $vendor) {
+                    foreach ($transactions as $trx) {
+                        $tglJto = ($trx['tanggal_jto'] && $trx['tanggal_jto'] !== '-')
+                            ? $trx['tanggal_jto']
+                            : $trx['tanggal'];
+
+                        $pembelian = Pembelian::create([
+                            'id_vendor'     => $vendor->id,
+                            'nomor_inv'     => $trx['nomor_inv'],
+                            'jenis_invoice' => 'Tanpa Pajak',
+                            'ppn_persen'    => 0,
+                            'ppn_nominal'   => 0,
+                            'pph_persen'    => 0,
+                            'pph_nominal'   => 0,
+                            'tanggal'       => $trx['tanggal'],
+                            'tanggal_jto'   => $tglJto,
+                            'tgl_jto'       => $tglJto,
+                            'tgl_lunas'     => $trx['status'] === 'Lunas' ? $trx['tanggal'] : null,
+                            'anggaran'      => $trx['budget_id'],
+                            'status'        => $trx['status'],
+                            'jumlah_harga'  => (int) $trx['jumlah_harga'],
+                            'terbayar'      => (int) $trx['terbayar'],
+                            'sisa'          => (int) $trx['sisa'],
+                            'token'         => (string) Str::uuid(),
+                            'approval'      => 'Lock',
+                            'approved_at'   => null,
+                        ]);
+
+                        $this->adjustBudget($trx['budget_id'], -((int) $trx['terbayar']));
+                        $this->adjustVendor(
+                            $vendor->id,
+                            (int) $trx['jumlah_harga'],
+                            (int) $trx['terbayar'],
+                            (int) $trx['sisa']
+                        );
+
+                        foreach ($trx['items'] as $item) {
+                            PembelianBarang::create([
+                                'pembelian_id' => $pembelian->id,
+                                'deskripsi'    => $item['deskripsi'],
+                                'qty'          => (int) $item['qty'],
+                                'satuan'       => $item['satuan'] ?? null,
+                                'harga_barang' => (int) $item['harga_barang'],
+                                'total'        => (int) $item['total'],
+                            ]);
+                        }
+                    }
+                });
+            });
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menyimpan import (seluruh transaksi dibatalkan/rollback): ' . $e->getMessage(),
+            ], 422);
+        }
+
+        Cache::forget('dashboard_page_data_cache');
+
+        $importedInvoices = array_values(array_filter(array_map(
+            fn ($t) => trim((string) ($t['nomor_inv'] ?? '')),
+            $result['transactions'] ?? []
+        )));
+        $importLabel = in_array(strtolower(pathinfo($originalName, PATHINFO_EXTENSION)), ['xlsx', 'xls'], true)
+            ? 'Excel'
+            : 'CSV';
+        $invSummaryText = !empty($importedInvoices)
+            ? ' [' . implode(', ', array_slice($importedInvoices, 0, 10)) . (count($importedInvoices) > 10 ? ', ...' : '') . ']'
+            : '';
+
+        ActivityLogger::log(
+            'pembelian',
+            'import_csv',
+            "Import {$importLabel} pembelian vendor {$vendor->nama_vendor}: {$summary['transactions_count']} transaksi ({$summary['items_count']} item) senilai Rp " . number_format((float) $summary['total_tagihan'], 0, ',', '.') . $invSummaryText,
+            $vendor,
+            null,
+            [
+                'file_name' => $originalName,
+                'nomor_invoices' => $importedInvoices,
+                'transactions_count' => $summary['transactions_count'],
+                'items_count' => $summary['items_count'],
+                'total_tagihan' => $summary['total_tagihan'],
+                'total_terbayar' => $summary['total_terbayar'],
+                'total_sisa' => $summary['total_sisa'],
+            ],
+            'warning',
+            $vendor->nama_vendor
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => "Berhasil mengimport {$summary['transactions_count']} transaksi ({$summary['items_count']} item) dari file {$originalName}.",
+            'summary' => $summary,
+        ]);
     }
 }

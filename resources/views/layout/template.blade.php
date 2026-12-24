@@ -3222,6 +3222,20 @@ html.theme-light #layout-wrapper table.dataTable > tbody > tr.child {
 
         <!-- Start right Content here -->
         <div class="main-content">
+            @if(session('impersonator_id') && Auth::check())
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2" style="background: linear-gradient(90deg, #0E7490, #0891B2); color: #fff; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.2); z-index: 1030; position: relative;">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="ri-user-shared-line fs-16"></i>
+                        <span>Mode Impersonate aktif: sedang login sebagai <strong>{{ Auth::user()->nama }}</strong> ({{ Auth::user()->role }}). Akun asal: <strong>{{ session('impersonator_name', 'Developer') }}</strong>.</span>
+                    </div>
+                    <form action="{{ route('developer.impersonate.leave') }}" method="POST" class="m-0">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-light fw-semibold" style="font-size: 12px; padding: 3px 12px;">
+                            <i class="ri-arrow-go-back-line me-1"></i>Kembali ke Developer
+                        </button>
+                    </form>
+                </div>
+            @endif
             <div class="ibk-page-stage is-entering" id="ibkPageStage">
                 @yield('content')
             </div>
@@ -3606,6 +3620,7 @@ html.theme-light #layout-wrapper table.dataTable > tbody > tr.child {
 
                 if (targetUrl.origin !== window.location.origin) return;
                 if (targetUrl.href === window.location.href) return;
+                if (/\/(export|download|import-template)(\/|$)/i.test(targetUrl.pathname)) return;
 
                 e.preventDefault();
                 isNavigating = true;

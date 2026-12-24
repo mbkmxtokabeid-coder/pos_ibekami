@@ -227,7 +227,7 @@ class InvoiceController extends Controller
 
         $currentUser = Auth::user();
         $role = $currentUser->role ?? '';
-        $isOwner = strcasecmp($role, 'Pemilik') === 0;
+        $isOwner = $currentUser->isPemilikOrDev();
         $isAdmin = strcasecmp($role, 'Admin') === 0;
         $waNumber = '628116029999';
         $waNumber2 = '628116179999';
@@ -1000,8 +1000,7 @@ class InvoiceController extends Controller
             return redirect()->route('daftar_invoice');
         }
 
-        $role = strtolower(auth()->user()->role ?? '');
-        if ($role !== 'pemilik' && $inv->approval !== 'Unlock') {
+        if (!auth()->user()->isPemilikOrDev() && $inv->approval !== 'Unlock') {
             Alert::error('Akses Terkunci', 'Akses edit invoice #'.$inv->nomor_invoice.' dalam kondisi terkunci (Lock) atau batas waktu unlock 30 menit telah habis. Silakan minta persetujuan ke Pemilik.');
 
             return redirect()->route('daftar_invoice');
@@ -1080,8 +1079,7 @@ class InvoiceController extends Controller
             return redirect()->route('daftar_invoice');
         }
 
-        $role = strtolower(auth()->user()->role ?? '');
-        if ($role !== 'pemilik' && $penjualan->approval !== 'Unlock') {
+        if (!auth()->user()->isPemilikOrDev() && $penjualan->approval !== 'Unlock') {
             Alert::error('Akses Terkunci', 'Batas waktu unlock 30 menit untuk invoice #'.$penjualan->nomor_invoice.' telah habis dan invoice kembali terkunci. Silakan minta persetujuan ke Pemilik.');
 
             return redirect()->route('daftar_invoice');
@@ -1726,7 +1724,7 @@ class InvoiceController extends Controller
 
     public function statusLunas($id)
     {
-        if (strtolower(auth()->user()->role) !== 'pemilik') {
+        if (!auth()->user()->isPemilikOrDev()) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik yang memiliki hak akses ini.');
 
             return redirect('/profile');
@@ -1773,7 +1771,7 @@ class InvoiceController extends Controller
 
     public function unlock($id)
     {
-        if (strtolower(auth()->user()->role) !== 'pemilik') {
+        if (!auth()->user()->isPemilikOrDev()) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik yang memiliki hak akses ini.');
 
             return redirect('/profile');
@@ -1812,7 +1810,7 @@ class InvoiceController extends Controller
 
     public function lock($id)
     {
-        if (strtolower(auth()->user()->role) !== 'pemilik') {
+        if (!auth()->user()->isPemilikOrDev()) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik yang memiliki hak akses ini.');
 
             return redirect('/profile');
@@ -1890,7 +1888,6 @@ class InvoiceController extends Controller
         {
             self::autoLockExpiredInvoices();
 
-            $role = strtolower(Auth::user()->role ?? '');
             $invoice = Penjualan::find($id);
             if (! $invoice) {
                 Alert::error('Data tidak ditemukan');
@@ -1898,7 +1895,7 @@ class InvoiceController extends Controller
                 return redirect()->route('daftar_invoice');
             }
 
-            if ($role !== 'pemilik' && $invoice->approval !== 'Unlock') {
+            if (!Auth::user()->isPemilikOrDev() && $invoice->approval !== 'Unlock') {
                 Alert::error('Akses Terkunci', 'Akses batalkan invoice #'.$invoice->nomor_invoice.' terkunci atau batas waktu unlock 30 menit telah habis. Silakan minta persetujuan ke Pemilik.');
 
                 return redirect()->back();
@@ -1942,7 +1939,7 @@ class InvoiceController extends Controller
         self::autoLockExpiredInvoices();
 
         $role = strtolower(Auth::user()->role ?? '');
-        if (! in_array($role, ['pemilik', 'admin', 'admintkb'])) {
+        if (! in_array($role, ['developer', 'pemilik', 'admin', 'admintkb'])) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik dan Admin yang memiliki hak akses menghapus invoice.');
 
             return redirect()->back();
@@ -1956,7 +1953,7 @@ class InvoiceController extends Controller
         }
 
         // IDOR / Hak Akses: Jika Admin, invoice harus berstatus 'Unlock' dari Pemilik
-        if ($role !== 'pemilik' && $invoice->approval !== 'Unlock') {
+        if (!Auth::user()->isPemilikOrDev() && $invoice->approval !== 'Unlock') {
             Alert::error('Akses Terkunci', 'Akses hapus invoice #'.$invoice->nomor_invoice.' terkunci. Silakan minta persetujuan ke Pemilik terlebih dahulu.');
 
             return redirect()->back();

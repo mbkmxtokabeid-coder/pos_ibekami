@@ -21,7 +21,7 @@ class Karyawan
             return redirect('/login');
         }
 
-        $allowedRoles = ['pemilik', 'admin', 'admintkb', 'produksi', 'stockist', 'magang'];
+        $allowedRoles = ['developer', 'pemilik', 'admin', 'admintkb', 'produksi', 'stockist', 'magang'];
         if (in_array(strtolower(auth()->user()->role), $allowedRoles)) {
             return $next($request);
         }

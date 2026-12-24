@@ -2144,7 +2144,7 @@ body.theme-light .dataTables_paginate .paginate_button.disabled {
             </div>
 
             <div class="d-flex flex-wrap align-items-center gap-2">
-                @if(in_array(Auth::user()->role, ['Pemilik', 'Admin']))
+                @if(in_array(Auth::user()->role, ['Developer', 'Pemilik', 'Admin']))
                 <!-- Timeframe Segmented Group -->
                 <div class="ibk-timeframe-group" role="group" aria-label="Filter Periode Invoice">
                     <button type="button" class="ibk-timeframe-btn" data-timeframe="today" onclick="switchTokabeCardTimeframe('today', this)">Hari Ini</button>
@@ -2171,7 +2171,7 @@ body.theme-light .dataTables_paginate .paginate_button.disabled {
             </div>
         </div>
 
-        @if(in_array(Auth::user()->role, ['Pemilik', 'Admin']))
+        @if(in_array(Auth::user()->role, ['Developer', 'Pemilik', 'Admin']))
         <!-- Custom Filter Collapse Panel -->
         <div class="collapse mb-4" id="collapseCardCustomFilter">
             <div class="ibk-glass ibk-custom-filter-card">

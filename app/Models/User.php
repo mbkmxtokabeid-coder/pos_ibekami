@@ -64,6 +64,73 @@ class User extends Authenticatable
     }
 
     /**
+     * Daftar seluruh role resmi di sistem.
+     *
+     * @return array<int, string>
+     */
+    public static function allRoles(): array
+    {
+        return ['Developer', 'Pemilik', 'Admin', 'Produksi', 'Stockist', 'Magang', 'AdminTKB'];
+    }
+
+    /**
+     * Role yang boleh dipilih saat tambah/edit user.
+     * Role Developer hanya boleh diassign oleh sesama Developer.
+     *
+     * @return array<int, string>
+     */
+    public static function assignableRoles(?self $actor = null, bool $includePemilik = true): array
+    {
+        $roles = ['Admin', 'Produksi', 'Stockist', 'Magang', 'AdminTKB'];
+        if ($includePemilik) {
+            array_unshift($roles, 'Pemilik');
+        }
+        if ($actor && $actor->isDeveloper()) {
+            array_unshift($roles, 'Developer');
+        }
+        return $roles;
+    }
+
+    public function normalizedRole(): string
+    {
+        return strtolower(trim((string) $this->role));
+    }
+
+    public function hasRole(string ...$roles): bool
+    {
+        $current = $this->normalizedRole();
+        foreach ($roles as $role) {
+            if ($current === strtolower(trim($role))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public function isDeveloper(): bool
+    {
+        return $this->normalizedRole() === 'developer';
+    }
+
+    public function isPemilik(): bool
+    {
+        return $this->normalizedRole() === 'pemilik';
+    }
+
+    /**
+     * Developer memiliki hak akses penuh setara Pemilik.
+     */
+    public function isPemilikOrDev(): bool
+    {
+        return $this->hasRole('pemilik', 'developer');
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->hasRole('admin', 'admintkb');
+    }
+
+    /**
      * Send the password reset notification in Indonesian.
      */
     public function sendPasswordResetNotification($token): void

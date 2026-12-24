@@ -723,6 +723,272 @@
       border-color: var(--ibk-border) !important;
       margin: 4px 0 !important;
     }
+
+    /* ==========================================
+       IMPORT CSV MODAL (DUAL THEME --ibk-*)
+       ========================================== */
+    .ibk-btn-outline-brand {
+      background: var(--ibk-brand-soft) !important;
+      border: 1px solid var(--ibk-brand-border) !important;
+      color: var(--ibk-brand-text) !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      padding: 0 14px !important;
+      height: 38px !important;
+      border-radius: 8px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      cursor: pointer;
+      transition: all 150ms ease !important;
+    }
+    .ibk-btn-outline-brand:hover {
+      background: var(--ibk-brand-btn-bg) !important;
+      border-color: var(--ibk-brand-btn-bg) !important;
+      color: #FFFFFF !important;
+    }
+    #modalImportCsvPembelian .modal-dialog {
+      max-width: min(1360px, 95vw);
+    }
+    #modalImportCsvPembelian .modal-content {
+      background: var(--ibk-surface);
+      border: 1px solid var(--ibk-border);
+      color: var(--ibk-text);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    #modalImportCsvPembelian .modal-header {
+      border-bottom: 1px solid var(--ibk-border);
+      padding: 16px 22px;
+    }
+    #modalImportCsvPembelian .modal-footer {
+      border-top: 1px solid var(--ibk-border);
+      padding: 14px 22px;
+    }
+    .csv-dropzone {
+      border: 2px dashed var(--ibk-border);
+      background: var(--ibk-input-bg);
+      border-radius: 12px;
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 160ms ease, background-color 160ms ease;
+    }
+    .csv-dropzone:hover,
+    .csv-dropzone.is-dragover {
+      border-color: var(--ibk-brand);
+      background: var(--ibk-brand-soft);
+    }
+    .csv-guide-box {
+      background: var(--ibk-input-bg);
+      border: 1px solid var(--ibk-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 12.5px;
+      color: var(--ibk-text-muted);
+    }
+    .csv-guide-box code {
+      color: var(--ibk-brand-text);
+      background: var(--ibk-brand-soft);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 11.5px;
+    }
+    .csv-kpi-mini {
+      background: var(--ibk-input-bg);
+      border: 1px solid var(--ibk-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .csv-kpi-mini-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ibk-text-muted);
+      font-weight: 700;
+    }
+    .csv-kpi-mini-val {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ibk-text);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .csv-budget-chip {
+      background: var(--ibk-input-bg);
+      border: 1px solid var(--ibk-border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+    }
+    .csv-preview-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .csv-preview-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--ibk-th-bg);
+      color: var(--ibk-th-text);
+      border-bottom: 1px solid var(--ibk-border);
+      padding: 9px 10px;
+      font-size: 11px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .csv-preview-table tbody td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--ibk-td-border);
+      color: var(--ibk-text);
+      vertical-align: top;
+    }
+    .csv-row-error td {
+      background: var(--ibk-danger-soft);
+    }
+    .csv-badge-valid {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--ibk-success-soft);
+      color: var(--ibk-success);
+      border: 1px solid var(--ibk-success-border);
+    }
+    .csv-badge-error {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--ibk-danger-soft);
+      color: var(--ibk-danger);
+      border: 1px solid var(--ibk-danger-border);
+    }
+    body.theme-light #modalImportCsvPembelian .btn-close,
+    html.theme-light #modalImportCsvPembelian .btn-close {
+      filter: none;
+    }
+    html:not(.theme-light) #modalImportCsvPembelian .btn-close {
+      filter: invert(1) grayscale(100%) brightness(200%);
+    }
+    #modalImportCsvPembelian .d-none {
+      display: none !important;
+    }
+    @keyframes csvBtnSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .csv-spin-icon {
+      display: inline-block;
+      width: 15px;
+      height: 15px;
+      font-size: 15px;
+      line-height: 15px;
+      animation: csvBtnSpin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+    #modalImportCsvPembelian button:disabled {
+      opacity: 0.45 !important;
+      cursor: not-allowed !important;
+      box-shadow: none !important;
+    }
+    .csv-row-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--ibk-border);
+      background: var(--ibk-surface);
+      color: var(--ibk-text-muted);
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .csv-row-btn:hover {
+      border-color: var(--ibk-brand);
+      color: var(--ibk-brand);
+      background: var(--ibk-brand-soft);
+    }
+    .csv-row-btn.danger:hover {
+      border-color: var(--ibk-danger);
+      color: var(--ibk-danger);
+      background: var(--ibk-danger-soft);
+    }
+    .csv-row-btn.success {
+      border-color: var(--ibk-success-border);
+      color: var(--ibk-success);
+      background: var(--ibk-success-soft);
+    }
+    .csv-inline-input,
+    .csv-inline-select {
+      width: 100%;
+      min-width: 90px;
+      background: var(--ibk-surface);
+      border: 1px solid var(--ibk-input-border);
+      color: var(--ibk-text);
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 12px;
+    }
+    .csv-inline-input:focus,
+    .csv-inline-select:focus {
+      outline: none;
+      border-color: var(--ibk-brand);
+    }
+    .csv-edit-card-row td {
+      padding: 14px 16px !important;
+      background: var(--ibk-surface-hover) !important;
+      border-bottom: 2px solid var(--ibk-brand-border) !important;
+    }
+    .csv-edit-card-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ibk-text-muted);
+      margin-bottom: 4px;
+    }
+    .csv-edit-card-row textarea.csv-inline-input {
+      resize: vertical;
+      min-height: 54px;
+      line-height: 1.45;
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+    .csv-edit-card-row .csv-inline-input,
+    .csv-edit-card-row .csv-inline-select {
+      padding: 6px 10px;
+      font-size: 12.5px;
+    }
+    .csv-bulk-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--ibk-danger-border);
+      background: var(--ibk-surface);
+      color: var(--ibk-danger);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 140ms ease;
+    }
+    .csv-bulk-btn:hover {
+      background: var(--ibk-danger);
+      color: #FFFFFF;
+      border-color: var(--ibk-danger);
+    }
   </style>
 @endsection
 
@@ -748,6 +1014,12 @@
             <i class="ri-sun-line fs-14" id="theme-toggle-icon"></i>
             <span id="theme-toggle-text">Mode Terang</span>
           </button>
+          @if (Auth::check() && Auth::user()->isPemilikOrDev())
+            <button type="button" class="ibk-btn-outline-brand" data-bs-toggle="modal" data-bs-target="#modalImportCsvPembelian" id="btnOpenImportCsv" aria-label="Import Excel atau CSV Pembelian">
+              <i class="ri-file-excel-2-line fs-16" aria-hidden="true"></i>
+              <span>Import Excel</span>
+            </button>
+          @endif
           <a href="{{ route('pembelian.add', ['uid' => $vendor->id]) }}" class="ibk-btn-primary" aria-label="Tambah Pembelian Baru">
             <i class="ri-add-line fs-16" aria-hidden="true"></i>
             <span>Tambah Pembelian</span>
@@ -921,7 +1193,7 @@
               @forelse ($pembelian as $item)
                 @php
                   $roleUser   = Auth::user()->role ?? '';
-                  $isOwner    = $roleUser === 'Pemilik';
+                  $isOwner    = Auth::check() && Auth::user()->isPemilikOrDev();
                   $isAdmin    = $roleUser === 'Admin';
                   $isUnlocked = $item->approval === 'Unlock';
                   $canManage  = !$isAdmin || $isUnlocked;
@@ -1183,6 +1455,148 @@ Klik tautan berikut untuk membuka halaman persetujuan:
     </div>
   </div>
 </div>
+
+@if (Auth::check() && Auth::user()->isPemilikOrDev())
+<!-- Modal 2 Tahap: Import CSV Pembelian Vendor -->
+<div class="modal fade" id="modalImportCsvPembelian" tabindex="-1" aria-labelledby="modalImportCsvLabel" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h5 class="modal-title fw-bold mb-0 d-flex align-items-center gap-2" id="modalImportCsvLabel">
+            <i class="ri-file-excel-2-line" style="color: var(--ibk-brand);"></i>
+            <span>Import Excel Pembelian &mdash; {{ $vendor->nama_vendor }}</span>
+          </h5>
+          <div class="fs-12 mt-1" style="color: var(--ibk-text-muted);" id="csvStepSubtitle">
+            Tahap 1 dari 2: Unduh template, isi data, lalu upload untuk validasi &amp; preview.
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+
+      <div class="modal-body p-4">
+        {{-- TAHAP 1: UPLOAD --}}
+        <div id="csvStepUpload">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div class="fs-13 fw-semibold" style="color: var(--ibk-text);">
+              <i class="ri-download-2-line me-1" style="color: var(--ibk-brand);"></i>
+              Unduh template Excel (<code>.xlsx</code>) lengkap dengan tabel rapi, dropdown <code>nama_budget</code> &amp; <code>status</code>, serta subtotal otomatis.
+            </div>
+            <a href="{{ route('pembelian.import.template', ['uid' => $vendor->id]) }}" download class="ibk-btn-outline-brand text-decoration-none" id="btnDownloadTemplateExcel">
+              <i class="ri-file-excel-2-line fs-15"></i>
+              <span>Download Template Excel</span>
+            </a>
+          </div>
+
+          <input type="file" id="csvFileInput" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" class="d-none">
+          <label for="csvFileInput" class="csv-dropzone d-block w-100 mb-3" id="csvDropzone" tabindex="0" aria-label="Pilih atau tarik file Excel atau CSV ke sini">
+            <i class="ri-upload-cloud-2-line d-block mb-2" style="font-size: 38px; color: var(--ibk-brand);"></i>
+            <div class="fw-semibold fs-14" style="color: var(--ibk-text);" id="csvDropzoneTitle">
+              Tarik &amp; lepas file .xlsx / .csv ke sini, atau klik untuk memilih file
+            </div>
+            <div class="fs-12 mt-1" style="color: var(--ibk-text-muted);" id="csvDropzoneSub">
+              Maksimal 5 MB &bull; Mendukung Excel (<code>.xlsx</code>, <code>.xls</code>) maupun <code>.csv</code>
+            </div>
+          </label>
+
+          <div id="csvUploadError" class="alert d-none mb-3" style="background: var(--ibk-danger-soft); border: 1px solid var(--ibk-danger-border); color: var(--ibk-danger); border-radius: 10px;"></div>
+
+          <div class="csv-guide-box">
+            <div class="fw-bold mb-2" style="color: var(--ibk-text);">
+              <i class="ri-information-line me-1" style="color: var(--ibk-brand);"></i> Isi 3 Sheet di Dalam Template Excel
+            </div>
+            <ul class="mb-0 ps-3" style="line-height: 1.65;">
+              <li><strong>Input Pembelian:</strong> Tabel input utama mulai baris 4 dengan dropdown <code>nama_budget</code>, dropdown <code>status</code>, dan kolom subtotal otomatis.</li>
+              <li><strong>Daftar Budget:</strong> Daftar referensi seluruh budget aktif &amp; sisa anggarannya (budget yang pernah dipakai vendor ini berada di atas).</li>
+              <li><strong>Panduan:</strong> Penjelasan singkat aturan tiap kolom (wajib hapus baris contoh <code>CONTOH-INV-...</code> sebelum upload).</li>
+              <li>Import bersifat <strong>All-or-Nothing</strong> (1 baris error/duplikat akan menonaktifkan tombol simpan).</li>
+            </ul>
+          </div>
+        </div>
+
+        {{-- TAHAP 2: PREVIEW & VALIDASI --}}
+        <div id="csvStepPreview" class="d-none">
+          <div id="csvPreviewBanner" class="alert d-flex align-items-center gap-2 mb-3" style="border-radius: 10px;"></div>
+
+          <div class="row g-2 mb-3" id="csvSummaryGrid">
+            <div class="col-6 col-md-3">
+              <div class="csv-kpi-mini">
+                <div class="csv-kpi-mini-label">Jumlah Transaksi</div>
+                <div class="csv-kpi-mini-val" id="csvSumTrx">0</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="csv-kpi-mini">
+                <div class="csv-kpi-mini-label">Total Baris Item</div>
+                <div class="csv-kpi-mini-val" id="csvSumItems">0</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="csv-kpi-mini">
+                <div class="csv-kpi-mini-label">Total Tagihan</div>
+                <div class="csv-kpi-mini-val" id="csvSumTotal" style="color: var(--ibk-brand-text);">Rp 0</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="csv-kpi-mini">
+                <div class="csv-kpi-mini-label">Error / Duplikat</div>
+                <div class="csv-kpi-mini-val" id="csvSumErrors">0</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="csvBudgetImpactsWrap" class="mb-3 d-none">
+            <div class="fs-12 fw-bold text-uppercase mb-2" style="color: var(--ibk-text-muted); letter-spacing: 0.04em;">
+              <i class="ri-wallet-3-line me-1"></i> Dampak Potongan per Budget
+            </div>
+            <div class="row g-2" id="csvBudgetImpactsGrid"></div>
+          </div>
+
+          <div id="csvHeaderErrorsWrap" class="alert d-none mb-3" style="background: var(--ibk-danger-soft); border: 1px solid var(--ibk-danger-border); color: var(--ibk-danger); border-radius: 10px;"></div>
+
+          <div class="table-responsive rounded" style="max-height: 360px; border: 1px solid var(--ibk-border);">
+            <table class="csv-preview-table">
+              <thead>
+                <tr>
+                  <th class="text-center" style="width: 56px;">Baris</th>
+                  <th class="text-center" style="width: 96px;">Status Validasi</th>
+                  <th>No. Invoice</th>
+                  <th>Tanggal</th>
+                  <th>Budget</th>
+                  <th>Status</th>
+                  <th>Item &amp; Qty</th>
+                  <th class="text-end">Subtotal</th>
+                  <th>Catatan / Error</th>
+                  <th class="text-center" style="width: 82px;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="csvPreviewBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="fs-12" style="color: var(--ibk-text-muted);" id="csvFooterFileInfo">
+          Belum ada file dipilih.
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="ibk-btn-back d-none" id="btnCsvBackToUpload">
+            <i class="ri-arrow-left-line"></i> <span>Ganti File</span>
+          </button>
+          <button type="button" class="ibk-btn-back" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="ibk-btn-primary" id="btnCsvDoPreview" disabled>
+            <i class="ri-search-eye-line fs-15"></i> <span>Validasi &amp; Preview</span>
+          </button>
+          <button type="button" class="ibk-btn-primary d-none" id="btnCsvConfirmImport" disabled>
+            <i class="ri-check-double-line fs-15"></i> <span>Konfirmasi &amp; Simpan Import</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+@endif
 @endsection
 
 @section('plugins')
@@ -1363,6 +1777,502 @@ Klik tautan berikut untuk membuka halaman persetujuan:
       }
       togglePembelianDesc(this);
     });
+
+    @if (Auth::check() && Auth::user()->isPemilikOrDev())
+    // ==========================================
+    // Import Excel / CSV Pembelian Vendor (2 Tahap + Inline Edit/Hapus)
+    // ==========================================
+    var csvSelectedFile = null;
+    var csvCanImport = false;
+    var csvRows = [];
+    var csvBudgets = [];
+    var csvSourceType = 'xlsx';
+    var csvFileName = 'import.xlsx';
+    var csvHasInlineChanges = false;
+    var csvEditingIdx = null;
+    var csvPreviewUrl = @json(route('pembelian.import.preview', ['uid' => $vendor->id]));
+    var csvStoreUrl = @json(route('pembelian.import.store', ['uid' => $vendor->id]));
+    var csrfToken = @json(csrf_token());
+
+    function escCsv(str) {
+      return String(str === null || str === undefined ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function fmtRp(num) {
+      var n = Math.round(Number(num) || 0);
+      var sign = n < 0 ? '-' : '';
+      return sign + 'Rp ' + Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function resetCsvModal() {
+      csvSelectedFile = null;
+      csvCanImport = false;
+      csvRows = [];
+      csvBudgets = [];
+      csvSourceType = 'xlsx';
+      csvFileName = 'import.xlsx';
+      csvHasInlineChanges = false;
+      csvEditingIdx = null;
+      $('#csvFileInput').val('');
+      $('#csvDropzoneTitle').text('Tarik & lepas file .xlsx / .csv ke sini, atau klik untuk memilih file');
+      $('#csvDropzoneSub').html('Maksimal 5 MB &bull; Mendukung Excel (<code>.xlsx</code>, <code>.xls</code>) maupun <code>.csv</code>');
+      $('#csvUploadError').addClass('d-none').empty();
+      $('#csvStepUpload').removeClass('d-none');
+      $('#csvStepPreview').addClass('d-none');
+      $('#csvStepSubtitle').text('Tahap 1 dari 2: Unduh template, isi data, lalu upload untuk validasi & preview.');
+      $('#csvFooterFileInfo').text('Belum ada file dipilih.');
+      $('#btnCsvBackToUpload').addClass('d-none');
+      $('#btnCsvDoPreview').removeClass('d-none').prop('disabled', true).html('<i class="ri-search-eye-line fs-15"></i> <span>Validasi &amp; Preview</span>');
+      $('#btnCsvConfirmImport').addClass('d-none').prop('disabled', true).html('<i class="ri-check-double-line fs-15"></i> <span>Konfirmasi &amp; Simpan Import</span>');
+      $('#csvPreviewBody').empty();
+      $('#csvBudgetImpactsGrid').empty();
+      $('#csvBudgetImpactsWrap').addClass('d-none');
+      $('#csvHeaderErrorsWrap').addClass('d-none').empty();
+    }
+
+    function selectCsvFile(file) {
+      $('#csvUploadError').addClass('d-none').empty();
+      if (!file) return;
+      var lowerName = (file.name || '').toLowerCase();
+      if (!lowerName.endsWith('.xlsx') && !lowerName.endsWith('.xls') && !lowerName.endsWith('.csv') && !lowerName.endsWith('.txt')) {
+        $('#csvUploadError').removeClass('d-none').text('Format file tidak didukung. Pilih file berekstensi .xlsx, .xls, atau .csv.');
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        $('#csvUploadError').removeClass('d-none').text('Ukuran file melebihi batas maksimal 5 MB.');
+        return;
+      }
+      csvSelectedFile = file;
+      var sizeKb = (file.size / 1024).toFixed(1);
+      $('#csvDropzoneTitle').text(file.name);
+      $('#csvDropzoneSub').text('Ukuran: ' + sizeKb + ' KB — siap divalidasi.');
+      $('#csvFooterFileInfo').text('File dipilih: ' + file.name + ' (' + sizeKb + ' KB)');
+      $('#btnCsvDoPreview').prop('disabled', false);
+    }
+
+    $('#csvDropzone').on('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        document.getElementById('csvFileInput').click();
+      }
+    }).on('dragover dragenter', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      $(this).addClass('is-dragover');
+    }).on('dragleave dragend drop', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      $(this).removeClass('is-dragover');
+    }).on('drop', function(e) {
+      var files = e.originalEvent.dataTransfer && e.originalEvent.dataTransfer.files;
+      if (files && files.length > 0) {
+        selectCsvFile(files[0]);
+      }
+    });
+
+    $('#csvFileInput').on('change', function() {
+      if (this.files && this.files.length > 0) {
+        selectCsvFile(this.files[0]);
+      }
+    });
+
+    $('#modalImportCsvPembelian').on('hidden.bs.modal', function() {
+      resetCsvModal();
+    });
+
+    $('#btnCsvBackToUpload').on('click', function() {
+      $('#csvStepPreview').addClass('d-none');
+      $('#csvStepUpload').removeClass('d-none');
+      $('#csvStepSubtitle').text('Tahap 1 dari 2: Unduh template, isi data, lalu upload untuk validasi & preview.');
+      $('#btnCsvBackToUpload').addClass('d-none');
+      $('#btnCsvConfirmImport').addClass('d-none').prop('disabled', true).html('<i class="ri-check-double-line fs-15"></i> <span>Konfirmasi &amp; Simpan Import</span>');
+      $('#btnCsvDoPreview').removeClass('d-none').prop('disabled', !csvSelectedFile).html('<i class="ri-search-eye-line fs-15"></i> <span>Validasi &amp; Preview</span>');
+    });
+
+    function renderCsvPreviewRows() {
+      var rHtml = csvRows.map(function(row, idx) {
+        if (csvEditingIdx === idx) {
+          var budgetOpts = '';
+          var matchedCurrent = false;
+          csvBudgets.forEach(function(b) {
+            var isSel = String(b.nama_budget).toLowerCase() === String(row.nama_budget || '').toLowerCase();
+            if (isSel) matchedCurrent = true;
+            budgetOpts += '<option value="' + escCsv(b.nama_budget) + '"' + (isSel ? ' selected' : '') + '>' + escCsv(b.nama_budget) + '</option>';
+          });
+          if (!matchedCurrent && row.nama_budget) {
+            budgetOpts = '<option value="' + escCsv(row.nama_budget) + '" selected>' + escCsv(row.nama_budget) + ' (tidak valid)</option>' + budgetOpts;
+          }
+          var statuses = ['Lunas', 'Belum Lunas', 'Pending'];
+          var statusOpts = statuses.map(function(s) {
+            return '<option value="' + s + '"' + (String(row.status).toLowerCase() === s.toLowerCase() ? ' selected' : '') + '>' + s + '</option>';
+          }).join('');
+
+          return '<tr data-edit-idx="' + idx + '" class="csv-edit-card-row">' +
+            '<td colspan="10">' +
+              '<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">' +
+                '<div class="d-flex align-items-center gap-2">' +
+                  '<span class="badge" style="background: var(--ibk-brand-soft); color: var(--ibk-brand-text); border: 1px solid var(--ibk-brand-border); font-size: 11.5px; padding: 4px 10px;">' +
+                    '<i class="ri-pencil-line me-1"></i> Edit Baris #' + escCsv(row.row_number) +
+                  '</span>' +
+                  '<span class="fs-12" style="color: var(--ibk-text-muted);">Subtotal live: <strong class="num" style="color: var(--ibk-brand-text);" id="csvEditLiveSubtotal">' + fmtRp(row.subtotal || 0) + '</strong></span>' +
+                '</div>' +
+                '<div class="d-flex align-items-center gap-2">' +
+                  '<button type="button" class="ibk-btn-back btn-csv-cancel-row" style="height: 32px !important; padding: 0 12px !important; font-size: 12px !important;" data-idx="' + idx + '"><i class="ri-close-line"></i> Batal</button>' +
+                  '<button type="button" class="ibk-btn-primary btn-csv-save-row" style="height: 32px !important; padding: 0 14px !important; font-size: 12px !important;" data-idx="' + idx + '"><i class="ri-check-line"></i> Simpan &amp; Validasi</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="row g-2 mb-2">' +
+                '<div class="col-md-3">' +
+                  '<label class="csv-edit-card-label">No. Invoice *</label>' +
+                  '<input type="text" class="csv-inline-input" data-field="nomor_inv" value="' + escCsv(row.nomor_inv || '') + '" placeholder="Contoh: INV-001">' +
+                '</div>' +
+                '<div class="col-md-2">' +
+                  '<label class="csv-edit-card-label">Tanggal Nota *</label>' +
+                  '<input type="text" class="csv-inline-input num" data-field="tanggal" value="' + escCsv(row.tanggal || '') + '" placeholder="YYYY-MM-DD">' +
+                '</div>' +
+                '<div class="col-md-2">' +
+                  '<label class="csv-edit-card-label">Jatuh Tempo</label>' +
+                  '<input type="text" class="csv-inline-input num" data-field="tanggal_jto" value="' + escCsv((row.tanggal_jto && row.tanggal_jto !== '-') ? row.tanggal_jto : '') + '" placeholder="YYYY-MM-DD">' +
+                '</div>' +
+                '<div class="col-md-3">' +
+                  '<label class="csv-edit-card-label">Nama Budget *</label>' +
+                  '<select class="csv-inline-select" data-field="nama_budget">' + budgetOpts + '</select>' +
+                '</div>' +
+                '<div class="col-md-2">' +
+                  '<label class="csv-edit-card-label">Status *</label>' +
+                  '<select class="csv-inline-select" data-field="status">' + statusOpts + '</select>' +
+                '</div>' +
+              '</div>' +
+              '<div class="row g-2 align-items-start">' +
+                '<div class="col-md-6">' +
+                  '<label class="csv-edit-card-label">Deskripsi Item *</label>' +
+                  '<textarea rows="2" class="csv-inline-input" data-field="deskripsi" placeholder="Tulis deskripsi barang / jasa lengkap...">' + escCsv(row.deskripsi || '') + '</textarea>' +
+                '</div>' +
+                '<div class="col-6 col-md-1">' +
+                  '<label class="csv-edit-card-label">Qty *</label>' +
+                  '<input type="number" min="1" class="csv-inline-input num text-center" data-field="qty" value="' + escCsv(row.qty || 1) + '">' +
+                '</div>' +
+                '<div class="col-6 col-md-1">' +
+                  '<label class="csv-edit-card-label">Satuan</label>' +
+                  '<input type="text" class="csv-inline-input" data-field="satuan" value="' + escCsv(row.satuan || '') + '" placeholder="pcs">' +
+                '</div>' +
+                '<div class="col-6 col-md-2">' +
+                  '<label class="csv-edit-card-label">Harga Satuan (Rp) *</label>' +
+                  '<input type="number" min="0" class="csv-inline-input num text-end" data-field="harga_barang" value="' + escCsv(row.harga_barang || 0) + '">' +
+                '</div>' +
+                '<div class="col-6 col-md-2">' +
+                  '<label class="csv-edit-card-label">Terbayar Nota (Rp)</label>' +
+                  '<input type="number" min="0" class="csv-inline-input num text-end" data-field="terbayar" value="' + escCsv(row.terbayar || 0) + '">' +
+                '</div>' +
+              '</div>' +
+            '</td>' +
+          '</tr>';
+        }
+
+        var badge = row.is_valid
+          ? '<span class="csv-badge-valid"><i class="ri-check-line"></i> Valid</span>'
+          : '<span class="csv-badge-error"><i class="ri-close-line"></i> ' + (row.is_duplicate ? 'Duplikat' : 'Error') + '</span>';
+        var errs = (row.errors || []).map(function(e) {
+          return '<div class="mb-1" style="color: var(--ibk-danger);">&bull; ' + escCsv(e) + '</div>';
+        }).join('');
+        return '<tr class="' + (row.is_valid ? '' : 'csv-row-error') + '">' +
+          '<td class="text-center num" style="color: var(--ibk-text-muted);">#' + escCsv(row.row_number) + '</td>' +
+          '<td class="text-center">' + badge + '</td>' +
+          '<td class="fw-semibold">' + escCsv(row.nomor_inv || '-') + '</td>' +
+          '<td class="num text-nowrap">' + escCsv(row.tanggal || '-') + '</td>' +
+          '<td>' + escCsv(row.nama_budget || '-') + '</td>' +
+          '<td>' + escCsv(row.status || '-') + '<div class="fs-11 num" style="color: var(--ibk-text-muted);">Bayar: ' + fmtRp(row.terbayar || 0) + '</div></td>' +
+          '<td><div>' + escCsv(row.deskripsi || '-') + '</div><div class="fs-11" style="color: var(--ibk-text-muted);">' + escCsv(row.qty) + ' ' + escCsv(row.satuan || '') + ' &times; ' + fmtRp(row.harga_barang) + '</div></td>' +
+          '<td class="text-end num text-nowrap fw-semibold">' + fmtRp(row.subtotal) + '</td>' +
+          '<td class="fs-12" style="min-width: 210px;">' + (errs || '<span style="color: var(--ibk-success);">Siap diimport</span>') + '</td>' +
+          '<td class="text-center text-nowrap">' +
+            '<div class="d-inline-flex gap-1">' +
+              '<button type="button" class="csv-row-btn btn-csv-edit-row" data-idx="' + idx + '" title="Edit Baris"><i class="ri-pencil-line fs-14"></i></button>' +
+              '<button type="button" class="csv-row-btn danger btn-csv-delete-row" data-idx="' + idx + '" title="Hapus Baris"><i class="ri-delete-bin-line fs-14"></i></button>' +
+            '</div>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+      $('#csvPreviewBody').html(rHtml || '<tr><td colspan="10" class="text-center py-4 text-muted">Tidak ada baris tersisa. Klik Ganti File untuk mengunggah ulang.</td></tr>');
+    }
+
+    function renderCsvPreview(res) {
+      var sum = res.summary || {};
+      csvCanImport = Boolean(res.can_import);
+      csvRows = Array.isArray(res.rows) ? res.rows : [];
+      if (Array.isArray(res.budgets)) {
+        csvBudgets = res.budgets;
+      }
+      csvSourceType = res.delimiter || csvSourceType || 'xlsx';
+      csvFileName = res.file_name || csvFileName || 'import.xlsx';
+      csvEditingIdx = null;
+
+      $('#csvStepUpload').addClass('d-none');
+      $('#csvStepPreview').removeClass('d-none');
+      $('#csvStepSubtitle').text('Tahap 2 dari 2: Periksa, edit, atau hapus baris langsung sebelum menyimpan.');
+      $('#btnCsvBackToUpload').removeClass('d-none');
+      $('#btnCsvDoPreview').addClass('d-none');
+      $('#btnCsvConfirmImport').removeClass('d-none').prop('disabled', !csvCanImport);
+
+      $('#csvSumTrx').text(sum.transactions_count || 0);
+      $('#csvSumItems').text(sum.items_count || 0);
+      $('#csvSumTotal').text(fmtRp(sum.total_tagihan || 0));
+      var errCount = (sum.error_rows_count || 0);
+      var dupCount = (sum.duplicate_rows_count || 0);
+      $('#csvSumErrors').text(errCount).css('color', errCount > 0 ? 'var(--ibk-danger)' : 'var(--ibk-success)');
+
+      var banner = $('#csvPreviewBanner');
+      if (csvCanImport) {
+        banner.removeClass('justify-content-between flex-wrap').css({
+          background: 'var(--ibk-success-soft)',
+          border: '1px solid var(--ibk-success-border)',
+          color: 'var(--ibk-success)'
+        }).html('<i class="ri-checkbox-circle-fill fs-18"></i> <div><strong>Semua baris valid!</strong> Klik <em>Konfirmasi &amp; Simpan Import</em> untuk memasukkan <strong>' + escCsv(sum.transactions_count) + '</strong> transaksi (' + escCsv(sum.items_count) + ' item).</div>');
+      } else {
+        var bulkBtns = '';
+        if (dupCount > 0) {
+          bulkBtns += '<button type="button" class="csv-bulk-btn" id="btnCsvRemoveDuplicates"><i class="ri-delete-bin-line"></i> Hapus Semua Duplikat (' + dupCount + ')</button>';
+        }
+        if (errCount > dupCount) {
+          bulkBtns += '<button type="button" class="csv-bulk-btn" id="btnCsvRemoveErrors"><i class="ri-delete-bin-6-line"></i> Hapus Semua Bermasalah (' + errCount + ')</button>';
+        }
+        banner.addClass('justify-content-between flex-wrap').css({
+          background: 'var(--ibk-danger-soft)',
+          border: '1px solid var(--ibk-danger-border)',
+          color: 'var(--ibk-danger)'
+        }).html(
+          '<div class="d-flex align-items-center gap-2"><i class="ri-error-warning-fill fs-18"></i> <div><strong>Ditemukan ' + escCsv(errCount) + ' baris bermasalah / duplikat.</strong> Edit langsung atau hapus baris tersebut untuk melanjutkan.</div></div>' +
+          (bulkBtns ? '<div class="d-flex align-items-center gap-2 flex-wrap">' + bulkBtns + '</div>' : '')
+        );
+      }
+
+      if (res.header_errors && res.header_errors.length > 0) {
+        $('#csvHeaderErrorsWrap').removeClass('d-none').html(res.header_errors.map(escCsv).join('<br>'));
+      } else {
+        $('#csvHeaderErrorsWrap').addClass('d-none').empty();
+      }
+
+      // Dampak potongan per budget
+      var impacts = sum.budget_impacts || [];
+      if (impacts.length > 0) {
+        var bHtml = impacts.map(function(imp) {
+          var neg = Number(imp.remaining_anggaran) < 0;
+          return '<div class="col-md-4">' +
+            '<div class="csv-budget-chip">' +
+              '<div class="fw-semibold" style="color: var(--ibk-text);">' + escCsv(imp.nama_budget) + '</div>' +
+              '<div class="d-flex justify-content-between mt-1" style="color: var(--ibk-text-muted);">' +
+                '<span>Saldo saat ini:</span><span class="num">' + fmtRp(imp.current_anggaran) + '</span>' +
+              '</div>' +
+              '<div class="d-flex justify-content-between" style="color: var(--ibk-danger);">' +
+                '<span>Potongan terbayar:</span><span class="num">-' + fmtRp(imp.deduction) + '</span>' +
+              '</div>' +
+              '<div class="d-flex justify-content-between fw-bold mt-1 pt-1" style="border-top: 1px solid var(--ibk-border); color: ' + (neg ? 'var(--ibk-danger)' : 'var(--ibk-success)') + ';">' +
+                '<span>Sisa estimasi:</span><span class="num">' + fmtRp(imp.remaining_anggaran) + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+        $('#csvBudgetImpactsGrid').html(bHtml);
+        $('#csvBudgetImpactsWrap').removeClass('d-none');
+      } else {
+        $('#csvBudgetImpactsWrap').addClass('d-none');
+      }
+
+      renderCsvPreviewRows();
+
+      var fileTypeLabel = csvSourceType === 'xlsx' ? 'Excel .xlsx/.xls' : (csvSourceType === ';' ? 'CSV titik koma ;' : 'CSV koma ,');
+      var editedBadge = csvHasInlineChanges ? ' — telah diedit inline' : '';
+      $('#csvFooterFileInfo').text('File: ' + csvFileName + ' (' + fileTypeLabel + editedBadge + ')');
+    }
+
+    function revalidateInlineRows() {
+      csvHasInlineChanges = true;
+      var btnConfirm = $('#btnCsvConfirmImport');
+      btnConfirm.prop('disabled', true);
+      $('#csvPreviewBody').css('opacity', '0.55');
+
+      var formData = new FormData();
+      formData.append('_token', csrfToken);
+      formData.append('edited_rows', JSON.stringify(csvRows));
+      formData.append('file_name', csvFileName);
+      formData.append('source_type', csvSourceType);
+
+      $.ajax({
+        url: csvPreviewUrl,
+        method: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function(res) {
+          $('#csvPreviewBody').css('opacity', '1');
+          renderCsvPreview(res);
+        },
+        error: function(xhr) {
+          $('#csvPreviewBody').css('opacity', '1');
+          var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Gagal memvalidasi ulang data.';
+          if (typeof Swal !== 'undefined') {
+            Swal.fire({ icon: 'error', title: 'Validasi Gagal', text: msg, confirmButtonColor: '#EA580C' });
+          } else {
+            alert(msg);
+          }
+        }
+      });
+    }
+
+    // Event inline edit / hapus baris preview
+    $(document).on('click', '.btn-csv-edit-row', function() {
+      csvEditingIdx = Number($(this).data('idx'));
+      $('#btnCsvConfirmImport').prop('disabled', true);
+      renderCsvPreviewRows();
+    });
+
+    $(document).on('click', '.btn-csv-cancel-row', function() {
+      csvEditingIdx = null;
+      $('#btnCsvConfirmImport').prop('disabled', !csvCanImport);
+      renderCsvPreviewRows();
+    });
+
+    $(document).on('input', '.csv-edit-card-row [data-field="qty"], .csv-edit-card-row [data-field="harga_barang"]', function() {
+      var tr = $(this).closest('.csv-edit-card-row');
+      var qtyVal = Number(tr.find('[data-field="qty"]').val()) || 0;
+      var hrgVal = Number(tr.find('[data-field="harga_barang"]').val()) || 0;
+      tr.find('#csvEditLiveSubtotal').text(fmtRp(qtyVal * hrgVal));
+    });
+
+    $(document).on('click', '.btn-csv-save-row', function() {
+      var idx = Number($(this).data('idx'));
+      var tr = $('tr[data-edit-idx="' + idx + '"]');
+      if (!tr.length || !csvRows[idx]) return;
+
+      tr.find('[data-field]').each(function() {
+        var field = $(this).data('field');
+        csvRows[idx][field] = $(this).val();
+      });
+      csvEditingIdx = null;
+      revalidateInlineRows();
+    });
+
+    $(document).on('click', '.btn-csv-delete-row', function() {
+      var idx = Number($(this).data('idx'));
+      if (!csvRows[idx]) return;
+      csvRows.splice(idx, 1);
+      csvEditingIdx = null;
+      revalidateInlineRows();
+    });
+
+    $(document).on('click', '#btnCsvRemoveDuplicates', function() {
+      csvRows = csvRows.filter(function(r) { return !r.is_duplicate; });
+      csvEditingIdx = null;
+      revalidateInlineRows();
+    });
+
+    $(document).on('click', '#btnCsvRemoveErrors', function() {
+      csvRows = csvRows.filter(function(r) { return r.is_valid; });
+      csvEditingIdx = null;
+      revalidateInlineRows();
+    });
+
+    $('#btnCsvDoPreview').on('click', function() {
+      if (!csvSelectedFile) return;
+      var btn = $(this);
+      var formData = new FormData();
+      formData.append('_token', csrfToken);
+      formData.append('file', csvSelectedFile);
+
+      $('#csvUploadError').addClass('d-none').empty();
+      csvHasInlineChanges = false;
+      btn.prop('disabled', true).html('<i class="ri-loader-4-line csv-spin-icon" aria-hidden="true"></i> <span>Memvalidasi...</span>');
+
+      $.ajax({
+        url: csvPreviewUrl,
+        method: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function(res) {
+          btn.html('<i class="ri-search-eye-line fs-15"></i> <span>Validasi &amp; Preview</span>');
+          renderCsvPreview(res);
+        },
+        error: function(xhr) {
+          var msg = 'Gagal membaca file CSV.';
+          if (xhr.responseJSON) {
+            if (xhr.responseJSON.errors && xhr.responseJSON.errors.file) {
+              msg = xhr.responseJSON.errors.file[0];
+            } else if (xhr.responseJSON.message) {
+              msg = xhr.responseJSON.message;
+            }
+          }
+          $('#csvUploadError').removeClass('d-none').text(msg);
+          btn.prop('disabled', false).html('<i class="ri-search-eye-line fs-15"></i> <span>Validasi &amp; Preview</span>');
+        }
+      });
+    });
+
+    $('#btnCsvConfirmImport').on('click', function() {
+      if (!csvCanImport || csvEditingIdx !== null) return;
+      if (!csvHasInlineChanges && !csvSelectedFile) return;
+      var btn = $(this);
+      var formData = new FormData();
+      formData.append('_token', csrfToken);
+      if (csvHasInlineChanges) {
+        formData.append('edited_rows', JSON.stringify(csvRows));
+        formData.append('file_name', csvFileName);
+        formData.append('source_type', csvSourceType);
+      } else {
+        formData.append('file', csvSelectedFile);
+      }
+
+      btn.prop('disabled', true).html('<i class="ri-loader-4-line csv-spin-icon" aria-hidden="true"></i> <span>Menyimpan...</span>');
+      $('#btnCsvBackToUpload').prop('disabled', true);
+
+      $.ajax({
+        url: csvStoreUrl,
+        method: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function(res) {
+          $('#modalImportCsvPembelian').modal('hide');
+          if (typeof Swal !== 'undefined') {
+            Swal.fire({
+              icon: 'success',
+              title: 'Import Berhasil',
+              text: res.message || 'Data pembelian berhasil diimport.',
+              confirmButtonColor: '#EA580C'
+            }).then(function() {
+              window.location.reload();
+            });
+          } else {
+            alert(res.message || 'Data pembelian berhasil diimport.');
+            window.location.reload();
+          }
+        },
+        error: function(xhr) {
+          $('#btnCsvBackToUpload').prop('disabled', false);
+          var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Gagal menyimpan import CSV.';
+          if (xhr.responseJSON && xhr.responseJSON.preview) {
+            renderCsvPreview(xhr.responseJSON.preview);
+          } else {
+            btn.prop('disabled', false).html('<i class="ri-check-double-line fs-15"></i> <span>Konfirmasi &amp; Simpan Import</span>');
+          }
+          if (typeof Swal !== 'undefined') {
+            Swal.fire({
+              icon: 'error',
+              title: 'Import Dibatalkan',
+              text: msg,
+              confirmButtonColor: '#EA580C'
+            });
+          } else {
+            alert(msg);
+          }
+        }
+      });
+    });
+    @endif
   });
 </script>
 @endsection

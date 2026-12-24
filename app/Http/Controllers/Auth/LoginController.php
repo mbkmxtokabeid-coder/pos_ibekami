@@ -65,7 +65,7 @@ class LoginController extends Controller
     $role = auth()->user()->role;
 
     return match($role) {
-        'Admin', 'Pemilik' => '/',
+        'Admin', 'Pemilik', 'Developer' => '/',
         'Stockist','Magang' => '/listBarang',
         default => '/',
     };

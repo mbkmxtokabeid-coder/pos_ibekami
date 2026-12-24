@@ -407,6 +407,13 @@
     }
 
     /* Role Badges */
+    .badge-role-developer {
+      background: rgba(6, 182, 212, 0.14);
+      color: #06B6D4;
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      font-weight: 600; font-size: 12px; padding: 4px 10px; border-radius: 9999px;
+      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    }
     .badge-role-pemilik {
       background: var(--ibk-purple-soft);
       color: var(--ibk-purple-text);
@@ -1026,7 +1033,12 @@
                     </a>
                   </td>
                   <td class="text-center">
-                    @if ($user->role == "Pemilik")
+                    @if ($user->role == "Developer")
+                      <span class="badge-role-developer">
+                        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+                        <span>{{ $user->role }}</span>
+                      </span>
+                    @elseif ($user->role == "Pemilik")
                       <span class="badge-role-pemilik">
                         <i class="ri-vip-crown-line" aria-hidden="true"></i>
                         <span>{{ $user->role }}</span>
@@ -1102,49 +1114,73 @@
                       </button>
 
                       <ul class="dropdown-menu dropdown-menu-end user-action-menu">
-                        <li>
-                          <a href="{{ route('user.edit', $user->id) }}" class="dropdown-item user-menu-edit">
-                            <i class="ri-pencil-line" aria-hidden="true"></i>
-                            <span>Edit Karyawan</span>
-                          </a>
-                        </li>
-                        <li>
-                          @if ($user->status == 'Aktif')
-                            <a href="{{ route('user.status', $user->id) }}" class="dropdown-item user-menu-deactivate">
-                              <i class="ri-user-unfollow-line" aria-hidden="true"></i>
-                              <span>Non-Aktifkan</span>
-                            </a>
-                          @else
-                            <a href="{{ route('user.status', $user->id) }}" class="dropdown-item user-menu-activate">
-                              <i class="ri-user-follow-line" aria-hidden="true"></i>
-                              <span>Aktifkan Akun</span>
-                            </a>
+                        @php
+                          $isProtectedDev = $user->isDeveloper() && !Auth::user()->isDeveloper();
+                        @endphp
+                        @if ($isProtectedDev)
+                          <li>
+                            <span class="dropdown-item text-muted" style="font-size: 12px; cursor: default;">
+                              <i class="ri-shield-check-line" aria-hidden="true"></i>
+                              <span>Dilindungi (Khusus Developer)</span>
+                            </span>
+                          </li>
+                        @else
+                          @if (Auth::user()->isDeveloper() && Auth::id() != $user->id)
+                            <li>
+                              <form action="{{ route('developer.impersonate', $user->id) }}" method="POST" class="m-0">
+                                @csrf
+                                <button type="submit" class="dropdown-item" style="color: #06B6D4;">
+                                  <i class="ri-user-shared-line" aria-hidden="true"></i>
+                                  <span>Login Sebagai</span>
+                                </button>
+                              </form>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
                           @endif
-                        </li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li>
-                          @if (Auth::id() != $user->id)
-                            <button type="button"
-                              class="dropdown-item user-menu-delete btn-delete-user"
-                              data-id="{{ $user->id }}"
-                              data-name="{{ $user->nama }}">
-                              <i class="ri-delete-bin-line" aria-hidden="true"></i>
-                              <span>Hapus Karyawan</span>
-                            </button>
-                          @else
-                            <button type="button"
-                              class="dropdown-item user-menu-delete"
-                              disabled
-                              title="Tidak dapat menghapus akun yang sedang digunakan">
-                              <i class="ri-delete-bin-line" aria-hidden="true"></i>
-                              <span>Hapus Karyawan</span>
-                            </button>
-                          @endif
-                        </li>
+                          <li>
+                            <a href="{{ route('user.edit', $user->id) }}" class="dropdown-item user-menu-edit">
+                              <i class="ri-pencil-line" aria-hidden="true"></i>
+                              <span>Edit Karyawan</span>
+                            </a>
+                          </li>
+                          <li>
+                            @if ($user->status == 'Aktif')
+                              <a href="{{ route('user.status', $user->id) }}" class="dropdown-item user-menu-deactivate">
+                                <i class="ri-user-unfollow-line" aria-hidden="true"></i>
+                                <span>Non-Aktifkan</span>
+                              </a>
+                            @else
+                              <a href="{{ route('user.status', $user->id) }}" class="dropdown-item user-menu-activate">
+                                <i class="ri-user-follow-line" aria-hidden="true"></i>
+                                <span>Aktifkan Akun</span>
+                              </a>
+                            @endif
+                          </li>
+                          <li><hr class="dropdown-divider"></li>
+                          <li>
+                            @if (Auth::id() != $user->id)
+                              <button type="button"
+                                class="dropdown-item user-menu-delete btn-delete-user"
+                                data-id="{{ $user->id }}"
+                                data-name="{{ $user->nama }}">
+                                <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                                <span>Hapus Karyawan</span>
+                              </button>
+                            @else
+                              <button type="button"
+                                class="dropdown-item user-menu-delete"
+                                disabled
+                                title="Tidak dapat menghapus akun yang sedang digunakan">
+                                <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                                <span>Hapus Karyawan</span>
+                              </button>
+                            @endif
+                          </li>
+                        @endif
                       </ul>
                     </div>
 
-                    @if (Auth::id() != $user->id)
+                    @if (Auth::id() != $user->id && !$isProtectedDev)
                       <form id="delete-user-form-{{ $user->id }}" action="{{ route('user.delete', $user->id) }}" method="POST" class="d-none">
                         @csrf
                         @method('DELETE')
@@ -1257,6 +1293,10 @@
               </label>
               <select name="role" class="form-select form-select-modern" id="role" required>
                 <option value="" selected disabled>Pilih Role</option>
+                @if (Auth::check() && Auth::user()->isDeveloper())
+                  <option value="Developer" {{ old('role') == 'Developer' ? 'selected' : '' }}>Developer</option>
+                @endif
+                <option value="Pemilik" {{ old('role') == 'Pemilik' ? 'selected' : '' }}>Pemilik</option>
                 <option value="Admin" {{ old('role') == 'Admin' ? 'selected' : '' }}>Admin</option>
                 <option value="Produksi" {{ old('role') == 'Produksi' ? 'selected' : '' }}>Produksi</option>
                 <option value="Stockist" {{ old('role') == 'Stockist' ? 'selected' : '' }}>Stockist</option>

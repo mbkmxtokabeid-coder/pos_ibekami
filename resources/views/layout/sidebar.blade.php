@@ -27,12 +27,17 @@
                         <a class="dropdown-item shadcn-item d-flex align-items-center gap-2" href="{{ url('/') }}">
                             <i class="las la-house-damage fs-16 text-primary"></i> Dashboard Ibekami
                         </a>
-                        @if (Auth::check() && (Auth::user()->role == 'Admin' || Auth::user()->role == 'Pemilik'))
+                        @if (Auth::check() && Auth::user()->hasRole('Admin', 'Pemilik', 'Developer'))
                         <a class="dropdown-item shadcn-item d-flex align-items-center gap-2" href="{{ route('daftar_invoice') }}">
                             <i class="ri-file-list-3-line fs-16 text-info"></i> Daftar Invoice
                         </a>
                         <a class="dropdown-item shadcn-item d-flex align-items-center gap-2" href="{{ route('user.index') }}">
                             <i class="las la-users-cog fs-16 text-warning"></i> Kelola Karyawan
+                        </a>
+                        @endif
+                        @if (Auth::check() && Auth::user()->isDeveloper())
+                        <a class="dropdown-item shadcn-item d-flex align-items-center gap-2" href="{{ route('developer.index') }}">
+                            <i class="ri-terminal-box-line fs-16" style="color: #06B6D4;"></i> Developer Panel
                         </a>
                         @endif
                     </div>
@@ -46,9 +51,9 @@
         <div class="container-fluid p-0">
             <div id="two-column-menu"></div>
             <ul class="navbar-nav" id="navbar-nav">
-                @if (Auth::check() && ((Auth::user()->role == 'Admin' || Auth::user()->role == 'Pemilik') || (Auth::user()->role == 'Produksi') || (Auth::user()->role == 'Magang')))
+                @if (Auth::check() && Auth::user()->hasRole('Admin', 'Pemilik', 'Developer', 'Produksi', 'Magang'))
 
-                @if (Auth::check() && (Auth::user()->role == 'Admin' || Auth::user()->role == 'Pemilik'))
+                @if (Auth::check() && Auth::user()->hasRole('Admin', 'Pemilik', 'Developer'))
 
                 <!-- Dashboard -->
                 <li class="nav-item">
@@ -155,7 +160,7 @@
                     </div>
                 </li>
 
-                @if (Auth::user()->role == 'Pemilik')
+                @if (Auth::user()->isPemilikOrDev())
                 <div class="sidebar-divider"></div>
 
                 <!-- Kategori Invoice -->
@@ -292,12 +297,22 @@
                 </li>
                 @endif
 
-                {{-- ===== LOG ACTIVITY (Khusus Role Pemilik / Owner) ===== --}}
-                @if (Auth::check() && strtolower(trim((string) Auth::user()->role)) === 'pemilik')
+                {{-- ===== LOG ACTIVITY (Khusus Role Pemilik / Developer) ===== --}}
+                @if (Auth::check() && Auth::user()->isPemilikOrDev())
                 <li class="nav-item mt-2">
                     <a class="nav-link menu-link {{ (Request::is('activity-logs*') || Request::routeIs('activity-logs.*')) ? 'active' : '' }}" href="{{ route('activity-logs.index') }}">
                         <span class="icon-box"><i class="ri-history-line menu-icon"></i></span>
                         <span class="menu-text">Log Activity</span>
+                    </a>
+                </li>
+                @endif
+
+                {{-- ===== DEVELOPER TOOLS (Eksklusif Role Developer) ===== --}}
+                @if (Auth::check() && Auth::user()->isDeveloper())
+                <li class="nav-item mt-1">
+                    <a class="nav-link menu-link {{ (Request::is('developer*') || Request::routeIs('developer.*')) ? 'active' : '' }}" href="{{ route('developer.index') }}">
+                        <span class="icon-box"><i class="ri-terminal-box-line menu-icon" style="color: #06B6D4;"></i></span>
+                        <span class="menu-text">Developer Panel</span>
                     </a>
                 </li>
                 @endif

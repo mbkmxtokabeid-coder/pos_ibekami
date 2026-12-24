@@ -25,11 +25,12 @@ class UserController extends Controller
 
   public function storeUser(Request $request)
   {
+    $allowedRoles = User::assignableRoles(Auth::user());
     $userValidation = [
       'namaKaryawan' => 'required|string|max:255',
       'email' => 'required|string|email|max:255|unique:users,email',
       'password' => 'required|string|min:5',
-      'role' => 'required|string',
+      'role' => ['required', 'string', Rule::in($allowedRoles)],
       'tanda_tangan' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
     ];
     $request->validate($userValidation);
@@ -66,6 +67,12 @@ class UserController extends Controller
       return redirect()->back();
     }
 
+    // Cegah non-developer menonaktifkan akun Developer
+    if ($user->isDeveloper() && !Auth::user()->isDeveloper()) {
+      Alert::error('Akses Ditolak', 'Hanya Developer yang dapat mengubah status akun Developer.');
+      return redirect()->back();
+    }
+
     // Cegah self-deactivation yang dapat mengunci akun sendiri
     if ($user->id == Auth::id() && $user->status === 'Aktif') {
       Alert::error('Gagal', 'Anda tidak dapat menonaktifkan akun yang sedang digunakan.');
@@ -92,7 +99,11 @@ class UserController extends Controller
       Alert::error('User tidak ditemukan');
       return redirect()->route('user.index');
     }
-    $roles = ['Admin', 'Produksi', 'Pemilik', 'Stockist', 'Magang', 'AdminTKB'];
+    if ($user->isDeveloper() && !Auth::user()->isDeveloper()) {
+      Alert::error('Akses Ditolak', 'Hanya Developer yang dapat mengedit akun Developer.');
+      return redirect()->route('user.index');
+    }
+    $roles = User::assignableRoles(Auth::user());
     return view('pages.user.edit-user', compact('user', 'roles'));
   }
 
@@ -104,10 +115,16 @@ class UserController extends Controller
       return redirect()->route('user.index');
     }
 
+    if ($user->isDeveloper() && !Auth::user()->isDeveloper()) {
+      Alert::error('Akses Ditolak', 'Hanya Developer yang dapat mengubah akun Developer.');
+      return redirect()->route('user.index');
+    }
+
+    $allowedRoles = User::assignableRoles(Auth::user());
     $request->validate([
       'namaKaryawan' => 'required|string|max:255',
       'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
-      'role' => 'required|string',
+      'role' => ['required', 'string', Rule::in($allowedRoles)],
       'tanda_tangan' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
     ]);
 
@@ -158,6 +175,12 @@ class UserController extends Controller
       return redirect()->route('user.index');
     }
 
+    // Cegah non-developer menghapus akun Developer
+    if ($user->isDeveloper() && !Auth::user()->isDeveloper()) {
+      Alert::error('Akses Ditolak', 'Hanya Developer yang dapat menghapus akun Developer.');
+      return redirect()->route('user.index');
+    }
+
     // Cegah penghapusan akun yang sedang dipakai login
     if ($user->id == Auth::id()) {
       Alert::error('Gagal', 'Anda tidak dapat menghapus akun yang sedang digunakan.');
@@ -196,8 +219,9 @@ class UserController extends Controller
 
   public function updateProfile(Request $request, $id)
   {
-    // IDOR Protection: Pengguna hanya boleh mengubah profil miliknya sendiri, kecuali jika memiliki role Pemilik
-    if (Auth::id() != $id && Auth::user()->role !== 'Pemilik') {
+    $actor = Auth::user();
+    // IDOR Protection: Pengguna hanya boleh mengubah profil miliknya sendiri, kecuali Pemilik/Developer
+    if ($actor->id != $id && !$actor->isPemilikOrDev()) {
       abort(403, 'Anda tidak memiliki hak untuk mengubah profil pengguna lain.');
     }
 
@@ -205,6 +229,10 @@ class UserController extends Controller
     if (!$user) {
       Alert::error('User tidak ditemukan');
       return redirect()->back();
+    }
+
+    if ($user->isDeveloper() && !$actor->isDeveloper()) {
+      abort(403, 'Hanya Developer yang dapat mengubah profil akun Developer.');
     }
 
     $request->validate([

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\Pembelian;
+use App\Models\Penjualan;
 use App\Services\ActivityLogger;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -13,7 +15,7 @@ class ActivityLogController extends Controller
 {
     private function isOwner($user): bool
     {
-        return $user && strtolower(trim((string) ($user->role ?? ''))) === 'pemilik';
+        return $user && $user->isPemilikOrDev();
     }
 
     public function index()
@@ -44,11 +46,12 @@ class ActivityLogController extends Controller
             ->count();
 
         $availableRoles = $isOwner
-            ? ['Pemilik', 'Admin', 'Admintkb', 'Stockist', 'Produksi', 'Magang']
+            ? ['Developer', 'Pemilik', 'Admin', 'Admintkb', 'Stockist', 'Produksi', 'Magang']
             : ($isAdmin ? ['Admin', 'Admintkb', 'Stockist', 'Produksi', 'Magang'] : []);
 
         $availableModules = [
             'auth' => 'Autentikasi',
+            'developer' => 'Developer Tools',
             'invoice' => 'Invoice',
             'pembelian' => 'Pembelian',
             'spk' => 'SPK',
@@ -195,6 +198,8 @@ class ActivityLogController extends Controller
 
         $isOwner = true;
 
+        $nomorInvoices = $this->resolveNomorInvoices($log);
+
         return response()->json([
             'id' => $log->id,
             'created_at' => $log->created_at ? $log->created_at->timezone('Asia/Jakarta')->format('d F Y, H:i:s') . ' WIB' : '-',
@@ -204,6 +209,7 @@ class ActivityLogController extends Controller
             'action' => $log->action,
             'severity' => $log->severity,
             'subject_label' => $log->subject_label ?: '-',
+            'nomor_invoices' => $nomorInvoices,
             'description' => $log->description,
             'old_values' => $log->old_values,
             'new_values' => $log->new_values,
@@ -214,11 +220,65 @@ class ActivityLogController extends Controller
         ]);
     }
 
+    /**
+     * Ekstrak satu atau lebih nomor invoice dari log aktivitas
+     * (mendukung modul pembelian vendor & invoice customer, termasuk log lama).
+     *
+     * @return array<int, string>
+     */
+    private function resolveNomorInvoices(ActivityLog $log): array
+    {
+        $newVals = is_array($log->new_values) ? $log->new_values : [];
+        $oldVals = is_array($log->old_values) ? $log->old_values : [];
+
+        if (!empty($newVals['nomor_invoices']) && is_array($newVals['nomor_invoices'])) {
+            return array_values(array_filter(array_map('strval', $newVals['nomor_invoices'])));
+        }
+
+        foreach (['nomor_inv', 'nomor_invoice'] as $key) {
+            if (!empty($newVals[$key]) && is_scalar($newVals[$key])) {
+                return [(string) $newVals[$key]];
+            }
+            if (!empty($oldVals[$key]) && is_scalar($oldVals[$key])) {
+                return [(string) $oldVals[$key]];
+            }
+        }
+
+        // Lookup dari subject model untuk log pembelian / invoice
+        if ($log->subject_id) {
+            if ($log->subject_type === Pembelian::class) {
+                $inv = Pembelian::where('id', $log->subject_id)->value('nomor_inv');
+                if ($inv) {
+                    return [(string) $inv];
+                }
+            } elseif ($log->subject_type === Penjualan::class) {
+                $inv = Penjualan::where('id', $log->subject_id)->value('nomor_invoice');
+                if ($inv) {
+                    return [(string) $inv];
+                }
+            }
+        }
+
+        // Fallback dari subject_label (misal: "Invoice #INV-001" atau "Pembelian #PO-002")
+        $label = trim((string) ($log->subject_label ?? ''));
+        if (preg_match('/^(?:Invoice|Pembelian)\s*#\s*(.+)$/i', $label, $m)) {
+            return [trim($m[1])];
+        }
+
+        // Fallback terakhir untuk log deskripsi yang menyebut "Invoice #..."
+        if (in_array(strtolower((string) $log->module), ['invoice', 'pembelian'], true)
+            && preg_match('/(?:Invoice|Pembelian)\s*#\s*([^\s(),]+)/i', (string) $log->description, $m)) {
+            return [trim($m[1])];
+        }
+
+        return [];
+    }
+
     public function exportCsv(Request $request)
     {
         $user = Auth::user();
-        if (strtolower(trim((string) ($user->role ?? ''))) !== 'pemilik') {
-            abort(403, 'Hanya Pemilik yang dapat mengekspor Log Activity.');
+        if (!$this->isOwner($user)) {
+            abort(403, 'Hanya Pemilik atau Developer yang dapat mengekspor Log Activity.');
         }
 
         $query = ActivityLog::visibleTo($user);

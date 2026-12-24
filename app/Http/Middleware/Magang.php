@@ -23,7 +23,7 @@ class Magang
             return redirect('/login');
         }
 
-        $allowedRoles = ['magang', 'admin', 'admintkb', 'pemilik', 'stockist', 'produksi'];
+        $allowedRoles = ['developer', 'magang', 'admin', 'admintkb', 'pemilik', 'stockist', 'produksi'];
 
         if (in_array(strtolower(Auth::user()->role), $allowedRoles)) {
             return $next($request);

@@ -20,7 +20,7 @@ class Pemilik
             return redirect('/login');
         }
 
-        if (strtolower(auth()->user()->role) === 'pemilik') {
+        if (auth()->user()->isPemilikOrDev()) {
             return $next($request);
         }
         Alert::error('Kamu tidak memiliki akses Pemilik');

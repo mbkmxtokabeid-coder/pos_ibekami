@@ -491,7 +491,7 @@ class PenjualanController extends Controller
     public function destroy(Request $request, $id)
     {
         $role = strtolower(Auth::user()->role ?? '');
-        if (!in_array($role, ['pemilik', 'admin', 'admintkb'])) {
+        if (!in_array($role, ['developer', 'pemilik', 'admin', 'admintkb'])) {
             Alert::error('Akses Ditolak', 'Hanya Pemilik dan Admin yang memiliki hak akses menghapus invoice.');
             return redirect()->back();
         }
@@ -504,7 +504,7 @@ class PenjualanController extends Controller
             return redirect('list-invoice');
         }
 
-        if ($role !== 'pemilik' && $penjualan->approval !== 'Unlock') {
+        if (!Auth::user()->isPemilikOrDev() && $penjualan->approval !== 'Unlock') {
             Alert::error('Akses Terkunci', 'Akses hapus invoice #' . $penjualan->nomor_invoice . ' terkunci atau batas waktu unlock 30 menit telah habis. Silakan minta persetujuan ke Pemilik terlebih dahulu.');
             return redirect()->back();
         }

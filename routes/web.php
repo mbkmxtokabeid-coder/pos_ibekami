@@ -21,6 +21,7 @@ use App\Http\Controllers\KategoriBarangController;
 use App\Http\Controllers\kategoryController;
 use App\Http\Controllers\PerusahaanController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\DeveloperController;
 use App\Http\Controllers\TokenController;
 use App\Models\Barang;
 use App\Models\KategoriBarang;
@@ -42,6 +43,9 @@ use Illuminate\Support\Facades\Auth;
 Auth::routes();
 
 Route::group(['middleware' => ['auth']], function () {
+    // Route keluar dari mode impersonate HARUS di atas /developer/impersonate/{id} dan di luar middleware status/developer
+    Route::post('/developer/impersonate/leave', [DeveloperController::class, 'leaveImpersonate'])->name('developer.impersonate.leave');
+
     Route::group(['middleware' => ['status']], function () {
 
         // ====================================================================
@@ -221,6 +225,9 @@ Route::group(['middleware' => ['auth']], function () {
             
             Route::get('/daftar-pembelian/{uid}', [PembelianController::class, 'index'])->name('pembelian.list');
             Route::get('/tambah-pembelian/{uid}', [PembelianController::class, 'addPembelian'])->name('pembelian.add');
+            Route::get('/pembelian/{uid}/import-template', [PembelianController::class, 'importTemplate'])->middleware('role:Pemilik,Developer')->name('pembelian.import.template');
+            Route::post('/pembelian/{uid}/import-preview', [PembelianController::class, 'importPreview'])->middleware('role:Pemilik,Developer')->name('pembelian.import.preview');
+            Route::post('/pembelian/{uid}/import-store', [PembelianController::class, 'importStore'])->middleware('role:Pemilik,Developer')->name('pembelian.import.store');
             Route::post('/store-pembelian', [PembelianController::class, 'store'])->name('pembelian.store');
             Route::get('/edit-pembelian/{uid}', [PembelianController::class, 'edit'])->name('pembelian.edit');
             Route::put('/update-pembelian/{uid}', [PembelianController::class, 'update'])->name('pembelian.update');
@@ -302,6 +309,41 @@ Route::group(['middleware' => ['auth']], function () {
         });
 
         // ====================================================================
+        // ROUTE KHUSUS DEVELOPER PANEL & SYSTEM TOOLS
+        // ====================================================================
+        Route::group(['middleware' => ['developer'], 'prefix' => 'developer', 'as' => 'developer.'], function () {
+            Route::get('/', [DeveloperController::class, 'index'])->name('index');
+            Route::post('/cache', [DeveloperController::class, 'runCache'])->name('cache');
+            Route::get('/logs', [DeveloperController::class, 'logs'])->name('logs');
+            Route::get('/logs/download/{file}', [DeveloperController::class, 'downloadLog'])->name('logs.download');
+            Route::post('/logs/clear/{file}', [DeveloperController::class, 'clearLog'])->name('logs.clear');
+            Route::get('/database', [DeveloperController::class, 'database'])->name('database');
+            Route::get('/routes', [DeveloperController::class, 'routes'])->name('routes');
+            Route::post('/maintenance', [DeveloperController::class, 'toggleMaintenance'])->name('maintenance');
+            Route::post('/impersonate/{id}', [DeveloperController::class, 'impersonate'])->whereNumber('id')->name('impersonate');
+        });
+
+        // Amankan route utilitas /test & /clear-cache khusus role Developer
+        Route::group(['middleware' => ['developer']], function () {
+            Route::get('/test', function () {
+                return view('pages.laporan.pdf');
+            })->name('developer.test');
+
+            Route::get('/clear-cache', function () {
+                \Illuminate\Support\Facades\Artisan::call('view:clear');
+                \Illuminate\Support\Facades\Artisan::call('cache:clear');
+                \Illuminate\Support\Facades\Artisan::call('config:clear');
+                \Illuminate\Support\Facades\Artisan::call('route:clear');
+                \App\Services\ActivityLogger::log('developer', 'cache_command', 'Menjalankan /clear-cache', null, null, null, 'info', 'Clear Cache');
+                return '<div style="font-family: sans-serif; text-align: center; margin-top: 50px;">
+                    <h2 style="color: #10B981;">✓ Semua Cache Berhasil Dibersihkan!</h2>
+                    <p>Cache View, Config, dan Route sudah di-reset ulang.</p>
+                    <a href="' . route('developer.index') . '" style="display: inline-block; padding: 10px 20px; background: #2563EB; color: #fff; text-decoration: none; border-radius: 6px;">Kembali ke Developer Panel</a>
+                </div>';
+            })->name('developer.clear-cache');
+        });
+
+        // ====================================================================
         // ROUTE UMUM (PROFILE & JSON)
         // ====================================================================
         Route::get('/profile', [UserController::class, 'profiles'])->name('auth.profile');
@@ -340,21 +382,3 @@ Route::get('/view/download/{id}', [InvoiceController::class, 'viewDownloadInvoic
 Route::get('/invoice/public-download/{id}', [InvoiceController::class, 'publicDownload'])
     ->name('invoice.public_download')
     ->middleware('signed');
- 
-// TEST ROUTE
-Route::get('/test', function () {
-    return view('pages.laporan.pdf');
-});
-
-// ROUTE CLEAR CACHE (Untuk Hosting)
-Route::get('/clear-cache', function () {
-    \Illuminate\Support\Facades\Artisan::call('view:clear');
-    \Illuminate\Support\Facades\Artisan::call('cache:clear');
-    \Illuminate\Support\Facades\Artisan::call('config:clear');
-    \Illuminate\Support\Facades\Artisan::call('route:clear');
-    return '<div style="font-family: sans-serif; text-align: center; margin-top: 50px;">
-        <h2 style="color: #10B981;">✓ Semua Cache Berhasil Dibersihkan!</h2>
-        <p>Cache View, Config, dan Route sudah di-reset ulang.</p>
-        <a href="' . url('/') . '" style="display: inline-block; padding: 10px 20px; background: #2563EB; color: #fff; text-decoration: none; border-radius: 6px;">Kembali ke Beranda</a>
-    </div>';
-});

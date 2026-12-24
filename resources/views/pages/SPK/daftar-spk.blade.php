@@ -986,7 +986,7 @@
             <i class="ri-sun-line fs-14" id="theme-toggle-icon"></i>
             <span id="theme-toggle-text">Mode Terang</span>
           </button>
-          @if (Auth::check() && (Auth::user()->role == 'Admin' || Auth::user()->role == 'Pemilik'))
+          @if (Auth::check() && Auth::user()->hasRole('Admin', 'Pemilik', 'Developer'))
             <a href="{{ url('/tambah-spk') }}" class="ibk-btn-primary" aria-label="Tambah SPK Baru">
               <i class="ri-add-line fs-16" aria-hidden="true"></i>
               <span>Buat SPK Baru</span>
@@ -1099,7 +1099,7 @@
               <tr>
                 <th scope="col" class="text-center text-nowrap" style="width: 45px;">NO.</th>
                 <th scope="col" class="text-center text-nowrap" style="width: 125px;">STATUS</th>
-                @if (Auth::user()->role == 'Admin' || Auth::user()->role == 'Pemilik')
+                @if (Auth::user()->hasRole('Admin', 'Pemilik', 'Developer'))
                   <th scope="col" class="text-nowrap" style="width: 140px;">NOMOR INVOICE</th>
                   <th scope="col" class="text-center text-nowrap" style="width: 125px;">TANGGAL SPK</th>
                 @endif
@@ -1179,7 +1179,7 @@
                   </td>
 
                   {{-- Nomor Invoice --}}
-                  @if (Auth::user()->role == 'Admin' || Auth::user()->role == 'Pemilik')
+                  @if (Auth::user()->hasRole('Admin', 'Pemilik', 'Developer'))
                     <td class="text-nowrap">
                       <div class="d-inline-flex align-items-center gap-1">
                         <span class="badge-invoice-no">
@@ -1293,7 +1293,7 @@
                           </ul>
                         </div>
                       @endif
-                    @elseif(Auth::check() && (Auth::user()->role == 'Admin' || Auth::user()->role == 'Pemilik'))
+                    @elseif(Auth::check() && Auth::user()->hasRole('Admin', 'Pemilik', 'Developer'))
                       @if ($surat->status_kerja === 'Selesai')
                         <span class="badge-status-selesai">
                           <i class="ri-checkbox-circle-fill fs-13" aria-hidden="true"></i>
@@ -1331,7 +1331,7 @@
                             <span>Lihat SPK</span>
                           </a>
                         </li>
-                        @if (Auth::check() && (Auth::user()->role == 'Admin' || Auth::user()->role == 'Pemilik'))
+                        @if (Auth::check() && Auth::user()->hasRole('Admin', 'Pemilik', 'Developer'))
                           <li>
                             <a class="dropdown-item" target="_blank" href="{{ url('/cetak-spk/' . $surat->id) }}">
                               <i class="ri-printer-line fs-15 text-warning" aria-hidden="true"></i>

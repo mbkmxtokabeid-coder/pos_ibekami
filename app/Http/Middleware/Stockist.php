@@ -20,7 +20,7 @@ class Stockist
             return redirect('/login');
         }
 
-        $allowedRoles = ['pemilik', 'stockist', 'admin', 'admintkb', 'produksi'];
+        $allowedRoles = ['developer', 'pemilik', 'stockist', 'admin', 'admintkb', 'produksi'];
         if (in_array(strtolower(auth()->user()->role), $allowedRoles)) {
             return $next($request);
         }

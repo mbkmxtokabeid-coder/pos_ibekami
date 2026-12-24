@@ -337,6 +337,7 @@
     font-weight: 700;
     white-space: nowrap;
   }
+  .al-role-developer{ background: rgba(6, 182, 212, 0.14); color: #06B6D4; }
   .al-role-pemilik  { background: rgba(124, 58, 237, 0.14); color: #7C3AED; }
   .al-role-admin    { background: rgba(37, 99, 235, 0.14); color: #2563EB; }
   .al-role-produksi { background: rgba(13, 148, 136, 0.14); color: #0D9488; }
@@ -446,7 +447,7 @@
           <span id="theme-toggle-text">Mode Terang</span>
         </button>
         @if($isOwner)
-          <a href="{{ route('activity-logs.export') }}" id="btnExportCsv" class="al-btn al-btn-primary">
+          <a href="{{ route('activity-logs.export') }}" id="btnExportCsv" download class="al-btn al-btn-primary">
             <i class="las la-file-csv"></i> Export CSV
           </a>
         @endif
@@ -595,6 +596,7 @@ $(function () {
 
   function roleClass(role) {
     var r = String(role || '').toLowerCase();
+    if (r === 'developer') return 'al-role-developer';
     if (r === 'pemilik') return 'al-role-pemilik';
     if (r === 'admin' || r === 'admintkb') return 'al-role-admin';
     if (r === 'produksi') return 'al-role-produksi';
@@ -711,9 +713,23 @@ $(function () {
 
     $.get('{{ url("/activity-logs") }}/' + id)
       .done(function (res) {
+        var invList = Array.isArray(res.nomor_invoices) ? res.nomor_invoices : [];
+        var invBlock = '';
+        if (invList.length > 0) {
+          var modLower = String(res.module || '').toLowerCase();
+          var invLabel = modLower === 'pembelian'
+            ? 'Nomor Invoice Pembelian Vendor'
+            : (modLower === 'invoice' ? 'Nomor Invoice Customer' : 'Nomor Invoice');
+          var pills = invList.map(function (inv) {
+            return '<span class="d-inline-flex align-items-center px-2 py-1 rounded fw-semibold" style="background:var(--al-accent-soft); color:var(--al-accent); border:1px solid rgba(234,88,12,0.28); font-size:12px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;">' + esc(inv) + '</span>';
+          }).join('');
+          invBlock = '<div class="col-12"><div class="p-2 rounded" style="background:var(--al-surface-soft); border:1px solid var(--al-border);"><div class="small text-muted mb-1">' + invLabel + ' (' + invList.length + ')</div><div class="d-flex flex-wrap gap-1">' + pills + '</div></div></div>';
+        }
+
         var html = '<div class="row g-2 mb-3">' +
           '<div class="col-md-6"><div class="p-2 rounded" style="background:var(--al-surface-soft); border:1px solid var(--al-border);"><div class="small text-muted">Pengguna &amp; Role</div><div class="fw-bold">' + esc(res.user_name) + ' (' + esc(res.user_role) + ')</div></div></div>' +
           '<div class="col-md-6"><div class="p-2 rounded" style="background:var(--al-surface-soft); border:1px solid var(--al-border);"><div class="small text-muted">Waktu</div><div class="fw-bold">' + esc(res.created_at) + '</div></div></div>' +
+          invBlock +
           '<div class="col-12"><div class="p-2 rounded" style="background:var(--al-surface-soft); border:1px solid var(--al-border);"><div class="small text-muted">Deskripsi</div><div class="fw-semibold">' + esc(res.description) + '</div></div></div>' +
         '</div>';
 
@@ -725,8 +741,14 @@ $(function () {
           html += '<div class="fw-bold small text-uppercase text-muted mb-2">Perubahan Data (Before &rarr; After)</div>';
           html += '<div class="table-responsive"><table class="al-diff-table"><thead><tr><th style="width:26%;">Field</th><th style="width:37%;">Sebelum (Before)</th><th style="width:37%;">Sesudah (After)</th></tr></thead><tbody>';
           keys.forEach(function (k) {
-            var ov = oldVals[k] !== undefined && oldVals[k] !== null ? (typeof oldVals[k] === 'object' ? JSON.stringify(oldVals[k]) : oldVals[k]) : '—';
-            var nv = newVals[k] !== undefined && newVals[k] !== null ? (typeof newVals[k] === 'object' ? JSON.stringify(newVals[k]) : newVals[k]) : '—';
+            var fmtVal = function (v) {
+              if (v === undefined || v === null) return '—';
+              if (Array.isArray(v)) return v.length ? v.join(', ') : '—';
+              if (typeof v === 'object') return JSON.stringify(v);
+              return v;
+            };
+            var ov = fmtVal(oldVals[k]);
+            var nv = fmtVal(newVals[k]);
             html += '<tr><td class="fw-semibold">' + esc(k) + '</td><td><span class="al-old-val">' + esc(ov) + '</span></td><td><span class="al-new-val">' + esc(nv) + '</span></td></tr>';
           });
           html += '</tbody></table></div>';

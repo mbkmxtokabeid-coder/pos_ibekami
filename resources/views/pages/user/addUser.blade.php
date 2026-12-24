@@ -296,6 +296,10 @@
                   </label>
                   <select name="role" class="form-select" id="role" required>
                     <option value="" selected disabled>Pilih Role</option>
+                    @if (Auth::check() && Auth::user()->isDeveloper())
+                      <option value="Developer" {{ old('role') == 'Developer' ? 'selected' : '' }}>Developer</option>
+                    @endif
+                    <option value="Pemilik" {{ old('role') == 'Pemilik' ? 'selected' : '' }}>Pemilik</option>
                     <option value="Admin" {{ old('role') == 'Admin' ? 'selected' : '' }}>Admin</option>
                     <option value="Produksi" {{ old('role') == 'Produksi' ? 'selected' : '' }}>Produksi</option>
                     <option value="Stockist" {{ old('role') == 'Stockist' ? 'selected' : '' }}>Stockist</option>

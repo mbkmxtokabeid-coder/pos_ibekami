@@ -815,7 +815,7 @@
       </div>
 
       <!-- 2. Summary KPI Cards (§12.4) -->
-      @if (in_array(Auth::user()->role, ['Pemilik', 'Admin']))
+      @if (in_array(Auth::user()->role, ['Developer', 'Pemilik', 'Admin']))
         <div class="row g-3 mb-4">
           <!-- KPI 1: Total Pembelian -->
           <div class="col-xl-3 col-md-6">

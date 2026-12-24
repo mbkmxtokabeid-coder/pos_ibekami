@@ -204,6 +204,13 @@
     }
 
     /* Role & Status Badges */
+    .badge-role-developer {
+      background: rgba(6, 182, 212, 0.14);
+      color: #06B6D4;
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      font-weight: 600; font-size: 12px; padding: 3px 10px; border-radius: 9999px;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
     .badge-role-pemilik {
       background: var(--ibk-purple-soft);
       color: var(--ibk-purple-text);
@@ -503,7 +510,12 @@
                 <div class="flex-grow-1">
                   <div class="d-flex align-items-center gap-2 flex-wrap">
                     <h2 class="profile-hero-name">{{ Auth::user()->nama }}</h2>
-                    @if (Auth::user()->role == 'Pemilik')
+                    @if (Auth::user()->role == 'Developer')
+                      <span class="badge-role-developer">
+                        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+                        <span>{{ Auth::user()->role }}</span>
+                      </span>
+                    @elseif (Auth::user()->role == 'Pemilik')
                       <span class="badge-role-pemilik">
                         <i class="ri-vip-crown-line" aria-hidden="true"></i>
                         <span>{{ Auth::user()->role }}</span>

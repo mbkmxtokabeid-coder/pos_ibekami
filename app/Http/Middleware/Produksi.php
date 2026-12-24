@@ -21,7 +21,7 @@ class Produksi
             return redirect('/login');
         }
 
-        if (in_array(strtolower(auth()->user()->role), ['produksi', 'pemilik', 'admin', 'admintkb', 'stockist'])) {
+        if (in_array(strtolower(auth()->user()->role), ['developer', 'produksi', 'pemilik', 'admin', 'admintkb', 'stockist'])) {
             return $next($request);
         }
         Alert::error('Kamu tidak memiliki akses produksi');

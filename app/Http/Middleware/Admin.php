@@ -20,7 +20,7 @@ class Admin
             return redirect('/login');
         }
 
-        $allowedRoles = ['admin', 'admintkb', 'pemilik', 'magang', 'stockist', 'produksi'];
+        $allowedRoles = ['developer', 'admin', 'admintkb', 'pemilik', 'magang', 'stockist', 'produksi'];
         if (in_array(strtolower(auth()->user()->role), $allowedRoles)) {
             return $next($request);
         }
