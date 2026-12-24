@@ -329,8 +329,8 @@
     }
     .spb-info-grid {
       display: grid;
-      grid-template-columns: auto auto;
-      gap: 0.28em 0.9em;
+      grid-template-columns: auto auto auto;
+      gap: 0.28em 0.45em;
       font-size: 0.92em;
       padding-top: 0.12em;
       flex-shrink: 0;
@@ -338,6 +338,11 @@
     .spb-info-label {
       color: #6B7280;
       white-space: nowrap;
+    }
+    .spb-info-colon {
+      color: #6B7280;
+      white-space: nowrap;
+      text-align: center;
     }
     .spb-info-val {
       font-weight: 700;
@@ -787,8 +792,8 @@
       }
       .spb-info-grid {
         width: 100%;
-        grid-template-columns: auto 1fr;
-        gap: 6px 12px;
+        grid-template-columns: auto auto 1fr;
+        gap: 6px 8px;
         font-size: 13px;
         background: #FAFAF9;
         border: 1px solid #F1F5F9;
@@ -927,6 +932,9 @@
     .pdf-export-active .spb-info-grid,
     .spb-sheet.is-measuring .spb-info-grid {
       width: auto !important;
+      grid-template-columns: auto auto auto !important;
+      gap: 0.28em 0.45em !important;
+      font-size: 0.92em !important;
       background: transparent !important;
       border: none !important;
       padding: 0.12em 0 0 0 !important;
@@ -1029,6 +1037,9 @@
       }
       .spb-info-grid {
         width: auto !important;
+        grid-template-columns: auto auto auto !important;
+        gap: 0.28em 0.45em !important;
+        font-size: 0.92em !important;
         background: transparent !important;
         border: none !important;
         padding: 0.12em 0 0 0 !important;
@@ -1146,11 +1157,14 @@
         </div>
 
         <div class="spb-info-grid">
-          <div class="spb-info-label">Nomor SPB :</div>
+          <div class="spb-info-label">Nomor SPB</div>
+          <div class="spb-info-colon">:</div>
           <div class="spb-info-val">{{ $spbNomor }}</div>
-          <div class="spb-info-label">Tanggal :</div>
+          <div class="spb-info-label">Tanggal</div>
+          <div class="spb-info-colon">:</div>
           <div class="spb-info-val">{{ $storeKota }}, <span class="js-spb-tanggal-text">{{ $tanggalFormatted }}</span></div>
-          <div class="spb-info-label">Pengantar :</div>
+          <div class="spb-info-label">Pengantar</div>
+          <div class="spb-info-colon">:</div>
           <div class="spb-info-val">{{ $signerName }}</div>
         </div>
       </section>
