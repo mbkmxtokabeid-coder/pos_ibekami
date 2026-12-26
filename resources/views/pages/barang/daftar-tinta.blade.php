@@ -1021,7 +1021,7 @@
                   </td>
 
                   <td style="color: var(--ibk-text-muted); font-size: 12.5px;">
-                    {{ date('d M Y, H:i', strtotime($ink->updated_at)) }}
+                    {{ $ink->tgl_masuk ? \Carbon\Carbon::parse($ink->tgl_masuk)->locale('id')->translatedFormat('d M Y') : date('d M Y, H:i', strtotime($ink->updated_at)) }}
                   </td>
 
                   <td class="text-center">
@@ -1347,12 +1347,26 @@
       setTimeout(function () { syncCustomFooter('#tintaTable'); }, 200);
     @endif
 
-    // Inisialisasi Flatpickr
+    // Inisialisasi Flatpickr secara terpisah agar tanggal tersinkronisasi dengan benar
+    var tambahTintaPicker = null;
+    var editTintaPicker = null;
     if (typeof flatpickr !== 'undefined') {
-      flatpickr(".tinta-datepicker", {
-        dateFormat: "d/m/Y",
-        allowInput: true
-      });
+      var tambahEl = document.getElementById('tambah_tgl_masuk');
+      var editEl = document.getElementById('edit_tgl_masuk');
+      if (tambahEl) {
+        tambahTintaPicker = flatpickr(tambahEl, {
+          dateFormat: "d/m/Y",
+          allowInput: true,
+          disableMobile: true
+        });
+      }
+      if (editEl) {
+        editTintaPicker = flatpickr(editEl, {
+          dateFormat: "d/m/Y",
+          allowInput: true,
+          disableMobile: true
+        });
+      }
     }
 
     // Event Handler saat tombol Edit Tinta diklik
@@ -1367,7 +1381,11 @@
       $('#edit_nama_tinta').val(nama);
       $('#edit_kode_tinta').val(kode);
       $('#edit_stok').val(stok);
-      $('#edit_tgl_masuk').val(tgl);
+      if (editTintaPicker && tgl) {
+        editTintaPicker.setDate(tgl, true, "d/m/Y");
+      } else {
+        $('#edit_tgl_masuk').val(tgl);
+      }
 
       // Set URL action formulir update
       var updateUrl = "{{ url('tinta/update') }}/" + id;

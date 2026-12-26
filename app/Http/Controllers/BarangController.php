@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Barang;
+use App\Models\StokTintaHistory;
 use Illuminate\Http\Request;
 use App\Models\KategoriBarang;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use RealRashid\SweetAlert\Facades\Alert;
 use Carbon\Carbon;
 
@@ -137,16 +140,30 @@ class BarangController extends Controller
         $stok = $request->stok;
         $noComaStok = str_replace(',', '', $stok);
 
-        Barang::create([
+        try {
+            $tglMasuk = $request->tgl_masuk
+                ? (str_contains($request->tgl_masuk, '/')
+                    ? Carbon::createFromFormat('d/m/Y', trim($request->tgl_masuk))->format('Y-m-d')
+                    : Carbon::parse(trim($request->tgl_masuk))->format('Y-m-d'))
+                : Carbon::now()->format('Y-m-d');
+        } catch (\Exception $e) {
+            $tglMasuk = Carbon::now()->format('Y-m-d');
+        }
+
+        $tintaBaru = Barang::create([
             'kategori_id' => $request->kategori,
             'jenis_barang' => $request->nama_tinta,
             'kode_barang' => $request->kode_tinta,
             'stok' => $noComaStok,
             'harga_modal' => $request->harga_modal,
             'harga_jual' => $request->harga_jual,
-            'tgl_masuk' => Carbon::createFromFormat('d/m/Y', $request->tgl_masuk)->format('Y-m-d'),
+            'tgl_masuk' => $tglMasuk,
             'is_active' => 1,
         ]);
+
+        $recordedAt = Carbon::parse($tglMasuk)->setTimeFrom(Carbon::now());
+        $this->recordTintaHistory($tintaBaru, null, max(0, (int) $noComaStok), 'created', 'Penambahan stok tinta baru', $recordedAt);
+
         Alert::success('Tinta Berhasil ditambahkan');
         return redirect(route('stokTinta'));
     }
@@ -181,12 +198,14 @@ class BarangController extends Controller
         }
         $stok = $request->stok;
         $noComaStok = str_replace(',', '', $stok);
+        $stokLama = max(0, (int) ($tinta->stok ?? 0));
+        $stokBaru = max(0, (int) $noComaStok);
 
         try {
-            $tglMasuk = $request->tgl_masuk 
-                ? (str_contains($request->tgl_masuk, '/') 
-                    ? Carbon::createFromFormat('d/m/Y', $request->tgl_masuk)->format('Y-m-d') 
-                    : Carbon::parse($request->tgl_masuk)->format('Y-m-d')) 
+            $tglMasuk = $request->tgl_masuk
+                ? (str_contains($request->tgl_masuk, '/')
+                    ? Carbon::createFromFormat('d/m/Y', trim($request->tgl_masuk))->format('Y-m-d')
+                    : Carbon::parse(trim($request->tgl_masuk))->format('Y-m-d'))
                 : Carbon::now()->format('Y-m-d');
         } catch (\Exception $e) {
             $tglMasuk = Carbon::now()->format('Y-m-d');
@@ -201,6 +220,19 @@ class BarangController extends Controller
             'harga_jual' => $request->harga_jual,
             'tgl_masuk' => $tglMasuk,
         ]);
+
+        // Simpan data lama & data baru secara permanen ke tabel track record stok_tinta_histories
+        // menggunakan tanggal yang dipilih user (bukan tanggal real-time)
+        $recordedAt = Carbon::parse($tglMasuk)->setTimeFrom(Carbon::now());
+        $this->recordTintaHistory(
+            $tinta->fresh(),
+            $stokLama,
+            $stokBaru,
+            'updated',
+            'Update stok tinta dari ' . $stokLama . ' menjadi ' . $stokBaru,
+            $recordedAt
+        );
+
         Alert::success('Tinta Berhasil diUpdate');
         return redirect(route('stokTinta'));
     }
@@ -208,9 +240,49 @@ class BarangController extends Controller
     public function destroyTinta($id)
     {
         $barang = Barang::find($id);
-        $barang->delete();
+        if ($barang) {
+            $stokLama = max(0, (int) ($barang->stok ?? 0));
+            $this->recordTintaHistory($barang, $stokLama, 0, 'deleted', 'Penghapusan data tinta');
+            $barang->delete();
+        }
         Alert::success('Tinta berhasil dihapus');
         return redirect(route('stokTinta'));
+    }
+
+    /**
+     * Mencatat riwayat perubahan stok tinta ke tabel permanen stok_tinta_histories
+     * agar data lama tidak hilang saat dilakukan update.
+     */
+    private function recordTintaHistory(Barang $tinta, ?int $stokLama, int $stokBaru, string $action, ?string $keterangan = null, ?Carbon $recordedAt = null): void
+    {
+        if (!Schema::hasTable('stok_tinta_histories')) {
+            return;
+        }
+
+        try {
+            $user = Auth::user();
+            $selisih = $stokLama !== null ? ($stokBaru - $stokLama) : $stokBaru;
+
+            StokTintaHistory::create([
+                'barang_id' => $tinta->id,
+                'kode_barang' => $tinta->kode_barang,
+                'nama_tinta' => $tinta->jenis_barang,
+                'stok_lama' => $stokLama,
+                'stok_baru' => $stokBaru,
+                'selisih' => $selisih,
+                'satuan' => $tinta->satuan ?: 'Pcs',
+                'harga_modal' => (float) ($tinta->harga_modal ?? 0),
+                'harga_jual' => (float) ($tinta->harga_jual ?? 0),
+                'action' => $action,
+                'keterangan' => $keterangan,
+                'user_id' => $user ? $user->id : null,
+                'user_name' => $user ? ($user->nama ?? $user->name ?? 'User') : 'Sistem',
+                'user_role' => $user ? ($user->role ?? null) : null,
+                'created_at' => $recordedAt ?: Carbon::now(),
+            ]);
+        } catch (\Throwable $e) {
+            // Jangan menggagalkan transaksi utama jika pencatatan riwayat bermasalah
+        }
     }
     
     public function dataBarang($kategori_id)

@@ -96,6 +96,7 @@ Route::group(['middleware' => ['auth']], function () {
             Route::get('/dashboard/data-barang-dibeli', [HomeController::class, 'getDataBarangDibeli'])->name('dashboard.data-barang-dibeli');
             Route::get('/dashboard/data-payment-activity', [HomeController::class, 'getDataPaymentActivity'])->name('dashboard.data-payment-activity');
             Route::get('/dashboard/data-invoice-management', [HomeController::class, 'getDataInvoiceManagement'])->name('dashboard.data-invoice-management');
+            Route::get('/dashboard/data-stok', [HomeController::class, 'getDataStokDashboard'])->name('dashboard.data-stok');
             
             // ROUTE INVOICE
             Route::get('/addInvoice', [PenjualanController::class, 'loadInvoice']);

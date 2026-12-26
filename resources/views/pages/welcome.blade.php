@@ -1857,6 +1857,20 @@ body.theme-light .inv-mgmt-month-caption { color: #64748B; }
     gap: 10px;
     margin-bottom: 16px;
 }
+.inv-mgmt-kpi-grid--2col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.stok-dash-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+}
+@media (max-width: 767.98px) {
+    .stok-dash-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
 .inv-mgmt-kpi-box {
     padding: 11px 13px;
     border-radius: 10px;
@@ -2041,6 +2055,10 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
         </div>
 
         @php
+            $isRestrictedAdmin = isset($isRestrictedAdmin)
+                ? (bool) $isRestrictedAdmin
+                : (Auth::check() && !Auth::user()->isPemilikOrDev());
+
             $totalAkumulasiTahunTop = ($datasInYear[0] ?? 0) + ($datasInYear[1] ?? 0) + ($datasInYear[2] ?? 0);
             $totalAkumulasiLastYearTop = ($datasInLastYear[0] ?? 0) + ($datasInLastYear[1] ?? 0) + ($datasInLastYear[2] ?? 0);
             $pctTerbayarTop = $totalAkumulasiTahunTop > 0 ? number_format((($datasInYear[0] ?? 0) / $totalAkumulasiTahunTop) * 100, 1, ',', '.') : '0';
@@ -2051,6 +2069,7 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
             $realYoY = $hasLastYearData ? round((($totalAkumulasiTahunTop - $totalAkumulasiLastYearTop) / $totalAkumulasiLastYearTop) * 100, 1) : null;
         @endphp
 
+        @if (!$isRestrictedAdmin)
         <!-- TOP 4 EXECUTIVE SUMMARY CARDS -->
         <div class="row g-3 mb-4">
             <!-- Card 1: Pendapatan Akumulasi -->
@@ -2118,9 +2137,6 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
                 <div class="top-exec-card">
                     <div class="top-exec-head">
                         <span class="top-exec-label">Total produk terjual</span>
-                        <span class="top-exec-pill top-exec-pill--neutral text-truncate" id="top-kpi-produk-badge" style="max-width: 140px;">
-                            Volume Penjualan
-                        </span>
                     </div>
                     <h3 class="top-exec-val tabular-nums" id="top-kpi-produk-qty">
                         0 Pcs
@@ -2309,15 +2325,15 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
                 </div>
             </div>
         </div>
+        @endif
 
-        <!-- ROW 1.5: INVOICE MANAGEMENT (KIRI: DIAGRAM BATANG/GARIS PER STATUS, KANAN: DIAGRAM LINGKARAN PROPORSI KESELURUHAN) -->
+        <!-- ROW 1.5: STATISTIK INVOICE MANAGEMENT -->
         <div class="row g-3 mb-4">
-            <!-- Left Card: Statistik Invoice Management (Batang & Garis) -->
-            <div class="col-xl-7">
+            <div class="col-12">
                 <div class="ref-glass-card h-100 d-flex flex-column justify-content-between">
                     <div>
                         <h4 class="ref-card-title mb-1">Statistik Invoice Management</h4>
-                        <p class="ref-card-subtitle mb-3">Bagaimana tren invoice Lunas, Belum Lunas, dan Batal pada periode ini?</p>
+                        <p class="ref-card-subtitle mb-3">{{ $isRestrictedAdmin ? 'Bagaimana tren invoice Belum Lunas dan Batal pada periode ini?' : 'Bagaimana tren invoice Lunas, Belum Lunas, dan Batal pada periode ini?' }}</p>
 
                         <!-- Period Filter Bar (100% identical classes to Arus Kas Masuk) -->
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
@@ -2376,6 +2392,7 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
                             <button type="button" id="inv-mgmt-apply-custom" class="btn btn-dash-primary">Tampilkan</button>
                         </div>
 
+                        @if (!$isRestrictedAdmin)
                         <!-- Total Akumulasi & Total Invoice (Sejajar 2 Kolom Rapi) -->
                         <div class="inv-mgmt-hero-row">
                             <div class="inv-mgmt-hero-col">
@@ -2390,13 +2407,16 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
                                 <div class="inv-mgmt-hero-sub tabular-nums" id="inv-mgmt-active-hero-sub">Rp 0</div>
                             </div>
                         </div>
+                        @endif
 
-                        <div class="inv-mgmt-kpi-grid">
+                        <div class="inv-mgmt-kpi-grid {{ $isRestrictedAdmin ? 'inv-mgmt-kpi-grid--2col' : '' }}">
+                            @if (!$isRestrictedAdmin)
                             <div class="inv-mgmt-kpi-box inv-mgmt-kpi-box--highlight">
                                 <div class="inv-mgmt-kpi-label">Lunas</div>
                                 <div class="inv-mgmt-kpi-val tabular-nums" style="color: #10B981;" id="inv-mgmt-lunas-count">0 Invoice</div>
                                 <div class="inv-mgmt-kpi-sub tabular-nums" id="inv-mgmt-lunas-amount">Rp 0</div>
                             </div>
+                            @endif
                             <div class="inv-mgmt-kpi-box">
                                 <div class="inv-mgmt-kpi-label">Belum Lunas</div>
                                 <div class="inv-mgmt-kpi-val tabular-nums" style="color: #F59E0B;" id="inv-mgmt-belum-count">0 Invoice</div>
@@ -2410,7 +2430,7 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
                         </div>
                     </div>
 
-                    <!-- Chart Header: Controls + Clear Status Legend (Lunas / Belum Lunas / Batal) -->
+                    <!-- Chart Header: Controls + Clear Status Legend -->
                     <div>
                         <div class="inv-mgmt-chart-bar">
                             <div class="inv-mgmt-mini-controls">
@@ -2427,9 +2447,11 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
                             </div>
 
                             <div class="inv-mgmt-legend">
+                                @if (!$isRestrictedAdmin)
                                 <span class="inv-mgmt-legend-item">
                                     <span class="inv-mgmt-legend-dot" style="background: #10B981;"></span> Lunas
                                 </span>
+                                @endif
                                 <span class="inv-mgmt-legend-item">
                                     <span class="inv-mgmt-legend-dot" style="background: #F59E0B;"></span> Belum Lunas
                                 </span>
@@ -2450,61 +2472,129 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
                     </div>
                 </div>
             </div>
+        </div>
 
-            <!-- Right Card: Diagram Lingkaran (Persis gaya Kontribusi Kategori Barang) -->
-            <div class="col-xl-5">
-                <div class="ref-glass-card h-100 d-flex flex-column justify-content-between">
-                    <div>
-                        <div class="d-flex flex-wrap align-items-center justify-content-between mb-1 gap-2">
-                            <h4 class="ref-card-title mb-0">Proporsi Status Invoice</h4>
-                            <span class="ref-teal-badge" id="inv-mgmt-period-badge">Tahun Ini</span>
+        @if (Auth::check() && Auth::user()->hasRole('Pemilik', 'Admin', 'AdminTKB', 'Developer'))
+        <!-- ROW 1.6: GRAFIK STOK BARANG, MATERIAL & INVENTARIS (OWNER & ADMIN) -->
+        <div class="row g-3 mb-4" id="card-grafik-stok">
+            <div class="col-12">
+                <div class="ref-glass-card">
+                    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
+                        <div>
+                            <h4 class="ref-card-title mb-1">Grafik Stok Barang, Material, Inventaris &amp; Tinta</h4>
+                            <p class="ref-card-subtitle mb-0" id="stok-dash-subtitle">Pantau ketersediaan stok, item menipis, dan item habis di gudang secara cepat.</p>
                         </div>
-                        <p class="ref-card-subtitle mb-2">Ringkasan keseluruhan rasio invoice Lunas, Belum Lunas, dan Batal.</p>
+
+                        <!-- Tab Selector: Stok Barang | Stok Material | Stok Inventaris | Stok Tinta -->
+                        <div class="segmented-control" role="group" aria-label="Pilih Jenis Stok">
+                            <button type="button" class="segmented-item active" data-stok-tab="barang">Stok Barang</button>
+                            <button type="button" class="segmented-item" data-stok-tab="material">Stok Material</button>
+                            <button type="button" class="segmented-item" data-stok-tab="inventaris">Stok Inventaris</button>
+                            <button type="button" class="segmented-item" data-stok-tab="tinta">Stok Tinta</button>
+                        </div>
                     </div>
 
-                    <div id="invoice_mgmt_donut_empty" class="text-center py-5 text-secondary" style="display: none;">
-                        <i class="ri-pie-chart-line fs-32 d-block mb-2 opacity-50"></i>
-                        <span class="fs-13 fw-medium">Belum ada data invoice pada periode ini.</span>
+                    <!-- 4 KPI Summary Boxes -->
+                    <div class="stok-dash-kpi-grid">
+                        <div class="inv-mgmt-kpi-box inv-mgmt-kpi-box--highlight">
+                            <div class="inv-mgmt-kpi-label" id="stok-dash-kpi1-label">Total Item Terdaftar</div>
+                            <div class="inv-mgmt-kpi-val tabular-nums" id="stok-dash-total-items">0 Item</div>
+                            <div class="inv-mgmt-kpi-sub" id="stok-dash-total-items-sub">Stok Barang aktif</div>
+                        </div>
+                        <div class="inv-mgmt-kpi-box">
+                            <div class="inv-mgmt-kpi-label" id="stok-dash-kpi2-label">Total Kuantitas Stok</div>
+                            <div class="inv-mgmt-kpi-val tabular-nums" style="color: #10B981;" id="stok-dash-total-qty">0</div>
+                            <div class="inv-mgmt-kpi-sub tabular-nums" id="stok-dash-total-nilai">Nilai: Rp 0</div>
+                        </div>
+                        <div class="inv-mgmt-kpi-box">
+                            <div class="inv-mgmt-kpi-label" id="stok-dash-kpi3-label">Stok Menipis (&lt; 5)</div>
+                            <div class="inv-mgmt-kpi-val tabular-nums" style="color: #F59E0B;" id="stok-dash-low-count">0 Item</div>
+                            <div class="inv-mgmt-kpi-sub" id="stok-dash-kpi3-sub">Perlu segera restok</div>
+                        </div>
+                        <div class="inv-mgmt-kpi-box">
+                            <div class="inv-mgmt-kpi-label" id="stok-dash-kpi4-label">Stok Habis (0)</div>
+                            <div class="inv-mgmt-kpi-val tabular-nums" style="color: #EF4444;" id="stok-dash-zero-count">0 Item</div>
+                            <div class="inv-mgmt-kpi-sub" id="stok-dash-kpi4-sub">Stok kosong di gudang</div>
+                        </div>
                     </div>
-                    <div id="invoice_mgmt_donut" class="apex-charts my-1" style="min-height: 225px;" dir="ltr"></div>
 
-                    <!-- Table Rincian Status (4 Kolom Persis Kontribusi Kategori Barang) -->
-                    <div class="table-responsive mt-2">
-                        <table class="ref-clean-table align-middle mb-0">
+                    <!-- Controls + Legend -->
+                    <div class="inv-mgmt-chart-bar">
+                        <div class="inv-mgmt-mini-controls flex-wrap">
+                            <div id="stok-dash-kat-wrap" style="display: inline-flex; align-items: center;">
+                                <select id="stok-dash-kat-filter" class="form-select form-select-sm dash-select" style="height: 30px; min-width: 155px; font-size: 12px;">
+                                    <option value="all">Semua Kategori</option>
+                                </select>
+                            </div>
+
+                            <div class="inv-mgmt-mini-seg d-none" id="stok-dash-tinta-mode-seg" title="Mode Tampilan Stok Tinta">
+                                <button type="button" class="inv-mgmt-mini-btn is-active" data-tinta-mode="track_record">Track Record</button>
+                                <button type="button" class="inv-mgmt-mini-btn" data-tinta-mode="jumlah">Jumlah Tinta</button>
+                            </div>
+
+                            <div id="stok-dash-tinta-item-wrap" class="d-none" style="align-items: center;">
+                                <select id="stok-dash-tinta-item-filter" class="form-select form-select-sm dash-select" style="height: 30px; min-width: 155px; font-size: 12px;">
+                                    <option value="all">Semua Tinta</option>
+                                </select>
+                            </div>
+
+                            <div class="inv-mgmt-mini-seg" id="stok-dash-sort-seg" title="Urutan Daftar">
+                                <button type="button" class="inv-mgmt-mini-btn is-active" data-stok-sort="desc">Tertinggi &darr;</button>
+                                <button type="button" class="inv-mgmt-mini-btn" data-stok-sort="asc">Terendah &uarr;</button>
+                                <button type="button" class="inv-mgmt-mini-btn" data-stok-sort="low">Menipis &amp; Habis</button>
+                            </div>
+
+                            <div class="inv-mgmt-mini-seg" id="stok-dash-avail-seg" title="Filter Ketersediaan Stok">
+                                <button type="button" class="inv-mgmt-mini-btn is-active" data-stok-avail="available">Tersedia</button>
+                                <button type="button" class="inv-mgmt-mini-btn" data-stok-avail="unavailable">Tidak Tersedia</button>
+                                <button type="button" class="inv-mgmt-mini-btn" data-stok-avail="all">Semua</button>
+                            </div>
+                        </div>
+
+                        <div class="inv-mgmt-legend" id="stok-dash-legend">
+                            <span class="inv-mgmt-legend-item">
+                                <span class="inv-mgmt-legend-dot" style="background: #10B981;"></span> Normal (&ge; 5)
+                            </span>
+                            <span class="inv-mgmt-legend-item">
+                                <span class="inv-mgmt-legend-dot" style="background: #F59E0B;"></span> Menipis (1–4)
+                            </span>
+                            <span class="inv-mgmt-legend-item">
+                                <span class="inv-mgmt-legend-dot" style="background: #EF4444;"></span> Habis (0)
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- List Container (Stok Barang, Material, Inventaris) -->
+                    <div id="stok_dash_list_wrap" class="table-responsive" style="max-height: 410px; overflow-y: auto;">
+                        <table class="ref-clean-table align-middle mb-0" id="stok_dash_list_table">
                             <thead>
                                 <tr>
-                                    <th>Status</th>
-                                    <th class="text-center">Jumlah</th>
-                                    <th class="text-end">Nilai (Rp)</th>
-                                    <th class="text-end">Pangsa</th>
+                                    <th class="text-center" style="width: 46px;">No</th>
+                                    <th style="min-width: 220px;">Nama Item</th>
+                                    <th style="width: 28%; min-width: 140px;">Proporsi Stok</th>
+                                    <th class="text-end" style="width: 16%; min-width: 115px;" id="stok-dash-col-meta">Harga Jual</th>
+                                    <th class="text-end" style="width: 18%; min-width: 125px;">Stok</th>
                                 </tr>
                             </thead>
-                            <tbody id="inv-mgmt-status-table-body">
-                                <tr>
-                                    <td><span class="d-inline-flex align-items-center gap-2"><span class="ref-status-dot" style="background:#10B981;"></span>Lunas</span></td>
-                                    <td class="text-center tabular-nums" id="inv-tbl-lunas-cnt">0</td>
-                                    <td class="text-end tabular-nums" id="inv-tbl-lunas-rp">Rp 0</td>
-                                    <td class="text-end"><span class="ref-status-pill ref-status-pill--emerald tabular-nums" id="inv-donut-lunas-pct">0%</span></td>
-                                </tr>
-                                <tr>
-                                    <td><span class="d-inline-flex align-items-center gap-2"><span class="ref-status-dot" style="background:#F59E0B;"></span>Belum Lunas</span></td>
-                                    <td class="text-center tabular-nums" id="inv-tbl-belum-cnt">0</td>
-                                    <td class="text-end tabular-nums" id="inv-tbl-belum-rp">Rp 0</td>
-                                    <td class="text-end"><span class="ref-status-pill ref-status-pill--amber tabular-nums" id="inv-donut-belum-pct">0%</span></td>
-                                </tr>
-                                <tr>
-                                    <td><span class="d-inline-flex align-items-center gap-2"><span class="ref-status-dot" style="background:#EF4444;"></span>Batal</span></td>
-                                    <td class="text-center tabular-nums" id="inv-tbl-batal-cnt">0</td>
-                                    <td class="text-end tabular-nums" id="inv-tbl-batal-rp">Rp 0</td>
-                                    <td class="text-end"><span class="ref-status-pill ref-status-pill--danger tabular-nums" id="inv-donut-batal-pct">0%</span></td>
-                                </tr>
-                            </tbody>
+                            <tbody id="stok_dash_list_tbody"></tbody>
                         </table>
+                    </div>
+
+                    <!-- Chart Container (Track Record Stok Tinta) -->
+                    <div id="stok_dash_chart_wrap" class="ref-chart-scroll-wrapper" style="position: relative; min-height: 300px; display: none;">
+                        <div id="stok_dash_chart" class="apex-charts" dir="ltr"></div>
+                    </div>
+
+                    <div id="stok_dash_empty" class="text-center py-5 text-secondary" style="display: none;">
+                        <i class="ri-inbox-line fs-32 d-block mb-2 opacity-50"></i>
+                        <span class="fs-13 fw-medium">Tidak ada data stok yang sesuai filter.</span>
                     </div>
                 </div>
             </div>
         </div>
+        @endif
 
+        @if (!$isRestrictedAdmin)
         <!-- ROW 2: 4 STANDALONE KPI CARDS (Brand Harmonious Palette) -->
         <div class="row g-3 mb-4">
             <div class="col-xl-3 col-sm-6">
@@ -2677,6 +2767,8 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
             </div>
         </div>
 
+        @endif
+
         <!-- ROW 4: PEMBELIAN BELUM DIBAYAR PER VENDOR (FULL-WIDTH INLINE PROGRESS TABLE) -->
         <div class="row mb-4">
             <div class="col-12">
@@ -2692,7 +2784,9 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
                             <div class="dash-segmented-group" aria-label="Filter status vendor">
                                 <button type="button" class="dash-btn-filter active" id="btn-filter-belum-lunas" onclick="setVendorStatusFilter('belum_lunas')">Belum Lunas</button>
                                 <button type="button" class="dash-btn-filter" id="btn-filter-pending" onclick="setVendorStatusFilter('pending')">Pending</button>
+                                @if (!$isRestrictedAdmin)
                                 <button type="button" class="dash-btn-filter" id="btn-filter-lunas" onclick="setVendorStatusFilter('lunas')">Lunas</button>
+                                @endif
                                 <button type="button" class="dash-btn-filter" id="btn-filter-semua-status" onclick="setVendorStatusFilter('all')">Semua</button>
                             </div>
                         </div>
@@ -2880,9 +2974,13 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
 
     <!-- Dashboard UI & Theme Logic -->
     <script>
+        window.isDashboardAdminOnly = {{ $isRestrictedAdmin ? 'true' : 'false' }};
         var vendorStatusFilter = 'belum_lunas';
 
         function setVendorStatusFilter(status) {
+            if (window.isDashboardAdminOnly && status === 'lunas') {
+                status = 'all';
+            }
             vendorStatusFilter = status;
             ['belum-lunas', 'pending', 'lunas', 'semua-status'].forEach(function(name) {
                 var button = document.getElementById('btn-filter-' + name);
@@ -2904,6 +3002,15 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
             var filteredVendors = list.filter(function(row) {
                 var isLunas = Number(row.sisa_tagihan) <= 0;
                 var hasPending = Number(row.pending_count || 0) > 0 || Number(row.pending_tagihan || 0) > 0;
+
+                if (window.isDashboardAdminOnly) {
+                    // Admin tidak bisa melihat status Lunas; "Semua" = gabungan Belum Lunas & Pending
+                    if (isLunas && !hasPending) return false;
+                    if (vendorStatusFilter === 'pending') return hasPending;
+                    if (vendorStatusFilter === 'belum_lunas') return !isLunas;
+                    return !isLunas || hasPending;
+                }
+
                 if (vendorStatusFilter === 'all') return true;
                 if (vendorStatusFilter === 'pending') return hasPending;
                 if (vendorStatusFilter === 'lunas') return isLunas && !hasPending;
@@ -3066,6 +3173,10 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
                 window.renderInvoiceMgmtChart();
             }
 
+            if (typeof window.renderStokDashChart === 'function') {
+                window.renderStokDashChart();
+            }
+
             if (promises.length > 0) {
                 return Promise.all(promises);
             }
@@ -3188,8 +3299,10 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
             }
         });
     </script>
+    @if (!$isRestrictedAdmin)
     <script src="{{asset('js/halaman/dashboard.js')}}"></script>
     <script src="{{asset('js/halaman/dashboard-barang.js')}}"></script>
+    @endif
     <script>
         (function () {
             var invMgmtState = {
@@ -3242,9 +3355,10 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
                 .then(function (res) {
                     if (!res || res.status !== 'success') return;
                     invMgmtState.data = res;
-                    document.getElementById('inv-mgmt-period-badge').textContent = res.period_label || 'Tahun Ini';
-                    document.getElementById('inv-mgmt-lunas-count').textContent = (res.summary.lunas.count || 0) + ' Invoice';
-                    document.getElementById('inv-mgmt-lunas-amount').textContent = formatRp(res.summary.lunas.amount);
+                    var lunasCntEl = document.getElementById('inv-mgmt-lunas-count');
+                    var lunasAmtEl = document.getElementById('inv-mgmt-lunas-amount');
+                    if (lunasCntEl) lunasCntEl.textContent = (res.summary.lunas.count || 0) + ' Invoice';
+                    if (lunasAmtEl) lunasAmtEl.textContent = formatRp(res.summary.lunas.amount);
                     document.getElementById('inv-mgmt-belum-count').textContent = (res.summary.belum_lunas.count || 0) + ' Invoice';
                     document.getElementById('inv-mgmt-belum-amount').textContent = formatRp(res.summary.belum_lunas.amount);
                     document.getElementById('inv-mgmt-batal-count').textContent = (res.summary.batal.count || 0) + ' Invoice';
@@ -3259,20 +3373,15 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
             function renderInvoiceMgmtChart() {
                 var chartEl = document.getElementById('invoice_mgmt_chart');
                 var emptyEl = document.getElementById('invoice_mgmt_empty');
-                var donutEl = document.getElementById('invoice_mgmt_donut');
-                var donutEmptyEl = document.getElementById('invoice_mgmt_donut_empty');
-                if (!chartEl || !donutEl || !invMgmtState.data || typeof ApexCharts === 'undefined') return;
+                if (!chartEl || !invMgmtState.data || typeof ApexCharts === 'undefined') return;
 
                 if (invMgmtState.barLineInstance) {
                     try { invMgmtState.barLineInstance.destroy(); } catch (e) {}
                     invMgmtState.barLineInstance = null;
                 }
-                if (invMgmtState.donutInstance) {
-                    try { invMgmtState.donutInstance.destroy(); } catch (e) {}
-                    invMgmtState.donutInstance = null;
-                }
 
                 var d = invMgmtState.data;
+                var isAdminOnly = !!window.isDashboardAdminOnly;
                 var isAmount = invMgmtState.metric === 'amount';
                 var isLight = document.body.classList.contains('theme-light');
                 var labelColor = isLight ? '#64748B' : '#94A3B8';
@@ -3281,18 +3390,24 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
                     return isAmount ? formatRp(v) : (Math.round(v) + ' Invoice');
                 };
 
-                // Update Hero Total & Right Donut Summary Rows
-                var lunasVal = isAmount ? d.summary.lunas.amount : d.summary.lunas.count;
+                // Update Hero Total
+                var lunasVal = isAdminOnly ? 0 : (isAmount ? d.summary.lunas.amount : d.summary.lunas.count);
                 var belumVal = isAmount ? d.summary.belum_lunas.amount : d.summary.belum_lunas.count;
                 var batalVal = isAmount ? d.summary.batal.amount : d.summary.batal.count;
                 var totalVal = lunasVal + belumVal + batalVal;
 
-                document.getElementById('inv-mgmt-total-hero').textContent = isAmount
-                    ? formatRp(d.summary.total_amount)
-                    : (d.summary.total_count + ' Invoice');
-                document.getElementById('inv-mgmt-total-hero-sub').textContent = isAmount
-                    ? (d.summary.total_count + ' Invoice')
-                    : formatRp(d.summary.total_amount);
+                var totalHeroEl = document.getElementById('inv-mgmt-total-hero');
+                var totalHeroSubEl = document.getElementById('inv-mgmt-total-hero-sub');
+                if (totalHeroEl) {
+                    totalHeroEl.textContent = isAmount
+                        ? formatRp(d.summary.total_amount)
+                        : (d.summary.total_count + ' Invoice');
+                }
+                if (totalHeroSubEl) {
+                    totalHeroSubEl.textContent = isAmount
+                        ? (d.summary.total_count + ' Invoice')
+                        : formatRp(d.summary.total_amount);
+                }
 
                 var activeCountVal = (typeof d.summary.active_count !== 'undefined')
                     ? d.summary.active_count
@@ -3300,48 +3415,48 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
                 var activeAmountVal = (typeof d.summary.active_amount !== 'undefined')
                     ? d.summary.active_amount
                     : ((d.summary.lunas.amount || 0) + (d.summary.belum_lunas.amount || 0));
-                document.getElementById('inv-mgmt-active-hero').textContent = isAmount
-                    ? formatRp(activeAmountVal)
-                    : (activeCountVal + ' Invoice');
-                document.getElementById('inv-mgmt-active-hero-sub').textContent = isAmount
-                    ? (activeCountVal + ' Invoice')
-                    : formatRp(activeAmountVal);
-
-                var pctLunas = totalVal > 0 ? ((lunasVal / totalVal) * 100).toFixed(1).replace('.', ',') : '0';
-                var pctBelum = totalVal > 0 ? ((belumVal / totalVal) * 100).toFixed(1).replace('.', ',') : '0';
-                var pctBatal = totalVal > 0 ? ((batalVal / totalVal) * 100).toFixed(1).replace('.', ',') : '0';
-
-                document.getElementById('inv-tbl-lunas-cnt').textContent = (d.summary.lunas.count || 0).toLocaleString('id-ID');
-                document.getElementById('inv-tbl-lunas-rp').textContent = formatRp(d.summary.lunas.amount);
-                document.getElementById('inv-donut-lunas-pct').textContent = pctLunas + '%';
-                document.getElementById('inv-tbl-belum-cnt').textContent = (d.summary.belum_lunas.count || 0).toLocaleString('id-ID');
-                document.getElementById('inv-tbl-belum-rp').textContent = formatRp(d.summary.belum_lunas.amount);
-                document.getElementById('inv-donut-belum-pct').textContent = pctBelum + '%';
-                document.getElementById('inv-tbl-batal-cnt').textContent = (d.summary.batal.count || 0).toLocaleString('id-ID');
-                document.getElementById('inv-tbl-batal-rp').textContent = formatRp(d.summary.batal.amount);
-                document.getElementById('inv-donut-batal-pct').textContent = pctBatal + '%';
+                var activeHeroEl = document.getElementById('inv-mgmt-active-hero');
+                var activeHeroSubEl = document.getElementById('inv-mgmt-active-hero-sub');
+                if (activeHeroEl) {
+                    activeHeroEl.textContent = isAmount
+                        ? formatRp(activeAmountVal)
+                        : (activeCountVal + ' Invoice');
+                }
+                if (activeHeroSubEl) {
+                    activeHeroSubEl.textContent = isAmount
+                        ? (activeCountVal + ' Invoice')
+                        : formatRp(activeAmountVal);
+                }
 
                 if (!totalVal || totalVal <= 0) {
                     chartEl.style.display = 'none';
                     emptyEl.style.display = 'block';
-                    donutEl.style.display = 'none';
-                    donutEmptyEl.style.display = 'block';
                     return;
                 }
                 chartEl.style.display = 'block';
                 emptyEl.style.display = 'none';
-                donutEl.style.display = 'block';
-                donutEmptyEl.style.display = 'none';
 
-                // 1. LEFT CARD: BAR CHART ONLY (Lunas, Belum Lunas, Batal per Periode + Sortable Tertinggi <-> Terendah)
+                // BAR CHART (Lunas disembunyikan khusus untuk Admin)
                 var periodRows = (d.periods || []).slice();
                 if (invMgmtState.sort === 'desc') {
                     periodRows.sort(function (a, b) {
-                        return isAmount ? (b.total_amount - a.total_amount) : (b.total_count - a.total_count);
+                        var aVal = isAdminOnly
+                            ? (isAmount ? (a.belum_amount + a.batal_amount) : (a.belum_count + a.batal_count))
+                            : (isAmount ? a.total_amount : a.total_count);
+                        var bVal = isAdminOnly
+                            ? (isAmount ? (b.belum_amount + b.batal_amount) : (b.belum_count + b.batal_count))
+                            : (isAmount ? b.total_amount : b.total_count);
+                        return bVal - aVal;
                     });
                 } else if (invMgmtState.sort === 'asc') {
                     periodRows.sort(function (a, b) {
-                        return isAmount ? (a.total_amount - b.total_amount) : (a.total_count - b.total_count);
+                        var aVal = isAdminOnly
+                            ? (isAmount ? (a.belum_amount + a.batal_amount) : (a.belum_count + a.batal_count))
+                            : (isAmount ? a.total_amount : a.total_count);
+                        var bVal = isAdminOnly
+                            ? (isAmount ? (b.belum_amount + b.batal_amount) : (b.belum_count + b.batal_count))
+                            : (isAmount ? b.total_amount : b.total_count);
+                        return aVal - bVal;
                     });
                 }
 
@@ -3359,6 +3474,20 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
                         monthCapEl.style.display = 'none';
                     }
                 }
+
+                var chartSeries = isAdminOnly
+                    ? [
+                        { name: 'Belum Lunas', data: periodRows.map(function (r) { return isAmount ? r.belum_amount : r.belum_count; }) },
+                        { name: 'Batal', data: periodRows.map(function (r) { return isAmount ? r.batal_amount : r.batal_count; }) }
+                    ]
+                    : [
+                        { name: 'Lunas', data: periodRows.map(function (r) { return isAmount ? r.lunas_amount : r.lunas_count; }) },
+                        { name: 'Belum Lunas', data: periodRows.map(function (r) { return isAmount ? r.belum_amount : r.belum_count; }) },
+                        { name: 'Batal', data: periodRows.map(function (r) { return isAmount ? r.batal_amount : r.batal_count; }) }
+                    ];
+                var chartColors = isAdminOnly
+                    ? ['#F59E0B', '#EF4444']
+                    : ['#10B981', '#F59E0B', '#EF4444'];
 
                 var leftOptions = {
                     chart: {
@@ -3380,11 +3509,7 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
                             }
                         }
                     },
-                    series: [
-                        { name: 'Lunas', data: periodRows.map(function (r) { return isAmount ? r.lunas_amount : r.lunas_count; }) },
-                        { name: 'Belum Lunas', data: periodRows.map(function (r) { return isAmount ? r.belum_amount : r.belum_count; }) },
-                        { name: 'Batal', data: periodRows.map(function (r) { return isAmount ? r.batal_amount : r.batal_count; }) }
-                    ],
+                    series: chartSeries,
                     xaxis: {
                         categories: periodRows.map(function (r) { return r.label; }),
                         labels: {
@@ -3401,7 +3526,7 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
                             formatter: function (v) { return isAmount ? formatShortRp(v) : Math.round(v); }
                         }
                     },
-                    colors: ['#10B981', '#F59E0B', '#EF4444'],
+                    colors: chartColors,
                     plotOptions: {
                         bar: {
                             borderRadius: 4,
@@ -3419,100 +3544,73 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
                         theme: isLight ? 'light' : 'dark',
                         shared: true,
                         intersect: false,
-                        x: {
-                            formatter: function (val) {
-                                return xTitleText ? ('Tanggal ' + val + ' ' + xTitleText) : val;
-                            }
-                        },
-                        y: { formatter: valFormatter }
-                    }
-                };
-                invMgmtState.barLineInstance = new ApexCharts(chartEl, leftOptions);
-                invMgmtState.barLineInstance.render();
-
-                // 2. RIGHT CARD: DONUT CHART (Persis gaya Kontribusi Kategori Barang: legend kanan + dark custom tooltip)
-                var donutMeta = [
-                    { name: 'Lunas', count: d.summary.lunas.count || 0, amount: d.summary.lunas.amount || 0, pct: pctLunas },
-                    { name: 'Belum Lunas', count: d.summary.belum_lunas.count || 0, amount: d.summary.belum_lunas.amount || 0, pct: pctBelum },
-                    { name: 'Batal', count: d.summary.batal.count || 0, amount: d.summary.batal.amount || 0, pct: pctBatal }
-                ];
-                var donutOptions = {
-                    chart: {
-                        type: 'donut',
-                        height: 235,
-                        fontFamily: 'Plus Jakarta Sans, sans-serif'
-                    },
-                    series: [lunasVal, belumVal, batalVal],
-                    labels: ['Lunas', 'Belum Lunas', 'Batal'],
-                    colors: ['#10B981', '#F59E0B', '#EF4444'],
-                    stroke: { width: 0 },
-                    legend: {
-                        show: true,
-                        position: 'right',
-                        verticalAlign: 'middle',
-                        fontSize: '12.5px',
-                        fontWeight: 500,
-                        labels: { colors: isLight ? '#334155' : '#CBD5E1' },
-                        markers: { width: 8, height: 8, radius: 8 },
-                        itemMargin: { vertical: 5 }
-                    },
-                    responsive: [{
-                        breakpoint: 576,
-                        options: {
-                            chart: { height: 260 },
-                            legend: { position: 'bottom' }
-                        }
-                    }],
-                    dataLabels: { enabled: false },
-                    plotOptions: {
-                        pie: {
-                            donut: {
-                                size: '70%',
-                                labels: {
-                                    show: true,
-                                    name: {
-                                        show: true,
-                                        fontSize: '12px',
-                                        color: labelColor,
-                                        offsetY: -6
-                                    },
-                                    value: {
-                                        show: true,
-                                        fontSize: '20px',
-                                        fontWeight: 800,
-                                        color: isLight ? '#0F172A' : '#FFFFFF',
-                                        offsetY: 4,
-                                        formatter: function (v) { return isAmount ? formatShortRp(v) : (Math.round(v) + ' Inv'); }
-                                    },
-                                    total: {
-                                        show: true,
-                                        showAlways: true,
-                                        label: isAmount ? 'Total Nilai' : 'Total Invoice',
-                                        fontSize: '12px',
-                                        color: labelColor,
-                                        formatter: function () {
-                                            return isAmount ? formatShortRp(totalVal) : (totalVal + ' Inv');
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    tooltip: {
-                        enabled: true,
                         custom: function (opts) {
-                            var idx = opts.seriesIndex;
-                            var m = donutMeta[idx] || { name: '', count: 0, amount: 0, pct: '0' };
-                            return '<div style="background:#0F172A;color:#F8FAFC;padding:10px 14px;border-radius:10px;min-width:195px;box-shadow:0 10px 25px rgba(0,0,0,0.28);font-family:Plus Jakarta Sans,sans-serif;">'
-                                + '<div style="font-weight:700;font-size:13px;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.12);">' + m.name + '</div>'
-                                + '<div style="display:flex;justify-content:space-between;gap:14px;font-size:12px;margin-bottom:3px;"><span style="color:#94A3B8;">Jumlah:</span><strong>' + m.count + ' Inv (' + m.pct + '%)</strong></div>'
-                                + '<div style="display:flex;justify-content:space-between;gap:14px;font-size:12px;"><span style="color:#94A3B8;">Nilai Total:</span><strong>' + formatRp(m.amount) + '</strong></div>'
+                            var row = periodRows[opts.dataPointIndex];
+                            if (!row) return '';
+
+                            var esc = function (s) {
+                                return String(s || '')
+                                    .replace(/&/g, '&amp;')
+                                    .replace(/</g, '&lt;')
+                                    .replace(/>/g, '&gt;')
+                                    .replace(/"/g, '&quot;');
+                            };
+
+                            var title = xTitleText ? ('Tanggal ' + row.label + ' ' + xTitleText) : row.label;
+                            var bg = isLight ? '#FFFFFF' : '#0F172A';
+                            var fg = isLight ? '#0F172A' : '#F8FAFC';
+                            var muted = isLight ? '#64748B' : '#94A3B8';
+                            var border = isLight ? 'rgba(15,23,42,0.10)' : 'rgba(255,255,255,0.12)';
+                            var subBg = isLight ? '#F8FAFC' : 'rgba(255,255,255,0.04)';
+
+                            var buildDetailList = function (list, dotColor) {
+                                if (!Array.isArray(list) || list.length === 0) return '';
+                                var maxShow = 8;
+                                var shown = list.slice(0, maxShow);
+                                var extra = list.length - shown.length;
+                                var htmlList = '<div style="margin:4px 0 6px 0;padding:6px 8px;border-radius:6px;background:' + subBg + ';border-left:2px solid ' + dotColor + ';">';
+                                shown.forEach(function (item) {
+                                    htmlList += '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:11px;line-height:1.45;margin-bottom:2px;">'
+                                        + '<span style="color:' + fg + ';max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">• ' + esc(item.nama) + (item.invoice && item.invoice !== '-' ? ' <span style="color:' + muted + ';font-size:10px;">(' + esc(item.invoice) + ')</span>' : '') + '</span>'
+                                        + '<span style="color:' + muted + ';font-weight:600;white-space:nowrap;">' + formatRp(item.nominal) + '</span>'
+                                        + '</div>';
+                                });
+                                if (extra > 0) {
+                                    htmlList += '<div style="font-size:10.5px;color:' + muted + ';font-style:italic;margin-top:2px;">+ ' + extra + ' lainnya...</div>';
+                                }
+                                htmlList += '</div>';
+                                return htmlList;
+                            };
+
+                            var bodyHtml = '';
+                            if (!isAdminOnly) {
+                                bodyHtml += '<div style="display:flex;justify-content:space-between;gap:14px;font-size:12px;margin-bottom:4px;">'
+                                    + '<span style="display:inline-flex;align-items:center;gap:6px;color:' + muted + ';"><span style="width:8px;height:8px;border-radius:50%;background:#10B981;display:inline-block;"></span>Lunas</span>'
+                                    + '<strong style="color:#10B981;">' + (row.lunas_count || 0) + ' Inv (' + formatRp(row.lunas_amount) + ')</strong>'
+                                    + '</div>';
+                            }
+
+                            bodyHtml += '<div style="display:flex;justify-content:space-between;gap:14px;font-size:12px;margin-bottom:3px;">'
+                                + '<span style="display:inline-flex;align-items:center;gap:6px;color:' + muted + ';"><span style="width:8px;height:8px;border-radius:50%;background:#F59E0B;display:inline-block;"></span>Belum Lunas</span>'
+                                + '<strong style="color:#F59E0B;">' + (row.belum_count || 0) + ' Inv (' + formatRp(row.belum_amount) + ')</strong>'
+                                + '</div>';
+                            bodyHtml += buildDetailList(row.belum_details, '#F59E0B');
+
+                            bodyHtml += '<div style="display:flex;justify-content:space-between;gap:14px;font-size:12px;margin-top:4px;margin-bottom:3px;">'
+                                + '<span style="display:inline-flex;align-items:center;gap:6px;color:' + muted + ';"><span style="width:8px;height:8px;border-radius:50%;background:#EF4444;display:inline-block;"></span>Batal</span>'
+                                + '<strong style="color:#EF4444;">' + (row.batal_count || 0) + ' Inv (' + formatRp(row.batal_amount) + ')</strong>'
+                                + '</div>';
+                            bodyHtml += buildDetailList(row.batal_details, '#EF4444');
+
+                            return '<div style="background:' + bg + ';color:' + fg + ';padding:10px 14px;border-radius:10px;min-width:265px;max-width:340px;border:1px solid ' + border + ';box-shadow:0 10px 25px rgba(0,0,0,0.22);font-family:Plus Jakarta Sans,sans-serif;">'
+                                + '<div style="font-weight:700;font-size:12.5px;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid ' + border + ';">' + esc(title) + '</div>'
+                                + bodyHtml
                                 + '</div>';
                         }
                     }
                 };
-                invMgmtState.donutInstance = new ApexCharts(donutEl, donutOptions);
-                invMgmtState.donutInstance.render();
+                invMgmtState.barLineInstance = new ApexCharts(chartEl, leftOptions);
+                invMgmtState.barLineInstance.render();
             }
 
             window.renderInvoiceMgmtChart = renderInvoiceMgmtChart;
@@ -3590,4 +3688,491 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
             });
         })();
     </script>
+    @if (Auth::check() && Auth::user()->hasRole('Pemilik', 'Admin', 'AdminTKB', 'Developer'))
+    <script>
+        (function () {
+            var stokState = {
+                tab: 'barang',             // 'barang' | 'material' | 'inventaris' | 'tinta'
+                kategori: 'all',
+                sort: 'desc',              // 'desc' | 'asc' | 'low'
+                avail: 'available',        // 'available' | 'unavailable' | 'all'
+                tintaMode: 'track_record', // 'track_record' | 'jumlah'
+                tintaItem: 'all',
+                data: null,
+                chartInstance: null
+            };
+
+            function formatRpStok(num) {
+                var n = Math.round(Number(num) || 0);
+                return 'Rp ' + n.toLocaleString('id-ID');
+            }
+
+            function truncateLabel(str, maxLen) {
+                var s = String(str || '-').trim();
+                return s.length > maxLen ? (s.slice(0, maxLen - 1) + '…') : s;
+            }
+
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function fetchStokDashData() {
+                fetch("{{ route('dashboard.data-stok') }}", {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+                })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.status !== 'success') return;
+                    stokState.data = res;
+
+                    // Populate kategori dropdown for Stok Barang
+                    var katSelect = document.getElementById('stok-dash-kat-filter');
+                    if (katSelect && res.barang && Array.isArray(res.barang.categories)) {
+                        katSelect.innerHTML = '<option value="all">Semua Kategori (' + res.barang.summary.total_items + ')</option>';
+                        res.barang.categories.forEach(function (kat) {
+                            var opt = document.createElement('option');
+                            opt.value = String(kat.id);
+                            opt.textContent = kat.nama + ' (' + kat.count + ')';
+                            katSelect.appendChild(opt);
+                        });
+                    }
+
+                    // Populate dropdown pilih produk tinta (jika > 1 tinta)
+                    var tintaSelect = document.getElementById('stok-dash-tinta-item-filter');
+                    if (tintaSelect && res.tinta && Array.isArray(res.tinta.items)) {
+                        tintaSelect.innerHTML = '<option value="all">Semua Tinta (' + res.tinta.items.length + ')</option>';
+                        res.tinta.items.forEach(function (t) {
+                            var opt = document.createElement('option');
+                            opt.value = String(t.id);
+                            opt.textContent = t.nama + ' (' + t.kode + ')';
+                            tintaSelect.appendChild(opt);
+                        });
+                    }
+
+                    renderStokDashChart();
+                })
+                .catch(function (err) {
+                    console.error('Gagal memuat grafik stok:', err);
+                });
+            }
+
+            function renderStokDashChart() {
+                var chartWrapEl = document.getElementById('stok_dash_chart_wrap');
+                var chartEl = document.getElementById('stok_dash_chart');
+                var listWrapEl = document.getElementById('stok_dash_list_wrap');
+                var listTbodyEl = document.getElementById('stok_dash_list_tbody');
+                var emptyEl = document.getElementById('stok_dash_empty');
+                if (!stokState.data) return;
+
+                if (stokState.chartInstance) {
+                    try { stokState.chartInstance.destroy(); } catch (e) {}
+                    stokState.chartInstance = null;
+                }
+
+                var dataset = stokState.data[stokState.tab];
+                if (!dataset) return;
+
+                var katWrap = document.getElementById('stok-dash-kat-wrap');
+                if (katWrap) {
+                    var isBarangTab = (stokState.tab === 'barang');
+                    katWrap.style.display = isBarangTab ? 'inline-flex' : 'none';
+                    katWrap.classList.toggle('d-none', !isBarangTab);
+                }
+
+                var sortSeg = document.getElementById('stok-dash-sort-seg');
+                var availSeg = document.getElementById('stok-dash-avail-seg');
+                var tintaModeSeg = document.getElementById('stok-dash-tinta-mode-seg');
+                var tintaItemWrap = document.getElementById('stok-dash-tinta-item-wrap');
+                var legendEl = document.getElementById('stok-dash-legend');
+                var subtitleEl = document.getElementById('stok-dash-subtitle');
+                var isLight = document.body.classList.contains('theme-light');
+                var labelColor = isLight ? '#64748B' : '#94A3B8';
+                var gridColor = isLight ? '#E2E8F0' : 'rgba(255, 255, 255, 0.06)';
+
+                var isTintaTab = (stokState.tab === 'tinta');
+                if (tintaModeSeg) {
+                    tintaModeSeg.classList.toggle('d-none', !isTintaTab);
+                    tintaModeSeg.style.display = isTintaTab ? 'inline-flex' : 'none';
+                }
+                if (tintaItemWrap) {
+                    var showTintaSelect = isTintaTab && stokState.tintaMode === 'track_record' && (dataset.items || []).length > 1;
+                    tintaItemWrap.classList.toggle('d-none', !showTintaSelect);
+                    tintaItemWrap.style.display = showTintaSelect ? 'inline-flex' : 'none';
+                }
+
+                // ==========================================================
+                // MODE KHUSUS TAB "STOK TINTA" -> FILTER "TRACK RECORD"
+                // ==========================================================
+                if (isTintaTab && stokState.tintaMode === 'track_record') {
+                    if (listWrapEl) listWrapEl.style.display = 'none';
+                    if (sortSeg) sortSeg.style.display = 'none';
+                    if (availSeg) availSeg.style.display = 'none';
+                    if (subtitleEl) subtitleEl.textContent = 'Track record perubahan stok tinta dari waktu ke waktu berdasarkan riwayat pembaruan data.';
+                    if (legendEl) {
+                        legendEl.innerHTML = '<span class="inv-mgmt-legend-item"><span class="inv-mgmt-legend-dot" style="background: #0EA5E9;"></span> Track Record Stok Tinta</span>';
+                    }
+
+                    var tintaSummary = dataset.summary || {};
+                    var tintaItems = dataset.items || [];
+                    var historyList = (dataset.history || []).slice();
+                    if (stokState.tintaItem !== 'all') {
+                        historyList = historyList.filter(function (h) {
+                            return String(h.tinta_id) === String(stokState.tintaItem);
+                        });
+                    }
+                    var lastEntry = historyList.length > 0 ? historyList[historyList.length - 1] : null;
+                    var lastDelta = lastEntry ? Number(lastEntry.selisih || 0) : 0;
+                    var lastDeltaText = lastEntry
+                        ? (lastDelta > 0 ? ('+' + lastDelta.toLocaleString('id-ID')) : lastDelta.toLocaleString('id-ID'))
+                        : '0';
+                    var lastDeltaColor = lastDelta > 0 ? '#10B981' : (lastDelta < 0 ? '#EF4444' : '#38BDF8');
+
+                    document.getElementById('stok-dash-kpi1-label').textContent = 'Total Produk Tinta';
+                    document.getElementById('stok-dash-total-items').textContent = (tintaSummary.total_items || tintaItems.length).toLocaleString('id-ID') + ' Item';
+                    document.getElementById('stok-dash-total-items-sub').textContent = tintaItems.length === 1 ? tintaItems[0].nama : 'Produk tinta aktif';
+
+                    document.getElementById('stok-dash-kpi2-label').textContent = 'Stok Tinta Saat Ini';
+                    document.getElementById('stok-dash-total-qty').textContent = (tintaSummary.total_stok || 0).toLocaleString('id-ID') + ' ' + (tintaItems[0] ? (tintaItems[0].satuan || 'Pcs') : 'Pcs');
+                    document.getElementById('stok-dash-total-nilai').textContent = 'Nilai Jual: ' + formatRpStok(tintaSummary.total_nilai || 0);
+
+                    document.getElementById('stok-dash-kpi3-label').textContent = 'Riwayat Perubahan';
+                    document.getElementById('stok-dash-low-count').textContent = historyList.length.toLocaleString('id-ID') + ' Catatan';
+                    document.getElementById('stok-dash-low-count').style.color = '#0EA5E9';
+                    document.getElementById('stok-dash-kpi3-sub').textContent = 'Total track record tercatat';
+
+                    document.getElementById('stok-dash-kpi4-label').textContent = 'Perubahan Terakhir';
+                    document.getElementById('stok-dash-zero-count').textContent = lastDeltaText;
+                    document.getElementById('stok-dash-zero-count').style.color = lastDeltaColor;
+                    document.getElementById('stok-dash-kpi4-sub').textContent = lastEntry ? lastEntry.tanggal_full : 'Belum ada perubahan';
+
+                    if (historyList.length === 0 || !chartEl || typeof ApexCharts === 'undefined') {
+                        if (chartWrapEl) chartWrapEl.style.display = 'none';
+                        if (emptyEl) emptyEl.style.display = 'block';
+                        return;
+                    }
+                    if (chartWrapEl) chartWrapEl.style.display = 'block';
+                    chartEl.style.display = 'block';
+                    if (emptyEl) emptyEl.style.display = 'none';
+
+                    var tintaPalette = ['#0EA5E9', '#F97316', '#10B981', '#8B5CF6', '#EC4899', '#EAB308', '#14B8A6', '#EF4444'];
+                    var seriesOrder = [];
+                    var seriesMap = {};
+
+                    historyList.forEach(function (h, idx) {
+                        var key = String(h.tinta_id || h.kode || h.nama || 'tinta');
+                        if (!seriesMap[key]) {
+                            var colorIdx = seriesOrder.length % tintaPalette.length;
+                            seriesMap[key] = {
+                                key: key,
+                                name: h.nama + (h.kode && h.kode !== '-' ? (' (' + h.kode + ')') : ''),
+                                color: tintaPalette[colorIdx],
+                                points: []
+                            };
+                            seriesOrder.push(seriesMap[key]);
+                        }
+                        var ts = Number(h.timestamp_ms) || (Date.now() + idx * 60000);
+                        seriesMap[key].points.push({
+                            x: ts,
+                            y: Number(h.stok_baru) || 0,
+                            meta: h
+                        });
+                    });
+
+                    // Pastikan titik dalam masing-masing garis terurut kronologis
+                    seriesOrder.forEach(function (sg) {
+                        sg.points.sort(function (a, b) { return a.x - b.x; });
+                    });
+
+                    // Update legenda dengan warna tersendiri untuk setiap garis tinta
+                    if (legendEl) {
+                        legendEl.innerHTML = seriesOrder.map(function (sg) {
+                            return '<span class="inv-mgmt-legend-item">'
+                                + '<span class="inv-mgmt-legend-dot" style="background:' + sg.color + ';"></span> '
+                                + escapeHtml(sg.name)
+                                + '</span>';
+                        }).join('');
+                    }
+
+                    var totalPoints = historyList.length;
+                    chartEl.style.minWidth = '';
+
+                    var tintaOptions = {
+                        chart: {
+                            type: 'line',
+                            height: 310,
+                            toolbar: { show: false },
+                            zoom: { enabled: false },
+                            fontFamily: 'Plus Jakarta Sans, sans-serif',
+                            animations: { enabled: true, easing: 'easeinout', speed: 380 }
+                        },
+                        series: seriesOrder.map(function (sg) {
+                            return {
+                                name: sg.name,
+                                data: sg.points.map(function (pt) { return { x: pt.x, y: pt.y }; })
+                            };
+                        }),
+                        xaxis: {
+                            type: 'datetime',
+                            labels: {
+                                datetimeUTC: false,
+                                format: 'dd MMM',
+                                style: { colors: labelColor, fontSize: '11px', fontWeight: 600 }
+                            },
+                            axisBorder: { show: false },
+                            axisTicks: { show: false }
+                        },
+                        yaxis: {
+                            min: 0,
+                            labels: {
+                                style: { colors: labelColor, fontSize: '11.5px' },
+                                formatter: function (v) { return Math.round(v).toLocaleString('id-ID'); }
+                            }
+                        },
+                        colors: seriesOrder.map(function (sg) { return sg.color; }),
+                        stroke: { curve: 'straight', width: 3 },
+                        markers: {
+                            size: 6,
+                            strokeColors: isLight ? '#FFFFFF' : '#0F172A',
+                            strokeWidth: 2,
+                            hover: { size: 8 }
+                        },
+                        dataLabels: {
+                            enabled: totalPoints <= 24,
+                            offsetY: -8,
+                            style: {
+                                fontSize: '10.5px',
+                                fontWeight: 700
+                            },
+                            background: {
+                                enabled: true,
+                                foreColor: isLight ? '#0F172A' : '#F8FAFC',
+                                borderRadius: 4,
+                                padding: 3,
+                                opacity: isLight ? 0.85 : 0.75,
+                                borderWidth: 0
+                            },
+                            formatter: function (val) { return Math.round(val).toLocaleString('id-ID'); }
+                        },
+                        legend: { show: false },
+                        grid: { borderColor: gridColor, strokeDashArray: 4 },
+                        tooltip: {
+                            enabled: true,
+                            shared: false,
+                            intersect: true,
+                            custom: function (opts) {
+                                var sg = seriesOrder[opts.seriesIndex];
+                                var pt = sg && sg.points[opts.dataPointIndex];
+                                var h = pt && pt.meta;
+                                if (!h) return '';
+                                var dNum = Number(h.selisih || 0);
+                                var dColor = dNum > 0 ? '#10B981' : (dNum < 0 ? '#EF4444' : '#94A3B8');
+                                var dLabel = dNum > 0 ? ('+' + dNum.toLocaleString('id-ID')) : dNum.toLocaleString('id-ID');
+                                var stokChangeRow = h.stok_lama !== null && h.stok_lama !== undefined
+                                    ? '<div style="display:flex;justify-content:space-between;gap:14px;font-size:12px;margin-bottom:3px;"><span style="color:#94A3B8;">Perubahan:</span><strong>' + Number(h.stok_lama).toLocaleString('id-ID') + ' &rarr; ' + Number(h.stok_baru).toLocaleString('id-ID') + ' <span style="color:' + dColor + ';">(' + dLabel + ')</span></strong></div>'
+                                    : '<div style="display:flex;justify-content:space-between;gap:14px;font-size:12px;margin-bottom:3px;"><span style="color:#94A3B8;">Stok Tercatat:</span><strong style="color:' + sg.color + ';">' + Number(h.stok_baru).toLocaleString('id-ID') + ' ' + escapeHtml(h.satuan || 'Pcs') + '</strong></div>';
+
+                                return '<div style="background:#0F172A;color:#F8FAFC;padding:10px 14px;border-radius:10px;min-width:225px;box-shadow:0 10px 25px rgba(0,0,0,0.28);font-family:Plus Jakarta Sans,sans-serif;border-top:3px solid ' + sg.color + ';">'
+                                    + '<div style="font-weight:700;font-size:13px;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.12);">' + escapeHtml(h.nama) + ' <span style="color:#94A3B8;font-size:11px;font-weight:500;">(' + escapeHtml(h.kode) + ')</span></div>'
+                                    + '<div style="display:flex;justify-content:space-between;gap:14px;font-size:12px;margin-bottom:3px;"><span style="color:#94A3B8;">Waktu:</span><strong>' + escapeHtml(h.tanggal_full) + '</strong></div>'
+                                    + stokChangeRow
+                                    + '<div style="display:flex;justify-content:space-between;gap:14px;font-size:12px;"><span style="color:#94A3B8;">Oleh:</span><strong>' + escapeHtml(h.oleh || '-') + '</strong></div>'
+                                    + '</div>';
+                            }
+                        }
+                    };
+
+                    stokState.chartInstance = new ApexCharts(chartEl, tintaOptions);
+                    stokState.chartInstance.render();
+                    return;
+                }
+
+                // Restore UI controls & labels for Barang / Material / Inventaris
+                if (sortSeg) sortSeg.style.display = 'inline-flex';
+                if (availSeg) availSeg.style.display = 'inline-flex';
+                if (subtitleEl) subtitleEl.textContent = 'Pantau ketersediaan stok, item menipis, dan item habis di gudang secara cepat.';
+                if (legendEl) {
+                    legendEl.innerHTML = '<span class="inv-mgmt-legend-item"><span class="inv-mgmt-legend-dot" style="background: #10B981;"></span> Normal (&ge; 5)</span>'
+                        + '<span class="inv-mgmt-legend-item"><span class="inv-mgmt-legend-dot" style="background: #F59E0B;"></span> Menipis (1–4)</span>'
+                        + '<span class="inv-mgmt-legend-item"><span class="inv-mgmt-legend-dot" style="background: #EF4444;"></span> Habis (0)</span>';
+                }
+                document.getElementById('stok-dash-kpi1-label').textContent = 'Total Item Terdaftar';
+                document.getElementById('stok-dash-kpi2-label').textContent = 'Total Kuantitas Stok';
+                document.getElementById('stok-dash-kpi3-label').textContent = 'Stok Menipis (< 5)';
+                document.getElementById('stok-dash-low-count').style.color = '#F59E0B';
+                document.getElementById('stok-dash-kpi3-sub').textContent = 'Perlu segera restok';
+                document.getElementById('stok-dash-kpi4-label').textContent = 'Stok Habis (0)';
+                document.getElementById('stok-dash-zero-count').style.color = '#EF4444';
+                document.getElementById('stok-dash-kpi4-sub').textContent = 'Stok kosong di gudang';
+
+                var items = (dataset.items || []).slice();
+                if (stokState.tab === 'barang' && stokState.kategori !== 'all') {
+                    items = items.filter(function (it) {
+                        return String(it.kategori_id) === String(stokState.kategori);
+                    });
+                }
+
+                // Compute summary based on active tab & category filter
+                var totalItems = items.length;
+                var totalQty = 0;
+                var lowCount = 0;
+                var zeroCount = 0;
+                var totalNilai = 0;
+
+                items.forEach(function (it) {
+                    var s = Number(it.stok) || 0;
+                    totalQty += s;
+                    totalNilai += Number(it.nilai_stok || 0);
+                    if (s <= 0) zeroCount++;
+                    else if (s < 5) lowCount++;
+                });
+
+                var tabSubLabel = stokState.tab === 'barang'
+                    ? 'Stok Barang aktif'
+                    : (stokState.tab === 'material'
+                        ? 'Stok Material terdaftar'
+                        : (stokState.tab === 'tinta' ? 'Stok Tinta aktif' : 'Stok Inventaris terdaftar'));
+
+                document.getElementById('stok-dash-total-items').textContent = totalItems.toLocaleString('id-ID') + ' Item';
+                document.getElementById('stok-dash-total-items-sub').textContent = tabSubLabel;
+                document.getElementById('stok-dash-total-qty').textContent = totalQty.toLocaleString('id-ID') + ' Unit';
+                document.getElementById('stok-dash-total-nilai').textContent = stokState.tab === 'inventaris'
+                    ? 'Total aset inventaris'
+                    : ('Nilai Jual: ' + formatRpStok(totalNilai));
+                document.getElementById('stok-dash-low-count').textContent = lowCount.toLocaleString('id-ID') + ' Item';
+                document.getElementById('stok-dash-zero-count').textContent = zeroCount.toLocaleString('id-ID') + ' Item';
+
+                // Filter & Sort items for list (Stok Barang, Material, Inventaris)
+                if (chartWrapEl) chartWrapEl.style.display = 'none';
+
+                var chartItems = items.slice();
+                if (stokState.avail === 'available') {
+                    chartItems = chartItems.filter(function (it) { return (Number(it.stok) || 0) > 0; });
+                } else if (stokState.avail === 'unavailable') {
+                    chartItems = chartItems.filter(function (it) { return (Number(it.stok) || 0) <= 0; });
+                }
+
+                if (stokState.sort === 'low') {
+                    chartItems = chartItems.filter(function (it) { return (Number(it.stok) || 0) < 5; });
+                    chartItems.sort(function (a, b) { return (a.stok - b.stok) || a.nama.localeCompare(b.nama); });
+                } else if (stokState.sort === 'asc') {
+                    chartItems.sort(function (a, b) { return (a.stok - b.stok) || a.nama.localeCompare(b.nama); });
+                } else {
+                    chartItems.sort(function (a, b) { return (b.stok - a.stok) || a.nama.localeCompare(b.nama); });
+                }
+
+                if (chartItems.length === 0 || !listTbodyEl) {
+                    if (listWrapEl) listWrapEl.style.display = 'none';
+                    if (emptyEl) emptyEl.style.display = 'block';
+                    return;
+                }
+                if (listWrapEl) listWrapEl.style.display = 'block';
+                if (emptyEl) emptyEl.style.display = 'none';
+
+                var metaColEl = document.getElementById('stok-dash-col-meta');
+                if (metaColEl) {
+                    metaColEl.textContent = (stokState.tab === 'inventaris') ? 'Tgl Beli' : 'Harga Jual';
+                }
+
+                var maxStok = Math.max.apply(Math, chartItems.map(function (it) {
+                    return Number(it.stok) || 0;
+                })) || 1;
+
+                var listHtml = '';
+                chartItems.forEach(function (it, idx) {
+                    var s = Number(it.stok) || 0;
+                    var pct = s <= 0 ? 0 : Math.max(2, Math.min(100, (s / maxStok) * 100));
+                    var barColor = s <= 0 ? '#EF4444' : (s < 5 ? '#F59E0B' : '#10B981');
+                    var pillClass = s <= 0
+                        ? 'ref-status-pill--danger'
+                        : (s < 5 ? 'ref-status-pill--amber' : 'ref-status-pill--emerald');
+                    var metaCell = (stokState.tab === 'inventaris')
+                        ? escapeHtml(it.tgl_beli || '-')
+                        : formatRpStok(it.harga_jual);
+                    var subMetaParts = [];
+                    if (it.kode && it.kode !== '-') {
+                        subMetaParts.push('<span style="font-family:\'JetBrains Mono\',monospace;font-size:11px;opacity:0.8;">' + escapeHtml(it.kode) + '</span>');
+                    }
+                    if (stokState.tab === 'barang' && it.kategori) {
+                        subMetaParts.push('<span style="font-size:11px;opacity:0.75;">' + escapeHtml(it.kategori) + '</span>');
+                    }
+                    var subMetaHtml = subMetaParts.length
+                        ? '<div class="d-flex flex-wrap align-items-center gap-2 mt-1" style="color:' + labelColor + ';">' + subMetaParts.join('<span style="opacity:0.4;">•</span>') + '</div>'
+                        : '';
+
+                    listHtml += '<tr class="dash-row-anim">'
+                        + '<td class="text-center tabular-nums" style="color:' + labelColor + ';font-size:12px;">' + (idx + 1) + '</td>'
+                        + '<td><div class="fw-semibold" style="color:' + (isLight ? '#0F172A' : '#F8FAFC') + ';line-height:1.3;">' + escapeHtml(it.nama) + '</div>' + subMetaHtml + '</td>'
+                        + '<td><div class="ref-vendor-track"><div class="ref-vendor-fill" style="width:' + pct.toFixed(1) + '%;background:' + barColor + ';"></div></div></td>'
+                        + '<td class="text-end tabular-nums" style="color:' + labelColor + ';font-size:12.5px;">' + metaCell + '</td>'
+                        + '<td class="text-end"><span class="ref-status-pill ' + pillClass + ' tabular-nums">' + s.toLocaleString('id-ID') + ' ' + escapeHtml(it.satuan || 'Pcs') + '</span></td>'
+                        + '</tr>';
+                });
+
+                listTbodyEl.innerHTML = listHtml;
+            }
+
+            window.renderStokDashChart = renderStokDashChart;
+
+            document.addEventListener('DOMContentLoaded', function () {
+                document.querySelectorAll('[data-stok-tab]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        document.querySelectorAll('[data-stok-tab]').forEach(function (b) { b.classList.remove('active'); });
+                        btn.classList.add('active');
+                        stokState.tab = btn.getAttribute('data-stok-tab');
+                        renderStokDashChart();
+                    });
+                });
+
+                var katSelect = document.getElementById('stok-dash-kat-filter');
+                if (katSelect) {
+                    katSelect.addEventListener('change', function () {
+                        stokState.kategori = this.value;
+                        renderStokDashChart();
+                    });
+                }
+
+                document.querySelectorAll('[data-stok-sort]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        document.querySelectorAll('[data-stok-sort]').forEach(function (b) { b.classList.remove('is-active'); });
+                        btn.classList.add('is-active');
+                        stokState.sort = btn.getAttribute('data-stok-sort');
+                        renderStokDashChart();
+                    });
+                });
+
+                document.querySelectorAll('[data-stok-avail]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        document.querySelectorAll('[data-stok-avail]').forEach(function (b) { b.classList.remove('is-active'); });
+                        btn.classList.add('is-active');
+                        stokState.avail = btn.getAttribute('data-stok-avail');
+                        renderStokDashChart();
+                    });
+                });
+
+                document.querySelectorAll('[data-tinta-mode]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        document.querySelectorAll('[data-tinta-mode]').forEach(function (b) { b.classList.remove('is-active'); });
+                        btn.classList.add('is-active');
+                        stokState.tintaMode = btn.getAttribute('data-tinta-mode');
+                        renderStokDashChart();
+                    });
+                });
+
+                var tintaItemSelect = document.getElementById('stok-dash-tinta-item-filter');
+                if (tintaItemSelect) {
+                    tintaItemSelect.addEventListener('change', function () {
+                        stokState.tintaItem = this.value;
+                        renderStokDashChart();
+                    });
+                }
+
+                fetchStokDashData();
+            });
+        })();
+    </script>
+    @endif
 @endsection

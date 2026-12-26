@@ -40,29 +40,29 @@ function fetchDataBarang(params = {}) {
             'Accept': 'application/json'
         }
     })
-    .then(response => {
-        if (!response.ok) throw new Error('Gagal memuat data barang');
-        return response.json();
-    })
-    .then(data => {
-        if (data.status === 'success') {
-            currentBarangData = data;
-            updateSummaryCards(data);
-            updatePeriodeLabel(data.period_label);
-            renderChartJenis(data.jenis_barang);
-            renderChartKategori(data.kategori_barang);
-            renderTableKategori(data.kategori_barang.list || []);
-        }
-    })
-    .catch(error => {
-        console.error('Error fetching data barang:', error);
-    })
-    .finally(() => {
-        if (spinner) spinner.style.display = 'none';
-        if (jenisContainer) jenisContainer.classList.remove('dash-loading-dim');
-        if (katContainer) katContainer.classList.remove('dash-loading-dim');
-        if (tbodyKat) tbodyKat.classList.remove('dash-loading-dim');
-    });
+        .then(response => {
+            if (!response.ok) throw new Error('Gagal memuat data barang');
+            return response.json();
+        })
+        .then(data => {
+            if (data.status === 'success') {
+                currentBarangData = data;
+                updateSummaryCards(data);
+                updatePeriodeLabel(data.period_label);
+                renderChartJenis(data.jenis_barang);
+                renderChartKategori(data.kategori_barang);
+                renderTableKategori(data.kategori_barang.list || []);
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching data barang:', error);
+        })
+        .finally(() => {
+            if (spinner) spinner.style.display = 'none';
+            if (jenisContainer) jenisContainer.classList.remove('dash-loading-dim');
+            if (katContainer) katContainer.classList.remove('dash-loading-dim');
+            if (tbodyKat) tbodyKat.classList.remove('dash-loading-dim');
+        });
 }
 
 /**
@@ -136,16 +136,9 @@ function updateSummaryCards(data) {
     }
 
     // Sinkronisasi ke Kartu Ke-4 pada Top Executive Summary Strip (TOTAL PRODUK TERJUAL)
-    const topProdukBadgeEl = document.getElementById('top-kpi-produk-badge');
     const topProdukQtyEl = document.getElementById('top-kpi-produk-qty');
     const topProdukSubEl = document.getElementById('top-kpi-produk-sub');
-    const cleanTopKat = (sum.top_kategori || '-').replace(/\s*\([^)]*\)\s*$/, '').trim();
 
-    if (topProdukBadgeEl) {
-        topProdukBadgeEl.textContent = 'Top: ' + (cleanTopKat || '-');
-        topProdukBadgeEl.setAttribute('title', 'Kategori Terlaris: ' + (cleanTopKat || '-'));
-        if (typeof window.triggerFilterSwap === 'function') window.triggerFilterSwap(topProdukBadgeEl);
-    }
     if (topProdukQtyEl) {
         if (typeof window.animateDashNumber === 'function') {
             window.animateDashNumber(topProdukQtyEl, rawQtyNum, '', ' Pcs', 420);
@@ -699,18 +692,18 @@ function fetchPaymentActivity(params = {}) {
             'Accept': 'application/json'
         }
     })
-    .then(response => {
-        if (!response.ok) throw new Error('Gagal mengambil data Payment Activity');
-        return response.json();
-    })
-    .then(data => {
-        if (data.status === 'success') {
-            updatePaymentActivityChart(data);
-        }
-    })
-    .catch(error => {
-        console.error('Error fetching payment activity:', error);
-    });
+        .then(response => {
+            if (!response.ok) throw new Error('Gagal mengambil data Payment Activity');
+            return response.json();
+        })
+        .then(data => {
+            if (data.status === 'success') {
+                updatePaymentActivityChart(data);
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching payment activity:', error);
+        });
 }
 
 /**

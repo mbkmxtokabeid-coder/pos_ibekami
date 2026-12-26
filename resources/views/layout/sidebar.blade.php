@@ -77,27 +77,32 @@
                     </a>
                 </li>
 
-                <!-- Barang -->
+                <!-- Stok -->
                 <li class="nav-item">
-                    <a class="nav-link menu-link {{ (Request::is('*barang*') || Request::is('*Barang*') || Request::is('*material*') || Request::is('*Material*') || Request::is('*inventaris*') || Request::is('*Inventaris*') || Request::routeIs('listBarang') || Request::routeIs('listMaterial') || Request::routeIs('listInventaris')) ? 'active' : '' }}" href="#sidebarProduct" data-bs-toggle="collapse" role="button" aria-expanded="{{ (Request::is('*barang*') || Request::is('*Barang*') || Request::is('*material*') || Request::is('*Material*') || Request::is('*inventaris*') || Request::is('*Inventaris*') || Request::routeIs('listBarang') || Request::routeIs('listMaterial') || Request::routeIs('listInventaris')) ? 'true' : 'false' }}" aria-controls="sidebarProduct">
+                    <a class="nav-link menu-link {{ (Request::is('*barang*') || Request::is('*Barang*') || Request::is('*material*') || Request::is('*Material*') || Request::is('*inventaris*') || Request::is('*Inventaris*') || Request::is('*tinta*') || Request::is('*Tinta*') || Request::routeIs('listBarang') || Request::routeIs('listMaterial') || Request::routeIs('listInventaris') || Request::routeIs('stokTinta')) ? 'active' : '' }}" href="#sidebarProduct" data-bs-toggle="collapse" role="button" aria-expanded="{{ (Request::is('*barang*') || Request::is('*Barang*') || Request::is('*material*') || Request::is('*Material*') || Request::is('*inventaris*') || Request::is('*Inventaris*') || Request::is('*tinta*') || Request::is('*Tinta*') || Request::routeIs('listBarang') || Request::routeIs('listMaterial') || Request::routeIs('listInventaris') || Request::routeIs('stokTinta')) ? 'true' : 'false' }}" aria-controls="sidebarProduct">
                         <span class="icon-box"><i class="las la-boxes menu-icon"></i></span>
-                        <span class="menu-text" data-key="t-invoices">Barang</span>
+                        <span class="menu-text" data-key="t-invoices">Stok</span>
                     </a>
-                    <div class="collapse menu-dropdown {{ (Request::is('*barang*') || Request::is('*Barang*') || Request::is('*material*') || Request::is('*Material*') || Request::is('*inventaris*') || Request::is('*Inventaris*') || Request::routeIs('listBarang') || Request::routeIs('listMaterial') || Request::routeIs('listInventaris')) ? 'show' : '' }}" id="sidebarProduct" data-bs-parent="#navbar-nav">
+                    <div class="collapse menu-dropdown {{ (Request::is('*barang*') || Request::is('*Barang*') || Request::is('*material*') || Request::is('*Material*') || Request::is('*inventaris*') || Request::is('*Inventaris*') || Request::is('*tinta*') || Request::is('*Tinta*') || Request::routeIs('listBarang') || Request::routeIs('listMaterial') || Request::routeIs('listInventaris') || Request::routeIs('stokTinta')) ? 'show' : '' }}" id="sidebarProduct" data-bs-parent="#navbar-nav">
                         <ul class="nav nav-sm flex-column sub-menu-list">
                             <li class="nav-item">
                                 <a class="nav-link menu-link {{ (Request::is('*listBarang*') || Request::is('*barang*') || Request::is('*Barang*') || Request::is('*edit-stok*') || Request::routeIs('listBarang')) ? 'active' : '' }}" href="{{ route('listBarang') }}">
-                                    <i class="las la-box-open sub-menu-icon"></i> <span class="menu-text">Daftar Barang</span>
+                                    <i class="las la-box-open sub-menu-icon"></i> <span class="menu-text">Stok Barang</span>
                                 </a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link menu-link {{ (Request::is('*material*') || Request::is('*Material*') || Request::routeIs('listMaterial')) ? 'active' : '' }}" href="{{ route('listMaterial') }}">
-                                    <i class="las la-tools sub-menu-icon"></i> <span class="menu-text">Daftar Material</span>
+                                    <i class="las la-tools sub-menu-icon"></i> <span class="menu-text">Stok Material</span>
                                 </a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link menu-link {{ (Request::is('*inventaris*') || Request::is('*Inventaris*') || Request::routeIs('listInventaris')) ? 'active' : '' }}" href="{{ route('listInventaris') }}">
-                                    <i class="las la-dolly-flatbed sub-menu-icon"></i> <span class="menu-text">Daftar Inventaris</span>
+                                    <i class="las la-dolly-flatbed sub-menu-icon"></i> <span class="menu-text">Stok Inventaris</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link menu-link {{ (Request::is('*stok-tinta*') || Request::is('*stokTinta*') || Request::is('*tinta*') || Request::is('*Tinta*') || Request::routeIs('stokTinta')) ? 'active' : '' }}" href="{{ route('stokTinta') }}">
+                                    <i class="mdi mdi-printer-3d-nozzle sub-menu-icon"></i> <span class="menu-text">Stok Tinta</span>
                                 </a>
                             </li>
                         </ul>
@@ -203,23 +208,23 @@
                 <li class="nav-item">
                     <a class="nav-link menu-link {{ (Request::is('*barang*') || Request::is('*Barang*') || Request::is('*material*') || Request::is('*Material*') || Request::is('*inventaris*') || Request::is('*Inventaris*') || Request::routeIs('listBarang') || Request::routeIs('listMaterial') || Request::routeIs('listInventaris')) ? 'active' : '' }}" href="#sidebarProduct" data-bs-toggle="collapse" role="button" aria-expanded="{{ (Request::is('*barang*') || Request::is('*Barang*') || Request::is('*material*') || Request::is('*Material*') || Request::is('*inventaris*') || Request::is('*Inventaris*') || Request::routeIs('listBarang') || Request::routeIs('listMaterial') || Request::routeIs('listInventaris')) ? 'true' : 'false' }}" aria-controls="sidebarProduct">
                         <span class="icon-box"><i class="las la-boxes menu-icon"></i></span>
-                        <span class="menu-text" data-key="t-invoices">Barang</span>
+                        <span class="menu-text" data-key="t-invoices">Stok</span>
                     </a>
                     <div class="collapse menu-dropdown {{ (Request::is('*barang*') || Request::is('*Barang*') || Request::is('*material*') || Request::is('*Material*') || Request::is('*inventaris*') || Request::is('*Inventaris*') || Request::routeIs('listBarang') || Request::routeIs('listMaterial') || Request::routeIs('listInventaris')) ? 'show' : '' }}" id="sidebarProduct" data-bs-parent="#navbar-nav">
                         <ul class="nav nav-sm flex-column sub-menu-list">
                             <li class="nav-item">
                                 <a class="nav-link menu-link {{ (Request::is('*listBarang*') || Request::is('*barang*') || Request::is('*Barang*') || Request::is('*edit-stok*') || Request::routeIs('listBarang')) ? 'active' : '' }}" href="{{ route('listBarang') }}">
-                                    <i class="las la-box-open sub-menu-icon"></i> <span class="menu-text">Daftar Barang</span>
+                                    <i class="las la-box-open sub-menu-icon"></i> <span class="menu-text">Stok Barang</span>
                                 </a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link menu-link {{ (Request::is('*material*') || Request::is('*Material*') || Request::routeIs('listMaterial')) ? 'active' : '' }}" href="{{ route('listMaterial') }}">
-                                    <i class="las la-tools sub-menu-icon"></i> <span class="menu-text">Daftar Material</span>
+                                    <i class="las la-tools sub-menu-icon"></i> <span class="menu-text">Stok Material</span>
                                 </a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link menu-link {{ (Request::is('*inventaris*') || Request::is('*Inventaris*') || Request::routeIs('listInventaris')) ? 'active' : '' }}" href="{{ route('listInventaris') }}">
-                                    <i class="las la-dolly-flatbed sub-menu-icon"></i> <span class="menu-text">Daftar Inventaris</span>
+                                    <i class="las la-dolly-flatbed sub-menu-icon"></i> <span class="menu-text">Stok Inventaris</span>
                                 </a>
                             </li>
                         </ul>
@@ -260,13 +265,13 @@
                     </div>
                 </li>
 
-                {{-- ===== ROLE: PRODUKSI (Daftar Material, SPK, Stok Tinta) ===== --}}
+                {{-- ===== ROLE: PRODUKSI (Stok Material, SPK, Stok Tinta) ===== --}}
                 @elseif (strtolower(Auth::user()->role) === 'produksi')
                 <li class="menu-title mt-2"><span data-key="t-pages">Menu Produksi</span></li>
                 <li class="nav-item">
                     <a class="nav-link menu-link {{ (Request::is('*material*') || Request::is('*Material*') || Request::routeIs('listMaterial')) ? 'active' : '' }}" href="{{ route('listMaterial') }}">
                         <span class="icon-box"><i class="las la-tools menu-icon"></i></span>
-                        <span class="menu-text" data-key="t-invoices">Daftar Material</span>
+                        <span class="menu-text" data-key="t-invoices">Stok Material</span>
                     </a>
                 </li>
                 <li class="nav-item">
@@ -276,7 +281,7 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link menu-link {{ (Request::is('*stokTinta*') || Request::is('*tinta*') || Request::is('*Tinta*') || Request::routeIs('stokTinta')) ? 'active' : '' }}" href="{{ route('stokTinta') }}">
+                    <a class="nav-link menu-link {{ (Request::is('*stok-tinta*') || Request::is('*stokTinta*') || Request::is('*tinta*') || Request::is('*Tinta*') || Request::routeIs('stokTinta')) ? 'active' : '' }}" href="{{ route('stokTinta') }}">
                         <span class="icon-box"><i class="mdi mdi-printer-3d-nozzle menu-icon"></i></span>
                         <span class="menu-text">Stok Tinta</span>
                     </a>
@@ -292,6 +297,22 @@
                     </a>
                 </li>
                 @endif
+                @endif
+
+                {{-- ===== ROLE: STOCKIST ===== --}}
+                @if (Auth::check() && Auth::user()->role === 'Stockist')
+                <li class="nav-item mt-2">
+                    <a class="nav-link menu-link {{ (Request::is('*listBarang*') || Request::is('*barang*') || Request::is('*Barang*') || Request::routeIs('listBarang')) ? 'active' : '' }}" href="{{ route('listBarang') }}">
+                        <span class="icon-box"><i class="las la-box-open menu-icon"></i></span>
+                        <span class="menu-text" data-key="t-invoices">Stok Barang</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link menu-link {{ (Request::is('*stok-tinta*') || Request::is('*stokTinta*') || Request::is('*tinta*') || Request::is('*Tinta*') || Request::routeIs('stokTinta')) ? 'active' : '' }}" href="{{ route('stokTinta') }}">
+                        <span class="icon-box"><i class="mdi mdi-printer-3d-nozzle menu-icon"></i></span>
+                        <span class="menu-text">Stok Tinta</span>
+                    </a>
+                </li>
                 @endif
 
                 {{-- ===== LOG ACTIVITY (Khusus Role Pemilik / Developer) ===== --}}

@@ -34,7 +34,7 @@ class HomeController extends Controller
      */
     public function index()
     {
-        $viewData = Cache::remember('dashboard_page_data_cache', 60, function () {
+        $viewData = Cache::remember('dashboard_page_data_cache_v2', 60, function () {
             Carbon::setLocale('id');
 
             $yearNow = Carbon::now()->year;
@@ -255,6 +255,7 @@ class HomeController extends Controller
             }
 
             $daftarTagihanVendor = collect();
+            $daftarTagihanVendorAdmin = collect();
             if (Schema::hasTable('pembelian') && Schema::hasTable('vendor')) {
                 $daftarTagihanVendor = Pembelian::query()
                     ->join('vendor', 'pembelian.id_vendor', '=', 'vendor.id')
@@ -279,9 +280,34 @@ class HomeController extends Controller
                         'pending_tagihan' => (float) ($item->pending_tagihan ?? 0),
                         'pending_count' => (int) ($item->pending_count ?? 0),
                     ])->values();
+
+                $daftarTagihanVendorAdmin = Pembelian::query()
+                    ->join('vendor', 'pembelian.id_vendor', '=', 'vendor.id')
+                    ->whereNotIn('pembelian.status', ['Batal', 'Lunas'])
+                    ->selectRaw("
+                        vendor.nama_vendor,
+                        COALESCE(SUM(pembelian.jumlah_harga), 0) as total_pembelian,
+                        COALESCE(SUM(pembelian.terbayar), 0) as terbayar,
+                        COALESCE(SUM(pembelian.sisa), 0) as sisa_tagihan,
+                        COALESCE(SUM(CASE WHEN pembelian.status = 'Pending' THEN pembelian.sisa ELSE 0 END), 0) as pending_tagihan,
+                        COUNT(CASE WHEN pembelian.status = 'Pending' THEN 1 END) as pending_count
+                    ")
+                    ->groupBy('vendor.id', 'vendor.nama_vendor')
+                    ->orderByDesc('sisa_tagihan')
+                    ->orderByDesc('total_pembelian')
+                    ->get()
+                    ->map(fn ($item) => [
+                        'nama_vendor' => $item->nama_vendor,
+                        'total_pembelian' => (float) $item->total_pembelian,
+                        'terbayar' => (float) ($item->terbayar ?? ($item->total_pembelian - $item->sisa_tagihan)),
+                        'sisa_tagihan' => (float) $item->sisa_tagihan,
+                        'pending_tagihan' => (float) ($item->pending_tagihan ?? 0),
+                        'pending_count' => (int) ($item->pending_count ?? 0),
+                    ])->values();
             }
 
             $existingVendorNames = $daftarTagihanVendor->pluck('nama_vendor')->toArray();
+            $existingAdminVendorNames = $daftarTagihanVendorAdmin->pluck('nama_vendor')->toArray();
             foreach ($vendorList as $vRow) {
                 $sisaVal = (float) $vRow->pembelian_sisa;
                 if ($sisaVal > 0 && !in_array($vRow->nama_vendor, $existingVendorNames)) {
@@ -303,6 +329,16 @@ class HomeController extends Controller
                         'terbayar' => $byrVal,
                         'total_ppn' => 0.0,
                         'total_pph' => 0.0,
+                    ]);
+                }
+                if ($sisaVal > 0 && !in_array($vRow->nama_vendor, $existingAdminVendorNames)) {
+                    $daftarTagihanVendorAdmin->push([
+                        'nama_vendor' => $vRow->nama_vendor,
+                        'total_pembelian' => $sisaVal,
+                        'terbayar' => 0.0,
+                        'sisa_tagihan' => $sisaVal,
+                        'pending_tagihan' => 0.0,
+                        'pending_count' => 0,
                     ]);
                 }
             }
@@ -331,9 +367,15 @@ class HomeController extends Controller
                 'countLunasYear', 'countBlmLunasYear', 'countLunasMonth', 'countBlmLunasMonth',
                 'countLunasWeek', 'countBlmLunasWeek', 'countLunasLastYear', 'countBlmLunasLastYear',
                 'countLunasToday', 'countBlmLunasToday',
-                'datavendor', 'datasisa', 'vendorList', 'dataPembelianInvoice', 'daftarTagihanVendor'
+                'datavendor', 'datasisa', 'vendorList', 'dataPembelianInvoice', 'daftarTagihanVendor', 'daftarTagihanVendorAdmin'
             );
         });
+
+        $isRestrictedAdmin = Auth::check() && !Auth::user()->isPemilikOrDev();
+        $viewData['isRestrictedAdmin'] = $isRestrictedAdmin;
+        if ($isRestrictedAdmin) {
+            $viewData['daftarTagihanVendor'] = $viewData['daftarTagihanVendorAdmin'] ?? collect();
+        }
 
         return view('pages.welcome', $viewData);
     }
@@ -1371,7 +1413,7 @@ class HomeController extends Controller
 
         $query = DB::table('penjualan')
             ->whereNull('deleted_at')
-            ->select('tgl_penjualan', 'status', 'total_pembayaran', 'total_harga');
+            ->select('tgl_penjualan', 'status', 'total_pembayaran', 'total_harga', 'sisa_pembayaran', 'nomor_invoice', 'customer', 'perusahaan');
 
         if ($viewType === 'year') {
             $query->whereYear('tgl_penjualan', $tahun);
@@ -1398,6 +1440,7 @@ class HomeController extends Controller
                     'label' => $monthNames[$m - 1],
                     'lunas_count' => 0, 'belum_count' => 0, 'batal_count' => 0,
                     'lunas_amount' => 0, 'belum_amount' => 0, 'batal_amount' => 0,
+                    'belum_details' => [], 'batal_details' => [],
                 ];
             }
         } elseif ($viewType === 'day') {
@@ -1408,6 +1451,7 @@ class HomeController extends Controller
                     'label' => $lbl,
                     'lunas_count' => 0, 'belum_count' => 0, 'batal_count' => 0,
                     'lunas_amount' => 0, 'belum_amount' => 0, 'batal_amount' => 0,
+                    'belum_details' => [], 'batal_details' => [],
                 ];
             }
         } else {
@@ -1424,6 +1468,7 @@ class HomeController extends Controller
                             'label' => $cursor->translatedFormat('M Y'),
                             'lunas_count' => 0, 'belum_count' => 0, 'batal_count' => 0,
                             'lunas_amount' => 0, 'belum_amount' => 0, 'batal_amount' => 0,
+                            'belum_details' => [], 'batal_details' => [],
                         ];
                     }
                     $cursor->addDay();
@@ -1436,17 +1481,23 @@ class HomeController extends Controller
                         'label' => $isSingleMonth ? (string) $cursor->day : $cursor->translatedFormat('d M'),
                         'lunas_count' => 0, 'belum_count' => 0, 'batal_count' => 0,
                         'lunas_amount' => 0, 'belum_amount' => 0, 'batal_amount' => 0,
+                        'belum_details' => [], 'batal_details' => [],
                     ];
                     $cursor->addDay();
                 }
             }
         }
 
+        $isRestrictedAdmin = Auth::check() && !Auth::user()->isPemilikOrDev();
+
         foreach ($rows as $row) {
             $statusNorm = strtolower(trim((string) ($row->status ?? '')));
             $amount = (float) ($row->total_pembayaran ?: $row->total_harga ?: 0);
 
             if ($statusNorm === 'lunas') {
+                if ($isRestrictedAdmin) {
+                    continue;
+                }
                 $typeKey = 'lunas';
             } elseif ($statusNorm === 'batal' || $statusNorm === 'dibatalkan') {
                 $typeKey = 'batal';
@@ -1476,9 +1527,33 @@ class HomeController extends Controller
                 } elseif ($typeKey === 'batal') {
                     $buckets[$bKey]['batal_count']++;
                     $buckets[$bKey]['batal_amount'] += $amount;
+
+                    $custName = trim((string) ($row->customer ?? ''));
+                    $compName = trim((string) ($row->perusahaan ?? ''));
+                    $displayName = $custName !== '' ? $custName : ($compName !== '' ? $compName : 'Tanpa Nama');
+                    if ($custName !== '' && $compName !== '' && strcasecmp($custName, $compName) !== 0) {
+                        $displayName .= ' (' . $compName . ')';
+                    }
+                    $buckets[$bKey]['batal_details'][] = [
+                        'nama' => $displayName,
+                        'invoice' => trim((string) ($row->nomor_invoice ?? '')) ?: '-',
+                        'nominal' => $amount,
+                    ];
                 } else {
                     $buckets[$bKey]['belum_count']++;
                     $buckets[$bKey]['belum_amount'] += $amount;
+
+                    $custName = trim((string) ($row->customer ?? ''));
+                    $compName = trim((string) ($row->perusahaan ?? ''));
+                    $displayName = $custName !== '' ? $custName : ($compName !== '' ? $compName : 'Tanpa Nama');
+                    if ($custName !== '' && $compName !== '' && strcasecmp($custName, $compName) !== 0) {
+                        $displayName .= ' (' . $compName . ')';
+                    }
+                    $buckets[$bKey]['belum_details'][] = [
+                        'nama' => $displayName,
+                        'invoice' => trim((string) ($row->nomor_invoice ?? '')) ?: '-',
+                        'nominal' => (float) (($row->sisa_pembayaran ?? 0) > 0 ? $row->sisa_pembayaran : $amount),
+                    ];
                 }
             }
         }
@@ -1511,5 +1586,405 @@ class HomeController extends Controller
             ],
             'periods' => $periods,
         ]);
+    }
+
+    /**
+     * Endpoint AJAX Grafik Stok Daftar Barang, Daftar Material, dan Daftar Inventaris
+     * (Khusus Owner / Pemilik, Admin, AdminTKB, dan Developer)
+     */
+    public function getDataStokDashboard(Request $request)
+    {
+        $user = Auth::user();
+        if (!$user || !$user->hasRole('Pemilik', 'Admin', 'AdminTKB', 'Developer')) {
+            return response()->json(['status' => 'forbidden', 'message' => 'Akses ditolak'], 403);
+        }
+
+        // 1. Daftar Barang aktif
+        $kategoriMap = DB::table('kategori_barang')->pluck('nama_kategori', 'id');
+
+        $barangRows = DB::table('barang')
+            ->where('is_active', 1)
+            ->select('id', 'jenis_barang', 'kode_barang', 'kategori_id', 'stok', 'satuan', 'harga_modal', 'harga_jual')
+            ->get();
+
+        $barangItems = [];
+        $barangKatAgg = [];
+        $barangTotalStok = 0;
+        $barangLow = 0;
+        $barangZero = 0;
+        $barangNilaiJual = 0;
+
+        foreach ($barangRows as $b) {
+            $stok = max(0, (int) ($b->stok ?? 0));
+            $hargaModal = (float) ($b->harga_modal ?? 0);
+            $hargaJual = (float) ($b->harga_jual ?? 0);
+            $katId = (int) ($b->kategori_id ?? 0);
+            $katName = (string) ($kategoriMap[$katId] ?? 'Lainnya');
+            $satuan = trim((string) ($b->satuan ?? '')) ?: 'Pcs';
+
+            $barangTotalStok += $stok;
+            $barangNilaiJual += ($stok * $hargaJual);
+            if ($stok <= 0) {
+                $barangZero++;
+            } elseif ($stok < 5) {
+                $barangLow++;
+            }
+
+            if (!isset($barangKatAgg[$katId])) {
+                $barangKatAgg[$katId] = [
+                    'id' => $katId,
+                    'nama' => $katName,
+                    'count' => 0,
+                    'total_stok' => 0,
+                ];
+            }
+            $barangKatAgg[$katId]['count']++;
+            $barangKatAgg[$katId]['total_stok'] += $stok;
+
+            $barangItems[] = [
+                'id' => (int) $b->id,
+                'nama' => (string) ($b->jenis_barang ?? '-'),
+                'kode' => (string) ($b->kode_barang ?? '-'),
+                'kategori_id' => $katId,
+                'kategori' => $katName,
+                'stok' => $stok,
+                'satuan' => $satuan,
+                'harga_modal' => $hargaModal,
+                'harga_jual' => $hargaJual,
+                'nilai_stok' => $stok * $hargaJual,
+            ];
+        }
+
+        usort($barangKatAgg, function ($a, $b) {
+            return strcmp($a['nama'], $b['nama']);
+        });
+
+        // 2. Daftar Material
+        $materialRows = DB::table('material')
+            ->select('id', 'jenis_material', 'kode_material', 'stok', 'satuan', 'harga_modal', 'harga_jual')
+            ->get();
+
+        $materialItems = [];
+        $materialTotalStok = 0;
+        $materialLow = 0;
+        $materialZero = 0;
+        $materialNilaiJual = 0;
+
+        foreach ($materialRows as $m) {
+            $stok = max(0, (int) ($m->stok ?? 0));
+            $hargaModal = (float) ($m->harga_modal ?? 0);
+            $hargaJual = (float) ($m->harga_jual ?? 0);
+            $satuan = trim((string) ($m->satuan ?? '')) ?: 'Pcs';
+
+            $materialTotalStok += $stok;
+            $materialNilaiJual += ($stok * $hargaJual);
+            if ($stok <= 0) {
+                $materialZero++;
+            } elseif ($stok < 5) {
+                $materialLow++;
+            }
+
+            $materialItems[] = [
+                'id' => (int) $m->id,
+                'nama' => (string) ($m->jenis_material ?? '-'),
+                'kode' => (string) ($m->kode_material ?? '-'),
+                'kategori' => 'Material',
+                'stok' => $stok,
+                'satuan' => $satuan,
+                'harga_modal' => $hargaModal,
+                'harga_jual' => $hargaJual,
+                'nilai_stok' => $stok * $hargaJual,
+            ];
+        }
+
+        // 3. Daftar Inventaris
+        $inventarisRows = DB::table('inventaris')
+            ->select('id', 'jenis_inventaris', 'kode_inventaris', 'stok', 'tgl_beli')
+            ->get();
+
+        $inventarisItems = [];
+        $inventarisTotalStok = 0;
+        $inventarisLow = 0;
+        $inventarisZero = 0;
+
+        foreach ($inventarisRows as $inv) {
+            $stok = max(0, (int) ($inv->stok ?? 0));
+            $inventarisTotalStok += $stok;
+            if ($stok <= 0) {
+                $inventarisZero++;
+            } elseif ($stok < 5) {
+                $inventarisLow++;
+            }
+
+            $tglBeliFormatted = '-';
+            if (!empty($inv->tgl_beli)) {
+                try {
+                    $tglBeliFormatted = Carbon::parse($inv->tgl_beli)->locale('id')->translatedFormat('d M Y');
+                } catch (\Throwable $e) {
+                    $tglBeliFormatted = (string) $inv->tgl_beli;
+                }
+            }
+
+            $inventarisItems[] = [
+                'id' => (int) $inv->id,
+                'nama' => (string) ($inv->jenis_inventaris ?? '-'),
+                'kode' => (string) ($inv->kode_inventaris ?? '-'),
+                'kategori' => 'Inventaris',
+                'stok' => $stok,
+                'satuan' => 'Unit',
+                'tgl_beli' => $tglBeliFormatted,
+            ];
+        }
+
+        $payload = [
+            'status' => 'success',
+            'barang' => [
+                'summary' => [
+                    'total_items' => count($barangItems),
+                    'total_stok' => $barangTotalStok,
+                    'low_stock' => $barangLow,
+                    'zero_stock' => $barangZero,
+                    'total_nilai' => $barangNilaiJual,
+                ],
+                'categories' => array_values($barangKatAgg),
+                'items' => $barangItems,
+            ],
+            'material' => [
+                'summary' => [
+                    'total_items' => count($materialItems),
+                    'total_stok' => $materialTotalStok,
+                    'low_stock' => $materialLow,
+                    'zero_stock' => $materialZero,
+                    'total_nilai' => $materialNilaiJual,
+                ],
+                'items' => $materialItems,
+            ],
+            'inventaris' => [
+                'summary' => [
+                    'total_items' => count($inventarisItems),
+                    'total_stok' => $inventarisTotalStok,
+                    'low_stock' => $inventarisLow,
+                    'zero_stock' => $inventarisZero,
+                    'total_nilai' => 0,
+                ],
+                'items' => $inventarisItems,
+            ],
+        ];
+
+        // 4. Stok Tinta + Track Record Perubahan Data (Owner & Admin, kategori_id = 7)
+        $tintaRows = DB::table('barang')
+            ->where('is_active', 1)
+            ->where('kategori_id', 7)
+            ->select('id', 'jenis_barang', 'kode_barang', 'stok', 'satuan', 'harga_modal', 'harga_jual', 'tgl_masuk', 'created_at', 'updated_at')
+            ->get();
+
+        $tintaItems = [];
+        $tintaMap = [];
+        $tintaTotalStok = 0;
+        $tintaLow = 0;
+        $tintaZero = 0;
+        $tintaNilaiJual = 0;
+
+        foreach ($tintaRows as $t) {
+            $stok = max(0, (int) ($t->stok ?? 0));
+            $hargaModal = (float) ($t->harga_modal ?? 0);
+            $hargaJual = (float) ($t->harga_jual ?? 0);
+            $satuan = trim((string) ($t->satuan ?? '')) ?: 'Pcs';
+
+            $tintaTotalStok += $stok;
+            $tintaNilaiJual += ($stok * $hargaJual);
+            if ($stok <= 0) {
+                $tintaZero++;
+            } elseif ($stok < 5) {
+                $tintaLow++;
+            }
+
+            $itemData = [
+                'id' => (int) $t->id,
+                'nama' => (string) ($t->jenis_barang ?? '-'),
+                'kode' => (string) ($t->kode_barang ?? '-'),
+                'kategori' => 'Tinta',
+                'stok' => $stok,
+                'satuan' => $satuan,
+                'harga_modal' => $hargaModal,
+                'harga_jual' => $hargaJual,
+                'nilai_stok' => $stok * $hargaJual,
+                'tgl_masuk' => $t->tgl_masuk,
+                'created_at' => $t->created_at,
+                'updated_at' => $t->updated_at,
+            ];
+            $tintaItems[] = $itemData;
+            $tintaMap[(int) $t->id] = $itemData;
+        }
+
+        // Track record perubahan stok tinta (prioritas tabel permanen stok_tinta_histories, fallback ke activity_logs)
+        $tintaHistory = [];
+        $tintaIds = array_map('strval', array_keys($tintaMap));
+        $loggedTintaIds = [];
+        Carbon::setLocale('id');
+
+        if (Schema::hasTable('stok_tinta_histories')) {
+            $histRows = DB::table('stok_tinta_histories')
+                ->orderBy('created_at', 'asc')
+                ->orderBy('id', 'asc')
+                ->get();
+
+            foreach ($histRows as $h) {
+                $sid = (int) $h->barang_id;
+                $dt = Carbon::parse($h->created_at);
+                $stokLama = $h->stok_lama !== null ? max(0, (int) $h->stok_lama) : null;
+                $stokBaru = max(0, (int) ($h->stok_baru ?? 0));
+                $selisih = $h->selisih !== null ? (int) $h->selisih : ($stokLama !== null ? ($stokBaru - $stokLama) : $stokBaru);
+
+                // Jika entri pertama adalah update dengan stok_lama, tampilkan titik awal sebelum perubahan
+                if (!isset($loggedTintaIds[$sid]) && $stokLama !== null) {
+                    $baseDt = $dt->copy()->subDay();
+                    $tintaHistory[] = [
+                        'tinta_id' => $sid,
+                        'nama' => (string) ($h->nama_tinta ?: ($tintaMap[$sid]['nama'] ?? 'Tinta')),
+                        'kode' => (string) ($h->kode_barang ?: ($tintaMap[$sid]['kode'] ?? '-')),
+                        'satuan' => (string) ($h->satuan ?: 'Pcs'),
+                        'stok_lama' => null,
+                        'stok_baru' => $stokLama,
+                        'selisih' => 0,
+                        'action' => 'awal',
+                        'oleh' => 'Stok Awal',
+                        'tanggal_label' => $baseDt->translatedFormat('d M Y'),
+                        'tanggal_full' => $baseDt->translatedFormat('d M Y, H:i'),
+                        'timestamp_ms' => $baseDt->valueOf(),
+                    ];
+                }
+
+                $loggedTintaIds[$sid] = true;
+
+                $tintaHistory[] = [
+                    'tinta_id' => $sid,
+                    'nama' => (string) ($h->nama_tinta ?: ($tintaMap[$sid]['nama'] ?? 'Tinta')),
+                    'kode' => (string) ($h->kode_barang ?: ($tintaMap[$sid]['kode'] ?? '-')),
+                    'satuan' => (string) ($h->satuan ?: 'Pcs'),
+                    'stok_lama' => $stokLama,
+                    'stok_baru' => $stokBaru,
+                    'selisih' => $selisih,
+                    'action' => (string) ($h->action ?? 'updated'),
+                    'oleh' => trim((string) ($h->user_name ?? '')) ?: 'Sistem',
+                    'tanggal_label' => $dt->translatedFormat('d M, H:i'),
+                    'tanggal_full' => $dt->translatedFormat('d M Y, H:i'),
+                    'timestamp_ms' => $dt->valueOf(),
+                ];
+            }
+        }
+
+        // Fallback ke activity_logs jika stok_tinta_histories masih kosong
+        if (empty($tintaHistory) && !empty($tintaIds) && Schema::hasTable('activity_logs')) {
+            Carbon::setLocale('id');
+            $logs = DB::table('activity_logs')
+                ->where('module', 'barang')
+                ->whereIn('subject_id', $tintaIds)
+                ->orderBy('created_at', 'asc')
+                ->orderBy('id', 'asc')
+                ->get(['id', 'subject_id', 'action', 'user_name', 'old_values', 'new_values', 'created_at']);
+
+            foreach ($logs as $log) {
+                $sid = (int) $log->subject_id;
+                $tInfo = $tintaMap[$sid] ?? null;
+                if (!$tInfo) {
+                    continue;
+                }
+
+                $oldVals = is_string($log->old_values) ? json_decode($log->old_values, true) : (array) $log->old_values;
+                $newVals = is_string($log->new_values) ? json_decode($log->new_values, true) : (array) $log->new_values;
+                $hasOldStok = is_array($oldVals) && array_key_exists('stok', $oldVals);
+                $hasNewStok = is_array($newVals) && array_key_exists('stok', $newVals);
+
+                if (!$hasNewStok && !$hasOldStok) {
+                    continue;
+                }
+
+                $stokLama = $hasOldStok ? max(0, (int) $oldVals['stok']) : null;
+                $stokBaru = $hasNewStok ? max(0, (int) $newVals['stok']) : ($stokLama ?? 0);
+                $selisih = $stokLama !== null ? ($stokBaru - $stokLama) : $stokBaru;
+
+                $dt = Carbon::parse($log->created_at);
+
+                // Jika log pertama untuk item ini adalah update (sebelumnya sudah punya stok), tambahkan titik awal
+                if (!isset($loggedTintaIds[$sid]) && $stokLama !== null) {
+                    $baseDt = !empty($tInfo['tgl_masuk'])
+                        ? Carbon::parse($tInfo['tgl_masuk'])
+                        : (!empty($tInfo['created_at']) ? Carbon::parse($tInfo['created_at']) : $dt->copy()->subMinute());
+                    if ($baseDt->gte($dt)) {
+                        $baseDt = $dt->copy()->subMinute();
+                    }
+                    $tintaHistory[] = [
+                        'tinta_id' => $sid,
+                        'nama' => $tInfo['nama'],
+                        'kode' => $tInfo['kode'],
+                        'satuan' => $tInfo['satuan'],
+                        'stok_lama' => null,
+                        'stok_baru' => $stokLama,
+                        'selisih' => 0,
+                        'action' => 'awal',
+                        'oleh' => 'Stok Awal',
+                        'tanggal_label' => $baseDt->translatedFormat('d M Y'),
+                        'tanggal_full' => $baseDt->translatedFormat('d M Y, H:i'),
+                        'timestamp_ms' => $baseDt->valueOf(),
+                    ];
+                }
+
+                $loggedTintaIds[$sid] = true;
+
+                $tintaHistory[] = [
+                    'tinta_id' => $sid,
+                    'nama' => $tInfo['nama'],
+                    'kode' => $tInfo['kode'],
+                    'satuan' => $tInfo['satuan'],
+                    'stok_lama' => $stokLama,
+                    'stok_baru' => $stokBaru,
+                    'selisih' => $selisih,
+                    'action' => (string) ($log->action ?? 'updated'),
+                    'oleh' => trim((string) ($log->user_name ?? '')) ?: 'Sistem',
+                    'tanggal_label' => $dt->translatedFormat('d M, H:i'),
+                    'tanggal_full' => $dt->translatedFormat('d M Y, H:i'),
+                    'timestamp_ms' => $dt->valueOf(),
+                ];
+            }
+        }
+
+        // Fallback untuk produk tinta yang belum memiliki entri di activity_logs agar grafik tetap tampil
+        Carbon::setLocale('id');
+        foreach ($tintaItems as $tInfo) {
+            if (!isset($loggedTintaIds[$tInfo['id']])) {
+                $baseDateStr = $tInfo['updated_at'] ?: ($tInfo['tgl_masuk'] ?: $tInfo['created_at']);
+                $dt = $baseDateStr ? Carbon::parse($baseDateStr) : Carbon::now();
+                $tintaHistory[] = [
+                    'tinta_id' => $tInfo['id'],
+                    'nama' => $tInfo['nama'],
+                    'kode' => $tInfo['kode'],
+                    'satuan' => $tInfo['satuan'],
+                    'stok_lama' => null,
+                    'stok_baru' => $tInfo['stok'],
+                    'selisih' => 0,
+                    'action' => 'tercatat',
+                    'oleh' => 'Data Terkini',
+                    'tanggal_label' => $dt->translatedFormat('d M Y'),
+                    'tanggal_full' => $dt->translatedFormat('d M Y, H:i'),
+                    'timestamp_ms' => $dt->valueOf(),
+                ];
+            }
+        }
+
+        $payload['tinta'] = [
+            'summary' => [
+                'total_items' => count($tintaItems),
+                'total_stok' => $tintaTotalStok,
+                'low_stock' => $tintaLow,
+                'zero_stock' => $tintaZero,
+                'total_nilai' => $tintaNilaiJual,
+                'total_changes' => count($tintaHistory),
+            ],
+            'items' => $tintaItems,
+            'history' => $tintaHistory,
+        ];
+
+        return response()->json($payload);
     }
 }
