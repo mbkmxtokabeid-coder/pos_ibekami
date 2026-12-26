@@ -407,7 +407,7 @@
                   <label class="form-label-custom" for="spj-select">
                     SPJ Perusahaan <span class="required-star">*</span>
                   </label>
-                  <select class="input-custom @error('spj') is-invalid @enderror" name="spj" id="spj-select" required>
+                  <select class="input-custom @error('spj') is-invalid @enderror" name="spj" id="spj-select" data-generate-url="{{ url('/generate-spj-number') }}" required>
                     <option value="">-- Pilih SPJ Perusahaan --</option>
                     <option value="Ibekami" {{ old('spj', $spj->perusahaan) == 'Ibekami' || old('spj', $spj->perusahaan) == 'Ibeka' ? 'selected' : '' }}>Ibekami</option>
                     @if($spj->perusahaan == 'Tokabe')
@@ -478,7 +478,17 @@
                   <label class="form-label-custom" for="biaya_bahan_bakar">
                     Biaya Bahan Bakar (BBM)
                   </label>
-                  <input type="number" step="0.01" class="input-custom num @error('biaya_bahan_bakar') is-invalid @enderror" name="biaya_bahan_bakar" id="biaya_bahan_bakar" placeholder="Rp 0" value="{{ old('biaya_bahan_bakar', $spj->biaya_bahan_bakar) }}">
+                  @php
+                    $bbmRaw = old('biaya_bahan_bakar', $spj->biaya_bahan_bakar);
+                    if (is_numeric($bbmRaw)) {
+                      $bbmNum = (float) $bbmRaw;
+                    } else {
+                      $bbmDigits = preg_replace('/\D/', '', (string) $bbmRaw);
+                      $bbmNum = $bbmDigits !== '' ? (float) $bbmDigits : 0;
+                    }
+                    $bbmFormatted = $bbmNum > 0 ? number_format($bbmNum, 0, ',', '.') : '';
+                  @endphp
+                  <input type="text" inputmode="numeric" autocomplete="off" class="input-custom num @error('biaya_bahan_bakar') is-invalid @enderror" name="biaya_bahan_bakar" id="biaya_bahan_bakar" placeholder="Contoh: 30.000" value="{{ $bbmFormatted }}">
                   @error('biaya_bahan_bakar')
                     <div class="error-help-block">{{ $message }}</div>
                   @enderror
@@ -591,7 +601,7 @@
 
 @section('plugins')
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-<script src="{{ asset('js/halaman/spj.js') }}"></script>
+<script src="{{ asset('js/halaman/spj.js') }}?v=20261226"></script>
 <script>
   (function () {
     'use strict';

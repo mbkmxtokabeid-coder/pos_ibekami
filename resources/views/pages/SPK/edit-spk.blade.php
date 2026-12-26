@@ -426,7 +426,7 @@
         <div class="ibk-page-title">
           <h1>
             <i class="ri-edit-line"></i>
-            Edit SPK #{{ $spk->nomor_invoice ?? $spk->id }}
+            Edit SPK #{{ $spk->id }}
           </h1>
           <p>Perbarui informasi surat perintah kerja dan spesifikasi produksi barang.</p>
         </div>
@@ -463,13 +463,14 @@
             <input type="hidden" name="jam_buat" value="{{ $waktu }}">
 
             <div class="row g-3">
-              {{-- SPK Company & Pekerjaan --}}
+              {{-- Jenis SPK & Pekerjaan --}}
               <div class="col-md-6">
                 <label class="form-label-custom">
-                  Penerbit SPK
+                  Jenis SPK <span class="required-star">*</span>
                 </label>
-                <select class="input-custom" disabled>
-                  <option value="Ikhtiar Berkah" selected>Ikhtiar Berkah</option>
+                <select class="input-custom" name="jenis_spk" id="jenisSpkSelect" required>
+                  <option value="Produksi" {{ old('jenis_spk', $spk->jenis_spk ?? 'Produksi') === 'Produksi' ? 'selected' : '' }}>SPK Produksi</option>
+                  <option value="Pengrajin" {{ old('jenis_spk', $spk->jenis_spk ?? 'Produksi') === 'Pengrajin' ? 'selected' : '' }}>SPK Pengrajin</option>
                 </select>
               </div>
 
@@ -499,7 +500,7 @@
                 </div>
               </div>
 
-              <div class="col-md-4">
+              <div class="col-md-6">
                 <label class="form-label-custom">
                   Tanggal SPK
                 </label>
@@ -507,19 +508,7 @@
                 <div class="field-hint">Diambil dari tanggal pembuatan sistem</div>
               </div>
 
-              <div class="col-md-4">
-                <label class="form-label-custom">
-                  Nomor Invoice <span class="required-star">*</span>
-                </label>
-                <input type="text" class="input-custom" name="invoice" list="invoice" id="inv" value="{{ $spk->nomor_invoice }}" placeholder="Ketik atau pilih nomor invoice..." required>
-                <datalist id="invoice">
-                  @foreach ($invoice as $inv)
-                    <option value="{{ $inv }}"></option>
-                  @endforeach
-                </datalist>
-              </div>
-
-              <div class="col-md-4">
+              <div class="col-md-6">
                 <label class="form-label-custom">
                   Pelanggan / Customer <span class="required-star">*</span>
                 </label>

@@ -1053,6 +1053,11 @@
                         <i class="ri-graduation-cap-line" aria-hidden="true"></i>
                         <span>{{ $user->role }}</span>
                       </span>
+                    @elseif($user->role == "Pengrajin")
+                      <span class="badge-role-default">
+                        <i class="ri-hammer-line" aria-hidden="true"></i>
+                        <span>{{ $user->role }}</span>
+                      </span>
                     @else
                       <span class="badge-role-default">
                         <i class="ri-user-line" aria-hidden="true"></i>
@@ -1299,7 +1304,7 @@
                 <option value="Pemilik" {{ old('role') == 'Pemilik' ? 'selected' : '' }}>Pemilik</option>
                 <option value="Admin" {{ old('role') == 'Admin' ? 'selected' : '' }}>Admin</option>
                 <option value="Produksi" {{ old('role') == 'Produksi' ? 'selected' : '' }}>Produksi</option>
-                <option value="Stockist" {{ old('role') == 'Stockist' ? 'selected' : '' }}>Stockist</option>
+                <option value="Pengrajin" {{ old('role') == 'Pengrajin' ? 'selected' : '' }}>Pengrajin</option>
                 <option value="Magang" {{ old('role') == 'Magang' ? 'selected' : '' }}>Magang</option>
               </select>
               @error('role')

@@ -24,15 +24,21 @@
                         <span class="text-muted text-uppercase fs-11 fw-semibold">Pintasan Navigasi</span>
                     </div>
                     <div class="p-1">
+                        @if (Auth::check() && Auth::user()->hasRole('Admin', 'AdminTKB', 'Pemilik', 'Developer'))
                         <a class="dropdown-item shadcn-item d-flex align-items-center gap-2" href="{{ url('/') }}">
                             <i class="las la-house-damage fs-16 text-primary"></i> Dashboard Ibekami
                         </a>
-                        @if (Auth::check() && Auth::user()->hasRole('Admin', 'Pemilik', 'Developer'))
                         <a class="dropdown-item shadcn-item d-flex align-items-center gap-2" href="{{ route('daftar_invoice') }}">
                             <i class="ri-file-list-3-line fs-16 text-info"></i> Daftar Invoice
                         </a>
+                        @if (Auth::user()->isPemilikOrDev())
                         <a class="dropdown-item shadcn-item d-flex align-items-center gap-2" href="{{ route('user.index') }}">
                             <i class="las la-users-cog fs-16 text-warning"></i> Kelola Karyawan
+                        </a>
+                        @endif
+                        @elseif (Auth::check() && Auth::user()->hasRole('Produksi', 'Pengrajin'))
+                        <a class="dropdown-item shadcn-item d-flex align-items-center gap-2" href="{{ route('daftar-spk') }}">
+                            <i class="ri-mail-settings-line fs-16 text-warning"></i> Daftar SPK
                         </a>
                         @endif
                         @if (Auth::check() && Auth::user()->isDeveloper())
@@ -51,7 +57,7 @@
         <div class="container-fluid p-0">
             <div id="two-column-menu"></div>
             <ul class="navbar-nav" id="navbar-nav">
-                @if (Auth::check() && Auth::user()->hasRole('Admin', 'Pemilik', 'Developer', 'Produksi', 'Magang'))
+                @if (Auth::check() && Auth::user()->hasRole('Admin', 'Pemilik', 'Developer', 'Produksi', 'Pengrajin', 'Magang'))
 
                 @if (Auth::check() && Auth::user()->hasRole('Admin', 'Pemilik', 'Developer'))
 
@@ -254,18 +260,9 @@
                     </div>
                 </li>
 
-                @else
-                <li class="menu-title mt-3"><span data-key="t-pages">Surat</span></li>
-                <li class="nav-item">
-                    <a class="nav-link menu-link {{ (Request::is('*spk*') || Request::routeIs('daftar-spk')) ? 'active' : '' }}" href="{{ route('daftar-spk') }}">
-                        <span class="icon-box"><i class="ri-mail-settings-line menu-icon"></i></span>
-                        <span class="menu-text" data-key="t-invoices">SPK</span>
-                    </a>
-                </li>
-                @endif
-
-                {{-- ===== ROLE: PRODUKSI ===== --}}
-                @if (strtolower(Auth::user()->role) === 'produksi')
+                {{-- ===== ROLE: PRODUKSI (Daftar Material, SPK, Stok Tinta) ===== --}}
+                @elseif (strtolower(Auth::user()->role) === 'produksi')
+                <li class="menu-title mt-2"><span data-key="t-pages">Menu Produksi</span></li>
                 <li class="nav-item">
                     <a class="nav-link menu-link {{ (Request::is('*material*') || Request::is('*Material*') || Request::routeIs('listMaterial')) ? 'active' : '' }}" href="{{ route('listMaterial') }}">
                         <span class="icon-box"><i class="las la-tools menu-icon"></i></span>
@@ -273,20 +270,9 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link menu-link {{ (Request::is('*stokTinta*') || Request::is('*tinta*') || Request::is('*Tinta*') || Request::routeIs('stokTinta')) ? 'active' : '' }}" href="{{ route('stokTinta') }}">
-                        <span class="icon-box"><i class="mdi mdi-printer-3d-nozzle menu-icon"></i></span>
-                        <span class="menu-text">Stok Tinta</span>
-                    </a>
-                </li>
-                @endif
-                @endif
-
-                {{-- ===== ROLE: STOCKIST ===== --}}
-                @if (Auth::check() && Auth::user()->role === 'Stockist')
-                <li class="nav-item mt-2">
-                    <a class="nav-link menu-link {{ (Request::is('*listBarang*') || Request::is('*barang*') || Request::is('*Barang*') || Request::routeIs('listBarang')) ? 'active' : '' }}" href="{{ route('listBarang') }}">
-                        <span class="icon-box"><i class="las la-box-open menu-icon"></i></span>
-                        <span class="menu-text" data-key="t-invoices">Daftar Barang</span>
+                    <a class="nav-link menu-link {{ (Request::is('*spk*') || Request::routeIs('daftar-spk')) ? 'active' : '' }}" href="{{ route('daftar-spk') }}">
+                        <span class="icon-box"><i class="ri-mail-settings-line menu-icon"></i></span>
+                        <span class="menu-text" data-key="t-invoices">SPK</span>
                     </a>
                 </li>
                 <li class="nav-item">
@@ -295,6 +281,17 @@
                         <span class="menu-text">Stok Tinta</span>
                     </a>
                 </li>
+
+                {{-- ===== ROLE: PENGRAJIN (Hanya SPK) ===== --}}
+                @else
+                <li class="menu-title mt-2"><span data-key="t-pages">Menu Pengrajin</span></li>
+                <li class="nav-item">
+                    <a class="nav-link menu-link {{ (Request::is('*spk*') || Request::routeIs('daftar-spk')) ? 'active' : '' }}" href="{{ route('daftar-spk') }}">
+                        <span class="icon-box"><i class="ri-mail-settings-line menu-icon"></i></span>
+                        <span class="menu-text" data-key="t-invoices">SPK</span>
+                    </a>
+                </li>
+                @endif
                 @endif
 
                 {{-- ===== LOG ACTIVITY (Khusus Role Pemilik / Developer) ===== --}}

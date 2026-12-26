@@ -416,7 +416,7 @@
     .spb-bottom-grid {
       margin-top: 1.1em;
       display: grid;
-      grid-template-columns: 38% 1fr;
+      grid-template-columns: 52% 1fr;
       gap: 1.5em;
       align-items: end;
       padding-top: 0.6em;
@@ -444,13 +444,16 @@
 
     .sig-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.6em;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.2em;
       align-items: start;
+      justify-items: end;
       padding: 0 0.4em 0.15em 0.4em;
     }
     .sig-box {
       text-align: center;
+      width: 100%;
+      max-width: 240px;
       min-width: 0;
     }
     .sig-space {
@@ -887,7 +890,8 @@
         padding: 12px 14px;
       }
       .sig-grid {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr;
+        justify-items: center;
         gap: 14px;
         padding: 4px 0 0 0;
       }
@@ -954,7 +958,12 @@
     }
     .pdf-export-active .spb-bottom-grid,
     .spb-sheet.is-measuring .spb-bottom-grid {
-      grid-template-columns: 38% 1fr !important;
+      grid-template-columns: 52% 1fr !important;
+    }
+    .pdf-export-active .sig-grid,
+    .spb-sheet.is-measuring .sig-grid {
+      grid-template-columns: minmax(0, 1fr) !important;
+      justify-items: end !important;
     }
     .pdf-export-active .spb-footer,
     .spb-sheet.is-measuring .spb-footer {
@@ -1058,11 +1067,15 @@
       }
       .spb-bottom-grid {
         margin-top: auto !important;
-        grid-template-columns: 38% 1fr !important;
+        grid-template-columns: 52% 1fr !important;
         page-break-inside: avoid;
         break-inside: avoid;
         page-break-after: avoid;
         break-after: avoid;
+      }
+      .sig-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        justify-items: end !important;
       }
       .spb-note-card {
         margin-left: 0 !important;
@@ -1253,18 +1266,6 @@
             <div class="sig-line"></div>
             <div class="sig-name">{{ $spb->customer ?: '( .......................... )' }}</div>
             <div class="sig-role">Diterima oleh (Tanda Tangan &amp; Nama)</div>
-          </div>
-
-          <div class="sig-box">
-            <div class="sig-space">
-              <img src="{{ asset('images/stempel-ibekami.png') }}?v=20261216" class="sig-stamp {{ empty($spbSignatureUrl) ? 'sig-stamp-only' : '' }}" alt="Stempel IBEKAMI" onerror="this.style.display='none'">
-              @if(!empty($spbSignatureUrl))
-                <img src="{{ $spbSignatureUrl . (str_contains($spbSignatureUrl, '?') ? '&' : '?') . 'v=20261216' }}" class="sig-ttd" alt="TTD {{ $signerName }}" onerror="this.style.display='none'">
-              @endif
-            </div>
-            <div class="sig-line"></div>
-            <div class="sig-name">{{ $signerName }}</div>
-            <div class="sig-role">Hormat kami &middot; {{ $storeKota }}, <span class="js-spb-tanggal-text">{{ $tanggalFormatted }}</span></div>
           </div>
         </div>
       </section>

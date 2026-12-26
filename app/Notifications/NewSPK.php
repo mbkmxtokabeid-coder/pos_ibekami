@@ -52,11 +52,9 @@ class NewSPK extends Notification
      */
     public function toArray(object $notifiable): array
     {
+        $jenisLabel = ($this->spk->jenis_spk === 'Pengrajin') ? 'SPK Pengrajin' : 'SPK Produksi';
         return [
-            // 'user_id' => $this->users->id,
-            // 'user_name' => $this->users->nama,
-            // 'spk' => $this->spk->nomor_invoice,
-            'data' => 'SPK ' . $this->spk->nomor_invoice . ' Telah dibuat',
+            'data' => $jenisLabel . ' #' . $this->spk->nomor_tampil . ' telah dibuat',
         ];
     }
 }

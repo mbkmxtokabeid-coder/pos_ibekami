@@ -66,6 +66,12 @@ class SpjController extends Controller
      */
     public function store(Request $request)
     {
+        // Bersihkan format titik ribuan pada Biaya Bahan Bakar (contoh: 30.000 -> 30000)
+        $cleanBbm = preg_replace('/\D/', '', (string) $request->input('biaya_bahan_bakar', ''));
+        $request->merge([
+            'biaya_bahan_bakar' => $cleanBbm === '' ? null : $cleanBbm,
+        ]);
+
         // Validasi input
         $validator = Validator::make($request->all(), [
             'spj' => 'required|string|in:Ibekami,Ibeka,Personal',
@@ -152,6 +158,12 @@ class SpjController extends Controller
             Alert::error('Gagal', 'Data SPJ tidak ditemukan');
             return redirect('daftar-spj');
         }
+        // Bersihkan format titik ribuan pada Biaya Bahan Bakar (contoh: 30.000 -> 30000)
+        $cleanBbm = preg_replace('/\D/', '', (string) $request->input('biaya_bahan_bakar', ''));
+        $request->merge([
+            'biaya_bahan_bakar' => $cleanBbm === '' ? null : $cleanBbm,
+        ]);
+
         $validator = Validator::make($request->all(), [
             'spj' => 'required|string|in:Ibekami,Ibeka,Personal',
             'nomor_spj' => 'required|string',

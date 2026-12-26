@@ -42,11 +42,12 @@ class UserController extends Controller
       return redirect()->back()->withInput();
     }
 
+    $noTelp = trim((string) ($request->no_telp ?? ''));
     $user = User::create([
       'nama' => $request->namaKaryawan,
       'email' => $request->email,
       'password' => Hash::make($request->password),
-      'nomor_telepon' => $request->no_telp,
+      'nomor_telepon' => $noTelp !== '' ? $noTelp : '-',
       'role' => $request->role,
       'status' => 'Aktif',
     ]);
@@ -130,10 +131,11 @@ class UserController extends Controller
       'tanda_tangan' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
     ]);
 
+    $noTelp = trim((string) ($request->no_telp ?? ''));
     $data = [
       'nama' => $request->namaKaryawan,
       'email' => $request->email,
-      'nomor_telepon' => $request->no_telp,
+      'nomor_telepon' => $noTelp !== '' ? $noTelp : '-',
       'role' => $request->role,
     ];
 
@@ -240,13 +242,20 @@ class UserController extends Controller
     $request->validate([
       'namaKaryawan' => 'required|string|max:255',
       'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
+      'no_telp' => ['nullable', 'string', 'max:22', 'regex:/^[0-9\+\-\s]*$/'],
       'tanda_tangan' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
+    ], [
+      'email.unique' => 'Email tersebut sudah digunakan oleh akun lain.',
+      'no_telp.regex' => 'Format nomor telepon hanya boleh berisi angka, spasi, +, atau -.',
+      'no_telp.max' => 'Nomor telepon maksimal 22 karakter.',
     ]);
+
+    $noTelp = trim((string) ($request->no_telp ?? ''));
 
     $data = [
       'nama' => $request->namaKaryawan,
       'email' => $request->email,
-      'nomor_telepon' => $request->no_telp,
+      'nomor_telepon' => $noTelp !== '' ? $noTelp : '-',
     ];
 
     // Hanya update password bila field password diisi oleh pengguna

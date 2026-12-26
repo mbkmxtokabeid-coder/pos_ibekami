@@ -3,32 +3,216 @@
 namespace App\Http\Controllers;
 
 use App\Events\SPKCreatedProcessed;
+use App\Models\Barang;
+use App\Models\Material;
 use App\Models\Penjualan;
 use App\Models\Spk;
-use App\Models\PenjualanBarang;
-use App\Models\Material;
-use App\Models\Barang; // Ditambahkan untuk mengambil data nama barang
-use Illuminate\Http\Request;
-use Carbon\Carbon;
-use DateTimeZone;
-use RealRashid\SweetAlert\Facades\Alert;
 use App\Models\User;
 use App\Notifications\NewSPK;
-use Carbon\CarbonInterface;
-use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
+use Carbon\Carbon;
+use DateTimeZone;
 use Google\Auth\Credentials\ServiceAccountCredentials;
 use Google\Auth\HttpHandler\HttpHandlerFactory;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
+use RealRashid\SweetAlert\Facades\Alert;
 
 class SpkController extends Controller
 {
+    /**
+     * Terapkan pembatasan daftar SPK sesuai hak akses role.
+     * - Owner/Developer/Admin/Magang: seluruh SPK Produksi & Pengrajin
+     * - Produksi: hanya SPK jenis Produksi
+     * - Pengrajin: hanya SPK jenis Pengrajin yang ditugaskan kepada dirinya sendiri
+     */
+    private function applyVisibilityScope($query, ?User $user)
+    {
+        if (!$user) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        $role = $user->normalizedRole();
+        if ($role === 'produksi') {
+            return $query->where('jenis_spk', 'Produksi');
+        }
+        if ($role === 'pengrajin') {
+            return $query->where('jenis_spk', 'Pengrajin')
+                ->where(function ($q) use ($user) {
+                    $q->whereNull('assigned_user_id')
+                      ->orWhere('assigned_user_id', $user->id);
+                });
+        }
+
+        return $query;
+    }
+
+    /**
+     * Cek apakah user boleh melihat/membuka SPK tertentu.
+     */
+    private function canViewSpk(Spk $spk, ?User $user): bool
+    {
+        if (!$user) {
+            return false;
+        }
+        $role = $user->normalizedRole();
+        if (in_array($role, ['developer', 'pemilik', 'admin', 'admintkb', 'magang'], true)) {
+            return true;
+        }
+        if ($role === 'produksi') {
+            return strtolower(trim((string) $spk->jenis_spk)) === 'produksi';
+        }
+        if ($role === 'pengrajin') {
+            return strtolower(trim((string) $spk->jenis_spk)) === 'pengrajin'
+                && (empty($spk->assigned_user_id) || (int) $spk->assigned_user_id === (int) $user->id);
+        }
+
+        return false;
+    }
+
+    /**
+     * Cek apakah user boleh memproses/mengubah status kerja SPK tertentu.
+     */
+    private function canWorkOnSpk(Spk $spk, ?User $user): bool
+    {
+        if (!$user) {
+            return false;
+        }
+        $role = $user->normalizedRole();
+        if (in_array($role, ['developer', 'pemilik', 'admin', 'admintkb'], true)) {
+            return true;
+        }
+        if ($role === 'produksi') {
+            return strtolower(trim((string) $spk->jenis_spk)) === 'produksi';
+        }
+        if ($role === 'pengrajin') {
+            return strtolower(trim((string) $spk->jenis_spk)) === 'pengrajin'
+                && (empty($spk->assigned_user_id) || (int) $spk->assigned_user_id === (int) $user->id);
+        }
+
+        return false;
+    }
+
+    /**
+     * Format durasi selisih waktu ke teks Indonesia.
+     */
+    private function formatDuration(Carbon $start, Carbon $end, string $prefix = 'Selesai '): string
+    {
+        $diff = $start->diff($end);
+        $parts = [];
+        if ($diff->days > 0) {
+            $parts[] = $diff->days . ' Hari';
+        }
+        if ($diff->h > 0 || !empty($parts)) {
+            $parts[] = $diff->h . ' Jam';
+        }
+        $parts[] = $diff->i . ' Menit';
+
+        return trim($prefix . implode(', ', $parts));
+    }
+
+    /**
+     * Normalisasi status kerja lama (Proses Design / Proses Produksi) ke 3 tahap baru.
+     */
+    private function normalizeStatusKerja(?string $status): string
+    {
+        $s = trim((string) $status);
+        if (in_array($s, ['Proses Design', 'Proses Produksi', 'Diproses'], true)) {
+            return 'Diproses';
+        }
+        if ($s === 'Selesai') {
+            return 'Selesai';
+        }
+        return 'Belum Diproses';
+    }
+
+    /**
+     * Format nomor WhatsApp Admin dari config services.fonnte.admin_wa.
+     */
+    public static function getAdminWaNumber(): string
+    {
+        $adminWaRaw = (string) config('services.fonnte.admin_wa', '628115239999');
+        $adminWa = preg_replace('/\D/', '', $adminWaRaw);
+        if (str_starts_with($adminWa, '0')) {
+            $adminWa = '62' . substr($adminWa, 1);
+        }
+        return $adminWa !== '' ? $adminWa : '628115239999';
+    }
+
+    /**
+     * Bangun link wa.me untuk mengabari Admin bahwa SPK sudah selesai.
+     */
+    public static function buildAdminWaUrl(Spk $spk, ?User $actor = null): string
+    {
+        $adminWa = self::getAdminWaNumber();
+        $jenisLabel = $spk->jenis_spk === 'Pengrajin' ? 'SPK Pengrajin' : 'SPK Produksi';
+        $linkDetail = url('/lihat-spk/' . $spk->id);
+        $actorText = $actor ? "{$actor->nama} ({$actor->role})" : 'Tim Produksi';
+
+        $message = "Halo Admin, {$jenisLabel} #{$spk->nomor_tampil} telah SELESAI dikerjakan.\n"
+            . "Pelanggan: {$spk->customer}\n"
+            . "Pekerjaan: {$spk->pekerjaan}\n"
+            . "Jumlah: {$spk->jumlah} {$spk->satuan}\n"
+            . "Diselesaikan oleh: {$actorText}\n"
+            . "Lihat detail: {$linkDetail}";
+
+        return 'https://wa.me/' . $adminWa . '?text=' . rawurlencode($message);
+    }
+
+    /**
+     * Kirim notifikasi WhatsApp otomatis ke Admin saat SPK selesai.
+     * - Jika FONNTE_TOKEN dikonfigurasi di .env -> kirim via API Fonnte secara senyap (background).
+     * - Selalu kembalikan URL wa.me agar browser bisa langsung membuka pesan WA jika token belum diisi.
+     */
+    private function notifyAdminSpkFinished(Spk $spk, User $actor): array
+    {
+        $adminWa = self::getAdminWaNumber();
+        $jenisLabel = $spk->jenis_spk === 'Pengrajin' ? 'SPK Pengrajin' : 'SPK Produksi';
+        $linkDetail = url('/lihat-spk/' . $spk->id);
+        $message = "Halo Admin, {$jenisLabel} #{$spk->nomor_tampil} telah SELESAI dikerjakan.\n"
+            . "Pelanggan: {$spk->customer}\n"
+            . "Pekerjaan: {$spk->pekerjaan}\n"
+            . "Jumlah: {$spk->jumlah} {$spk->satuan}\n"
+            . "Diselesaikan oleh: {$actor->nama} ({$actor->role})\n"
+            . "Lihat detail: {$linkDetail}";
+
+        $waUrl = 'https://wa.me/' . $adminWa . '?text=' . rawurlencode($message);
+        $sentViaApi = false;
+
+        $fonnteToken = trim((string) config('services.fonnte.token', ''));
+        if ($fonnteToken !== '') {
+            try {
+                $response = Http::withHeaders([
+                    'Authorization' => $fonnteToken,
+                ])->timeout(10)->asForm()->post('https://api.fonnte.com/send', [
+                    'target' => $adminWa,
+                    'message' => $message,
+                ]);
+                $sentViaApi = $response->successful();
+                if (!$sentViaApi) {
+                    \Log::warning('Fonnte WA API returned non-2xx: ' . $response->status() . ' ' . $response->body());
+                }
+            } catch (\Throwable $e) {
+                \Log::error('Fonnte WA API error: ' . $e->getMessage());
+            }
+        }
+
+        return [
+            'wa_url' => $waUrl,
+            'sent_via_api' => $sentViaApi,
+            'message' => $message,
+        ];
+    }
+
     public function indexSPK()
     {
         Carbon::setLocale('id');
-        
-        $dataPerMinggu = $this->spkChartPerWeek();
-        $dataPerbulan = $this->spkChartPerMonth();
+        $user = Auth::user();
+
+        $dataPerMinggu = $this->spkChartPerWeek($user);
+        $dataPerbulan = $this->spkChartPerMonth($user);
 
         $noInvMonth = $dataPerbulan['noInv'];
         $tlDesgnMonth = $dataPerbulan['tlDesign'];
@@ -39,176 +223,241 @@ class SpkController extends Controller
         $tlDesgnWeek = $dataPerMinggu['tlDesign'];
         $tlProdWeek = $dataPerMinggu['tlProd'];
         $tlWeek = $dataPerMinggu['timeline'];
-        
-        $spk = Spk::orderByDesc('created_at')->get();
-        $belum_selesai = Spk::where('status_spk', 'Belum Selesai')->count();
-        $belum_proses = Spk::where('status_kerja', 'Belum Diproses')->count();
 
-        $tglSekarang = Carbon::now('Asia/Jakarta');
-        foreach ($spk as $item) {
-            if ($item->status_spk == 'Belum Selesai') {
-                if ($item->status_kerja != 'Selesai') {
-                    $target = !empty($item->target_selesai) ? Carbon::parse($item->target_selesai) : null;
-                    if (!$target) {
-                        $item->timeline = '-';
-                        $item->color = 'default';
-                        continue;
-                    }
+        $spkQuery = Spk::with('assignedUser')->orderByDesc('created_at');
+        $this->applyVisibilityScope($spkQuery, $user);
+        $spk = $spkQuery->get();
 
-                    $diff = $tglSekarang->diff($target);
-                    $item->timeline = '';
-
-                    if ($diff->days > 0) {
-                        $item->timeline .= $diff->days . ' hari ';
-                    }
-                    if ($diff->h >= 0) {
-                        $item->timeline .= $diff->h . ' jam ';
-                    }
-                    if ($diff->i > 0) {
-                        $item->timeline .= $diff->i . ' menit';
-                    }
-
-                    if ($tglSekarang > $target) {
-                        $item->timeline = 'Lewat ' . $item->timeline;
-                        $item->color = 'red';
-                    } elseif ($diff->days < 1 && $diff->h <= 1) {
-                        $item->color = 'red';
-                    } else {
-                        if ($item->status_kerja == 'Proses Design' || $item->status_kerja == 'Proses Produksi') {
-                            $item->color = 'purple';
-                        } else {
-                            $item->color = 'default';
-                        }
-                    }
-                } else {
-                    $item->color = 'green';
-                }
+        // Nomor urut tampilan khusus SPK Pengrajin dimulai dari 0001 (tanpa mengubah spk.id asli)
+        $pengrajinSeqMap = Spk::where('jenis_spk', 'Pengrajin')
+            ->orderBy('id', 'asc')
+            ->pluck('id')
+            ->flip();
+        foreach ($spk as $sRow) {
+            if ($sRow->is_pengrajin && $pengrajinSeqMap->has($sRow->id)) {
+                $sRow->setAttribute('display_nomor', sprintf('%04d', $pengrajinSeqMap->get($sRow->id) + 1));
             }
         }
 
-        return view('pages.SPK.daftar-spk', compact('spk', 'belum_selesai', 'belum_proses','noInvMonth', 'tlDesgnMonth', 'tlProdMonth', 'tlMonth', 'noInvWeek', 'tlDesgnWeek', 'tlProdWeek', 'tlWeek'));
+        $belum_selesai = $spk->where('status_kerja', '!=', 'Selesai')->count();
+        $belum_proses = $spk->filter(function ($item) {
+            return $this->normalizeStatusKerja($item->status_kerja) === 'Belum Diproses';
+        })->count();
+        $diproses_count = $spk->filter(function ($item) {
+            return $this->normalizeStatusKerja($item->status_kerja) === 'Diproses';
+        })->count();
+        $selesai_count = $spk->filter(function ($item) {
+            return $this->normalizeStatusKerja($item->status_kerja) === 'Selesai';
+        })->count();
+
+        $tglSekarang = Carbon::now('Asia/Jakarta');
+        foreach ($spk as $item) {
+            $item->status_kerja_norm = $this->normalizeStatusKerja($item->status_kerja);
+
+            if ($item->status_kerja_norm !== 'Selesai') {
+                $target = !empty($item->target_selesai) ? Carbon::parse($item->target_selesai) : null;
+                if (!$target) {
+                    $item->timeline = '-';
+                    $item->color = 'default';
+                    continue;
+                }
+
+                $diff = $tglSekarang->diff($target);
+                $timelineText = '';
+                if ($diff->days > 0) {
+                    $timelineText .= $diff->days . ' hari ';
+                }
+                if ($diff->h >= 0) {
+                    $timelineText .= $diff->h . ' jam ';
+                }
+                if ($diff->i > 0) {
+                    $timelineText .= $diff->i . ' menit';
+                }
+
+                if ($tglSekarang > $target) {
+                    $item->timeline = 'Lewat ' . trim($timelineText);
+                    $item->color = 'red';
+                } elseif ($diff->days < 1 && $diff->h <= 1) {
+                    $item->timeline = trim($timelineText);
+                    $item->color = 'red';
+                } else {
+                    $item->timeline = trim($timelineText);
+                    $item->color = $item->status_kerja_norm === 'Diproses' ? 'purple' : 'default';
+                }
+            } else {
+                $item->color = 'green';
+            }
+        }
+
+        return view('pages.SPK.daftar-spk', compact(
+            'spk',
+            'belum_selesai',
+            'belum_proses',
+            'diproses_count',
+            'selesai_count',
+            'noInvMonth',
+            'tlDesgnMonth',
+            'tlProdMonth',
+            'tlMonth',
+            'noInvWeek',
+            'tlDesgnWeek',
+            'tlProdWeek',
+            'tlWeek'
+        ));
     }
 
-    function prosesSPK($id)
+    /**
+     * Ubah tahapan kerja SPK (3 tahap sederhana: Belum Diproses -> Diproses -> Selesai).
+     * Mendukung query/input ?status=Diproses atau ?status=Selesai agar dapat selesai dalam 1 kali tindakan.
+     */
+    public function prosesSPK(Request $request, $id)
     {
         Carbon::setLocale('id');
         $waktuNow = Carbon::now('Asia/Jakarta');
+        $user = Auth::user();
         $spk = Spk::find($id);
 
         if (!$spk) {
-            Alert::error('Gagal, SPK tidak ditemukan');
-            return redirect()->back();
+            Alert::error('Gagal', 'SPK tidak ditemukan.');
+            return redirect()->route('daftar-spk');
         }
 
-        $tanggalMulai = Carbon::parse($spk->tgl_mulai);
-
-        if ($spk->status_kerja == 'Belum Diproses') {
-            $spk->status_kerja = 'Proses Design';
-            $spk->timeline_design = $waktuNow;
-            $spk->save();
-            Alert::success('SPK Didesign');
-            return redirect()->back();
-        } elseif ($spk->status_kerja == 'Proses Design') {
-            $spk->status_kerja = 'Proses Produksi';
-            $tgl_design = Carbon::parse($spk->timeline_design);
-            $selisihWaktu = $tgl_design->diff($waktuNow);
-            $hari = $selisihWaktu->days;
-            $jam = $selisihWaktu->h;
-            $menit = $selisihWaktu->i;
-            $timeline = "Design Selesai ";
-            if ($hari > 0) { $timeline .= $hari . " Hari, "; }
-            if ($jam >= 0) { $timeline .= $jam . " Jam, "; }
-            if ($menit > 0) { $timeline .= $menit . " Menit"; }
-            $spk->timeline_design = $timeline;
-            $spk->timeline_produksi = $waktuNow;
-            $spk->save();
-            Alert::success('SPK diproduksi');
-            return redirect()->back();
-        } elseif ($spk->status_kerja == 'Proses Produksi') {
-            $spk->status_kerja = 'Selesai';
-            $tgl_produksi = Carbon::parse($spk->timeline_produksi);
-            $selisihProduksi = $tgl_produksi->diff($waktuNow);
-            $hariProduksi = $selisihProduksi->days;
-            $jamProduksi = $selisihProduksi->h;
-            $menitProduksi = $selisihProduksi->i;
-            $timelineProd = "Produksi Selesai ";
-            if ($hariProduksi > 0) { $timelineProd .= $hariProduksi . " Hari, "; }
-            if ($jamProduksi >= 0) { $timelineProd .= $jamProduksi . " Jam, "; }
-            if ($menitProduksi > 0) { $timelineProd .= $menitProduksi . " Menit"; }
-            $spk->timeline_produksi = $timelineProd;
-            $selisihWaktu = $tanggalMulai->diff($waktuNow);
-            $hari = $selisihWaktu->days;
-            $jam = $selisihWaktu->h;
-            $menit = $selisihWaktu->i;
-            $timeline = "Selesai ";
-            if ($hari > 0) { $timeline .= $hari . " Hari, "; }
-            if ($jam >= 0) { $timeline .= $jam . " Jam, "; }
-            if ($menit > 0) { $timeline .= $menit . " Menit"; }
-            $spk->timeline = $timeline;
-            $spk->save();
-            Alert::success('Barang Telah Selesai');
-            return redirect()->back();
-        }
-    }
-
-    function statusSPK($id)
-    {
-        Carbon::setLocale('id');
-        $waktuNow = Carbon::now('Asia/Jakarta');
-        $spk = Spk::find($id);
-
-        if (!$spk) {
-            Alert::error('Gagal, SPK tidak ditemukan');
-            return redirect()->back();
+        if (!$this->canWorkOnSpk($spk, $user)) {
+            Alert::error('Akses Ditolak', 'Anda tidak memiliki hak untuk memproses SPK ini.');
+            return redirect()->route('daftar-spk');
         }
 
-        $tanggalMulai = Carbon::parse($spk->tgl_mulai);
+        $current = $this->normalizeStatusKerja($spk->status_kerja);
+        $requested = trim((string) $request->input('status', ''));
 
-        if ($spk->status_kerja != 'Selesai') {
-            $spk->status_spk = 'Selesai';
-            $spk->status_kerja = 'Selesai';
-            $selisihWaktu = $tanggalMulai->diff($waktuNow);
-            $hari = $selisihWaktu->days;
-            $jam = $selisihWaktu->h;
-            $menit = $selisihWaktu->i;
-            $timeline = "Selesai ";
-            if ($hari > 0) { $timeline .= $hari . " Hari, "; }
-            if ($jam >= 0) { $timeline .= $jam . " Jam, "; }
-            if ($menit > 0) { $timeline .= $menit . " Menit"; }
-            $spk->timeline = $timeline;
-            $spk->save();
-            Alert::success('Berhasil, SPK sudah Selesai');
-            return redirect()->back();
+        if ($requested === 'Belum Diproses') {
+            $next = 'Belum Diproses';
+        } elseif ($requested === 'Diproses') {
+            $next = 'Diproses';
+        } elseif ($requested === 'Selesai') {
+            $next = 'Selesai';
         } else {
-            $spk->status_spk = 'Selesai';
+            // Alur otomatis 1-klik berikutnya
+            $next = match ($current) {
+                'Belum Diproses' => 'Diproses',
+                'Diproses' => 'Selesai',
+                default => 'Selesai',
+            };
+        }
+
+        $tanggalMulai = $spk->tgl_mulai ? Carbon::parse($spk->tgl_mulai) : $waktuNow;
+
+        if ($next === 'Belum Diproses') {
+            $spk->status_kerja = 'Belum Diproses';
+            $spk->status_spk = 'Belum Selesai';
+            $spk->timeline_design = null;
+            $spk->timeline_produksi = null;
+            $spk->timeline = 'On progress';
             $spk->save();
-            Alert::success('Berhasil, SPK sudah Selesai');
+            Alert::success('Berhasil', 'Status SPK dikembalikan ke Belum Diproses.');
             return redirect()->back();
         }
+
+        if ($next === 'Diproses') {
+            $spk->status_kerja = 'Diproses';
+            $spk->status_spk = 'Belum Selesai';
+            $spk->timeline_produksi = $waktuNow->format('Y-m-d H:i:s');
+            $spk->timeline = 'Diproses';
+            $spk->save();
+            Alert::success('Berhasil', 'SPK sedang dalam tahap Diproses.');
+            return redirect()->back();
+        }
+
+        // Tahap Selesai (1 kali tindakan langsung tuntas + kirim notifikasi WA otomatis ke Admin)
+        $spk->status_kerja = 'Selesai';
+        $spk->status_spk = 'Selesai';
+
+        if (!empty($spk->timeline_produksi) && preg_match('/^\d{4}-\d{2}-\d{2}/', (string) $spk->timeline_produksi)) {
+            $tglProd = Carbon::parse($spk->timeline_produksi);
+            $spk->timeline_produksi = $this->formatDuration($tglProd, $waktuNow, 'Diproses ');
+        } else {
+            $spk->timeline_produksi = $this->formatDuration($tanggalMulai, $waktuNow, 'Diproses ');
+        }
+
+        $spk->timeline = $this->formatDuration($tanggalMulai, $waktuNow, 'Selesai ');
+        $spk->save();
+
+        // Khusus Admin: langsung tandai Selesai tanpa mengirim/membuka laporan WA ke diri sendiri
+        if ($user->isAdmin()) {
+            Alert::success('SPK Selesai', 'Status SPK berhasil diubah menjadi Selesai.');
+            return redirect()->back();
+        }
+
+        // Kirim notifikasi WhatsApp otomatis kepada Admin (untuk Produksi / Pengrajin / lainnya)
+        $waResult = $this->notifyAdminSpkFinished($spk, $user);
+
+        if ($waResult['sent_via_api']) {
+            Alert::success('SPK Selesai', 'Status SPK berhasil diubah menjadi Selesai dan notifikasi WhatsApp otomatis telah dikirim ke Admin.');
+        } else {
+            Alert::success('SPK Selesai', 'Status SPK berhasil diubah menjadi Selesai. WhatsApp Admin akan terbuka otomatis untuk konfirmasi.');
+            session()->flash('auto_wa_url', $waResult['wa_url']);
+            session()->flash('auto_wa_label', 'SPK #' . $spk->nomor_tampil);
+        }
+
+        return redirect()->back();
+    }
+
+    /**
+     * Tandai SPK langsung Selesai (kompatibilitas route /ubah-status-spk/{id}).
+     */
+    public function statusSPK($id)
+    {
+        $request = new Request(['status' => 'Selesai']);
+        return $this->prosesSPK($request, $id);
     }
 
     public function addSPK()
     {
         $tanggal = Carbon::now(new DateTimeZone('Asia/Jakarta'));
         $today = $tanggal->format('d/m/Y');
-        $invoice = Penjualan::pluck('nomor_invoice');
-        $customer = Penjualan::pluck('customer');
-        return view('pages.SPK.tambah-spk', compact('today', 'invoice', 'customer'));
+        $customer = Penjualan::whereNotNull('customer')
+            ->where('customer', '!=', '')
+            ->distinct()
+            ->orderBy('customer')
+            ->pluck('customer');
+        $pengrajinUsers = User::where('role', 'Pengrajin')
+            ->where('status', 'Aktif')
+            ->orderBy('nama')
+            ->get();
+
+        return view('pages.SPK.tambah-spk', compact('today', 'customer', 'pengrajinUsers'));
     }
 
     public function storeSPK(Request $request)
     {
         $request->validate([
+            'jenis_spk' => 'required|in:Produksi,Pengrajin',
+            'assigned_user_id' => 'nullable|integer|exists:users,id',
+            'pekerjaan' => 'required|string',
+            'tgl_buat' => 'required',
+            'customer' => 'required|string|min:2',
+            'jumlah' => 'required',
+            'satuan' => 'required|string',
+            'express' => 'required|in:Y,N',
+            'tgl_selesai' => 'required',
             'contoh_design' => 'nullable|file|mimes:jpeg,jpg,png,webp,svg,pdf|max:2048',
         ], [
+            'jenis_spk.required' => 'Jenis SPK wajib dipilih.',
+            'jenis_spk.in' => 'Jenis SPK harus Produksi atau Pengrajin.',
             'contoh_design.mimes' => 'Format file contoh desain harus berupa jpeg, jpg, png, webp, svg, atau pdf.',
             'contoh_design.max' => 'Ukuran file contoh desain maksimal 2 MB.',
         ]);
 
-        $existingSpk = Spk::where('nomor_invoice', $request->invoice)->first();
-        if ($existingSpk) {
-            Alert::error('Gagal', 'SPK untuk Nomor Invoice ini sudah ada.');
-            return redirect()->back();
+        $jenisSpk = $request->input('jenis_spk', 'Produksi');
+        $rawAssigned = $request->input('assigned_user_id');
+        $assignedUserId = ($jenisSpk === 'Pengrajin' && !empty($rawAssigned)) ? (int) $rawAssigned : null;
+
+        if ($jenisSpk === 'Pengrajin' && $assignedUserId) {
+            $targetPengrajin = User::where('id', $assignedUserId)->where('role', 'Pengrajin')->first();
+            if (!$targetPengrajin) {
+                Alert::error('Gagal', 'Pengguna yang dipilih bukan akun dengan role Pengrajin.');
+                return redirect()->back()->withInput();
+            }
         }
 
         $now = Carbon::now()->setTimezone('Asia/Jakarta');
@@ -226,10 +475,12 @@ class SpkController extends Controller
         $waktu_buat = $request->tgl_buat . ' ' . $jam . ':' . $menit;
 
         $spk = Spk::create([
+            'jenis_spk' => $jenisSpk,
+            'assigned_user_id' => $assignedUserId,
             'pekerjaan' => $request->pekerjaan,
             'tgl_mulai' => Carbon::createFromFormat('d/m/Y H:i', $waktu_buat)->format('Y-m-d H:i'),
             'target_selesai' => Carbon::createFromFormat('d/m/Y H:i', $request->tgl_selesai)->format('Y-m-d H:i'),
-            'nomor_invoice' => $request->invoice,
+            'nomor_invoice' => null,
             'customer' => $request->customer,
             'jumlah' => intval(str_replace(',', '', $request->jumlah)),
             'satuan' => $request->satuan,
@@ -244,145 +495,190 @@ class SpkController extends Controller
             'gambar' => $alamat_image,
         ]);
 
-        event(new SPKCreatedProcessed($request->invoice));
-        $produksi = User::where('role', 'Produksi')->get();
-        Notification::send($produksi, new NewSPK($spk));
-        
-        try {
-            $firebaseAuthToken = $this->getFirebaseAuthToken();
-            foreach ($produksi as $prod) {
-                if ($prod->device_token) {
-                    $this->pushNotif($prod->device_token, 'SPK Baru Dibuat', 'SPK dengan nomor invoice ' . $request->invoice . ' telah dibuat.', Storage::url('images/ikhtiarberkah.png'), 'https://ikhtiarberkah.com/invoice/lihat-spk/' . $spk->id, $firebaseAuthToken);
-                }
-            }
-        } catch (\Exception $e) {
-            \Log::error('Firebase Notification Error: ' . $e->getMessage());
+        // Kirim notifikasi sesuai role penerima pekerjaan
+        if ($jenisSpk === 'Pengrajin') {
+            $targets = $assignedUserId
+                ? User::where('id', $assignedUserId)->get()
+                : User::where('role', 'Pengrajin')->where('status', 'Aktif')->get();
+        } else {
+            $targets = User::where('role', 'Produksi')->where('status', 'Aktif')->get();
         }
-        
-        Alert::success('Spk berhasil ditambahkan');
+
+        if ($targets->isNotEmpty()) {
+            try {
+                Notification::send($targets, new NewSPK($spk));
+            } catch (\Throwable $e) {
+                \Log::error('SPK DB Notification Error: ' . $e->getMessage());
+            }
+
+            try {
+                $firebaseAuthToken = $this->getFirebaseAuthToken();
+                foreach ($targets as $targetUser) {
+                    if ($targetUser->device_token) {
+                        $this->pushNotif(
+                            $targetUser->device_token,
+                            'SPK ' . $jenisSpk . ' Baru',
+                            'SPK #' . $spk->nomor_tampil . ' (' . $spk->pekerjaan . ') untuk ' . $spk->customer . ' telah dibuat.',
+                            Storage::url('images/ikhtiarberkah.png'),
+                            url('/lihat-spk/' . $spk->id),
+                            $firebaseAuthToken
+                        );
+                    }
+                }
+            } catch (\Throwable $e) {
+                \Log::error('Firebase Notification Error: ' . $e->getMessage());
+            }
+        }
+
+        Alert::success('Berhasil', 'SPK ' . $jenisSpk . ' berhasil ditambahkan.');
         return redirect('/daftar-spk');
     }
 
     public function storeDariInvoice(Request $request)
-{
-    $request->validate([
-        'invoice_id' => 'required',
-        'express'    => 'required'
-    ]);
+    {
+        $request->validate([
+            'invoice_id' => 'required',
+            'jenis_spk' => 'required|in:Produksi,Pengrajin',
+            'express' => 'required',
+        ]);
 
-    // Mengambil data Penjualan beserta item penjualan barangnya
-    $penjualan = Penjualan::with(['penjualanBarang'])->findOrFail($request->invoice_id);
-    
-    $existingSpk = Spk::where('nomor_invoice', $penjualan->nomor_invoice)->first();
-    if ($existingSpk) {
-        Alert::error('Gagal', 'SPK untuk Invoice ' . $penjualan->nomor_invoice . ' sudah dibuat sebelumnya.');
-        return redirect()->back();
-    }
+        $jenisSpk = $request->input('jenis_spk', 'Produksi');
 
-    // 1. Ambil Nama Barang/Pekerjaan Secara Akurat dari Barang melalui barang_id
-    $pekerjaanRil = $penjualan->penjualanBarang->map(function($item) {
-        $barang = Barang::find($item->barang_id);
-        $nama = $barang ? $barang->jenis_barang : 'Item Tidak Diketahui';
-        return $item->deskripsi_item ? $nama . " (" . $item->deskripsi_item . ")" : $nama;
-    })->unique()->filter()->implode(', ');
+        $penjualan = Penjualan::with(['penjualanBarang'])->findOrFail($request->invoice_id);
 
-    // 2. Ambil Jenis Bahan dari Material (SANGAT AMAN: Mendukung Integer Biasa maupun format JSON Array)
-    $bahanRil = $penjualan->penjualanBarang->map(function($item) {
-        if (!empty($item->material_id)) {
-            // Deteksi jika material_id tersimpan sebagai Array JSON (karena form Tokabe bisa multi-material)
-            $matIds = is_string($item->material_id) && is_array(json_decode($item->material_id, true))
-                      ? json_decode($item->material_id, true)
-                      : [$item->material_id]; // Jadikan array meskipun cuma 1 ID
+        $existingSpk = Spk::where('nomor_invoice', $penjualan->nomor_invoice)->first();
+        if ($existingSpk) {
+            Alert::error('Gagal', 'SPK untuk transaksi ini sudah dibuat sebelumnya.');
+            return redirect()->back();
+        }
 
-            $namaMaterials = [];
-            foreach ($matIds as $mId) {
-                if ($mId) {
-                    $mat = Material::find($mId);
-                    if ($mat) {
-                        $namaMaterials[] = $mat->jenis_material;
+        $pekerjaanRil = $penjualan->penjualanBarang->map(function ($item) {
+            $barang = Barang::find($item->barang_id);
+            $nama = $barang ? $barang->jenis_barang : 'Item Tidak Diketahui';
+            return $item->deskripsi_item ? $nama . ' (' . $item->deskripsi_item . ')' : $nama;
+        })->unique()->filter()->implode(', ');
+
+        $bahanRil = $penjualan->penjualanBarang->map(function ($item) {
+            if (!empty($item->material_id)) {
+                $matIds = is_string($item->material_id) && is_array(json_decode($item->material_id, true))
+                    ? json_decode($item->material_id, true)
+                    : [$item->material_id];
+
+                $namaMaterials = [];
+                foreach ($matIds as $mId) {
+                    if ($mId) {
+                        $mat = Material::find($mId);
+                        if ($mat) {
+                            $namaMaterials[] = $mat->jenis_material;
+                        }
                     }
                 }
+                return !empty($namaMaterials) ? implode(', ', $namaMaterials) : null;
             }
-            return !empty($namaMaterials) ? implode(', ', $namaMaterials) : null;
-        }
-        return null;
-    })->filter()->unique()->implode(', ');
+            return null;
+        })->filter()->unique()->implode(', ');
 
-    // 3. Ambil Ukuran (SANGAT AMAN: Mendukung Integer Biasa maupun format JSON Array)
-    $ukuranRil = $penjualan->penjualanBarang->map(function($item) {
-        if (!empty($item->material_panjang) && !empty($item->material_lebar)) {
-            // Deteksi format JSON jika multi material
-            $pArr = is_string($item->material_panjang) && is_array(json_decode($item->material_panjang, true)) ? json_decode($item->material_panjang, true) : [$item->material_panjang];
-            $lArr = is_string($item->material_lebar) && is_array(json_decode($item->material_lebar, true)) ? json_decode($item->material_lebar, true) : [$item->material_lebar];
-            $qArr = is_string($item->material_qty) && is_array(json_decode($item->material_qty, true)) ? json_decode($item->material_qty, true) : [$item->material_qty];
-            $idArr = is_string($item->material_id) && is_array(json_decode($item->material_id, true)) ? json_decode($item->material_id, true) : [$item->material_id];
+        $ukuranRil = $penjualan->penjualanBarang->map(function ($item) {
+            if (!empty($item->material_panjang) && !empty($item->material_lebar)) {
+                $pArr = is_string($item->material_panjang) && is_array(json_decode($item->material_panjang, true)) ? json_decode($item->material_panjang, true) : [$item->material_panjang];
+                $lArr = is_string($item->material_lebar) && is_array(json_decode($item->material_lebar, true)) ? json_decode($item->material_lebar, true) : [$item->material_lebar];
+                $qArr = is_string($item->material_qty) && is_array(json_decode($item->material_qty, true)) ? json_decode($item->material_qty, true) : [$item->material_qty];
+                $idArr = is_string($item->material_id) && is_array(json_decode($item->material_id, true)) ? json_decode($item->material_id, true) : [$item->material_id];
 
-            $ukurans = [];
-            foreach ($pArr as $idx => $p) {
-                $l = $lArr[$idx] ?? 0;
-                $q = $qArr[$idx] ?? 0;
-                $mId = $idArr[$idx] ?? null;
+                $ukurans = [];
+                foreach ($pArr as $idx => $p) {
+                    $l = $lArr[$idx] ?? 0;
+                    $q = $qArr[$idx] ?? 0;
+                    $mId = $idArr[$idx] ?? null;
 
-                $satuanMaterial = '';
-                if ($mId) {
-                    $mat = Material::find($mId);
-                    $satuanMaterial = $mat ? ' ' . $mat->satuan : '';
+                    $satuanMaterial = '';
+                    if ($mId) {
+                        $mat = Material::find($mId);
+                        $satuanMaterial = $mat ? ' ' . $mat->satuan : '';
+                    }
+
+                    if ($p && $l) {
+                        $ukurans[] = $p . ' x ' . $l . ' (' . $q . $satuanMaterial . ')';
+                    }
                 }
+                return !empty($ukurans) ? implode(' | ', $ukurans) : null;
+            }
+            return null;
+        })->filter()->unique()->implode(' | ');
 
-                if ($p && $l) {
-                    $ukurans[] = $p . " x " . $l . " (" . $q . $satuanMaterial . ")";
+        if (empty($pekerjaanRil)) {
+            $pekerjaanRil = 'Pekerjaan Pelanggan ' . $penjualan->customer;
+        }
+        if (empty($bahanRil)) {
+            $bahanRil = '-';
+        }
+        if (empty($ukuranRil)) {
+            $ukuranRil = '-';
+        }
+
+        $now = Carbon::now()->setTimezone('Asia/Jakarta');
+
+        $spk = Spk::create([
+            'jenis_spk' => $jenisSpk,
+            'assigned_user_id' => null,
+            'pekerjaan' => $pekerjaanRil,
+            'tgl_mulai' => $now->format('Y-m-d H:i'),
+            'target_selesai' => $now->copy()->addDays(3)->format('Y-m-d H:i'),
+            'nomor_invoice' => $penjualan->nomor_invoice,
+            'customer' => $penjualan->customer,
+            'jumlah' => $penjualan->penjualanBarang->sum('qty') ?: 1,
+            'satuan' => 'Pcs',
+            'jenis_bahan' => $bahanRil,
+            'ketebalan' => '-',
+            'ukuran' => $ukuranRil,
+            'lain' => $request->lainnya,
+            'express' => $request->express,
+            'timeline' => 'On progress',
+            'status_spk' => 'Belum Selesai',
+            'status_kerja' => 'Belum Diproses',
+            'gambar' => 'noImage.jpg',
+        ]);
+
+        try {
+            event(new SPKCreatedProcessed($penjualan->nomor_invoice));
+        } catch (\Throwable $e) {
+            \Log::warning('SPK Broadcast Error: ' . $e->getMessage());
+        }
+
+        // Kirim notifikasi hanya sesuai role penerima pekerjaan (Produksi ATAU Pengrajin)
+        $targets = $jenisSpk === 'Pengrajin'
+            ? User::where('role', 'Pengrajin')->where('status', 'Aktif')->get()
+            : User::where('role', 'Produksi')->where('status', 'Aktif')->get();
+
+        if ($targets->isNotEmpty()) {
+            try {
+                Notification::send($targets, new NewSPK($spk));
+            } catch (\Throwable $e) {
+                \Log::error('SPK DB Notification Error: ' . $e->getMessage());
+            }
+
+            try {
+                $firebaseAuthToken = $this->getFirebaseAuthToken();
+                foreach ($targets as $targetUser) {
+                    if ($targetUser->device_token) {
+                        $this->pushNotif(
+                            $targetUser->device_token,
+                            'SPK ' . $jenisSpk . ' Baru',
+                            'SPK #' . $spk->nomor_tampil . ' (' . $spk->pekerjaan . ') telah dibuat.',
+                            Storage::url('images/ikhtiarberkah.png'),
+                            url('/lihat-spk/' . $spk->id),
+                            $firebaseAuthToken
+                        );
+                    }
                 }
-            }
-            return !empty($ukurans) ? implode(' | ', $ukurans) : null;
-        }
-        return null;
-    })->filter()->unique()->implode(' | ');
-
-    // Fallback jika data kosong
-    if (empty($pekerjaanRil)) { $pekerjaanRil = 'Pekerjaan Invoice #' . $penjualan->nomor_invoice; }
-    if (empty($bahanRil)) { $bahanRil = '-'; }
-    if (empty($ukuranRil)) { $ukuranRil = '-'; }
-
-    $now = Carbon::now()->setTimezone('Asia/Jakarta');
-
-    $spk = Spk::create([
-        'pekerjaan'      => $pekerjaanRil,
-        'tgl_mulai'      => $now->format('Y-m-d H:i'),
-        'target_selesai' => $now->copy()->addDays(3)->format('Y-m-d H:i'),
-        'nomor_invoice'  => $penjualan->nomor_invoice,
-        'customer'       => $penjualan->customer,
-        'jumlah'         => $penjualan->penjualanBarang->sum('qty') ?: 1,
-        'satuan'         => 'Pcs',
-        'jenis_bahan'    => $bahanRil,
-        'ketebalan'      => '-',
-        'ukuran'         => $ukuranRil,
-        'lain'           => $request->lainnya,
-        'express'        => $request->express,
-        'timeline'       => 'On progress',
-        'status_spk'     => 'Belum Selesai',
-        'status_kerja'   => 'Belum Diproses',
-        'gambar'         => 'noImage.jpg',
-    ]);
-
-    event(new SPKCreatedProcessed($penjualan->nomor_invoice));
-    $produksi = User::where('role', 'Produksi')->get();
-    Notification::send($produksi, new NewSPK($spk));
-    
-    try {
-        $firebaseAuthToken = $this->getFirebaseAuthToken();
-        foreach ($produksi as $prod) {
-            if ($prod->device_token) {
-                $this->pushNotif($prod->device_token, 'SPK Baru Dibuat', 'SPK nomor ' . $penjualan->nomor_invoice . ' telah dibuat dari Invoice.', Storage::url('images/ikhtiarberkah.png'), 'https://ikhtiarberkah.com/invoice/lihat-spk/' . $spk->id, $firebaseAuthToken);
+            } catch (\Throwable $e) {
+                \Log::error('Firebase Notification Error: ' . $e->getMessage());
             }
         }
-    } catch (\Exception $e) {
-        // Log the error or simply ignore it so it doesn't break the process
-        \Log::error('Firebase Notification Error: ' . $e->getMessage());
+
+        Alert::success('Berhasil', 'SPK ' . $jenisSpk . ' #' . $spk->nomor_tampil . ' berhasil dibuat!');
+        return redirect()->back();
     }
-
-    Alert::success('Berhasil', 'SPK untuk Invoice ' . $penjualan->nomor_invoice . ' berhasil dibuat!');
-    return redirect()->back();
-}
 
     public function editSPK($id)
     {
@@ -394,16 +690,33 @@ class SpkController extends Controller
         $today = Carbon::parse($spk->tgl_mulai)->format('d/m/Y');
         $waktu = Carbon::parse($spk->tgl_mulai)->format('H:i');
         $tgl_selesai = Carbon::parse($spk->target_selesai)->format('d/m/Y H:i');
-        $invoice = Penjualan::pluck('nomor_invoice');
-        $customer = Penjualan::pluck('customer');
-        return view('pages.SPK.edit-spk', compact('spk', 'today', 'invoice', 'customer', 'tgl_selesai', 'waktu'));
+        $customer = Penjualan::whereNotNull('customer')
+            ->where('customer', '!=', '')
+            ->distinct()
+            ->orderBy('customer')
+            ->pluck('customer');
+        $pengrajinUsers = User::where('role', 'Pengrajin')
+            ->where('status', 'Aktif')
+            ->orderBy('nama')
+            ->get();
+
+        return view('pages.SPK.edit-spk', compact('spk', 'today', 'customer', 'tgl_selesai', 'waktu', 'pengrajinUsers'));
     }
 
     public function updateSPK(Request $request, $id)
     {
         $request->validate([
+            'jenis_spk' => 'required|in:Produksi,Pengrajin',
+            'assigned_user_id' => 'nullable|integer|exists:users,id',
+            'pekerjaan' => 'required|string',
+            'customer' => 'required|string|min:2',
+            'jumlah' => 'required',
+            'satuan' => 'required|string',
+            'express' => 'required|in:Y,N',
+            'tgl_selesai' => 'required',
             'contoh_design' => 'nullable|file|mimes:jpeg,jpg,png,webp,svg,pdf|max:2048',
         ], [
+            'jenis_spk.required' => 'Jenis SPK wajib dipilih.',
             'contoh_design.mimes' => 'Format file contoh desain harus berupa jpeg, jpg, png, webp, svg, atau pdf.',
             'contoh_design.max' => 'Ukuran file contoh desain maksimal 2 MB.',
         ]);
@@ -414,22 +727,34 @@ class SpkController extends Controller
             return redirect()->route('daftar-spk');
         }
 
+        $jenisSpk = $request->input('jenis_spk', 'Produksi');
+        if ($jenisSpk === 'Pengrajin') {
+            $assignedUserId = $request->has('assigned_user_id') && $request->filled('assigned_user_id')
+                ? (int) $request->input('assigned_user_id')
+                : ($spk->jenis_spk === 'Pengrajin' ? $spk->assigned_user_id : null);
+        } else {
+            $assignedUserId = null;
+        }
+
         if ($request->hasFile('contoh_design')) {
             $contohDesign = $request->file('contoh_design');
             $imageName = uniqid() . '.' . $contohDesign->extension();
             $contohDesign->move(public_path('images/spk'), $imageName);
             if ($spk->gambar && $spk->gambar != 'noImage.jpg') {
                 $oldPath = public_path('images/spk') . '/' . $spk->gambar;
-                if (file_exists($oldPath)) { unlink($oldPath); }
+                if (file_exists($oldPath)) {
+                    @unlink($oldPath);
+                }
             }
             $spk->gambar = $imageName;
         }
 
         $waktu_buat = $request->tgl_buat . ' ' . $request->jam_buat;
+        $spk->jenis_spk = $jenisSpk;
+        $spk->assigned_user_id = $assignedUserId;
         $spk->pekerjaan = $request->pekerjaan;
         $spk->tgl_mulai = Carbon::createFromFormat('d/m/Y H:i', $waktu_buat)->format('Y-m-d H:i');
         $spk->target_selesai = Carbon::createFromFormat('d/m/Y H:i', $request->tgl_selesai)->format('Y-m-d H:i');
-        $spk->nomor_invoice = $request->invoice;
         $spk->customer = $request->customer;
         $spk->jumlah = intval(str_replace(',', '', $request->jumlah));
         $spk->satuan = $request->satuan;
@@ -440,7 +765,7 @@ class SpkController extends Controller
         $spk->express = $request->express;
         $spk->save();
 
-        Alert::success('Spk berhasil diupdate');
+        Alert::success('Berhasil', 'SPK berhasil diupdate.');
         return redirect('/daftar-spk');
     }
 
@@ -453,7 +778,9 @@ class SpkController extends Controller
         }
         if ($spk->gambar && $spk->gambar != 'noImage.jpg') {
             $oldPath = public_path('images/spk') . '/' . $spk->gambar;
-            if (file_exists($oldPath)) { unlink($oldPath); }
+            if (file_exists($oldPath)) {
+                @unlink($oldPath);
+            }
         }
         $spk->delete();
         Alert::success('Berhasil', 'Data berhasil dihapus');
@@ -468,10 +795,14 @@ class SpkController extends Controller
 
     public function cetakSPK($id)
     {
-        $spk = Spk::find($id);
+        $spk = Spk::with('assignedUser')->find($id);
         if (!$spk) {
             Alert::error('Gagal', 'Data SPK tidak ditemukan');
-            return redirect()->back();
+            return redirect()->route('daftar-spk');
+        }
+        if (!$this->canViewSpk($spk, Auth::user())) {
+            Alert::error('Akses Ditolak', 'Anda tidak memiliki hak untuk mengakses dokumen SPK ini.');
+            return redirect()->route('daftar-spk');
         }
         Carbon::setLocale('id');
         $tanggal = Carbon::parse($spk->tgl_mulai)->format('d/m/Y');
@@ -481,24 +812,30 @@ class SpkController extends Controller
 
     public function lihatSPK($id)
     {
-        $spk = Spk::find($id);
+        $spk = Spk::with('assignedUser')->find($id);
         if (!$spk) {
             Alert::error('Gagal', 'Data SPK tidak ditemukan');
-            return redirect()->back();
+            return redirect()->route('daftar-spk');
+        }
+        if (!$this->canViewSpk($spk, Auth::user())) {
+            Alert::error('Akses Ditolak', 'Anda tidak memiliki hak untuk melihat detail SPK ini.');
+            return redirect()->route('daftar-spk');
         }
         Carbon::setLocale('id');
         $tanggal = Carbon::parse($spk->tgl_mulai)->format('d/m/Y');
         $target = Carbon::parse($spk->target_selesai)->isoFormat('DD MMMM YYYY');
-        return view('pages.SPK.lihat', compact('spk', 'tanggal', 'target'));
+        $statusKerjaNorm = $this->normalizeStatusKerja($spk->status_kerja);
+        $canWork = $this->canWorkOnSpk($spk, Auth::user());
+        return view('pages.SPK.lihat', compact('spk', 'tanggal', 'target', 'statusKerjaNorm', 'canWork'));
     }
-    
+
     // Fungsi bantuan untuk Firebase
     private function getFirebaseAuthToken()
     {
         require_once base_path('vendor/autoload.php');
         $credential = new ServiceAccountCredentials(
-            "https://www.googleapis.com/auth/firebase.messaging",
-            json_decode(file_get_contents(base_path("ntfk.json")), true)
+            'https://www.googleapis.com/auth/firebase.messaging',
+            json_decode(file_get_contents(base_path('ntfk.json')), true)
         );
         $token = $credential->fetchAuthToken(HttpHandlerFactory::build());
         return $token['access_token'];
@@ -506,25 +843,27 @@ class SpkController extends Controller
 
     function pushNotif($tokens, $judul, $pesan, $urlGbr = null, $urlTjn = null, $accessToken = null)
     {
-        if (!$accessToken) { $accessToken = $this->getFirebaseAuthToken(); }
+        if (!$accessToken) {
+            $accessToken = $this->getFirebaseAuthToken();
+        }
         $ch = curl_init('https://fcm.googleapis.com/v1/projects/notifdev-b86ea/messages:send');
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
             'Content-Type: application/json',
-            'Authorization: Bearer ' . $accessToken
+            'Authorization: Bearer ' . $accessToken,
         ]);
         $image = Storage::url('images/ikhtiarberkah.png');
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
-            "message" => [
-                "token" => $tokens,
-                "notification" => [
-                    "title" => $judul,
-                    "body" => $pesan,
-                    "image" => $image
+            'message' => [
+                'token' => $tokens,
+                'notification' => [
+                    'title' => $judul,
+                    'body' => $pesan,
+                    'image' => $image,
                 ],
-                "webpush" => [
-                    "fcm_options" => ["link" => $urlTjn]
-                ]
-            ]
+                'webpush' => [
+                    'fcm_options' => ['link' => $urlTjn],
+                ],
+            ],
         ]));
         curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'post');
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -532,54 +871,85 @@ class SpkController extends Controller
         curl_close($ch);
     }
 
-    // Chart Methods (Per Month & Per Week)
-    function spkChartPerMonth() {
-        $datas = Spk::select('nomor_invoice', 'timeline_design', 'timeline_produksi', 'timeline')
-            ->whereBetween('tgl_mulai', [now()->startOfMonth(), now()->endOfMonth()])->get();
+    // Chart Methods (Per Month & Per Week) - difilter sesuai hak akses role, tanpa nomor invoice
+    private function spkChartPerMonth(?User $user = null)
+    {
+        $query = Spk::select('id', 'jenis_spk', 'timeline_design', 'timeline_produksi', 'timeline')
+            ->whereBetween('tgl_mulai', [now()->startOfMonth(), now()->endOfMonth()]);
+        $this->applyVisibilityScope($query, $user);
+        $datas = $query->get();
+
         if ($datas->isEmpty()) {
-            $datas = Spk::select('nomor_invoice', 'timeline_design', 'timeline_produksi', 'timeline')
-                ->whereNotNull('timeline_design')
+            $fallback = Spk::select('id', 'jenis_spk', 'timeline_design', 'timeline_produksi', 'timeline')
                 ->where('status_kerja', 'Selesai')
                 ->orderByDesc('id')
-                ->take(15)
-                ->get()
-                ->reverse();
+                ->take(15);
+            $this->applyVisibilityScope($fallback, $user);
+            $datas = $fallback->get()->reverse();
         }
         return $this->parseChartData($datas);
     }
 
-    function spkChartPerWeek() {
-        $datas = Spk::select('nomor_invoice', 'timeline_design', 'timeline_produksi', 'timeline')
-            ->whereBetween('tgl_mulai', [now()->startOfWeek(), now()->endOfWeek()])->get();
+    private function spkChartPerWeek(?User $user = null)
+    {
+        $query = Spk::select('id', 'jenis_spk', 'timeline_design', 'timeline_produksi', 'timeline')
+            ->whereBetween('tgl_mulai', [now()->startOfWeek(), now()->endOfWeek()]);
+        $this->applyVisibilityScope($query, $user);
+        $datas = $query->get();
+
         if ($datas->isEmpty()) {
-            $datas = Spk::select('nomor_invoice', 'timeline_design', 'timeline_produksi', 'timeline')
-                ->whereNotNull('timeline_design')
+            $fallback = Spk::select('id', 'jenis_spk', 'timeline_design', 'timeline_produksi', 'timeline')
                 ->where('status_kerja', 'Selesai')
                 ->orderByDesc('id')
-                ->take(7)
-                ->get()
-                ->reverse();
+                ->take(7);
+            $this->applyVisibilityScope($fallback, $user);
+            $datas = $fallback->get()->reverse();
         }
         return $this->parseChartData($datas);
     }
 
-    private function parseChartData($datas) {
-        $inv = []; $design = []; $prod = []; $total = [];
+    private function parseChartData($datas)
+    {
+        $pengrajinSeqMap = Spk::where('jenis_spk', 'Pengrajin')
+            ->orderBy('id', 'asc')
+            ->pluck('id')
+            ->flip();
+
+        $labels = [];
+        $design = [];
+        $prod = [];
+        $total = [];
         foreach ($datas as $data) {
-            $inv[] = $data->nomor_invoice;
+            if ($data->is_pengrajin && $pengrajinSeqMap->has($data->id)) {
+                $displayNomor = sprintf('%04d', $pengrajinSeqMap->get($data->id) + 1);
+            } else {
+                $displayNomor = (string) $data->id;
+            }
+            $labels[] = 'SPK #' . $displayNomor;
             $design[] = $this->parseHours($data->timeline_design);
             $prod[] = $this->parseHours($data->timeline_produksi);
             $total[] = $this->parseHours($data->timeline);
         }
-        return ['noInv' => $inv, 'tlDesign' => $design, 'tlProd' => $prod, 'timeline' => $total];
+        return ['noInv' => $labels, 'tlDesign' => $design, 'tlProd' => $prod, 'timeline' => $total];
     }
 
-    private function parseHours($string) {
-        if (!$string) return 0;
-        $d = 0; $h = 0; $m = 0;
-        if (preg_match('/(\d+)\s*Hari/', $string, $match)) $d = (int)$match[1];
-        if (preg_match('/(\d+)\s*Jam/', $string, $match)) $h = (int)$match[1];
-        if (preg_match('/(\d+)\s*Menit/', $string, $match)) $m = (int)$match[1];
+    private function parseHours($string)
+    {
+        if (!$string) {
+            return 0;
+        }
+        $d = 0;
+        $h = 0;
+        $m = 0;
+        if (preg_match('/(\d+)\s*Hari/', $string, $match)) {
+            $d = (int) $match[1];
+        }
+        if (preg_match('/(\d+)\s*Jam/', $string, $match)) {
+            $h = (int) $match[1];
+        }
+        if (preg_match('/(\d+)\s*Menit/', $string, $match)) {
+            $m = (int) $match[1];
+        }
         return ($d * 24) + $h + ($m / 60);
     }
 }

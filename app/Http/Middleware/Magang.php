@@ -23,13 +23,13 @@ class Magang
             return redirect('/login');
         }
 
-        $allowedRoles = ['developer', 'magang', 'admin', 'admintkb', 'pemilik', 'stockist', 'produksi'];
+        $allowedRoles = ['developer', 'magang', 'admin', 'admintkb', 'pemilik'];
 
-        if (in_array(strtolower(Auth::user()->role), $allowedRoles)) {
+        if (in_array(strtolower(trim((string) Auth::user()->role)), $allowedRoles, true)) {
             return $next($request);
         }
 
-        Alert::error('Kamu tidak memiliki akses');
-        return redirect('/profile');
+        Alert::error('Akses Ditolak', 'Kamu tidak memiliki akses.');
+        return redirect('/daftar-spk');
     }
 }

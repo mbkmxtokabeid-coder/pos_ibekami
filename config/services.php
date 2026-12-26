@@ -31,4 +31,9 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'fonnte' => [
+        'token' => env('FONNTE_TOKEN'),
+        'admin_wa' => env('ADMIN_WHATSAPP_NUMBER', '628115239999'),
+    ],
+
 ];

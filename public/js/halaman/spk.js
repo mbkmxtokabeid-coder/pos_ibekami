@@ -17,7 +17,12 @@ function isTokabeLight() {
          localStorage.getItem('tokabe_theme') === 'light';
 }
 
+function isSpkMobile() {
+  return window.innerWidth < 576;
+}
+
 function getChartThemeOptions(light) {
+  var mobile = isSpkMobile();
   return {
     theme: {
       mode: light ? 'light' : 'dark',
@@ -25,7 +30,7 @@ function getChartThemeOptions(light) {
     },
     chart: {
       type: 'bar',
-      height: 350,
+      height: mobile ? 260 : 350,
       background: 'transparent',
       foreColor: light ? '#64748B' : '#A1A1AA',
       toolbar: {
@@ -43,14 +48,14 @@ function getChartThemeOptions(light) {
       labels: {
         style: {
           colors: light ? '#64748B' : '#A1A1AA',
-          fontSize: '12px',
+          fontSize: mobile ? '10.5px' : '12px',
           fontWeight: 500
         }
       }
     },
     yaxis: {
       title: {
-        text: 'Waktu (Jam)',
+        text: mobile ? '' : 'Waktu (Jam)',
         style: {
           color: light ? '#0F172A' : '#FAFAFA',
           fontSize: '12px',
@@ -60,13 +65,14 @@ function getChartThemeOptions(light) {
       labels: {
         style: {
           colors: light ? '#64748B' : '#A1A1AA',
-          fontSize: '12px'
+          fontSize: mobile ? '10.5px' : '12px'
         }
       }
     },
     legend: {
       position: 'top',
-      horizontalAlign: 'right',
+      horizontalAlign: mobile ? 'left' : 'right',
+      fontSize: mobile ? '11px' : '12px',
       labels: {
         colors: light ? '#0F172A' : '#FAFAFA'
       },
@@ -74,8 +80,8 @@ function getChartThemeOptions(light) {
         radius: 4
       },
       itemMargin: {
-        horizontal: 12,
-        vertical: 6
+        horizontal: mobile ? 8 : 12,
+        vertical: 4
       }
     },
     tooltip: {
@@ -84,13 +90,26 @@ function getChartThemeOptions(light) {
   };
 }
 
+function toggleSpkEmptyState(categories) {
+  var chartEl = document.querySelector("#column_chart");
+  var emptyEl = document.querySelector("#spk-chart-empty");
+  var hasData = Array.isArray(categories) && categories.length > 0;
+  if (emptyEl) {
+    emptyEl.style.display = hasData ? 'none' : 'flex';
+  }
+  if (chartEl) {
+    chartEl.style.display = hasData ? 'block' : 'none';
+  }
+  return hasData;
+}
+
 var currentIsLight = isTokabeLight();
 var themeOpts = getChartThemeOptions(currentIsLight);
 
 var options = {
   theme: themeOpts.theme,
   noData: {
-    text: 'Belum ada data timeline SPK pada periode ini',
+    text: 'Belum ada data timeline',
     align: 'center',
     verticalAlign: 'middle',
     style: {
@@ -174,6 +193,7 @@ function initSpkChart() {
   chart = new ApexCharts(chartEl, options);
   chart.render();
   window.spkChart = chart;
+  toggleSpkEmptyState(typeof nomorInvWeek !== 'undefined' ? nomorInvWeek : []);
 }
 initSpkChart();
 
@@ -183,6 +203,16 @@ window.updateSpkChartTheme = function (isLight) {
   var newOpts = getChartThemeOptions(isLight);
   chart.updateOptions(newOpts);
 };
+
+// Re-adjust chart sizing smoothly on resize/orientation change
+var spkResizeTimer = null;
+window.addEventListener('resize', function () {
+  clearTimeout(spkResizeTimer);
+  spkResizeTimer = setTimeout(function () {
+    if (!chart) return;
+    chart.updateOptions(getChartThemeOptions(isTokabeLight()));
+  }, 200);
+});
 
 function timeFrame(period) {
   const buttons = document.getElementsByClassName('tombol');
@@ -198,6 +228,8 @@ function timeFrame(period) {
 
   switch (period) {
     case 'week':
+      var catsW = (typeof nomorInvWeek !== 'undefined' ? nomorInvWeek : []);
+      toggleSpkEmptyState(catsW);
       chart.updateOptions({
         series: [{
           name: 'Waktu Desain',
@@ -210,11 +242,13 @@ function timeFrame(period) {
           data: (typeof tlKeseluruhanWeek !== 'undefined' ? tlKeseluruhanWeek : []).map(val => parseFloat(Number(val || 0).toFixed(2)))
         }],
         xaxis: {
-          categories: (typeof nomorInvWeek !== 'undefined' ? nomorInvWeek : []),
+          categories: catsW,
         },
       });
       break;
     case 'month':
+      var catsM = (typeof nomorInvMonth !== 'undefined' ? nomorInvMonth : []);
+      toggleSpkEmptyState(catsM);
       chart.updateOptions({
         series: [{
           name: 'Waktu Desain',
@@ -227,7 +261,7 @@ function timeFrame(period) {
           data: (typeof tlKeseluruhanMonth !== 'undefined' ? tlKeseluruhanMonth : []).map(val => parseFloat(Number(val || 0).toFixed(2)))
         }],
         xaxis: {
-          categories: (typeof nomorInvMonth !== 'undefined' ? nomorInvMonth : []),
+          categories: catsM,
         },
       });
       break;

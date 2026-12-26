@@ -633,36 +633,12 @@
 
       <table class="spj-table">
         <tr>
-          <th>SPJ</th>
-          <td><span class="spj-val-strong">{{ $spj->perusahaan ?: '-' }}</span></td>
-        </tr>
-        <tr>
-          <th>Tanggal</th>
-          <td>{{ $current_date }}</td>
-        </tr>
-        <tr>
-          <th>Nomor SPJ</th>
-          <td><span class="spj-val-strong">{{ $spj->nomor_spj }}</span></td>
-        </tr>
-        <tr>
-          <th>Nama Pemberi Tugas</th>
-          <td>{{ $spj->nama_pemberi_tugas ?: '-' }}</td>
-        </tr>
-        <tr>
-          <th>Nama Kurir / Petugas</th>
-          <td><span class="spj-val-strong">{{ $spj->nama_kurir ?: '-' }}</span></td>
-        </tr>
-        <tr>
           <th>Tanggal Tugas</th>
           <td>{{ $spj->tanggal_tugas ?: '-' }}</td>
         </tr>
         <tr>
           <th>Waktu Berangkat</th>
           <td>{{ $spj->waktu_berangkat }} WIB</td>
-        </tr>
-        <tr>
-          <th>Tujuan</th>
-          <td><span class="spj-val-strong">{{ $spj->tujuan ?: '-' }}</span></td>
         </tr>
         <tr>
           <th>Biaya Bahan Bakar</th>

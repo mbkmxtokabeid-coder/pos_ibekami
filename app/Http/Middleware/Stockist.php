@@ -20,12 +20,12 @@ class Stockist
             return redirect('/login');
         }
 
-        $allowedRoles = ['developer', 'pemilik', 'stockist', 'admin', 'admintkb', 'produksi'];
-        if (in_array(strtolower(auth()->user()->role), $allowedRoles)) {
+        $allowedRoles = ['developer', 'pemilik', 'admin', 'admintkb', 'produksi'];
+        if (in_array(strtolower(trim((string) auth()->user()->role)), $allowedRoles, true)) {
             return $next($request);
         }
 
-        Alert::error('Kamu tidak memiliki akses');
-        return redirect('/profile');
+        Alert::error('Akses Ditolak', 'Role ini sudah tidak digunakan / tidak memiliki akses.');
+        return redirect('/login');
     }
 }

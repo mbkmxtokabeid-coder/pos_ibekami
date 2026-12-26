@@ -103,9 +103,12 @@
     .profile-page-wrapper {
       position: relative;
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       padding-bottom: 48px;
       font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
       color: var(--ibk-text);
+      overflow-x: clip;
     }
 
     /* Page Header */
@@ -197,10 +200,15 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .profile-hero-meta-item i {
       color: var(--ibk-brand);
       font-size: 15px;
+      flex-shrink: 0;
     }
 
     /* Role & Status Badges */
@@ -366,6 +374,9 @@
     .auth-pass-inputgroup {
       position: relative;
     }
+    .auth-pass-inputgroup .form-control {
+      padding-right: 44px !important;
+    }
     .auth-pass-inputgroup .password-addon {
       position: absolute;
       right: 12px;
@@ -375,7 +386,7 @@
       border: none;
       color: var(--ibk-text-muted);
       cursor: pointer;
-      padding: 0;
+      padding: 4px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -394,13 +405,16 @@
       border: 1px dashed var(--ibk-border);
     }
     .ttd-preview-box {
-      padding: 10px;
+      padding: 12px;
       border-radius: 8px;
       background: var(--ibk-surface);
       border: 1px solid var(--ibk-border);
-      min-width: 170px;
+      width: 100%;
+      max-width: 240px;
+      min-width: 0;
       min-height: 90px;
-      display: inline-flex;
+      margin: 0 auto;
+      display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
@@ -411,11 +425,40 @@
       border: 1px solid var(--ibk-brand-border);
       font-size: 11px;
       font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 9999px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      line-height: 1.35;
+      white-space: normal;
+      display: inline-block;
+    }
+    .profile-page-wrapper input[type="file"].form-control {
+      height: auto !important;
+      min-height: 40px;
+      padding: 6px 10px !important;
+      font-size: 12.5px !important;
+      width: 100%;
+      max-width: 100%;
+    }
+    .profile-page-wrapper input[type="file"].form-control::file-selector-button {
+      margin-right: 10px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     /* Action Buttons */
+    .profile-actions-bar {
+      padding-top: 16px;
+      border-top: 1px solid var(--ibk-border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+      width: 100%;
+    }
     .ibk-btn-primary {
       background: var(--ibk-brand-btn-bg) !important;
       border: 1px solid var(--ibk-brand-btn-bg) !important;
@@ -432,6 +475,8 @@
       cursor: pointer !important;
       transition: background-color 150ms ease, box-shadow 150ms ease !important;
       box-shadow: 0 1px 3px rgba(234, 88, 12, 0.25) !important;
+      white-space: nowrap;
+      max-width: 100%;
     }
     .ibk-btn-primary:hover {
       background: var(--ibk-brand-hover) !important;
@@ -452,10 +497,84 @@
       gap: 6px !important;
       cursor: pointer;
       transition: background-color 150ms ease, color 150ms ease;
+      white-space: nowrap;
+      max-width: 100%;
     }
     .btn-tokabe-cancel:hover {
       background: var(--ibk-surface-hover) !important;
       color: var(--ibk-text) !important;
+    }
+
+    /* Responsive Breakpoints (Tablet, Mobile L/M/S down to 320px) */
+    @media (max-width: 767.98px) {
+      .profile-hero-card {
+        padding: 18px;
+      }
+      .ibk-card-header {
+        padding: 14px 18px;
+      }
+      .profile-page-wrapper .card-body {
+        padding: 18px !important;
+      }
+    }
+    @media (max-width: 575.98px) {
+      .ibk-page-header {
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .ibk-page-title h1 {
+        font-size: 18px;
+      }
+      .ibk-page-subtitle {
+        font-size: 12.5px;
+      }
+      .profile-hero-card {
+        padding: 16px;
+      }
+      .profile-avatar-circle {
+        width: 54px;
+        height: 54px;
+        font-size: 21px;
+      }
+      .profile-hero-name {
+        font-size: 16px;
+      }
+      .profile-hero-meta {
+        gap: 8px 12px;
+        font-size: 12.5px;
+      }
+      .ibk-card-header {
+        padding: 14px 16px;
+        gap: 10px;
+      }
+      .ibk-card-heading {
+        align-items: flex-start;
+      }
+      .ibk-card-title {
+        font-size: 14px;
+      }
+      .profile-page-wrapper .card-body {
+        padding: 16px !important;
+      }
+      .ttd-upload-box {
+        padding: 12px;
+      }
+      .ttd-preview-box {
+        max-width: 100%;
+        min-height: 78px;
+      }
+      .profile-page-wrapper input[type="file"].form-control {
+        font-size: 12px !important;
+      }
+      .profile-actions-bar {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .profile-actions-bar .ibk-btn-primary,
+      .profile-actions-bar .btn-tokabe-cancel {
+        width: 100% !important;
+      }
     }
     .ibk-btn-primary:focus-visible,
     .btn-tokabe-cancel:focus-visible,
@@ -530,6 +649,11 @@
                         <i class="ri-graduation-cap-line" aria-hidden="true"></i>
                         <span>{{ Auth::user()->role }}</span>
                       </span>
+                    @elseif (Auth::user()->role == 'Pengrajin')
+                      <span class="badge-role-default">
+                        <i class="ri-hammer-line" aria-hidden="true"></i>
+                        <span>{{ Auth::user()->role }}</span>
+                      </span>
                     @else
                       <span class="badge-role-default">
                         <i class="ri-user-line" aria-hidden="true"></i>
@@ -543,10 +667,14 @@
                       <i class="ri-mail-line" aria-hidden="true"></i>
                       <span>{{ Auth::user()->email }}</span>
                     </span>
-                    @if(!empty(Auth::user()->nomor_telepon) && Auth::user()->nomor_telepon != '--')
+                    @php
+                      $heroTel = trim((string) (Auth::user()->nomor_telepon ?? ''));
+                      $hasHeroTel = $heroTel !== '' && !preg_match('/^[\-\s]+$/', $heroTel);
+                    @endphp
+                    @if($hasHeroTel)
                       <span class="profile-hero-meta-item" style="font-variant-numeric: tabular-nums;">
                         <i class="ri-phone-line" aria-hidden="true"></i>
-                        <span>{{ Auth::user()->nomor_telepon }}</span>
+                        <span>{{ $heroTel }}</span>
                       </span>
                     @endif
                     <span class="badge-status-pill">
@@ -562,7 +690,7 @@
             <div class="ibk-card-header">
               <div class="ibk-card-heading">
                 <span class="ibk-header-icon" aria-hidden="true">
-                  <i class="ri-id-card-line"></i>
+                  <i class="ri-profile-line"></i>
                 </span>
                 <div>
                   <h3 class="ibk-card-title">Informasi Akun &amp; Kredensial</h3>
@@ -571,11 +699,7 @@
               </div>
 
               <div id="mode-badge-container">
-                <span id="mode-badge-readonly" class="badge-mode-readonly">
-                  <i class="ri-lock-line" aria-hidden="true"></i>
-                  <span>Mode Lihat (Read-Only)</span>
-                </span>
-                <span id="mode-badge-editing" class="badge-mode-editing" style="display: none;">
+                <span id="mode-badge-editing" class="badge-mode-editing">
                   <i class="ri-edit-line" aria-hidden="true"></i>
                   <span>Mode Edit Aktif</span>
                 </span>
@@ -584,7 +708,22 @@
 
             <!-- Form Body -->
             <div class="card-body p-4">
-              <form method="POST" action="/invoice/profile/update/{{ Auth::user()->id }}" id="profileForm" class="needs-validation" enctype="multipart/form-data">
+              @if ($errors->any())
+                <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert" style="border-radius: 10px; font-size: 13px;">
+                  <strong>Periksa kembali data Anda:</strong>
+                  <ul class="mb-0 mt-1 ps-3">
+                    @foreach ($errors->all() as $error)
+                      <li>{{ $error }}</li>
+                    @endforeach
+                  </ul>
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                </div>
+              @endif
+              @php
+                $rawTel = trim((string) (Auth::user()->nomor_telepon ?? ''));
+                $telInputValue = old('no_telp', ($rawTel === '-' || $rawTel === '--') ? '' : $rawTel);
+              @endphp
+              <form method="POST" action="{{ url('/profile/update/' . Auth::user()->id) }}" id="profileForm" class="needs-validation" enctype="multipart/form-data">
                 @csrf
                 @method('put')
 
@@ -593,7 +732,7 @@
                     <i class="ri-user-line" aria-hidden="true"></i>
                     <span>Nama Lengkap</span>
                   </label>
-                  <input class="form-control is-readonly" placeholder="Nama Karyawan" name="namaKaryawan" id="namaKaryawan" value="{{ old('namaKaryawan', Auth::user()->nama) }}" required readonly>
+                  <input class="form-control" placeholder="Nama Karyawan" name="namaKaryawan" id="namaKaryawan" value="{{ old('namaKaryawan', Auth::user()->nama) }}" required>
                   @error('namaKaryawan')
                     <span class="error-help-block">{{ $message }}</span>
                   @enderror
@@ -604,7 +743,7 @@
                     <i class="ri-mail-line" aria-hidden="true"></i>
                     <span>Email Karyawan</span>
                   </label>
-                  <input class="form-control is-readonly" type="email" name="email" id="email" placeholder="Email" value="{{ old('email', Auth::user()->email) }}" required readonly autocomplete="off">
+                  <input class="form-control" type="email" name="email" id="email" placeholder="Email" value="{{ old('email', Auth::user()->email) }}" required autocomplete="off">
                   @error('email')
                     <span class="error-help-block">{{ $message }}</span>
                   @enderror
@@ -616,7 +755,7 @@
                     <span>Kata Sandi / Password</span>
                   </label>
                   <div class="auth-pass-inputgroup">
-                    <input class="form-control password-input is-readonly" type="password" id="password-input" name="password" placeholder="Kosongkan jika tidak ingin mengubah password" readonly autocomplete="new-password">
+                    <input class="form-control password-input" type="password" id="password-input" name="password" placeholder="Password baru" autocomplete="new-password">
                     <button class="password-addon" type="button" aria-label="Lihat Password">
                       <i class="ri-eye-line" aria-hidden="true"></i>
                     </button>
@@ -634,7 +773,7 @@
                     <i class="ri-phone-line" aria-hidden="true"></i>
                     <span>Nomor Telepon</span>
                   </label>
-                  <input type="text" value="{{ old('no_telp', Auth::user()->nomor_telepon) }}" name="no_telp" class="form-control is-readonly" placeholder="Contoh: 0812 3456 7890" id="phone-number" readonly>
+                  <input type="text" value="{{ $telInputValue }}" name="no_telp" class="form-control" placeholder="Contoh: 0812 3456 7890" id="phone-number" maxlength="22">
                   @error('no_telp')
                     <span class="error-help-block">{{ $message }}</span>
                   @enderror
@@ -671,7 +810,7 @@
                       </div>
                     </div>
 
-                    <div class="col-sm-7" id="profile-ttd-actions" style="display: none;">
+                    <div class="col-sm-7" id="profile-ttd-actions">
                       <label class="form-label fs-12 fw-semibold mb-1" style="color: var(--ibk-text);" for="profile-input-tanda-tangan">Unggah Tanda Tangan Baru</label>
                       <input type="file" class="form-control" name="tanda_tangan" id="profile-input-tanda-tangan" accept="image/png,image/jpeg,image/jpg,image/webp" onchange="previewProfileTandaTangan(this)">
                       <span class="fs-11 mt-1 d-block" style="color: var(--ibk-text-muted);">
@@ -689,27 +828,30 @@
                         <span class="error-help-block">{{ $message }}</span>
                       @enderror
                     </div>
-
-                    <div class="col-sm-7 fs-12" id="profile-ttd-readonly-note" style="color: var(--ibk-text-muted);">
-                      <i class="ri-information-line me-1" style="color: var(--ibk-brand);" aria-hidden="true"></i>
-                      Klik <strong>Edit Profil</strong> di bawah untuk mengunggah atau memperbarui tanda tangan digital Anda.
-                    </div>
                   </div>
                 </div>
 
                 <!-- Action Buttons Strip -->
-                <div class="pt-3 d-flex align-items-center justify-content-end gap-2" style="border-top: 1px solid var(--ibk-border);">
-                  <button type="button" id="edit-button" class="ibk-btn-primary">
-                    <i class="ri-pencil-line fs-16" aria-hidden="true"></i>
-                    <span>Edit Profil</span>
+                @php
+                  $roleLower = strtolower(trim((string) Auth::user()->role));
+                  $profileBackUrl = match ($roleLower) {
+                    'produksi', 'pengrajin' => url('/daftar-spk'),
+                    'magang' => url('/listBarang'),
+                    default => url('/'),
+                  };
+                @endphp
+                <div class="profile-actions-bar">
+                  <button type="button" id="reset-button" class="btn-tokabe-cancel">
+                    <i class="ri-restart-line fs-16" aria-hidden="true"></i>
+                    <span>Reset</span>
                   </button>
 
-                  <button type="button" id="batal-button" class="btn-tokabe-cancel" style="display: none;">
+                  <a href="{{ $profileBackUrl }}" id="batal-button" class="btn-tokabe-cancel text-decoration-none">
                     <i class="ri-close-line fs-16" aria-hidden="true"></i>
                     <span>Batal</span>
-                  </button>
+                  </a>
 
-                  <button type="submit" id="simpan" class="ibk-btn-primary" style="display: none;">
+                  <button type="submit" id="simpan" class="ibk-btn-primary">
                     <i class="ri-save-3-line fs-16" aria-hidden="true"></i>
                     <span>Simpan Perubahan</span>
                   </button>
@@ -755,27 +897,7 @@
       no_telp: $('#phone-number').val()
     };
 
-    $('#edit-button').on('click', function () {
-      var editableInputs = $('#profileForm input:not([name="_token"]):not([name="_method"]):not([type="file"]):not([type="checkbox"])');
-      editableInputs.removeAttr('readonly').removeClass('is-readonly');
-
-      $('#edit-button').hide();
-      $('#batal-button').show();
-      $('#simpan').show();
-
-      $('#mode-badge-readonly').hide();
-      $('#mode-badge-editing').show();
-
-      $('#profile-ttd-actions').show();
-      $('#profile-ttd-readonly-note').hide();
-
-      $('#namaKaryawan').focus();
-    });
-
-    $('#batal-button').on('click', function () {
-      var editableInputs = $('#profileForm input:not([name="_token"]):not([name="_method"]):not([type="file"]):not([type="checkbox"])');
-      editableInputs.attr('readonly', true).addClass('is-readonly');
-
+    $('#reset-button').on('click', function () {
       $('#namaKaryawan').val(initialValues.namaKaryawan);
       $('#email').val(initialValues.email);
       $('#password-input').val('');
@@ -784,16 +906,6 @@
       if ($('#profile_hapus_ttd').length) {
         $('#profile_hapus_ttd').prop('checked', false);
       }
-
-      $('#edit-button').show();
-      $('#batal-button').hide();
-      $('#simpan').hide();
-
-      $('#mode-badge-readonly').show();
-      $('#mode-badge-editing').hide();
-
-      $('#profile-ttd-actions').hide();
-      $('#profile-ttd-readonly-note').show();
     });
   });
 

@@ -381,6 +381,29 @@
     input[type=number] {
       -moz-appearance: textfield !important;
     }
+    .receiver-mode-toggle {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--ibk-surface-hover);
+      border: 1px solid var(--ibk-border);
+      border-radius: 7px;
+      padding: 2px;
+    }
+    .receiver-mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--ibk-text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .receiver-mode-btn.active {
+      background: #EA580C;
+      color: #FFFFFF;
+    }
   </style>
 @endsection
 
@@ -446,32 +469,16 @@
               </h5>
             </div>
             <div class="p-4">
+              <input type="hidden" name="namaSpb" value="{{ old('namaSpb', $spb->nama_spb) }}">
               <div class="row g-3">
-                {{-- Input Perusahaan SPB --}}
+                {{-- Input Nama Penerima (Manual, Opsional) --}}
+                @php
+                  $currentReceiver = old('customer', $spb->customer ?? $spb->nama_customer ?? '');
+                @endphp
                 <div class="col-md-6">
-                  <label for="namaSpb" class="form-label-custom">Perusahaan SPB <span class="required-star">*</span></label>
-                  <select class="form-select form-select-modern @error('namaSpb') is-invalid @enderror" name="namaSpb" id="namaSpb" required aria-required="true">
-                    @foreach($namaPerusahaan as $usaha)
-                      <option value="{{ $usaha->id }}" {{ (old('namaSpb', $spb->nama_spb) == $usaha->id) ? 'selected' : '' }}>
-                        {{ $usaha->nama_perusahaan }}
-                      </option>
-                    @endforeach
-                  </select>
-                  @error('namaSpb')
-                    <div class="text-danger fs-12 mt-1">{{ $message }}</div>
-                  @enderror
-                </div>
-
-                {{-- Input Nama Customer --}}
-                <div class="col-md-6">
-                  <label for="customer" class="form-label-custom">Nama Customer <span class="required-star">*</span></label>
-                  <input class="form-control form-control-modern @error('customer') is-invalid @enderror" type="text" name="customer" id="customer" list="pelanggan"
-                    placeholder="Nama pelanggan / penerima" value="{{ old('customer', $spb->customer ?? $spb->nama_customer) }}" required aria-required="true">
-                  <datalist id="pelanggan">
-                    @foreach ($customer as $cust)
-                      <option value="{{ $cust }}">
-                    @endforeach
-                  </datalist>
+                  <label for="customer" class="form-label-custom">Nama Penerima</label>
+                  <input class="form-control form-control-modern @error('customer') is-invalid @enderror" type="text" name="customer" id="customer"
+                    placeholder="Nama penerima" value="{{ $currentReceiver }}">
                   @error('customer')
                     <div class="text-danger fs-12 mt-1">{{ $message }}</div>
                   @enderror
@@ -502,16 +509,6 @@
                   @enderror
                 </div>
 
-                {{-- Input Nama Penandatangan --}}
-                <div class="col-md-6">
-                  <label for="nama_penandatangan" class="form-label-custom">Nama Penandatangan</label>
-                  <input type="text" value="{{ old('nama_penandatangan', $spb->nama_penandatangan) }}" name="nama_penandatangan" id="nama_penandatangan" class="form-control form-control-modern"
-                    placeholder="Nama di bawah tanda tangan (Contoh: Oky Irawan)">
-                  @error('nama_penandatangan')
-                    <div class="text-danger fs-12 mt-1">{{ $message }}</div>
-                  @enderror
-                </div>
-
                 {{-- Input Tanggal SPB --}}
                 <div class="col-md-6">
                   <label for="tanggal_spb" class="form-label-custom">Tanggal SPB <span class="required-star">*</span></label>
@@ -520,15 +517,6 @@
                   @error('tanggal_spb')
                     <div class="text-danger fs-12 mt-1">{{ $message }}</div>
                   @enderror
-                </div>
-
-                {{-- Kop SPB Preview --}}
-                <div class="col-12">
-                  <label class="form-label-custom">Kop Dokumen Resmi</label>
-                  <div class="preview-kop-card">
-                    <img src="{{ asset('storage/images/perusahaan/698c05828c9a6.png') }}" onerror="this.onerror=null;this.src='{{ asset('images/perusahaan/698c05828c9a6.png') }}';" style="max-height: 28px; object-fit: contain;">
-                    <span class="fs-12 text-muted fw-semibold">Dokumen Resmi SPB Ibekami</span>
-                  </div>
                 </div>
               </div>
             </div>

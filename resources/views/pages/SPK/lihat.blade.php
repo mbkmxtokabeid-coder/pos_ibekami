@@ -333,13 +333,25 @@
     <div class="detail-page-wrapper">
 
       {{-- Page Header --}}
+      @if(session('auto_wa_url'))
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center flex-wrap gap-2 mb-3" role="alert" style="background: var(--ibk-success-soft); border: 1px solid var(--ibk-success-border); color: var(--ibk-success); border-radius: 10px;">
+          <i class="ri-whatsapp-line fs-20"></i>
+          <div class="flex-grow-1 fs-13 fw-medium">
+            SPK #{{ $spk->nomor_tampil }} telah selesai! Klik tombol di kanan jika WhatsApp Admin belum terbuka otomatis.
+          </div>
+          <a href="{{ session('auto_wa_url') }}" target="_blank" rel="noopener" class="btn btn-sm text-white fw-semibold px-3 py-1" style="background: #059669; border-radius: 6px;">
+            <i class="ri-whatsapp-line me-1"></i>Kirim WA ke Admin
+          </a>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+        </div>
+      @endif
       <div class="ibk-page-header">
         <div class="ibk-page-title">
           <h1>
             <i class="ri-file-text-line"></i>
-            Detail SPK #{{ $spk->nomor_invoice ?? $spk->id }}
+            Detail SPK #{{ $spk->nomor_tampil }}
           </h1>
-          <p>Surat Perintah Kerja (SPK) untuk order produksi dan teknis pengerjaan.</p>
+          <p>Surat Perintah Kerja ({{ $spk->jenis_spk === 'Pengrajin' ? 'SPK Pengrajin' : 'SPK Produksi' }}) dan teknis pengerjaan.</p>
         </div>
         <div class="header-actions">
           <a href="{{ url('/daftar-spk') }}" class="btn-ref-back">
@@ -350,14 +362,90 @@
             <i class="ri-sun-line fs-14" id="theme-toggle-icon"></i>
             <span id="theme-toggle-text">Mode Terang</span>
           </button>
-          <a href="{{ url('/edit-spk/' . $spk->id) }}" class="btn-edit-cta">
-            <i class="ri-edit-line"></i>
-            <span>Edit SPK</span>
-          </a>
-          <a href="{{ url('/cetak-spk/' . $spk->id) }}" target="_blank" class="btn-print-cta">
-            <i class="ri-printer-line"></i>
-            <span>Cetak Dokumen SPK</span>
-          </a>
+          @if(!empty($canWork))
+            @php
+              $isAdminActor = Auth::check() && Auth::user()->isAdmin();
+              $detailStatus = $statusKerjaNorm ?? ($spk->status_kerja === 'Selesai' ? 'Selesai' : (in_array($spk->status_kerja, ['Diproses', 'Proses Design', 'Proses Produksi'], true) ? 'Diproses' : 'Belum Diproses'));
+              $detailWaUrl = !$isAdminActor ? \App\Http\Controllers\SpkController::buildAdminWaUrl($spk, Auth::user()) : null;
+            @endphp
+            @if($isAdminActor)
+              <div class="dropdown d-inline-block">
+                <button type="button" class="btn-edit-cta dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                  <i class="ri-refresh-line"></i>
+                  <span>{{ $detailStatus === 'Selesai' ? 'Selesai' : 'Belum Selesai' }}</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  @if($detailStatus === 'Selesai')
+                    <li>
+                      <a class="dropdown-item" href="{{ url('/ubah-proses-spk/' . $spk->id . '?status=Belum Diproses') }}">
+                        <i class="ri-time-line text-secondary me-1"></i> Ubah ke Belum Selesai
+                      </a>
+                    </li>
+                  @else
+                    <li>
+                      <a class="dropdown-item text-success" href="{{ url('/ubah-proses-spk/' . $spk->id . '?status=Selesai') }}">
+                        <i class="ri-checkbox-circle-line text-success me-1"></i> Tandai Selesai
+                      </a>
+                    </li>
+                  @endif
+                </ul>
+              </div>
+            @else
+              <div class="dropdown d-inline-block">
+                <button type="button" class="btn-edit-cta dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                  <i class="ri-refresh-line"></i>
+                  <span>Ubah Status</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  @if($detailStatus === 'Belum Diproses')
+                    <li>
+                      <a class="dropdown-item" href="{{ url('/ubah-proses-spk/' . $spk->id . '?status=Diproses') }}">
+                        <i class="ri-play-circle-line text-warning me-1"></i> Ubah ke Diproses
+                      </a>
+                    </li>
+                  @elseif($detailStatus === 'Diproses')
+                    <li>
+                      <a class="dropdown-item" href="{{ url('/ubah-proses-spk/' . $spk->id . '?status=Belum Diproses') }}">
+                        <i class="ri-time-line text-secondary me-1"></i> Ubah ke Belum Diproses
+                      </a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item text-success" href="{{ url('/ubah-proses-spk/' . $spk->id . '?status=Selesai') }}">
+                        <i class="ri-checkbox-circle-line text-success me-1"></i> Tandai Selesai (Kirim WA)
+                      </a>
+                    </li>
+                  @else
+                    <li>
+                      <a class="dropdown-item" href="{{ url('/ubah-proses-spk/' . $spk->id . '?status=Diproses') }}">
+                        <i class="ri-play-circle-line text-warning me-1"></i> Ubah ke Diproses
+                      </a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="{{ url('/ubah-proses-spk/' . $spk->id . '?status=Belum Diproses') }}">
+                        <i class="ri-time-line text-secondary me-1"></i> Ubah ke Belum Diproses
+                      </a>
+                    </li>
+                  @endif
+                </ul>
+              </div>
+              @if($detailStatus === 'Selesai' && $detailWaUrl)
+                <a href="{{ $detailWaUrl }}" target="_blank" rel="noopener" class="btn-print-cta" style="background: #059669;">
+                  <i class="ri-whatsapp-line"></i>
+                  <span>Kabari WA Admin</span>
+                </a>
+              @endif
+            @endif
+          @endif
+          @if(Auth::check() && Auth::user()->hasRole('Admin', 'AdminTKB', 'Pemilik', 'Developer'))
+            <a href="{{ url('/edit-spk/' . $spk->id) }}" class="btn-edit-cta">
+              <i class="ri-edit-line"></i>
+              <span>Edit SPK</span>
+            </a>
+            <a href="{{ url('/cetak-spk/' . $spk->id) }}" target="_blank" class="btn-print-cta">
+              <i class="ri-printer-line"></i>
+              <span>Cetak Dokumen SPK</span>
+            </a>
+          @endif
         </div>
       </div>
 
@@ -384,12 +472,23 @@
               <table class="spec-table">
                 <tbody>
                   <tr>
-                    <th>Tanggal Terbit</th>
-                    <td class="num">{{ $tanggal }}</td>
+                    <th>ID SPK</th>
+                    <td class="fw-bold" style="color: var(--ibk-brand-text);">#{{ $spk->nomor_tampil }}</td>
                   </tr>
                   <tr>
-                    <th>Nomor Invoice</th>
-                    <td class="fw-bold" style="color: var(--ibk-brand-text);">{{ $spk->nomor_invoice }}</td>
+                    <th>Jenis SPK</th>
+                    <td>
+                      <span class="badge" style="background: var(--ibk-brand-soft); color: var(--ibk-brand-text); border: 1px solid var(--ibk-brand-border); padding: 4px 8px; border-radius: 6px;">
+                        {{ $spk->jenis_spk === 'Pengrajin' ? 'SPK Pengrajin' : 'SPK Produksi' }}
+                      </span>
+                      @if($spk->jenis_spk === 'Pengrajin' && $spk->assignedUser)
+                        <span class="ms-2 fw-semibold">{{ $spk->assignedUser->nama }}</span>
+                      @endif
+                    </td>
+                  </tr>
+                  <tr>
+                    <th>Tanggal Terbit</th>
+                    <td class="num">{{ $tanggal }}</td>
                   </tr>
                   <tr>
                     <th>Pelanggan</th>
@@ -432,23 +531,20 @@
                     </td>
                   </tr>
                   <tr>
-                    <th>Status Produksi</th>
+                    <th>Status Pengerjaan</th>
                     <td>
-                      @if($spk->status == 1)
+                      @php $sNorm = $statusKerjaNorm ?? ($spk->status_kerja === 'Selesai' ? 'Selesai' : (in_array($spk->status_kerja, ['Diproses', 'Proses Design', 'Proses Produksi'], true) ? 'Diproses' : 'Belum Diproses')); @endphp
+                      @if($sNorm === 'Selesai')
                         <span class="badge" style="background: var(--ibk-success-soft); color: var(--ibk-success); border: 1px solid var(--ibk-success-border); padding: 4px 8px; border-radius: 6px;">
                           <i class="ri-checkbox-circle-line me-1"></i>Selesai
                         </span>
-                      @elseif($spk->status == 2)
-                        <span class="badge" style="background: rgba(56, 189, 248, 0.14); color: #38BDF8; border: 1px solid rgba(56, 189, 248, 0.28); padding: 4px 8px; border-radius: 6px;">
-                          <i class="ri-tools-line me-1"></i>Sedang Dikerjakan
-                        </span>
-                      @elseif($spk->status == 3)
-                        <span class="badge" style="background: var(--ibk-danger-soft); color: var(--ibk-danger); border: 1px solid var(--ibk-danger-border); padding: 4px 8px; border-radius: 6px;">
-                          <i class="ri-close-circle-line me-1"></i>Batal
+                      @elseif($sNorm === 'Diproses')
+                        <span class="badge" style="background: rgba(234, 88, 12, 0.14); color: #FB923C; border: 1px solid rgba(234, 88, 12, 0.28); padding: 4px 8px; border-radius: 6px;">
+                          <i class="ri-loader-4-line me-1"></i>Diproses
                         </span>
                       @else
                         <span class="badge" style="background: var(--ibk-brand-soft); color: var(--ibk-brand-text); border: 1px solid var(--ibk-brand-border); padding: 4px 8px; border-radius: 6px;">
-                          <i class="ri-time-line me-1"></i>Pending
+                          <i class="ri-time-line me-1"></i>Belum Diproses
                         </span>
                       @endif
                     </td>
@@ -477,7 +573,7 @@
               @if(!empty($spk->gambar))
                 <div class="design-preview-box">
                   <a href="{{ asset('images/spk/' . $spk->gambar) }}" target="_blank">
-                    <img src="{{ asset('images/spk/' . $spk->gambar) }}" alt="Desain SPK #{{ $spk->nomor_invoice }}">
+                    <img src="{{ asset('images/spk/' . $spk->gambar) }}" alt="Desain SPK #{{ $spk->id }}">
                   </a>
                   <div class="mt-3">
                     <a href="{{ asset('images/spk/' . $spk->gambar) }}" download class="btn-print-cta" style="font-size: 12px; padding: 6px 14px;">
@@ -518,6 +614,31 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     initPageTheme();
+    @if(session('auto_wa_url'))
+      var waAutoUrl = @json(session('auto_wa_url'));
+      setTimeout(function () {
+        window.open(waAutoUrl, '_blank', 'noopener');
+      }, 250);
+      if (typeof Swal !== 'undefined') {
+        var isLight = document.body.classList.contains('theme-light') || document.documentElement.classList.contains('theme-light');
+        Swal.fire({
+          icon: 'success',
+          title: 'SPK #{{ $spk->id }} Selesai!',
+          html: 'Status berhasil diubah ke <b>Selesai</b>.<br>Klik tombol di bawah untuk langsung mengabari Admin lewat WhatsApp.',
+          showCancelButton: true,
+          confirmButtonText: '<i class="ri-whatsapp-line me-1"></i> Kabari WA Admin',
+          cancelButtonText: 'Tutup',
+          confirmButtonColor: '#059669',
+          cancelButtonColor: isLight ? '#64748B' : '#44403C',
+          background: isLight ? '#FFFFFF' : '#181412',
+          color: isLight ? '#1C1917' : '#F5F5F4'
+        }).then(function (result) {
+          if (result.isConfirmed) {
+            window.open(waAutoUrl, '_blank', 'noopener');
+          }
+        });
+      }
+    @endif
   });
 </script>
 @endsection

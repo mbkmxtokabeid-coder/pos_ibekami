@@ -649,16 +649,14 @@
                                           </div>
                                       </div>
                                         <!--end col-->
-                                      <div class="row mb-2 col-lg-9">
-
-                                          <label for="date-field">Tanggal Penjualan</label>
-                                          <div class="col-lg-4">
-                                            <input type="text" class="form-control bg-light border-0 flatpickr-input" id="date-field" name="tgl_jual" data-provider="flatpickr" data-date-format="Y-m-d" value="{{ $inv->tgl_penjualan ? substr($inv->tgl_penjualan, 0, 10) : '' }}" style="cursor: pointer;">
+                                      <div class="row g-2 mb-2 col-12 col-lg-9">
+                                          <label for="date-field" class="form-label mb-1">Tanggal Penjualan</label>
+                                          <div class="col-12 col-sm-7">
+                                            <input type="text" class="form-control bg-light border-0 flatpickr-input w-100" id="date-field" name="tgl_jual" data-provider="flatpickr" data-date-format="Y-m-d" value="{{ $inv->tgl_penjualan ? substr($inv->tgl_penjualan, 0, 10) : '' }}" style="cursor: pointer;">
                                           </div>
-                                          <div class="col-lg-6">
-                                            <input type="text" class="form-control bg-light border-0 flatpickr-input" id="time-field" placeholder="H:i" name="jam" value="{{ $jam }}" style="cursor: pointer;" autocomplete="off">
+                                          <div class="col-12 col-sm-5">
+                                            <input type="text" class="form-control bg-light border-0 flatpickr-input w-100" id="time-field" placeholder="H:i" name="jam" value="{{ $jam }}" style="cursor: pointer;" autocomplete="off">
                                           </div>
-
                                         </div>
                                         <!--end col-->
 

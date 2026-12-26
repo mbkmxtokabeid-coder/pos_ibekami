@@ -2230,8 +2230,9 @@ body.theme-light .dataTables_paginate .paginate_button.disabled {
         </div>
         @endif
 
-        <!-- 2. Five Summary Cards (Single Row Grid Auto-fit) -->
+        <!-- 2. Summary Cards (Admin: Sembunyikan Total Invoice & Terbayar; Owner/Dev: Semua 5 Kartu) -->
         <div class="ibk-summary-grid">
+            @if(Auth::check() && Auth::user()->isPemilikOrDev())
             <!-- Card 1: Total Invoice (Oranye) -->
             <div class="ibk-glass ibk-kpi-card ibk-kpi-total" onclick="setStatusFilter('Semua', this)" title="Klik untuk menampilkan semua invoice">
                 <div>
@@ -2249,6 +2250,7 @@ body.theme-light .dataTables_paginate .paginate_button.disabled {
                 </div>
                 <p class="ibk-kpi-footer"><span id="card-nonpo-lunas-count">{{ $lunas }}</span> invoice lunas</p>
             </div>
+            @endif
 
             <!-- Card 3: Belum Terbayar Tahun (Merah) -->
             <div class="ibk-glass ibk-kpi-card ibk-kpi-belum-thn" onclick="setStatusFilter('Belum Lunas', this)" title="Klik untuk menyaring invoice belum lunas">
@@ -2490,6 +2492,14 @@ body.theme-light .dataTables_paginate .paginate_button.disabled {
         @csrf
         <div class="modal-body">
           <input type="hidden" name="invoice_id" id="spk_invoice_id">
+
+          <div class="mb-3">
+            <label for="jenis_spk_modal" class="form-label fs-12 fw-medium" style="color: var(--ibk-text-muted);">Jenis SPK <span class="text-danger">*</span></label>
+            <select class="ibk-search-input w-100" id="jenis_spk_modal" name="jenis_spk" required>
+              <option value="Produksi">SPK Produksi</option>
+              <option value="Pengrajin">SPK Pengrajin</option>
+            </select>
+          </div>
           
           <div class="mb-3">
             <label for="lainnya" class="form-label fs-12 fw-medium" style="color: var(--ibk-text-muted);">Keterangan tambahan</label>

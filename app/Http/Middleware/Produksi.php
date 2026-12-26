@@ -21,10 +21,14 @@ class Produksi
             return redirect('/login');
         }
 
-        if (in_array(strtolower(auth()->user()->role), ['developer', 'produksi', 'pemilik', 'admin', 'admintkb', 'stockist'])) {
+        $role = strtolower(trim((string) auth()->user()->role));
+        if (in_array($role, ['developer', 'produksi', 'pemilik', 'admin', 'admintkb', 'magang'], true)) {
             return $next($request);
         }
-        Alert::error('Kamu tidak memiliki akses produksi');
+        Alert::error('Akses Ditolak', 'Kamu tidak memiliki akses halaman Produksi.');
+        if ($role === 'pengrajin') {
+            return redirect('/daftar-spk');
+        }
         return redirect('/profile');
     }
 }

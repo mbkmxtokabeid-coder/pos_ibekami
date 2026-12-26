@@ -1013,6 +1013,25 @@ body.theme-light .btn-batal-custom:hover {
 .table-tanpa-harga .col-item-jumlah-harga {
     display: none !important;
 }
+
+/* Responsive Tanggal & Jam Input (Anti-overflow di Mobile S 320px, Tablet, Desktop) */
+.inv-datetime-row > [class*="col-"] {
+    min-width: 0;
+}
+.inv-datetime-row .form-control,
+.inv-datetime-row .flatpickr-input,
+.inv-datetime-row .flatpickr-mobile {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+}
+@media (max-width: 575.98px) {
+    .inv-datetime-row #time-field,
+    .inv-datetime-row .flatpickr-mobile {
+        text-align: left !important;
+    }
+}
 </style>
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -1241,11 +1260,46 @@ body.theme-light .btn-batal-custom:hover {
                 dataType: 'json',
                 success: function (data) {
                     if (data && data.kode_invoice) {
-                        $('#invoicenoInput').val(data.kode_invoice);
+                        var tglVal = $('#date-field').val() || '';
+                        var is2027Plus = tglVal && parseInt(tglVal.substring(0, 4), 10) >= 2027;
+                        if (is2027Plus) {
+                            $('#invoicenoInput').val('').data('legacy-kode', data.kode_invoice);
+                        } else {
+                            $('#invoicenoInput').val(data.kode_invoice).data('legacy-kode', data.kode_invoice);
+                        }
                     }
                 }
             });
         }
+    });
+
+    // Perbarui preview nomor invoice otomatis ketika tanggal penjualan berubah (mis. masuk tahun 2027+)
+    $('#date-field').on('change', function () {
+        var tglVal = $(this).val();
+        if (!tglVal) return;
+        $.ajax({
+            url: '/invoice/generate-nomor',
+            type: 'GET',
+            data: { tanggal: tglVal },
+            dataType: 'json',
+            success: function (res) {
+                if (!res || !res.nomor) return;
+                $('#noInvoice').val(res.nomor);
+                if (res.is_format_baru) {
+                    var currentKode = $('#invoicenoInput').val();
+                    if (currentKode) {
+                        $('#invoicenoInput').data('legacy-kode', currentKode);
+                    }
+                    $('#invoicenoInput').val('').attr('placeholder', 'Auto');
+                } else {
+                    var legacyKode = $('#invoicenoInput').data('legacy-kode');
+                    if (legacyKode) {
+                        $('#invoicenoInput').val(legacyKode);
+                    }
+                    $('#invoicenoInput').attr('placeholder', 'Kode');
+                }
+            }
+        });
     });
 
     // Trigger on page load
@@ -1866,7 +1920,10 @@ body.theme-light .btn-batal-custom:hover {
                                     <label class="form-label inv-form-label">Invoice No</label>
                                     <div class="d-flex gap-2">
                                         <div style="width: 100px;">
-                                            <input type="text" class="form-control inv-dark-control inv-readonly text-center fw-bold" id="invoicenoInput" placeholder="Kode" name="kode" value="{{ old('kode', 'IBK') }}" readonly>
+                                            @php
+                                                $is2027Default = \Carbon\Carbon::parse($hariIni)->year >= 2027;
+                                            @endphp
+                                            <input type="text" class="form-control inv-dark-control inv-readonly text-center fw-bold" id="invoicenoInput" placeholder="{{ $is2027Default ? 'Auto' : 'Kode' }}" name="kode" value="{{ $is2027Default ? '' : old('kode', 'IB') }}" readonly>
                                         </div>
                                         <div class="flex-grow-1">
                                             <input type="text" class="form-control inv-dark-control inv-readonly fw-semibold font-mono" id="noInvoice" placeholder="Nomor Invoice" name="kodeUnik" value="{{$no_invoice}}" readonly>
@@ -1877,12 +1934,12 @@ body.theme-light .btn-batal-custom:hover {
                                 <!-- Tanggal Penjualan -->
                                 <div class="mb-3">
                                     <label class="form-label inv-form-label">Tanggal Penjualan</label>
-                                    <div class="d-flex gap-2">
-                                        <div class="flex-grow-1">
-                                            <input type="text" class="form-control inv-dark-control flatpickr-input" id="date-field" name="tgl_jual" data-provider="flatpickr" data-date-format="Y-m-d" value="{{$hariIni}}" placeholder="YYYY-MM-DD" style="cursor: pointer;">
+                                    <div class="row g-2 inv-datetime-row">
+                                        <div class="col-12 col-sm-7">
+                                            <input type="text" class="form-control inv-dark-control flatpickr-input w-100" id="date-field" name="tgl_jual" data-provider="flatpickr" data-date-format="Y-m-d" value="{{$hariIni}}" placeholder="YYYY-MM-DD" style="cursor: pointer;">
                                         </div>
-                                        <div style="width: 120px;">
-                                            <input type="text" class="form-control inv-dark-control text-center flatpickr-input" id="time-field" placeholder="H:i" name="jam" value="{{$formatJam}}" style="cursor: pointer;" title="Klik untuk mengatur jam" autocomplete="off">
+                                        <div class="col-12 col-sm-5">
+                                            <input type="text" class="form-control inv-dark-control text-sm-center flatpickr-input w-100" id="time-field" placeholder="H:i" name="jam" value="{{$formatJam}}" style="cursor: pointer;" title="Klik untuk mengatur jam" autocomplete="off">
                                         </div>
                                     </div>
                                 </div>
@@ -2427,11 +2484,23 @@ body.theme-light .btn-batal-custom:hover {
                     dateFormat: "Y-m-d",
                     defaultDate: "{{ $hariIni }}",
                     onChange: function (selectedDates, dateStr) {
-                        fetch(`/invoice/get-invoice-number?tanggal=${dateStr}`)
+                        if (!dateStr) return;
+                        fetch(`/invoice/generate-nomor?tanggal=${encodeURIComponent(dateStr)}`)
                             .then(response => response.json())
                             .then(data => {
-                                if (invoiceInput && data.no_invoice) {
-                                    invoiceInput.value = data.no_invoice;
+                                if (invoiceInput && data && data.nomor) {
+                                    invoiceInput.value = data.nomor;
+                                }
+                                var kodeEl = document.getElementById('invoicenoInput');
+                                if (kodeEl) {
+                                    if (data && data.is_format_baru) {
+                                        if (kodeEl.value) kodeEl.dataset.legacyKode = kodeEl.value;
+                                        kodeEl.value = '';
+                                        kodeEl.placeholder = 'Auto';
+                                    } else {
+                                        if (kodeEl.dataset.legacyKode) kodeEl.value = kodeEl.dataset.legacyKode;
+                                        kodeEl.placeholder = 'Kode';
+                                    }
                                 }
                             })
                             .catch(error => console.error('Error fetching invoice number:', error));

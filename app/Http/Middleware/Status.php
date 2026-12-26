@@ -24,7 +24,7 @@ class Status
 
         // Izinkan Developer tetap meng-impersonate akun Non Aktif untuk keperluan debugging
         $impersonatorId = $request->session()->get('impersonator_id');
-        if ($impersonatorId) {
+        if (auth()->check() && $impersonatorId) {
             $impersonator = User::find($impersonatorId);
             if ($impersonator && $impersonator->isDeveloper() && $impersonator->status === 'Aktif') {
                 return $next($request);

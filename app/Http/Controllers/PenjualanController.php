@@ -52,23 +52,81 @@ class PenjualanController extends Controller
         return view('pages.invoices.invoice', compact('invoice', 'admin', 'order', 'no_invoice', 'jenisBarang', 'hariIni', 'formatJam','kontak','materials'));
     }
 
-    public function generateNoInvoice()
+    public function generateNoInvoice($tanggal = null)
     {
-        // Ambil transaksi terakhir termasuk yang dibatalkan maupun dihapus (withTrashed)
-        // agar penomoran invoice selalu berlanjut dan tidak menduplikasi nomor yang telah dihapus/dibatalkan
+        try {
+            $carbonDate = $tanggal
+                ? Carbon::parse($tanggal, 'Asia/Jakarta')
+                : Carbon::now('Asia/Jakarta');
+        } catch (\Exception $e) {
+            $carbonDate = Carbon::now('Asia/Jakarta');
+        }
+
+        // Mulai 1 Januari 2027: format YYMM + 5 digit nomor urut (contoh: 270100001)
+        // Reset otomatis setiap berganti bulan & tahun tanpa mengubah data historis 2026 ke bawah.
+        if ($carbonDate->year >= 2027) {
+            $prefix = $carbonDate->format('ym'); // contoh: '2701'
+
+            $existingNumbers = Penjualan::withTrashed()
+                ->where('nomor_invoice', 'like', '%' . $prefix . '%')
+                ->pluck('nomor_invoice')
+                ->toArray();
+
+            $maxSeq = 0;
+            $pattern = '/^([A-Za-z]*)' . preg_quote($prefix, '/') . '(\d{5})$/';
+            foreach ($existingNumbers as $num) {
+                $numStr = trim((string) $num);
+                if (preg_match($pattern, $numStr, $matches)) {
+                    $seq = intval($matches[2]);
+                    if ($seq > $maxSeq) {
+                        $maxSeq = $seq;
+                    }
+                }
+            }
+
+            return $prefix . sprintf('%05d', $maxSeq + 1);
+        }
+
+        // Format historis tahun 2026 ke bawah (tetap berlanjut, tidak mengubah nomor lama)
         $recentInvoices = Penjualan::withTrashed()
+            ->where(function ($q) {
+                $q->whereNull('tgl_penjualan')
+                  ->orWhereYear('tgl_penjualan', '<', 2027);
+            })
             ->orderByDesc('id')
             ->limit(200)
             ->pluck('nomor_invoice')
             ->toArray();
 
-        $invoiceNumbers = array_filter(preg_replace('/\D/', '', $recentInvoices));
-        
+        $invoiceNumbers = array_filter(array_map(function ($num) {
+            $digits = preg_replace('/\D/', '', (string) $num);
+            // Abaikan nomor format baru (9 digit YYMMNNNNN) agar tidak mencemari urutan 2026
+            if (strlen($digits) >= 9) {
+                return null;
+            }
+            return $digits;
+        }, $recentInvoices));
+
         $urutan = empty($invoiceNumbers) ? 1 : intval(max($invoiceNumbers)) + 1;
 
-        $uniqueCode = sprintf('%05d', $urutan);
+        return sprintf('%05d', $urutan);
+    }
 
-        return $uniqueCode;
+    public function previewNoInvoice(Request $request)
+    {
+        $tanggal = $request->query('tanggal');
+        try {
+            $carbonDate = $tanggal
+                ? Carbon::parse($tanggal, 'Asia/Jakarta')
+                : Carbon::now('Asia/Jakarta');
+        } catch (\Exception $e) {
+            $carbonDate = Carbon::now('Asia/Jakarta');
+        }
+
+        return response()->json([
+            'nomor' => $this->generateNoInvoice($carbonDate->format('Y-m-d')),
+            'is_format_baru' => $carbonDate->year >= 2027,
+        ]);
     }
 
     public function tambahPenjualan(Request $request)
@@ -168,7 +226,25 @@ class PenjualanController extends Controller
 
         $invoice = Invoice::where('nama_invoice', $request->inv)->first();
         $isTanpaHarga = ($invoice && $invoice->tipe_harga === 'tanpa_harga');
-        $nmr_inv = $request->kode . $request->kodeUnik;
+        $tgl = trim(explode(' ', $request->tgl_jual)[0]);
+        $jam = trim($request->jam ?: date('H:i'));
+        if (strlen($jam) === 5) {
+            $jam .= ':00';
+        }
+        $tanggalPenjualan = $tgl . ' ' . $jam;
+
+        try {
+            $tglCarbon = Carbon::parse($tgl, 'Asia/Jakarta');
+        } catch (\Exception $e) {
+            $tglCarbon = Carbon::now('Asia/Jakarta');
+        }
+
+        // Mulai 1 Januari 2027, nomor invoice WAJIB otomatis mengikuti format YYMM + 5 digit (contoh: 270100001)
+        if ($tglCarbon->year >= 2027) {
+            $nmr_inv = $this->generateNoInvoice($tglCarbon->format('Y-m-d'));
+        } else {
+            $nmr_inv = $request->kode . $request->kodeUnik;
+        }
 
         $jns_pem = $request->jns_pem;
         if (empty($jns_pem)) {
@@ -176,12 +252,6 @@ class PenjualanController extends Controller
         }
 
         $status = $isTanpaHarga ? 'Lunas' : (($jns_pem == 'Cash Lunas' || $jns_pem == 'Transfer Lunas') ? 'Lunas' : 'Belum Lunas');
-        $tgl = trim(explode(' ', $request->tgl_jual)[0]);
-        $jam = trim($request->jam ?: date('H:i'));
-        if (strlen($jam) === 5) {
-            $jam .= ':00';
-        }
-        $tanggalPenjualan = $tgl . ' ' . $jam;
         $item = (!empty($request->barang_id)) ? count($request->barang_id) : 0;
 
         $cleanNominal = function($val) {

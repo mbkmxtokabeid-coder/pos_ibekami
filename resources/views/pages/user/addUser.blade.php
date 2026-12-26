@@ -302,7 +302,7 @@
                     <option value="Pemilik" {{ old('role') == 'Pemilik' ? 'selected' : '' }}>Pemilik</option>
                     <option value="Admin" {{ old('role') == 'Admin' ? 'selected' : '' }}>Admin</option>
                     <option value="Produksi" {{ old('role') == 'Produksi' ? 'selected' : '' }}>Produksi</option>
-                    <option value="Stockist" {{ old('role') == 'Stockist' ? 'selected' : '' }}>Stockist</option>
+                    <option value="Pengrajin" {{ old('role') == 'Pengrajin' ? 'selected' : '' }}>Pengrajin</option>
                     <option value="Magang" {{ old('role') == 'Magang' ? 'selected' : '' }}>Magang</option>
                   </select>
                   @error('role')

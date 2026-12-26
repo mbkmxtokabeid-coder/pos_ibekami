@@ -734,9 +734,18 @@
       font-size: 13.5px !important;
       padding: 8px 12px !important;
       transition: border-color 150ms ease, box-shadow 150ms ease;
+      text-overflow: ellipsis !important;
+      overflow: hidden !important;
+      white-space: nowrap !important;
     }
-    .form-control-modern::placeholder {
+    .form-control-modern::placeholder,
+    .form-control-modern::-webkit-input-placeholder,
+    .form-control-modern::-moz-placeholder {
       color: var(--ibk-text-dim) !important;
+      text-overflow: ellipsis !important;
+      overflow: hidden !important;
+      white-space: nowrap !important;
+      text-transform: none !important;
     }
     .form-control-modern:focus {
       border-color: var(--ibk-brand) !important;
@@ -819,9 +828,19 @@
       .dataTables_wrapper .dataTables_filter input {
         width: 100% !important;
       }
+      .tokabe-modal-header {
+        padding: 14px 16px !important;
+      }
+      .tokabe-modal-body {
+        padding: 16px !important;
+      }
       .tokabe-modal-footer {
+        padding: 12px 16px !important;
         flex-direction: column-reverse;
         align-items: stretch;
+      }
+      .form-control-modern {
+        font-size: 13px !important;
       }
       .tokabe-modal-footer > div {
         width: 100%;

@@ -63,13 +63,14 @@ class LoginController extends Controller
 
     protected function defaultRedirect()
     {
-    $role = auth()->user()->role;
+        $role = strtolower(trim((string) auth()->user()->role));
 
-    return match($role) {
-        'Admin', 'Pemilik', 'Developer' => '/',
-        'Stockist','Magang' => '/listBarang',
-        default => '/',
-    };
+        return match ($role) {
+            'admin', 'admintkb', 'pemilik', 'developer' => '/',
+            'produksi', 'pengrajin' => '/daftar-spk',
+            'magang' => '/listBarang',
+            default => '/profile',
+        };
     }
 
     protected function sendFailedLoginResponse(Request $request)

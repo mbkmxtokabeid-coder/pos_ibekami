@@ -21,11 +21,11 @@ class Karyawan
             return redirect('/login');
         }
 
-        $allowedRoles = ['developer', 'pemilik', 'admin', 'admintkb', 'produksi', 'stockist', 'magang'];
-        if (in_array(strtolower(auth()->user()->role), $allowedRoles)) {
+        $allowedRoles = ['developer', 'pemilik', 'admin', 'admintkb', 'produksi', 'pengrajin', 'magang'];
+        if (in_array(strtolower(trim((string) auth()->user()->role)), $allowedRoles, true)) {
             return $next($request);
         }
-        Alert::error('Kamu tidak memiliki akses Karyawan');
-        return redirect('/profile');
+        Alert::error('Akses Ditolak', 'Kamu tidak memiliki akses Karyawan.');
+        return redirect('/login');
     }
 }

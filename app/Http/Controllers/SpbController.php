@@ -41,8 +41,16 @@ class SpbController extends Controller
         if ($namaPerusahaan->isEmpty()) {
             $namaPerusahaan = Perusahaan::where('id', 1)->get();
         }
-        $customer = Penjualan::pluck('customer');
-        $perusahaan = Penjualan::pluck('perusahaan');
+        $customer = Penjualan::whereNotNull('customer')
+            ->where('customer', '!=', '')
+            ->distinct()
+            ->orderBy('customer')
+            ->pluck('customer');
+        $perusahaan = Penjualan::whereNotNull('perusahaan')
+            ->where('perusahaan', '!=', '')
+            ->distinct()
+            ->orderBy('perusahaan')
+            ->pluck('perusahaan');
         $barang = KategoriBarang::all();
         return view('pages.SPB.tambah-spb', compact('customer', 'perusahaan', 'barang','namaPerusahaan'));
     }
@@ -50,8 +58,8 @@ class SpbController extends Controller
     public function storeSPB(Request $request)
     {
         $request->validate([
-            'namaSpb' => 'required',
-            'customer' => 'required',
+            'namaSpb' => 'nullable',
+            'customer' => 'nullable|string|max:191',
             'perusahaan' => 'required',
             'no_telp' => 'required',
             'nama_penandatangan' => 'nullable|string',
@@ -67,9 +75,11 @@ class SpbController extends Controller
         ]);
 
         $item = (!empty($request->barang_id)) ? count($request->barang_id) : 0;
+        $namaPenerima = $request->filled('customer') ? trim((string) $request->customer) : null;
+        $defaultSpbId = Perusahaan::where('nama_perusahaan', 'like', '%Ibekami%')->value('id') ?: 1;
         $spb = Spb::create([
-            'nama_spb' => $request->namaSpb,
-            'customer' => $request->customer,
+            'nama_spb' => $request->filled('namaSpb') ? $request->namaSpb : $defaultSpbId,
+            'customer' => $namaPenerima,
             'perusahaan' => $request->perusahaan,
             'nomor_telepon' => $request->no_telp,
             'nama_penandatangan' => $request->nama_penandatangan,
@@ -183,8 +193,16 @@ class SpbController extends Controller
             Alert::error('Gagal', 'Data SPB tidak ditemukan');
             return redirect('daftar-spb');
         }
-        $customer = Penjualan::pluck('customer');
-        $perusahaan = Penjualan::pluck('perusahaan');
+        $customer = Penjualan::whereNotNull('customer')
+            ->where('customer', '!=', '')
+            ->distinct()
+            ->orderBy('customer')
+            ->pluck('customer');
+        $perusahaan = Penjualan::whereNotNull('perusahaan')
+            ->where('perusahaan', '!=', '')
+            ->distinct()
+            ->orderBy('perusahaan')
+            ->pluck('perusahaan');
         $kategori_brg = KategoriBarang::all();
         $brg_spb = BarangSpb::where('spb', $id)->get();
         $barangs = [];
@@ -200,8 +218,8 @@ class SpbController extends Controller
     public function updateSPB(Request $request, $id)
     {
         $request->validate([
-            'namaSpb' => 'required',
-            'customer' => 'required',
+            'namaSpb' => 'nullable',
+            'customer' => 'nullable|string|max:191',
             'perusahaan' => 'required',
             'no_telp' => 'required',
             'nama_penandatangan' => 'nullable|string',
@@ -228,11 +246,15 @@ class SpbController extends Controller
         }
         $item = count($request->barang_id);
 
-        $spb->nama_spb = $request->namaSpb;
-        $spb->customer = $request->customer;
+        if ($request->filled('namaSpb')) {
+            $spb->nama_spb = $request->namaSpb;
+        }
+        $spb->customer = $request->filled('customer') ? trim((string) $request->customer) : null;
         $spb->perusahaan = $request->perusahaan;
         $spb->nomor_telepon = $request->no_telp;
-        $spb->nama_penandatangan = $request->nama_penandatangan;
+        if ($request->has('nama_penandatangan')) {
+            $spb->nama_penandatangan = $request->nama_penandatangan;
+        }
         $spb->tanggal_spb = $request->tanggal_spb;
         $spb->jumlah_item = $item;
         $spb->save();

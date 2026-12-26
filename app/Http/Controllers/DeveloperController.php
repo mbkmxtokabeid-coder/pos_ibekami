@@ -464,7 +464,8 @@ class DeveloperController extends Controller
         Auth::login($target);
         $request->session()->save();
 
-        $redirect = match (strtolower((string) $target->role)) {
+        $redirect = match (strtolower(trim((string) $target->role))) {
+            'produksi', 'pengrajin' => route('daftar-spk'),
             'stockist', 'magang' => route('listBarang'),
             default => url('/'),
         };

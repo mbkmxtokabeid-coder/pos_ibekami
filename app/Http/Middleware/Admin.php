@@ -20,11 +20,15 @@ class Admin
             return redirect('/login');
         }
 
-        $allowedRoles = ['developer', 'admin', 'admintkb', 'pemilik', 'magang', 'stockist', 'produksi'];
-        if (in_array(strtolower(auth()->user()->role), $allowedRoles)) {
+        $allowedRoles = ['developer', 'admin', 'admintkb', 'pemilik', 'magang'];
+        $role = strtolower(trim((string) auth()->user()->role));
+        if (in_array($role, $allowedRoles, true)) {
             return $next($request);
         }
-        Alert::error('Kamu tidak memiliki akses Admin');
+        Alert::error('Akses Ditolak', 'Kamu tidak memiliki akses ke halaman ini.');
+        if (in_array($role, ['produksi', 'pengrajin'], true)) {
+            return redirect('/daftar-spk');
+        }
         return redirect('/profile');
     }
 }

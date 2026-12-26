@@ -70,18 +70,19 @@ class User extends Authenticatable
      */
     public static function allRoles(): array
     {
-        return ['Developer', 'Pemilik', 'Admin', 'Produksi', 'Stockist', 'Magang', 'AdminTKB'];
+        return ['Developer', 'Pemilik', 'Admin', 'Produksi', 'Pengrajin', 'Magang', 'AdminTKB'];
     }
 
     /**
      * Role yang boleh dipilih saat tambah/edit user.
      * Role Developer hanya boleh diassign oleh sesama Developer.
+     * Role Stockist sudah dinonaktifkan dan tidak lagi digunakan.
      *
      * @return array<int, string>
      */
     public static function assignableRoles(?self $actor = null, bool $includePemilik = true): array
     {
-        $roles = ['Admin', 'Produksi', 'Stockist', 'Magang', 'AdminTKB'];
+        $roles = ['Admin', 'Produksi', 'Pengrajin', 'Magang', 'AdminTKB'];
         if ($includePemilik) {
             array_unshift($roles, 'Pemilik');
         }
@@ -128,6 +129,16 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->hasRole('admin', 'admintkb');
+    }
+
+    public function isProduksi(): bool
+    {
+        return $this->normalizedRole() === 'produksi';
+    }
+
+    public function isPengrajin(): bool
+    {
+        return $this->normalizedRole() === 'pengrajin';
     }
 
     /**

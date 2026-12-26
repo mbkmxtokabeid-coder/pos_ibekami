@@ -410,9 +410,10 @@
           <div class="p-4">
             <div class="row g-3">
               <div class="col-md-4">
-                <label class="tokabe-label">Unit SPK <span class="required-star">*</span></label>
-                <select class="form-select" name="unit_spk" required>
-                  <option value="Ikhtiar Berkah" selected>Ikhtiar Berkah</option>
+                <label class="tokabe-label">Jenis SPK <span class="required-star">*</span></label>
+                <select class="form-select" name="jenis_spk" id="jenisSpkSelect" required>
+                  <option value="Produksi" {{ old('jenis_spk', 'Produksi') === 'Produksi' ? 'selected' : '' }}>SPK Produksi</option>
+                  <option value="Pengrajin" {{ old('jenis_spk') === 'Pengrajin' ? 'selected' : '' }}>SPK Pengrajin</option>
                 </select>
               </div>
 
@@ -420,32 +421,22 @@
                 <label class="tokabe-label">Jenis Pekerjaan <span class="required-star">*</span></label>
                 <select class="form-select" name="pekerjaan" required>
                   <option value="">-- Pilih Pekerjaan --</option>
-                  <option value="Plakat">Plakat</option>
-                  <option value="Stempel">Stempel</option>
-                  <option value="Tumbler">Tumbler</option>
-                  <option value="Cutting/Grafir">Cutting/Grafir</option>
-                  <option value="Print UV">Print UV</option>
-                  <option value="Reklame">Reklame</option>
-                  <option value="Cetakan Umum">Cetakan Umum</option>
-                  <option value="Souvenir">Souvenir</option>
-                  <option value="Customized">Customized</option>
-                  <option value="Material">Material</option>
+                  <option value="Plakat" {{ old('pekerjaan') === 'Plakat' ? 'selected' : '' }}>Plakat</option>
+                  <option value="Stempel" {{ old('pekerjaan') === 'Stempel' ? 'selected' : '' }}>Stempel</option>
+                  <option value="Tumbler" {{ old('pekerjaan') === 'Tumbler' ? 'selected' : '' }}>Tumbler</option>
+                  <option value="Cutting/Grafir" {{ old('pekerjaan') === 'Cutting/Grafir' ? 'selected' : '' }}>Cutting/Grafir</option>
+                  <option value="Print UV" {{ old('pekerjaan') === 'Print UV' ? 'selected' : '' }}>Print UV</option>
+                  <option value="Reklame" {{ old('pekerjaan') === 'Reklame' ? 'selected' : '' }}>Reklame</option>
+                  <option value="Cetakan Umum" {{ old('pekerjaan') === 'Cetakan Umum' ? 'selected' : '' }}>Cetakan Umum</option>
+                  <option value="Souvenir" {{ old('pekerjaan') === 'Souvenir' ? 'selected' : '' }}>Souvenir</option>
+                  <option value="Customized" {{ old('pekerjaan') === 'Customized' ? 'selected' : '' }}>Customized</option>
+                  <option value="Material" {{ old('pekerjaan') === 'Material' ? 'selected' : '' }}>Material</option>
                 </select>
               </div>
 
               <div class="col-md-4">
                 <label class="tokabe-label">Tanggal SPK <span class="required-star">*</span></label>
-                <input type="text" class="form-control" name="tgl_buat" id="date-field" value="{{ $today }}" placeholder="d/m/Y" required>
-              </div>
-
-              <div class="col-md-4">
-                <label class="tokabe-label">Nomor Invoice <span class="required-star">*</span></label>
-                <input type="text" class="form-control" name="invoice" list="invoice" id="inv" value="{{ old('invoice') }}" placeholder="Contoh: INV-2026-001" required>
-                <datalist id="invoice">
-                  @foreach ($invoice as $inv)
-                    <option value="{{ $inv }}"></option>
-                  @endforeach
-                </datalist>
+                <input type="text" class="form-control" name="tgl_buat" id="date-field" value="{{ old('tgl_buat', $today) }}" placeholder="d/m/Y" required>
               </div>
 
               <div class="col-md-4">
@@ -461,8 +452,8 @@
               <div class="col-md-4">
                 <label class="tokabe-label">Status Prioritas / Express <span class="required-star">*</span></label>
                 <select class="form-select" name="express" required>
-                  <option value="N" selected>Normal (Standar)</option>
-                  <option value="Y">Kilat (Express)</option>
+                  <option value="N" {{ old('express', 'N') === 'N' ? 'selected' : '' }}>Normal (Standar)</option>
+                  <option value="Y" {{ old('express') === 'Y' ? 'selected' : '' }}>Kilat (Express)</option>
                 </select>
               </div>
             </div>

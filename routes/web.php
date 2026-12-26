@@ -102,6 +102,7 @@ Route::group(['middleware' => ['auth']], function () {
             Route::post('/storeInvoice', [PenjualanController::class, 'tambahPenjualan'])->name('store.invoice');
             Route::get('/cetak/{id}', [InvoiceController::class, 'cetakInvoice']);
             Route::get('invoices/{selectedOption}', [InvoiceController::class, 'getInvoiceByOption']);
+            Route::get('/invoice/generate-nomor', [PenjualanController::class, 'previewNoInvoice'])->name('invoice.generate_nomor');
             Route::get('editInvoice/{id}/edit', [InvoiceController::class, 'editInvoice']);
             Route::put('updateInvoice/{id}', [InvoiceController::class, 'updateInvoice'])->name('update-invoice');
             Route::put('/invoice/updateInvoice/{id}', [InvoiceController::class, 'updateInvoice']);
@@ -197,14 +198,7 @@ Route::group(['middleware' => ['auth']], function () {
             Route::post('kategori-barang', [KategoriBarangController::class, 'store'])->name('kategori_barang.store');
             Route::post('/invoice/kategori-barang', [KategoriBarangController::class, 'store']);
             
-            // ROUTE MATERIAL
-            Route::get('listMaterial', [MaterialController::class, 'index'])->name('listMaterial');
-            Route::get('addMaterial', [MaterialController::class, 'create']);
-            Route::post('material', [MaterialController::class, 'store'])->name('material.store');
-            Route::delete('deleteMaterial/{id}', [MaterialController::class, 'destroy']);
-            Route::get('/edit-stokMaterial/{id}', [MaterialController::class, 'edit']);
-            Route::put('/update-stokMaterial/{id}', [MaterialController::class, 'update']);
-            Route::put('/invoice/update-stokMaterial/{id}', [MaterialController::class, 'update']);
+            // (ROUTE MATERIAL dipindahkan ke grup middleware 'produksi' agar dapat diakses Produksi & Admin/Pemilik/Dev/Magang, namun diblokir untuk Pengrajin)
 
              // ROUTE INVENTARIS
             Route::get('listInventaris', [InventarisController::class, 'index'])->name('listInventaris');
@@ -278,9 +272,19 @@ Route::group(['middleware' => ['auth']], function () {
         });
 
         // ====================================================================
-        // ROUTE PRODUKSI (route eksklusif tinta untuk role Produksi)
+        // ROUTE PRODUKSI (Daftar Material & Stok Tinta untuk Produksi, Admin, Pemilik, Dev, Magang)
         // ====================================================================
         Route::group(['middleware' => ['produksi']], function () {
+            // ROUTE MATERIAL
+            Route::get('listMaterial', [MaterialController::class, 'index'])->name('listMaterial');
+            Route::get('addMaterial', [MaterialController::class, 'create']);
+            Route::post('material', [MaterialController::class, 'store'])->name('material.store');
+            Route::delete('deleteMaterial/{id}', [MaterialController::class, 'destroy']);
+            Route::get('/edit-stokMaterial/{id}', [MaterialController::class, 'edit']);
+            Route::put('/update-stokMaterial/{id}', [MaterialController::class, 'update']);
+            Route::put('/invoice/update-stokMaterial/{id}', [MaterialController::class, 'update']);
+
+            // ROUTE TINTA
             Route::get('/stok-tinta', [BarangController::class, 'daftarTinta'])->name('stokTinta');
             Route::get('/tambah-tinta', [BarangController::class, 'addTinta'])->name('tambahTinta');
             Route::post('/stok-tinta/store', [BarangController::class, 'storeTinta'])->name('store.tinta');

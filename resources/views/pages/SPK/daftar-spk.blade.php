@@ -504,6 +504,29 @@
     padding: 0 !important;
     box-shadow: none !important;
   }
+  .btn-badge-action::after {
+    display: none !important;
+  }
+  .btn-wa-mini {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #059669;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    text-decoration: none;
+    transition: all 150ms ease;
+    flex-shrink: 0;
+  }
+  .btn-wa-mini:hover {
+    background: #059669;
+    border-color: #059669;
+    color: #FFFFFF;
+  }
   .badge-invoice-no {
     color: var(--ibk-text) !important;
     font-weight: 700;
@@ -930,6 +953,62 @@
     background: var(--ibk-surface-hover) !important;
     color: var(--ibk-text) !important;
   }
+
+  /* Filter Tab Jenis SPK (Semua / Produksi / Pengrajin) */
+  .spk-jenis-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 10px;
+    background: var(--ibk-input-bg);
+    border: 1px solid var(--ibk-border);
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .spk-jenis-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .spk-jenis-tab {
+    border: none;
+    background: transparent;
+    color: var(--ibk-text-muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    flex-shrink: 0;
+  }
+  .spk-jenis-tab:hover {
+    color: var(--ibk-text);
+    background: var(--ibk-surface-hover);
+  }
+  .spk-jenis-tab.active {
+    background: #EA580C;
+    color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(234, 88, 12, 0.28);
+  }
+  .spk-jenis-count {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 9999px;
+    background: rgba(120, 113, 108, 0.16);
+    color: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  .spk-jenis-tab.active .spk-jenis-count {
+    background: rgba(255, 255, 255, 0.24);
+    color: #FFFFFF;
+  }
 </style>
 @endsection
 
@@ -995,6 +1074,20 @@
         </div>
       </div>
 
+      <!-- Alert WA Otomatis setelah SPK Selesai -->
+      @if(session('auto_wa_url'))
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center flex-wrap gap-2 mb-4" role="alert" style="background: var(--ibk-success-soft); border: 1px solid var(--ibk-success-border); color: var(--ibk-success); border-radius: 10px;">
+          <i class="ri-whatsapp-line fs-20"></i>
+          <div class="flex-grow-1 fs-13 fw-medium">
+            <strong>{{ session('auto_wa_label', 'SPK') }}</strong> telah selesai! Silakan klik tombol di kanan untuk langsung mengabari Admin lewat WhatsApp jika belum terbuka otomatis.
+          </div>
+          <a href="{{ session('auto_wa_url') }}" target="_blank" rel="noopener" class="btn btn-sm text-white fw-semibold px-3 py-1" style="background: #059669; border-radius: 6px;">
+            <i class="ri-whatsapp-line me-1"></i>Kabari WA Admin
+          </a>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+        </div>
+      @endif
+
       <!-- 2. Summary KPI Cards -->
       <div class="row g-3 mb-4">
         <!-- KPI 1: SPK Belum Selesai -->
@@ -1054,7 +1147,7 @@
               <i class="ri-bar-chart-grouped-line"></i>
               <span>Analisis Timeline Pengerjaan SPK</span>
             </div>
-            <div class="fs-12 text-muted mt-1">Durasi pengerjaan per invoice (Waktu Desain, Waktu Produksi, dan Total)</div>
+            <div class="fs-12 text-muted mt-1">Durasi pengerjaan per SPK (Waktu Desain, Waktu Produksi, dan Total)</div>
           </div>
           <div class="d-flex gap-2">
             <button type="button" class="btn btn-time-filter tombol active" onclick="timeFrame('week')" id="btn-week" aria-label="Tampilkan timeframe 1 minggu">
@@ -1066,6 +1159,13 @@
           </div>
         </div>
         <div class="p-3">
+          <div id="spk-chart-empty" style="display: none; min-height: 200px; padding: 24px 16px; border: 1px dashed var(--ibk-border); border-radius: 10px; background: var(--ibk-surface-hover); flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px;">
+            <i class="ri-bar-chart-line" style="font-size: 30px; color: var(--ibk-text-dim);" aria-hidden="true"></i>
+            <div class="fw-semibold" style="font-size: 13.5px; color: var(--ibk-text);">Belum ada data timeline SPK</div>
+            <div style="font-size: 12px; color: var(--ibk-text-muted); max-width: 340px;">
+              Grafik akan tampil otomatis setelah ada SPK yang selesai dikerjakan pada periode ini.
+            </div>
+          </div>
           <div id="column_chart" class="apex-charts" dir="ltr"></div>
         </div>
       </div>
@@ -1084,13 +1184,40 @@
       <script src="{{ asset('js/halaman/spk.js') }}?v={{ time() }}"></script>
 
       <!-- 4. Table Section -->
+      @php
+        $showJenisFilter = Auth::check() && Auth::user()->hasRole('Admin', 'AdminTKB', 'Pemilik', 'Developer', 'Magang');
+        $countSpkAll = count($spk);
+        $countSpkProduksi = $spk->filter(fn($s) => strtolower(trim((string) ($s->jenis_spk ?: 'Produksi'))) !== 'pengrajin')->count();
+        $countSpkPengrajin = $spk->filter(fn($s) => strtolower(trim((string) ($s->jenis_spk ?? ''))) === 'pengrajin')->count();
+      @endphp
       <div class="ibk-card">
         <div class="ibk-card-header">
-          <div class="ibk-card-title">
-            <i class="ri-history-line"></i>
-            <span>Daftar Riwayat SPK</span>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="ibk-card-title">
+              <i class="ri-history-line"></i>
+              <span>Daftar Riwayat SPK</span>
+            </div>
+            <span class="badge-count-pill" id="spk-header-count-pill">{{ $countSpkAll }} Berkas</span>
           </div>
-          <span class="badge-count-pill">{{ count($spk) }} Berkas</span>
+
+          @if($showJenisFilter)
+            <div class="spk-jenis-tabs" role="tablist" aria-label="Filter Jenis SPK">
+              <button type="button" class="spk-jenis-tab active" data-jenis="" data-count="{{ $countSpkAll }}" role="tab" aria-selected="true">
+                <span>Semua</span>
+                <span class="spk-jenis-count">{{ $countSpkAll }}</span>
+              </button>
+              <button type="button" class="spk-jenis-tab" data-jenis="Produksi" data-count="{{ $countSpkProduksi }}" role="tab" aria-selected="false">
+                <i class="ri-settings-3-line fs-13" aria-hidden="true"></i>
+                <span>SPK Produksi</span>
+                <span class="spk-jenis-count">{{ $countSpkProduksi }}</span>
+              </button>
+              <button type="button" class="spk-jenis-tab" data-jenis="Pengrajin" data-count="{{ $countSpkPengrajin }}" role="tab" aria-selected="false">
+                <i class="ri-hammer-line fs-13" aria-hidden="true"></i>
+                <span>SPK Pengrajin</span>
+                <span class="spk-jenis-count">{{ $countSpkPengrajin }}</span>
+              </button>
+            </div>
+          @endif
         </div>
 
         <div class="card-body p-0">
@@ -1098,109 +1225,78 @@
             <thead>
               <tr>
                 <th scope="col" class="text-center text-nowrap" style="width: 45px;">NO.</th>
-                <th scope="col" class="text-center text-nowrap" style="width: 125px;">STATUS</th>
-                @if (Auth::user()->hasRole('Admin', 'Pemilik', 'Developer'))
-                  <th scope="col" class="text-nowrap" style="width: 140px;">NOMOR INVOICE</th>
-                  <th scope="col" class="text-center text-nowrap" style="width: 125px;">TANGGAL SPK</th>
-                @endif
-                <th scope="col" style="min-width: 260px;">PEKERJAAN</th>
+                <th scope="col" class="text-center text-nowrap" style="width: 115px;">ID SPK</th>
+                <th scope="col" class="text-center text-nowrap" style="width: 135px;">JENIS SPK</th>
+                <th scope="col" class="text-center text-nowrap" style="width: 115px;">TANGGAL SPK</th>
+                <th scope="col" style="min-width: 240px;">PEKERJAAN</th>
                 <th scope="col" class="text-center text-nowrap" style="width: 130px;">PELANGGAN</th>
-                <th scope="col" class="text-nowrap" style="width: 130px;">JENIS</th>
-                <th scope="col" class="text-center text-nowrap" style="width: 125px;">TARGET SELESAI</th>
-                <th scope="col" class="text-center" style="width: 180px;">TIMELINE</th>
-                <th scope="col" class="text-center text-nowrap" style="width: 130px;">RESPON</th>
-                <th scope="col" class="text-center text-nowrap" style="width: 50px;">AKSI</th>
+                <th scope="col" class="text-nowrap" style="width: 120px;">JENIS BAHAN</th>
+                <th scope="col" class="text-center text-nowrap" style="width: 115px;">TARGET SELESAI</th>
+                <th scope="col" class="text-center" style="width: 165px;">TIMELINE</th>
+                <th scope="col" class="text-center text-nowrap" style="width: 145px;">STATUS KERJA</th>
+                <th scope="col" class="text-center text-nowrap" style="width: 55px;">AKSI</th>
               </tr>
             </thead>
             <tbody>
               @foreach ($spk as $surat)
                 @php
-                  $isLate = ($surat->color == 'red');
-                  $isExpress = ($surat->express == 'Y' && $surat->status_kerja != 'Selesai');
+                  $statusNorm = $surat->status_kerja_norm ?? ($surat->status_kerja === 'Selesai' ? 'Selesai' : (in_array($surat->status_kerja, ['Diproses', 'Proses Design', 'Proses Produksi'], true) ? 'Diproses' : 'Belum Diproses'));
+                  $isLate = ($surat->color == 'red' && $statusNorm !== 'Selesai');
+                  $isExpress = ($surat->express == 'Y' && $statusNorm !== 'Selesai');
                   $tglMulai = $surat->tgl_mulai ? \Carbon\Carbon::parse($surat->tgl_mulai) : null;
                   $tglTarget = $surat->target_selesai ? \Carbon\Carbon::parse($surat->target_selesai) : null;
+                  $jenisSpk = $surat->jenis_spk ?: 'Produksi';
+                  $canManageSpk = Auth::check() && Auth::user()->hasRole('Admin', 'AdminTKB', 'Pemilik', 'Developer');
+                  $canProcessThis = Auth::check() && (
+                    Auth::user()->hasRole('Admin', 'AdminTKB', 'Pemilik', 'Developer')
+                    || (strtolower(Auth::user()->role) === 'produksi' && $jenisSpk === 'Produksi')
+                    || (strtolower(Auth::user()->role) === 'pengrajin' && $jenisSpk === 'Pengrajin' && (empty($surat->assigned_user_id) || (int)$surat->assigned_user_id === (int)Auth::id()))
+                  );
                 @endphp
                 <tr class="{{ $isLate ? 'row-accent-danger' : ($isExpress ? 'row-accent-warning' : '') }}">
                   {{-- No --}}
                   <td class="text-center num text-muted fw-semibold" style="font-size: 12.5px;">{{ $loop->iteration }}</td>
 
-                  {{-- Status SPK --}}
+                  {{-- ID SPK --}}
                   <td class="text-center text-nowrap">
-                    @if (Auth::check())
-                      @if (Auth::user()->role === 'Admin' && $surat->timeline_produksi)
-                        @if ($surat->status_spk === 'Selesai')
-                          <span class="badge-status-selesai">
-                            <i class="ri-checkbox-circle-fill fs-13" aria-hidden="true"></i>
-                            <span>Selesai</span>
-                          </span>
-                        @else
-                          <div class="dropdown d-inline-block">
-                            <button class="btn btn-badge-action dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Ubah Status SPK {{ $surat->nomor_invoice }}">
-                              <span class="badge-status-belum">
-                                <i class="ri-time-fill fs-13" aria-hidden="true"></i>
-                                <span>{{ $surat->status_spk }}</span>
-                                <i class="ri-arrow-down-s-line fs-14 ms-1" aria-hidden="true"></i>
-                              </span>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end">
-                              <li>
-                                <a class="dropdown-item text-success" href="{{ url('/ubah-status-spk/' . $surat->id) }}">
-                                  <i class="ri-checkbox-circle-line fs-15 text-success" aria-hidden="true"></i>
-                                  <span>Tandai Selesai</span>
-                                </a>
-                              </li>
-                            </ul>
-                          </div>
-                        @endif
-                      @elseif (Auth::user()->role === 'Produksi' && $surat->status_spk === 'Belum Selesai' && $surat->status_kerja === 'Selesai')
-                        @php
-                          $adminWa = '628115239999';
-                          $linkApprove = url('/ubah-status-spk/' . $surat->id);
-                          $pesan = urlencode("Halo Admin, mohon approve status SPK untuk surat Nomor Invoice: {$surat->nomor_invoice}. Link approve: {$linkApprove}");
-                          $waUrl = "https://wa.me/{$adminWa}?text={$pesan}";
-                        @endphp
-                        <a href="{{ $waUrl }}" target="_blank" class="btn btn-sm text-white fw-semibold px-2 py-1" style="background: #059669; border-radius: 6px; font-size: 11.5px;" aria-label="Kirim Permohonan Approve via WhatsApp">
-                          <i class="ri-whatsapp-line fs-14 align-middle me-1"></i> Approve
-                        </a>
-                      @else
-                        @if ($surat->status_spk === 'Selesai')
-                          <span class="badge-status-selesai">
-                            <i class="ri-checkbox-circle-fill fs-13" aria-hidden="true"></i>
-                            <span>Selesai</span>
-                          </span>
-                        @else
-                          <span class="badge-status-belum">
-                            <i class="ri-time-fill fs-13" aria-hidden="true"></i>
-                            <span>{{ $surat->status_spk }}</span>
-                          </span>
-                        @endif
+                    <div class="d-inline-flex align-items-center gap-1">
+                      <span class="badge-invoice-no">
+                        <i class="ri-file-list-2-line text-muted" aria-hidden="true"></i>
+                        <span>#{{ $surat->nomor_tampil }}</span>
+                      </span>
+                      @if($surat->express == 'Y')
+                        <span class="badge py-0.5 px-1.5 fs-10 fw-bold" style="background: rgba(234, 88, 12, 0.16); color: #EA580C; border: 1px solid rgba(234, 88, 12, 0.3); border-radius: 4px;">KILAT</span>
                       @endif
+                    </div>
+                  </td>
+
+                  {{-- Jenis SPK (Produksi / Pengrajin) --}}
+                  <td class="text-center text-nowrap">
+                    @if($jenisSpk === 'Pengrajin')
+                      <span class="badge-stage-design">
+                        <i class="ri-hammer-line fs-12" aria-hidden="true"></i>
+                        <span>Pengrajin</span>
+                      </span>
+                      @if($surat->assignedUser)
+                        <div class="fs-11 text-muted mt-1 text-truncate" style="max-width: 130px; margin: 0 auto;" title="{{ $surat->assignedUser->nama }}">{{ $surat->assignedUser->nama }}</div>
+                      @endif
+                    @else
+                      <span class="badge-stage-production">
+                        <i class="ri-settings-3-line fs-12" aria-hidden="true"></i>
+                        <span>Produksi</span>
+                      </span>
                     @endif
                   </td>
 
-                  {{-- Nomor Invoice --}}
-                  @if (Auth::user()->hasRole('Admin', 'Pemilik', 'Developer'))
-                    <td class="text-nowrap">
-                      <div class="d-inline-flex align-items-center gap-1">
-                        <span class="badge-invoice-no">
-                          <i class="ri-file-text-line text-muted" aria-hidden="true"></i>
-                          <span>{{ $surat->nomor_invoice }}</span>
-                        </span>
-                        @if($surat->express == 'Y')
-                          <span class="badge py-0.5 px-1.5 fs-10 fw-bold" style="background: rgba(234, 88, 12, 0.16); color: #EA580C; border: 1px solid rgba(234, 88, 12, 0.3); border-radius: 4px;">KILAT</span>
-                        @endif
-                      </div>
-                    </td>
-                    {{-- Tanggal SPK --}}
-                    <td class="text-nowrap text-center num">
-                      @if($tglMulai)
-                        <div class="fw-semibold" style="font-size: 12px; color: var(--ibk-text); line-height: 1.2;">{{ $tglMulai->format('d/m/Y') }}</div>
-                        <small class="text-muted" style="font-size: 11px;">{{ $tglMulai->format('H:i') }} WIB</small>
-                      @else
-                        <span class="text-muted">-</span>
-                      @endif
-                    </td>
-                  @endif
+                  {{-- Tanggal SPK --}}
+                  <td class="text-nowrap text-center num">
+                    @if($tglMulai)
+                      <div class="fw-semibold" style="font-size: 12px; color: var(--ibk-text); line-height: 1.2;">{{ $tglMulai->format('d/m/Y') }}</div>
+                      <small class="text-muted" style="font-size: 11px;">{{ $tglMulai->format('H:i') }} WIB</small>
+                    @else
+                      <span class="text-muted">-</span>
+                    @endif
+                  </td>
 
                   {{-- Pekerjaan --}}
                   <td>
@@ -1235,11 +1331,7 @@
 
                   {{-- Timeline --}}
                   <td class="text-center text-nowrap">
-                    @php
-                      $tooltipTimeline = ($surat->timeline_design ? 'Design: ' . $surat->timeline_design : '') . 
-                                         ($surat->timeline_produksi ? ($surat->timeline_design ? ' | ' : '') . 'Produksi: ' . $surat->timeline_produksi : '');
-                    @endphp
-                    <div class="d-flex align-items-center justify-content-center" style="height: 36px;" title="{{ $tooltipTimeline ?: ($isLate ? 'Melewati batas target penyelesaian' : 'Tepat waktu') }}">
+                    <div class="d-flex align-items-center justify-content-center" style="height: 36px;" title="{{ $isLate ? 'Melewati batas target penyelesaian' : 'Status waktu pengerjaan' }}">
                       @if($isLate)
                         <span class="badge-timeline-overdue">
                           <i class="ri-alarm-warning-fill" aria-hidden="true"></i>{{ $surat->timeline }}
@@ -1252,67 +1344,140 @@
                     </div>
                   </td>
 
-                  {{-- Respon Status Kerja --}}
+                  {{-- Status Kerja (Admin: Belum Selesai / Tandai Selesai tanpa WA; Produksi/Pengrajin: 3 Tahap + WA Admin) --}}
                   <td class="text-center text-nowrap">
-                    @if (Auth::check() && Auth::user()->role == 'Produksi')
-                      @if ($surat->status_kerja === 'Selesai')
-                        <span class="badge-status-selesai">
-                          <i class="ri-checkbox-circle-fill fs-13" aria-hidden="true"></i>
-                          <span>Selesai</span>
-                        </span>
-                      @else
+                    @php
+                      $isAdminActor = Auth::check() && Auth::user()->isAdmin();
+                      $rowWaUrl = (!$isAdminActor && $statusNorm === 'Selesai')
+                        ? \App\Http\Controllers\SpkController::buildAdminWaUrl($surat, Auth::user())
+                        : null;
+                    @endphp
+                    @if ($canProcessThis && $isAdminActor)
+                      <div class="dropdown d-inline-block">
+                        <button class="btn btn-badge-action dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" aria-label="Ubah Status Kerja SPK #{{ $surat->id }}">
+                          @if($statusNorm === 'Selesai')
+                            <span class="badge-status-selesai">
+                              <i class="ri-checkbox-circle-fill fs-13" aria-hidden="true"></i>
+                              <span>Selesai</span>
+                              <i class="ri-arrow-down-s-line fs-14 ms-1" aria-hidden="true"></i>
+                            </span>
+                          @else
+                            <span class="badge-stage-pending">
+                              <i class="ri-time-line fs-13" aria-hidden="true"></i>
+                              <span>Belum Selesai</span>
+                              <i class="ri-arrow-down-s-line fs-14 ms-1" aria-hidden="true"></i>
+                            </span>
+                          @endif
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                          @if($statusNorm === 'Selesai')
+                            <li>
+                              <a class="dropdown-item" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Belum Diproses') }}">
+                                <i class="ri-time-line fs-15 text-secondary" aria-hidden="true"></i>
+                                <span>Ubah ke Belum Selesai</span>
+                              </a>
+                            </li>
+                          @else
+                            <li>
+                              <a class="dropdown-item text-success" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Selesai') }}">
+                                <i class="ri-checkbox-circle-line fs-15 text-success" aria-hidden="true"></i>
+                                <span>Tandai Selesai</span>
+                              </a>
+                            </li>
+                          @endif
+                        </ul>
+                      </div>
+                    @elseif ($canProcessThis)
+                      <div class="d-inline-flex align-items-center justify-content-center gap-1">
                         <div class="dropdown d-inline-block">
-                          <button class="btn btn-badge-action dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Ubah Tahapan Kerja SPK {{ $surat->nomor_invoice }}">
-                            @if($surat->status_kerja === 'Proses Design')
-                              <span class="badge-stage-design">
-                                <i class="ri-pencil-ruler-line fs-13" aria-hidden="true"></i>
-                                <span>Proses Design</span>
+                          <button class="btn btn-badge-action dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" aria-label="Ubah Status Kerja SPK #{{ $surat->id }}">
+                            @if($statusNorm === 'Selesai')
+                              <span class="badge-status-selesai">
+                                <i class="ri-checkbox-circle-fill fs-13" aria-hidden="true"></i>
+                                <span>Selesai</span>
                                 <i class="ri-arrow-down-s-line fs-14 ms-1" aria-hidden="true"></i>
                               </span>
-                            @elseif($surat->status_kerja === 'Proses Produksi')
+                            @elseif($statusNorm === 'Diproses')
                               <span class="badge-stage-production">
-                                <i class="ri-tools-line fs-13" aria-hidden="true"></i>
-                                <span>Proses Produksi</span>
+                                <i class="ri-loader-4-line fs-13" aria-hidden="true"></i>
+                                <span>Diproses</span>
                                 <i class="ri-arrow-down-s-line fs-14 ms-1" aria-hidden="true"></i>
                               </span>
                             @else
                               <span class="badge-stage-pending">
                                 <i class="ri-time-line fs-13" aria-hidden="true"></i>
-                                <span>{{ $surat->status_kerja }}</span>
+                                <span>Belum Diproses</span>
                                 <i class="ri-arrow-down-s-line fs-14 ms-1" aria-hidden="true"></i>
                               </span>
                             @endif
                           </button>
                           <ul class="dropdown-menu dropdown-menu-end">
-                            <li>
-                              <a class="dropdown-item" href="{{ url('/ubah-proses-spk/' . $surat->id) }}">
-                                <i class="ri-arrow-right-circle-line fs-15 text-warning" aria-hidden="true"></i>
-                                <span>Lanjutkan Tahap Berikutnya</span>
-                              </a>
-                            </li>
+                            @if($statusNorm === 'Belum Diproses')
+                              <li>
+                                <a class="dropdown-item" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Diproses') }}">
+                                  <i class="ri-play-circle-line fs-15 text-warning" aria-hidden="true"></i>
+                                  <span>Ubah ke Diproses</span>
+                                </a>
+                              </li>
+                            @elseif($statusNorm === 'Diproses')
+                              <li>
+                                <a class="dropdown-item" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Belum Diproses') }}">
+                                  <i class="ri-time-line fs-15 text-secondary" aria-hidden="true"></i>
+                                  <span>Ubah ke Belum Diproses</span>
+                                </a>
+                              </li>
+                              <li>
+                                <a class="dropdown-item text-success" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Selesai') }}">
+                                  <i class="ri-checkbox-circle-line fs-15 text-success" aria-hidden="true"></i>
+                                  <span>Tandai Selesai (Kirim WA)</span>
+                                </a>
+                              </li>
+                            @else
+                              <li>
+                                <a class="dropdown-item" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Diproses') }}">
+                                  <i class="ri-play-circle-line fs-15 text-warning" aria-hidden="true"></i>
+                                  <span>Ubah ke Diproses</span>
+                                </a>
+                              </li>
+                              <li>
+                                <a class="dropdown-item" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Belum Diproses') }}">
+                                  <i class="ri-time-line fs-15 text-secondary" aria-hidden="true"></i>
+                                  <span>Ubah ke Belum Diproses</span>
+                                </a>
+                              </li>
+                              @if($rowWaUrl)
+                                <li class="dropdown-divider"></li>
+                                <li>
+                                  <a class="dropdown-item text-success" href="{{ $rowWaUrl }}" target="_blank" rel="noopener">
+                                    <i class="ri-whatsapp-line fs-15 text-success" aria-hidden="true"></i>
+                                    <span>Kabari Admin via WA</span>
+                                  </a>
+                                </li>
+                              @endif
+                            @endif
                           </ul>
                         </div>
-                      @endif
-                    @elseif(Auth::check() && Auth::user()->hasRole('Admin', 'Pemilik', 'Developer'))
-                      @if ($surat->status_kerja === 'Selesai')
+                        @if($statusNorm === 'Selesai' && $rowWaUrl)
+                          <a href="{{ $rowWaUrl }}" target="_blank" rel="noopener" class="btn-wa-mini" title="Kabari Admin via WhatsApp" aria-label="Kabari Admin via WhatsApp untuk SPK #{{ $surat->id }}">
+                            <i class="ri-whatsapp-line" aria-hidden="true"></i>
+                          </a>
+                        @endif
+                      </div>
+                    @else
+                      @if($statusNorm === 'Selesai')
                         <span class="badge-status-selesai">
                           <i class="ri-checkbox-circle-fill fs-13" aria-hidden="true"></i>
                           <span>Selesai</span>
                         </span>
-                      @elseif($surat->status_kerja === 'Proses Design')
-                        <span class="badge-stage-design">
-                          <i class="ri-pencil-ruler-line fs-13" aria-hidden="true"></i>
-                          <span>Proses Design</span>
-                        </span>
-                      @elseif($surat->status_kerja === 'Proses Produksi')
+                      @elseif($statusNorm === 'Diproses')
                         <span class="badge-stage-production">
-                          <i class="ri-tools-line fs-13" aria-hidden="true"></i>
-                          <span>Proses Produksi</span>
+                          <i class="ri-loader-4-line fs-13" aria-hidden="true"></i>
+                          <span>Diproses</span>
                         </span>
                       @else
                         <span class="badge-stage-pending">
                           <i class="ri-time-line fs-13" aria-hidden="true"></i>
-                          <span>{{ $surat->status_kerja }}</span>
+                          <span>Belum Diproses</span>
                         </span>
                       @endif
                     @endif
@@ -1321,7 +1486,7 @@
                   {{-- Aksi --}}
                   <td class="text-center text-nowrap">
                     <div class="dropdown">
-                      <button class="btn btn-action-ghost" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu Aksi SPK {{ $surat->nomor_invoice }}">
+                      <button class="btn btn-action-ghost" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" aria-label="Menu Aksi SPK #{{ $surat->id }}">
                         <i class="ri-more-fill fs-16" aria-hidden="true"></i>
                       </button>
                       <ul class="dropdown-menu dropdown-menu-end">
@@ -1331,7 +1496,13 @@
                             <span>Lihat SPK</span>
                           </a>
                         </li>
-                        @if (Auth::check() && Auth::user()->hasRole('Admin', 'Pemilik', 'Developer'))
+                        @if ($canManageSpk)
+                          <li>
+                            <a class="dropdown-item" href="{{ url('/edit-spk/' . $surat->id) }}">
+                              <i class="ri-pencil-line fs-15 text-info" aria-hidden="true"></i>
+                              <span>Edit SPK</span>
+                            </a>
+                          </li>
                           <li>
                             <a class="dropdown-item" target="_blank" href="{{ url('/cetak-spk/' . $surat->id) }}">
                               <i class="ri-printer-line fs-15 text-warning" aria-hidden="true"></i>
@@ -1433,7 +1604,7 @@
       },
       language: {
         search: "",
-        searchPlaceholder: "Cari nomor invoice / pekerjaan...",
+        searchPlaceholder: "Cari SPK / pelanggan...",
         lengthMenu: "Tampilkan _MENU_ entri",
         info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ berkas",
         infoEmpty: "Tidak ada data berkas",
@@ -1450,6 +1621,47 @@
     setTimeout(function() { syncCustomFooter('#table-spk'); }, 50);
     setTimeout(function() { syncCustomFooter('#table-spk'); }, 200);
     setTimeout(function() { syncCustomFooter('#table-spk'); }, 500);
+
+    // Filter Tab Jenis SPK (Semua / SPK Produksi / SPK Pengrajin)
+    $(document).on('click', '.spk-jenis-tab', function() {
+      var jenis = $(this).data('jenis') || '';
+      var count = $(this).data('count');
+      $('.spk-jenis-tab').removeClass('active').attr('aria-selected', 'false');
+      $(this).addClass('active').attr('aria-selected', 'true');
+      spkTable.column(2).search(jenis).draw();
+      if (typeof count !== 'undefined') {
+        $('#spk-header-count-pill').text(count + ' Berkas');
+      }
+    });
+
+    @if(session('auto_wa_url'))
+      var waAutoUrl = @json(session('auto_wa_url'));
+      var waAutoLabel = @json(session('auto_wa_label', 'SPK'));
+      // Coba buka tab WhatsApp otomatis
+      setTimeout(function() {
+        window.open(waAutoUrl, '_blank', 'noopener');
+      }, 250);
+      // Tampilkan modal SweetAlert agar tetap bisa diklik 1x jika pop-up diblokir browser
+      if (typeof Swal !== 'undefined') {
+        var isLight = document.body.classList.contains('theme-light') || document.documentElement.classList.contains('theme-light');
+        Swal.fire({
+          icon: 'success',
+          title: waAutoLabel + ' Selesai!',
+          html: 'Status berhasil diubah ke <b>Selesai</b>.<br>Klik tombol di bawah untuk langsung mengabari Admin lewat WhatsApp.',
+          showCancelButton: true,
+          confirmButtonText: '<i class="ri-whatsapp-line me-1"></i> Kabari WA Admin',
+          cancelButtonText: 'Tutup',
+          confirmButtonColor: '#059669',
+          cancelButtonColor: isLight ? '#64748B' : '#44403C',
+          background: isLight ? '#FFFFFF' : '#181412',
+          color: isLight ? '#1C1917' : '#F5F5F4'
+        }).then(function(result) {
+          if (result.isConfirmed) {
+            window.open(waAutoUrl, '_blank', 'noopener');
+          }
+        });
+      }
+    @endif
   });
 </script>
 @endsection

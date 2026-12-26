@@ -7,10 +7,11 @@
   $storeAlamat = 'Jl. Setia Budi Komp. Setia Budi Point No. D-10, Kota Medan 20132';
   $storeWa = '0817 0769 999';
 
-  $invNomor = $spk->nomor_invoice ?? ('SPK-' . ($spk->id ?? '0'));
-  $pageTitle = 'Surat Perintah Kerja (SPK) - ' . $invNomor;
-  $ogDesc = 'SPK ' . $invNomor . ' | ' . ($spk->customer ?? '-') . ' | ' . ($spk->pekerjaan ?? '-') . ' - IBEKAMI.ID';
-  $pdfFileName = 'SPK-' . \Illuminate\Support\Str::slug($invNomor . '-' . ($spk->customer ?: 'IBEKAMI')) . '.pdf';
+  $spkKode = 'SPK-' . ($spk->nomor_tampil ?? ($spk->id ?? '0'));
+  $jenisSpkLabel = ($spk->jenis_spk === 'Pengrajin') ? 'SPK Pengrajin' : 'SPK Produksi';
+  $pageTitle = 'Surat Perintah Kerja (' . $jenisSpkLabel . ') - ' . $spkKode;
+  $ogDesc = $jenisSpkLabel . ' #' . ($spk->nomor_tampil ?? ($spk->id ?? '0')) . ' | ' . ($spk->customer ?? '-') . ' | ' . ($spk->pekerjaan ?? '-') . ' - IBEKAMI.ID';
+  $pdfFileName = 'SPK-' . \Illuminate\Support\Str::slug($spkKode . '-' . ($spk->customer ?: 'IBEKAMI')) . '.pdf';
 
   $initPageSizeCss = match ($defaultPrintSize) {
       'a6' => $defaultOrientation === 'landscape' ? '148mm 105mm' : '105mm 148mm',
@@ -582,7 +583,7 @@
       </div>
       <div class="doc-orange-banner">
         <h1>Surat Perintah Kerja</h1>
-        <div class="doc-banner-sub">Dokumen Instruksi Kerja Produksi &amp; Desain (SPK)</div>
+        <div class="doc-banner-sub">Dokumen Instruksi Kerja &mdash; {{ $jenisSpkLabel }}</div>
         <div class="banner-orb-1" aria-hidden="true"></div>
         <div class="banner-orb-2" aria-hidden="true"></div>
         <div class="banner-orb-3" aria-hidden="true"></div>
@@ -595,8 +596,13 @@
         <div class="spk-info-table">
           <table class="spk-table">
             <tr>
-              <th>Nomor Invoice</th>
-              <td><span class="spk-val-strong">{{ $spk->nomor_invoice }}</span></td>
+              <th>ID / Jenis SPK</th>
+              <td>
+                <span class="spk-val-strong">#{{ $spk->nomor_tampil }} &mdash; {{ $jenisSpkLabel }}</span>
+                @if($spk->jenis_spk === 'Pengrajin' && $spk->assignedUser)
+                  <span> ({{ $spk->assignedUser->nama }})</span>
+                @endif
+              </td>
             </tr>
             <tr>
               <th>Tanggal Mulai</th>
@@ -652,7 +658,7 @@
         <div class="spk-image-container">
           <div class="spk-image-title">Contoh Desain / Layout</div>
           @if(!empty($spk->gambar) && $spk->gambar !== 'noImage.jpg' && file_exists(public_path('images/spk/' . $spk->gambar)))
-            <img src="{{ asset('images/spk/' . $spk->gambar) }}" alt="Preview Desain SPK {{ $spk->nomor_invoice }}">
+            <img src="{{ asset('images/spk/' . $spk->gambar) }}" alt="Preview Desain SPK #{{ $spk->id }}">
           @else
             <div class="spk-image-empty">
               <span>Tidak ada lampiran gambar</span>

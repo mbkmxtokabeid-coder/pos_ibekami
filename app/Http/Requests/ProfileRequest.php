@@ -25,7 +25,7 @@ class ProfileRequest extends FormRequest
             'namaKaryawan' => 'required|min:2',
             'email' => 'required|email|min:2',
             'password' => 'nullable|min:5',
-            'no_telp' => 'nullable|regex:/^[0-9\+\s]+$/|min:5',
+            'no_telp' => ['nullable', 'string', 'max:22', 'regex:/^[0-9\+\-\s]*$/'],
             'tanda_tangan' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
         ];
     }
