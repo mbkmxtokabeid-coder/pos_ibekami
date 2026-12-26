@@ -99,13 +99,14 @@ class DeveloperController extends Controller
 
         $activeTab = 'overview';
 
-        return view('pages.developer.index', compact(
+        return response()->view('pages.developer.index', compact(
             'systemInfo',
             'extensionStatus',
             'stats',
             'impersonateUsers',
             'activeTab'
-        ));
+        ))->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+          ->header('Pragma', 'no-cache');
     }
 
     /**
@@ -461,15 +462,16 @@ class DeveloperController extends Controller
         );
 
         Auth::login($target);
-        $request->session()->regenerate();
+        $request->session()->save();
 
         $redirect = match (strtolower((string) $target->role)) {
-            'stockist', 'magang' => '/listBarang',
-            default => '/',
+            'stockist', 'magang' => route('listBarang'),
+            default => url('/'),
         };
 
-        Alert::info('Mode Impersonate Aktif', 'Anda sedang melihat sistem sebagai ' . $target->nama . ' (' . $target->role . ').');
-        return redirect($redirect);
+        $statusNote = $target->status !== 'Aktif' ? ' [Status: ' . $target->status . ']' : '';
+        Alert::info('Mode Impersonate Aktif', 'Anda sedang melihat sistem sebagai ' . $target->nama . ' (' . $target->role . ')' . $statusNote . '.');
+        return redirect()->to($redirect);
     }
 
     /**
@@ -493,7 +495,7 @@ class DeveloperController extends Controller
 
         Auth::login($developer);
         $request->session()->forget(['impersonator_id', 'impersonator_name']);
-        $request->session()->regenerate();
+        $request->session()->save();
 
         ActivityLogger::log(
             'developer',

@@ -50,6 +50,7 @@ class LoginController extends Controller
     ]);
 
     if (auth()->attempt(['email' => $input['email'], 'password' => $input['password']])) {
+        $request->session()->forget(['impersonator_id', 'impersonator_name']);
         $request->session()->regenerate(); // regenerate session biar aman
 
         // Redirect ke halaman yang sebelumnya diminta (jika ada), atau ke default dashboard

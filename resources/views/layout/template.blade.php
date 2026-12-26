@@ -3222,11 +3222,11 @@ html.theme-light #layout-wrapper table.dataTable > tbody > tr.child {
 
         <!-- Start right Content here -->
         <div class="main-content">
-            @if(session('impersonator_id') && Auth::check())
+            @if(session('impersonator_id') && Auth::check() && (int) session('impersonator_id') !== (int) Auth::id())
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2" style="background: linear-gradient(90deg, #0E7490, #0891B2); color: #fff; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.2); z-index: 1030; position: relative;">
                     <div class="d-flex align-items-center gap-2">
                         <i class="ri-user-shared-line fs-16"></i>
-                        <span>Mode Impersonate aktif: sedang login sebagai <strong>{{ Auth::user()->nama }}</strong> ({{ Auth::user()->role }}). Akun asal: <strong>{{ session('impersonator_name', 'Developer') }}</strong>.</span>
+                        <span>Mode Impersonate aktif: sedang login sebagai <strong>{{ Auth::user()->nama }}</strong> ({{ Auth::user()->role }}@if(Auth::user()->status !== 'Aktif') &bull; {{ Auth::user()->status }}@endif). Akun asal: <strong>{{ session('impersonator_name', 'Developer') }}</strong>.</span>
                     </div>
                     <form action="{{ route('developer.impersonate.leave') }}" method="POST" class="m-0">
                         @csrf

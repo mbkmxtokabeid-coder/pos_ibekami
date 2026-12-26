@@ -15,7 +15,9 @@ class UserController extends Controller
   public function index()
   {
     $users = User::orderByDesc('created_at')->get();
-    return view('pages.user.daftar-user', compact('users'));
+    return response()->view('pages.user.daftar-user', compact('users'))
+      ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+      ->header('Pragma', 'no-cache');
   }
 
   public function addUser()
