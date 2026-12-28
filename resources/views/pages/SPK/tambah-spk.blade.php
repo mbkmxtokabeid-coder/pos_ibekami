@@ -414,6 +414,9 @@
                 <select class="form-select" name="jenis_spk" id="jenisSpkSelect" required>
                   <option value="Produksi" {{ old('jenis_spk', 'Produksi') === 'Produksi' ? 'selected' : '' }}>SPK Produksi</option>
                   <option value="Pengrajin" {{ old('jenis_spk') === 'Pengrajin' ? 'selected' : '' }}>SPK Pengrajin</option>
+                  @if(Auth::check() && Auth::user()->hasRole('Pemilik', 'Developer'))
+                    <option value="Owner" {{ old('jenis_spk') === 'Owner' ? 'selected' : '' }}>SPK Owner</option>
+                  @endif
                 </select>
               </div>
 
@@ -431,6 +434,7 @@
                   <option value="Souvenir" {{ old('pekerjaan') === 'Souvenir' ? 'selected' : '' }}>Souvenir</option>
                   <option value="Customized" {{ old('pekerjaan') === 'Customized' ? 'selected' : '' }}>Customized</option>
                   <option value="Material" {{ old('pekerjaan') === 'Material' ? 'selected' : '' }}>Material</option>
+                  <option value="Administrasi" {{ old('pekerjaan') === 'Administrasi' ? 'selected' : '' }}>Administrasi</option>
                 </select>
               </div>
 
@@ -439,9 +443,9 @@
                 <input type="text" class="form-control" name="tgl_buat" id="date-field" value="{{ old('tgl_buat', $today) }}" placeholder="d/m/Y" required>
               </div>
 
-              <div class="col-md-4">
+              <div class="col-md-4 {{ old('jenis_spk', 'Produksi') === 'Owner' ? 'd-none' : '' }}" id="customerFieldWrapper">
                 <label class="tokabe-label">Nama Pelanggan <span class="required-star">*</span></label>
-                <input type="text" class="form-control" id="pelanggan" name="customer" list="customer" value="{{ old('customer') }}" placeholder="Nama Customer / Pemesan" required>
+                <input type="text" class="form-control" id="pelanggan" name="customer" list="customer" value="{{ old('customer') }}" placeholder="Nama Customer / Pemesan" {{ old('jenis_spk', 'Produksi') === 'Owner' ? 'disabled' : 'required' }}>
                 <datalist id="customer">
                   @foreach ($customer as $cust)
                     <option value="{{ $cust }}"></option>
@@ -456,12 +460,24 @@
                   <option value="Y" {{ old('express') === 'Y' ? 'selected' : '' }}>Kilat (Express)</option>
                 </select>
               </div>
+
+              {{-- Slot Target Penyelesaian khusus saat Jenis SPK = SPK Owner --}}
+              <div class="col-md-4 d-none" id="ownerTargetDateSlot"></div>
+
+              {{-- Editor Deskripsi (Rich Text Word-style) khusus saat Jenis SPK = SPK Owner --}}
+              @include('pages.SPK.partials.owner-deskripsi-editor', ['initialDeskripsi' => old('deskripsi', '')])
+
+              {{-- Slot Dokumen / Gambar khusus saat Jenis SPK = SPK Owner --}}
+              <div class="col-12 mt-2 d-none" id="ownerUploadSlot"></div>
             </div>
+
+            {{-- Slot Tombol Aksi khusus saat Jenis SPK = SPK Owner --}}
+            <div id="ownerActionsSlot" class="d-none"></div>
           </div>
         </div>
 
         {{-- Row 2 Kolom Sejajar: Spesifikasi Teknis & Bahan (Kiri) + Target Waktu & Lampiran Desain (Kanan) --}}
-        <div class="row g-4 align-items-stretch">
+        <div class="row g-4 align-items-stretch" id="nonOwnerCardsRow">
           {{-- Kolom Kiri (Setengah): Rincian Spesifikasi & Bahan --}}
           <div class="col-lg-6 d-flex">
             <div class="ibk-form-card w-100 d-flex flex-column">
@@ -555,33 +571,39 @@
               </div>
               <div class="p-4 d-flex flex-column flex-grow-1 justify-content-between">
                 <div class="spec-vertical-stack">
-                  <div>
-                    <label class="tokabe-label">Target Penyelesaian (Tanggal & Jam) <span class="required-star">*</span></label>
-                    <div class="position-relative">
-                      <input type="text" class="form-control" id="targetDateInput" placeholder="Pilih target penyelesaian (d/m/Y H:i)" name="tgl_selesai" required style="cursor: pointer;">
-                      <i class="ri-calendar-2-line position-absolute text-muted" style="right: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: 16px;"></i>
+                  <div id="defaultTargetDateSlot">
+                    <div id="targetDateFieldBlock">
+                      <label class="tokabe-label">Target Penyelesaian (Tanggal & Jam) <span class="required-star">*</span></label>
+                      <div class="position-relative">
+                        <input type="text" class="form-control" id="targetDateInput" placeholder="Pilih target penyelesaian (d/m/Y H:i)" name="tgl_selesai" required style="cursor: pointer;">
+                        <i class="ri-calendar-2-line position-absolute text-muted" style="right: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: 16px;"></i>
+                      </div>
+                      <small class="text-muted fs-12 mt-1 d-block">Penting untuk perhitungan timeline otomatis sistem.</small>
                     </div>
-                    <small class="text-muted fs-12 mt-1 d-block">Penting untuk perhitungan timeline otomatis sistem.</small>
                   </div>
 
-                  <div>
-                    <label class="tokabe-label">Contoh Desain / File Gambar</label>
-                    <div class="upload-box-wrapper">
-                      <input type="file" name="contoh_design" class="form-control mb-2" id="upload" accept="image/*,.pdf">
-                      <small class="text-muted fs-12 d-block">Maksimal ukuran file: 2 MB (Format: JPG, PNG, WEBP, PDF)</small>
+                  <div id="defaultUploadSlot">
+                    <div id="uploadFieldBlock">
+                      <label class="tokabe-label" id="uploadFieldLabel">Contoh Desain / File Gambar</label>
+                      <div class="upload-box-wrapper">
+                        <input type="file" name="contoh_design" class="form-control mb-2" id="upload" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx">
+                        <small class="text-muted fs-12 d-block">Maksimal ukuran file: 5 MB (Format: JPG, PNG, WEBP, PDF, DOC/DOCX, XLS/XLSX)</small>
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                <div class="d-flex align-items-center justify-content-end gap-3 mt-4 pt-3" style="border-top: 1px solid var(--ibk-border) !important;">
-                  <a href="{{ url('/daftar-spk') }}" class="ibk-btn-cancel">
-                    <i class="ri-close-line fs-16" aria-hidden="true"></i>
-                    <span>Batal</span>
-                  </a>
-                  <button type="submit" class="ibk-btn-primary">
-                    <i class="ri-save-line fs-16" aria-hidden="true"></i>
-                    <span>Simpan SPK</span>
-                  </button>
+                <div id="defaultActionsSlot">
+                  <div id="formActionsBlock" class="d-flex align-items-center justify-content-end gap-3 mt-4 pt-3" style="border-top: 1px solid var(--ibk-border) !important;">
+                    <a href="{{ url('/daftar-spk') }}" class="ibk-btn-cancel">
+                      <i class="ri-close-line fs-16" aria-hidden="true"></i>
+                      <span>Batal</span>
+                    </a>
+                    <button type="submit" class="ibk-btn-primary">
+                      <i class="ri-save-line fs-16" aria-hidden="true"></i>
+                      <span>Simpan SPK</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -615,6 +637,112 @@
 
   $(document).ready(function() {
     initPageTheme();
+
+    // Sesuaikan layout form khusus untuk SPK Owner:
+    // - Sembunyikan input Nama Pelanggan
+    // - Sembunyikan card Spesifikasi Teknis & Bahan serta card Target Waktu & Lampiran Desain
+    // - Pindahkan Target Penyelesaian (Tanggal & Jam) + tombol aksi ke dalam card Informasi Utama SPK
+    var jenisSpkEl = document.getElementById('jenisSpkSelect');
+    var customerWrapperEl = document.getElementById('customerFieldWrapper');
+    var pelangganEl = document.getElementById('pelanggan');
+    var nonOwnerCardsRowEl = document.getElementById('nonOwnerCardsRow');
+    var ownerTargetDateSlotEl = document.getElementById('ownerTargetDateSlot');
+    var defaultTargetDateSlotEl = document.getElementById('defaultTargetDateSlot');
+    var targetDateFieldBlockEl = document.getElementById('targetDateFieldBlock');
+    var ownerActionsSlotEl = document.getElementById('ownerActionsSlot');
+    var defaultActionsSlotEl = document.getElementById('defaultActionsSlot');
+    var formActionsBlockEl = document.getElementById('formActionsBlock');
+    var jumlahInputEl = document.getElementById('cleave-numeral');
+    var satuanSelectEl = document.getElementById('satuanSelect');
+    var ownerDeskripsiWrapperEl = document.getElementById('ownerDeskripsiWrapper');
+    var ownerDeskripsiInputEl = document.getElementById('ownerDeskripsiInput');
+    var ownerUploadSlotEl = document.getElementById('ownerUploadSlot');
+    var defaultUploadSlotEl = document.getElementById('defaultUploadSlot');
+    var uploadFieldBlockEl = document.getElementById('uploadFieldBlock');
+    var uploadFieldLabelEl = document.getElementById('uploadFieldLabel');
+    var uploadInputEl = document.getElementById('upload');
+
+    function syncSpkOwnerLayout() {
+      if (!jenisSpkEl) return;
+      var isOwner = jenisSpkEl.value === 'Owner';
+
+      if (customerWrapperEl && pelangganEl) {
+        if (isOwner) {
+          customerWrapperEl.classList.add('d-none');
+          pelangganEl.required = false;
+          pelangganEl.disabled = true;
+          pelangganEl.classList.remove('is-invalid');
+          var errSpan = customerWrapperEl.querySelector('.invalid-feedback, .help-block, span.error-help-block');
+          if (errSpan) errSpan.style.display = 'none';
+        } else {
+          customerWrapperEl.classList.remove('d-none');
+          pelangganEl.disabled = false;
+          pelangganEl.required = true;
+        }
+      }
+
+      if (isOwner) {
+        if (ownerTargetDateSlotEl && targetDateFieldBlockEl) {
+          ownerTargetDateSlotEl.appendChild(targetDateFieldBlockEl);
+          ownerTargetDateSlotEl.classList.remove('d-none');
+        }
+        if (ownerUploadSlotEl && uploadFieldBlockEl) {
+          ownerUploadSlotEl.appendChild(uploadFieldBlockEl);
+          ownerUploadSlotEl.classList.remove('d-none');
+        }
+        if (uploadFieldLabelEl) uploadFieldLabelEl.textContent = 'Dokumen / Gambar';
+        if (uploadInputEl) uploadInputEl.disabled = false;
+        if (ownerActionsSlotEl && formActionsBlockEl) {
+          ownerActionsSlotEl.appendChild(formActionsBlockEl);
+          ownerActionsSlotEl.classList.remove('d-none');
+        }
+        if (nonOwnerCardsRowEl) {
+          nonOwnerCardsRowEl.classList.add('d-none');
+          nonOwnerCardsRowEl.querySelectorAll('input, select, textarea').forEach(function(el) {
+            el.disabled = true;
+          });
+        }
+        if (jumlahInputEl) jumlahInputEl.required = false;
+        if (satuanSelectEl) satuanSelectEl.required = false;
+        if (ownerDeskripsiWrapperEl) ownerDeskripsiWrapperEl.classList.remove('d-none');
+        if (ownerDeskripsiInputEl) ownerDeskripsiInputEl.disabled = false;
+      } else {
+        if (defaultTargetDateSlotEl && targetDateFieldBlockEl) {
+          defaultTargetDateSlotEl.appendChild(targetDateFieldBlockEl);
+        }
+        if (ownerTargetDateSlotEl) {
+          ownerTargetDateSlotEl.classList.add('d-none');
+        }
+        if (defaultUploadSlotEl && uploadFieldBlockEl) {
+          defaultUploadSlotEl.appendChild(uploadFieldBlockEl);
+        }
+        if (ownerUploadSlotEl) {
+          ownerUploadSlotEl.classList.add('d-none');
+        }
+        if (uploadFieldLabelEl) uploadFieldLabelEl.textContent = 'Contoh Desain / File Gambar';
+        if (defaultActionsSlotEl && formActionsBlockEl) {
+          defaultActionsSlotEl.appendChild(formActionsBlockEl);
+        }
+        if (ownerActionsSlotEl) {
+          ownerActionsSlotEl.classList.add('d-none');
+        }
+        if (nonOwnerCardsRowEl) {
+          nonOwnerCardsRowEl.classList.remove('d-none');
+          nonOwnerCardsRowEl.querySelectorAll('input, select, textarea').forEach(function(el) {
+            el.disabled = false;
+          });
+        }
+        if (jumlahInputEl) jumlahInputEl.required = true;
+        if (satuanSelectEl) satuanSelectEl.required = true;
+        if (ownerDeskripsiWrapperEl) ownerDeskripsiWrapperEl.classList.add('d-none');
+        if (ownerDeskripsiInputEl) ownerDeskripsiInputEl.disabled = true;
+      }
+    }
+
+    if (jenisSpkEl) {
+      jenisSpkEl.addEventListener('change', syncSpkOwnerLayout);
+      syncSpkOwnerLayout();
+    }
 
     // Sinkronkan input Ketebalan + satuan mm ke hidden input
     var ketebalanValEl = document.getElementById('ketebalanValueInput');
@@ -702,7 +830,7 @@
         dateFormat: "d/m/Y H:i",
         time_24hr: true,
         allowInput: true,
-        position: "above"
+        position: "auto"
       });
       flatpickr("#date-field", {
         dateFormat: "d/m/Y",

@@ -351,7 +351,7 @@
             <i class="ri-file-text-line"></i>
             Detail SPK #{{ $spk->nomor_tampil }}
           </h1>
-          <p>Surat Perintah Kerja ({{ $spk->jenis_spk === 'Pengrajin' ? 'SPK Pengrajin' : 'SPK Produksi' }}) dan teknis pengerjaan.</p>
+          <p>Surat Perintah Kerja ({{ $spk->jenis_spk_label }}) dan teknis pengerjaan.</p>
         </div>
         <div class="header-actions">
           <a href="{{ url('/daftar-spk') }}" class="btn-ref-back">
@@ -436,6 +436,10 @@
               @endif
             @endif
           @endif
+          <a href="{{ \App\Http\Controllers\SpkController::buildShareSpkWaUrl($spk, $statusKerjaNorm ?? null) }}" target="_blank" rel="noopener" class="btn-print-cta" style="background: #059669;">
+            <i class="ri-whatsapp-line"></i>
+            <span>Share SPK</span>
+          </a>
           @if(Auth::check() && Auth::user()->hasRole('Admin', 'AdminTKB', 'Pemilik', 'Developer'))
             <a href="{{ url('/edit-spk/' . $spk->id) }}" class="btn-edit-cta">
               <i class="ri-edit-line"></i>
@@ -450,8 +454,8 @@
       </div>
 
       <div class="row g-4">
-        {{-- Left: Specifications Table --}}
-        <div class="col-lg-7">
+        {{-- Left / Top: Specifications Table --}}
+        <div class="{{ $spk->is_owner ? 'col-12' : 'col-lg-7' }}">
           <div class="ibk-detail-card">
             <div class="ibk-card-header">
               <h2 class="ibk-card-header-title">
@@ -479,7 +483,7 @@
                     <th>Jenis SPK</th>
                     <td>
                       <span class="badge" style="background: var(--ibk-brand-soft); color: var(--ibk-brand-text); border: 1px solid var(--ibk-brand-border); padding: 4px 8px; border-radius: 6px;">
-                        {{ $spk->jenis_spk === 'Pengrajin' ? 'SPK Pengrajin' : 'SPK Produksi' }}
+                        {{ $spk->jenis_spk_label }}
                       </span>
                       @if($spk->jenis_spk === 'Pengrajin' && $spk->assignedUser)
                         <span class="ms-2 fw-semibold">{{ $spk->assignedUser->nama }}</span>
@@ -490,10 +494,12 @@
                     <th>Tanggal Terbit</th>
                     <td class="num">{{ $tanggal }}</td>
                   </tr>
+                  @if(!$spk->is_owner || (!empty($spk->customer) && trim((string) $spk->customer) !== '-'))
                   <tr>
                     <th>Pelanggan</th>
                     <td class="fw-semibold">{{ $spk->customer }}</td>
                   </tr>
+                  @endif
                   <tr>
                     <th>Jenis Pekerjaan</th>
                     <td>
@@ -502,6 +508,7 @@
                       </span>
                     </td>
                   </tr>
+                  @if(!$spk->is_owner)
                   <tr>
                     <th>Jumlah Pesanan</th>
                     <td class="num fw-bold">
@@ -524,6 +531,22 @@
                     <th>Catatan Lainnya</th>
                     <td style="white-space: pre-line;">{{ $spk->lain ?: '-' }}</td>
                   </tr>
+                  @endif
+                  @if($spk->is_owner && !empty($spk->deskripsi))
+                  <tr>
+                    <th>Deskripsi</th>
+                    <td>
+                      <div class="spk-owner-richtext" style="background: #FFFFFF; color: #111827; padding: 14px 16px; border-radius: 8px; border: 1px solid var(--ibk-border); overflow-x: auto;">
+                        <style>
+                          .spk-owner-richtext table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+                          .spk-owner-richtext th, .spk-owner-richtext td { border: 1px solid #374151; padding: 6px 8px; vertical-align: top; }
+                          .spk-owner-richtext th { background: #F9FAFB; font-weight: 700; text-align: center; }
+                        </style>
+                        {!! $spk->deskripsi !!}
+                      </div>
+                    </td>
+                  </tr>
+                  @endif
                   <tr>
                     <th>Target Penyelesaian</th>
                     <td class="num fw-semibold" style="color: var(--ibk-brand-text);">
@@ -555,37 +578,50 @@
           </div>
         </div>
 
-        {{-- Right: Design File Preview --}}
-        <div class="col-lg-5">
+        {{-- Right / Bottom: Design or Document File Preview --}}
+        @php
+          $hasUploadedFile = !empty($spk->gambar) && $spk->gambar !== 'noImage.jpg';
+          $fileExt = $hasUploadedFile ? strtolower(pathinfo($spk->gambar, PATHINFO_EXTENSION)) : '';
+          $isImageFile = in_array($fileExt, ['jpg', 'jpeg', 'png', 'webp', 'svg', 'gif'], true);
+        @endphp
+        <div class="{{ $spk->is_owner ? 'col-12' : 'col-lg-5' }}">
           <div class="ibk-detail-card">
             <div class="ibk-card-header">
               <h2 class="ibk-card-header-title">
-                <i class="ri-image-line"></i>
-                Lampiran Desain Pengerjaan
+                <i class="{{ $spk->is_owner ? 'ri-folder-open-line' : 'ri-image-line' }}"></i>
+                {{ $spk->is_owner ? 'Dokumen / Gambar' : 'Lampiran Desain Pengerjaan' }}
               </h2>
-              @if(!empty($spk->gambar))
+              @if($hasUploadedFile)
                 <a href="{{ asset('images/spk/' . $spk->gambar) }}" target="_blank" class="btn-ref-back" style="padding: 4px 10px; font-size: 11.5px;">
                   <i class="ri-external-link-line"></i> Buka Asli
                 </a>
               @endif
             </div>
             <div class="ibk-card-body">
-              @if(!empty($spk->gambar))
+              @if($hasUploadedFile)
                 <div class="design-preview-box">
-                  <a href="{{ asset('images/spk/' . $spk->gambar) }}" target="_blank">
-                    <img src="{{ asset('images/spk/' . $spk->gambar) }}" alt="Desain SPK #{{ $spk->id }}">
-                  </a>
+                  @if($isImageFile)
+                    <a href="{{ asset('images/spk/' . $spk->gambar) }}" target="_blank">
+                      <img src="{{ asset('images/spk/' . $spk->gambar) }}" alt="{{ $spk->is_owner ? 'Dokumen / Gambar' : 'Desain' }} SPK #{{ $spk->id }}">
+                    </a>
+                  @else
+                    <div class="py-3">
+                      <i class="ri-file-text-line" style="font-size: 44px; color: var(--ibk-brand-text);"></i>
+                      <div class="fw-semibold mt-2" style="color: var(--ibk-text); word-break: break-all;">{{ $spk->gambar }}</div>
+                      <div class="small text-muted mt-1">Lampiran dokumen ({{ strtoupper($fileExt ?: 'FILE') }})</div>
+                    </div>
+                  @endif
                   <div class="mt-3">
                     <a href="{{ asset('images/spk/' . $spk->gambar) }}" download class="btn-print-cta" style="font-size: 12px; padding: 6px 14px;">
-                      <i class="ri-download-2-line"></i> Unduh File Desain
+                      <i class="ri-download-2-line"></i> {{ $spk->is_owner ? 'Unduh Dokumen / Gambar' : 'Unduh File Desain' }}
                     </a>
                   </div>
                 </div>
               @else
                 <div class="design-empty-state">
-                  <i class="ri-image-line"></i>
-                  <div class="fw-semibold">Tidak Ada File Desain</div>
-                  <div class="small mt-1">Order ini tidak menyertakan file visual desain tambahan saat dibuat.</div>
+                  <i class="{{ $spk->is_owner ? 'ri-folder-open-line' : 'ri-image-line' }}"></i>
+                  <div class="fw-semibold">{{ $spk->is_owner ? 'Tidak Ada Dokumen / Gambar' : 'Tidak Ada File Desain' }}</div>
+                  <div class="small mt-1">{{ $spk->is_owner ? 'SPK ini tidak menyertakan lampiran dokumen atau gambar tambahan.' : 'Order ini tidak menyertakan file visual desain tambahan saat dibuat.' }}</div>
                 </div>
               @endif
             </div>

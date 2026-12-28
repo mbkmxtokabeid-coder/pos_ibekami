@@ -147,18 +147,59 @@ class SpkController extends Controller
     public static function buildAdminWaUrl(Spk $spk, ?User $actor = null): string
     {
         $adminWa = self::getAdminWaNumber();
-        $jenisLabel = $spk->jenis_spk === 'Pengrajin' ? 'SPK Pengrajin' : 'SPK Produksi';
+        $jenisLabel = $spk->jenis_spk_label;
         $linkDetail = url('/lihat-spk/' . $spk->id);
         $actorText = $actor ? "{$actor->nama} ({$actor->role})" : 'Tim Produksi';
+        $customerLine = (!$spk->is_owner || (!empty($spk->customer) && $spk->customer !== '-'))
+            ? "Pelanggan: {$spk->customer}\n"
+            : '';
 
         $message = "Halo Admin, {$jenisLabel} #{$spk->nomor_tampil} telah SELESAI dikerjakan.\n"
-            . "Pelanggan: {$spk->customer}\n"
+            . $customerLine
             . "Pekerjaan: {$spk->pekerjaan}\n"
             . "Jumlah: {$spk->jumlah} {$spk->satuan}\n"
             . "Diselesaikan oleh: {$actorText}\n"
             . "Lihat detail: {$linkDetail}";
 
         return 'https://wa.me/' . $adminWa . '?text=' . rawurlencode($message);
+    }
+
+    /**
+     * Bangun link wa.me untuk tombol Share SPK sesuai jenis SPK:
+     * - SPK Produksi  -> +62 822-1387-3270 (6282213873270)
+     * - SPK Pengrajin -> +62 817-0769-999  (628170769999)
+     * - SPK Owner     -> +62 817-0769-999  (628170769999)
+     */
+    public static function buildShareSpkWaUrl(Spk $spk, ?string $statusNorm = null): string
+    {
+        $jenis = strtolower(trim((string) ($spk->jenis_spk ?: 'Produksi')));
+        $targetPhone = in_array($jenis, ['pengrajin', 'owner'], true)
+            ? '628170769999'
+            : '6282213873270';
+
+        $jenisLabel = $spk->jenis_spk_label;
+        $statusText = $statusNorm ?: ($spk->status_kerja ?: 'Belum Diproses');
+        $targetText = !empty($spk->target_selesai)
+            ? Carbon::parse($spk->target_selesai)->format('d/m/Y H:i') . ' WIB'
+            : '-';
+        $linkDetail = url('/lihat-spk/' . $spk->id);
+
+        $lines = [
+            "Halo, berikut update progress *{$jenisLabel} #{$spk->nomor_tampil}*:",
+            "• Jenis SPK: {$jenisLabel}",
+        ];
+        if (!$spk->is_owner || (!empty($spk->customer) && trim((string) $spk->customer) !== '-')) {
+            $lines[] = "• Pelanggan: {$spk->customer}";
+        }
+        $lines[] = "• Pekerjaan: {$spk->pekerjaan}";
+        $lines[] = "• Target Selesai: {$targetText}";
+        $lines[] = "• Status Kerja: {$statusText}";
+        if (!empty($spk->timeline)) {
+            $lines[] = "• Timeline: {$spk->timeline}";
+        }
+        $lines[] = "• Link SPK: {$linkDetail}";
+
+        return 'https://wa.me/' . $targetPhone . '?text=' . rawurlencode(implode("\n", $lines));
     }
 
     /**
@@ -169,10 +210,13 @@ class SpkController extends Controller
     private function notifyAdminSpkFinished(Spk $spk, User $actor): array
     {
         $adminWa = self::getAdminWaNumber();
-        $jenisLabel = $spk->jenis_spk === 'Pengrajin' ? 'SPK Pengrajin' : 'SPK Produksi';
+        $jenisLabel = $spk->jenis_spk_label;
         $linkDetail = url('/lihat-spk/' . $spk->id);
+        $customerLine = (!$spk->is_owner || (!empty($spk->customer) && $spk->customer !== '-'))
+            ? "Pelanggan: {$spk->customer}\n"
+            : '';
         $message = "Halo Admin, {$jenisLabel} #{$spk->nomor_tampil} telah SELESAI dikerjakan.\n"
-            . "Pelanggan: {$spk->customer}\n"
+            . $customerLine
             . "Pekerjaan: {$spk->pekerjaan}\n"
             . "Jumlah: {$spk->jumlah} {$spk->satuan}\n"
             . "Diselesaikan oleh: {$actor->nama} ({$actor->role})\n"
@@ -428,27 +472,52 @@ class SpkController extends Controller
         return view('pages.SPK.tambah-spk', compact('today', 'customer', 'pengrajinUsers'));
     }
 
+    /**
+     * Sanitasi HTML sederhana untuk deskripsi rich text SPK Owner.
+     */
+    private function sanitizeRichText(?string $html): ?string
+    {
+        if ($html === null) {
+            return null;
+        }
+        $clean = preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', $html);
+        $clean = preg_replace('/\son[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', (string) $clean);
+        $clean = trim((string) $clean);
+        if ($clean === '' || $clean === '<br>' || $clean === '<p><br></p>') {
+            return null;
+        }
+        return $clean;
+    }
+
     public function storeSPK(Request $request)
     {
+        $canCreateOwnerSpk = Auth::check() && Auth::user()->hasRole('Pemilik', 'Developer');
+        $allowedJenisSpk = $canCreateOwnerSpk ? 'Produksi,Pengrajin,Owner' : 'Produksi,Pengrajin';
+
         $request->validate([
-            'jenis_spk' => 'required|in:Produksi,Pengrajin',
+            'jenis_spk' => 'required|in:' . $allowedJenisSpk,
             'assigned_user_id' => 'nullable|integer|exists:users,id',
             'pekerjaan' => 'required|string',
             'tgl_buat' => 'required',
-            'customer' => 'required|string|min:2',
-            'jumlah' => 'required',
-            'satuan' => 'required|string',
+            'customer' => 'nullable|required_unless:jenis_spk,Owner|string|min:2',
+            'jumlah' => 'nullable|required_unless:jenis_spk,Owner',
+            'satuan' => 'nullable|required_unless:jenis_spk,Owner|string',
             'express' => 'required|in:Y,N',
             'tgl_selesai' => 'required',
-            'contoh_design' => 'nullable|file|mimes:jpeg,jpg,png,webp,svg,pdf|max:2048',
+            'deskripsi' => 'nullable|string',
+            'contoh_design' => 'nullable|file|mimes:jpeg,jpg,png,webp,svg,pdf,doc,docx,xls,xlsx|max:5120',
         ], [
             'jenis_spk.required' => 'Jenis SPK wajib dipilih.',
-            'jenis_spk.in' => 'Jenis SPK harus Produksi atau Pengrajin.',
-            'contoh_design.mimes' => 'Format file contoh desain harus berupa jpeg, jpg, png, webp, svg, atau pdf.',
-            'contoh_design.max' => 'Ukuran file contoh desain maksimal 2 MB.',
+            'jenis_spk.in' => 'Jenis SPK harus Produksi, Pengrajin, atau Owner.',
+            'customer.required_unless' => 'Nama pelanggan wajib diisi.',
+            'contoh_design.mimes' => 'Format file harus berupa jpeg, jpg, png, webp, svg, pdf, doc, docx, xls, atau xlsx.',
+            'contoh_design.max' => 'Ukuran file maksimal 5 MB.',
         ]);
 
         $jenisSpk = $request->input('jenis_spk', 'Produksi');
+        $customerValue = $jenisSpk === 'Owner'
+            ? '-'
+            : trim((string) $request->input('customer', ''));
         $rawAssigned = $request->input('assigned_user_id');
         $assignedUserId = ($jenisSpk === 'Pengrajin' && !empty($rawAssigned)) ? (int) $rawAssigned : null;
 
@@ -481,13 +550,14 @@ class SpkController extends Controller
             'tgl_mulai' => Carbon::createFromFormat('d/m/Y H:i', $waktu_buat)->format('Y-m-d H:i'),
             'target_selesai' => Carbon::createFromFormat('d/m/Y H:i', $request->tgl_selesai)->format('Y-m-d H:i'),
             'nomor_invoice' => null,
-            'customer' => $request->customer,
-            'jumlah' => intval(str_replace(',', '', $request->jumlah)),
-            'satuan' => $request->satuan,
-            'jenis_bahan' => $request->jenis_bahan,
-            'ketebalan' => $request->ketebalan,
-            'ukuran' => $request->ukuran,
-            'lain' => $request->lain,
+            'customer' => $customerValue,
+            'jumlah' => $jenisSpk === 'Owner' ? 1 : intval(str_replace(',', '', $request->jumlah)),
+            'satuan' => $jenisSpk === 'Owner' ? 'Pcs' : $request->satuan,
+            'jenis_bahan' => $jenisSpk === 'Owner' ? '-' : ($request->jenis_bahan ?? '-'),
+            'ketebalan' => $jenisSpk === 'Owner' ? '-' : ($request->ketebalan ?? '-'),
+            'ukuran' => $jenisSpk === 'Owner' ? '-' : ($request->ukuran ?? '-'),
+            'lain' => $jenisSpk === 'Owner' ? '-' : ($request->lain ?? '-'),
+            'deskripsi' => $jenisSpk === 'Owner' ? $this->sanitizeRichText($request->input('deskripsi')) : null,
             'express' => $request->express,
             'timeline' => 'On progress',
             'status_spk' => 'Belum Selesai',
@@ -500,6 +570,8 @@ class SpkController extends Controller
             $targets = $assignedUserId
                 ? User::where('id', $assignedUserId)->get()
                 : User::where('role', 'Pengrajin')->where('status', 'Aktif')->get();
+        } elseif ($jenisSpk === 'Owner') {
+            $targets = User::where('role', 'Pemilik')->where('status', 'Aktif')->get();
         } else {
             $targets = User::where('role', 'Produksi')->where('status', 'Aktif')->get();
         }
@@ -513,12 +585,15 @@ class SpkController extends Controller
 
             try {
                 $firebaseAuthToken = $this->getFirebaseAuthToken();
+                $notifBody = $jenisSpk === 'Owner'
+                    ? 'SPK #' . $spk->nomor_tampil . ' (' . $spk->pekerjaan . ') telah dibuat.'
+                    : 'SPK #' . $spk->nomor_tampil . ' (' . $spk->pekerjaan . ') untuk ' . $spk->customer . ' telah dibuat.';
                 foreach ($targets as $targetUser) {
                     if ($targetUser->device_token) {
                         $this->pushNotif(
                             $targetUser->device_token,
                             'SPK ' . $jenisSpk . ' Baru',
-                            'SPK #' . $spk->nomor_tampil . ' (' . $spk->pekerjaan . ') untuk ' . $spk->customer . ' telah dibuat.',
+                            $notifBody,
                             Storage::url('images/ikhtiarberkah.png'),
                             url('/lihat-spk/' . $spk->id),
                             $firebaseAuthToken
@@ -536,9 +611,12 @@ class SpkController extends Controller
 
     public function storeDariInvoice(Request $request)
     {
+        $canCreateOwnerSpk = Auth::check() && Auth::user()->hasRole('Pemilik', 'Developer');
+        $allowedJenisSpk = $canCreateOwnerSpk ? 'Produksi,Pengrajin,Owner' : 'Produksi,Pengrajin';
+
         $request->validate([
             'invoice_id' => 'required',
-            'jenis_spk' => 'required|in:Produksi,Pengrajin',
+            'jenis_spk' => 'required|in:' . $allowedJenisSpk,
             'express' => 'required',
         ]);
 
@@ -645,10 +723,14 @@ class SpkController extends Controller
             \Log::warning('SPK Broadcast Error: ' . $e->getMessage());
         }
 
-        // Kirim notifikasi hanya sesuai role penerima pekerjaan (Produksi ATAU Pengrajin)
-        $targets = $jenisSpk === 'Pengrajin'
-            ? User::where('role', 'Pengrajin')->where('status', 'Aktif')->get()
-            : User::where('role', 'Produksi')->where('status', 'Aktif')->get();
+        // Kirim notifikasi hanya sesuai role penerima pekerjaan (Produksi, Pengrajin, atau Owner)
+        if ($jenisSpk === 'Pengrajin') {
+            $targets = User::where('role', 'Pengrajin')->where('status', 'Aktif')->get();
+        } elseif ($jenisSpk === 'Owner') {
+            $targets = User::where('role', 'Pemilik')->where('status', 'Aktif')->get();
+        } else {
+            $targets = User::where('role', 'Produksi')->where('status', 'Aktif')->get();
+        }
 
         if ($targets->isNotEmpty()) {
             try {
@@ -706,19 +788,22 @@ class SpkController extends Controller
     public function updateSPK(Request $request, $id)
     {
         $request->validate([
-            'jenis_spk' => 'required|in:Produksi,Pengrajin',
+            'jenis_spk' => 'required|in:Produksi,Pengrajin,Owner',
             'assigned_user_id' => 'nullable|integer|exists:users,id',
             'pekerjaan' => 'required|string',
-            'customer' => 'required|string|min:2',
-            'jumlah' => 'required',
-            'satuan' => 'required|string',
+            'customer' => 'nullable|required_unless:jenis_spk,Owner|string|min:2',
+            'jumlah' => 'nullable|required_unless:jenis_spk,Owner',
+            'satuan' => 'nullable|required_unless:jenis_spk,Owner|string',
             'express' => 'required|in:Y,N',
             'tgl_selesai' => 'required',
-            'contoh_design' => 'nullable|file|mimes:jpeg,jpg,png,webp,svg,pdf|max:2048',
+            'deskripsi' => 'nullable|string',
+            'contoh_design' => 'nullable|file|mimes:jpeg,jpg,png,webp,svg,pdf,doc,docx,xls,xlsx|max:5120',
         ], [
             'jenis_spk.required' => 'Jenis SPK wajib dipilih.',
-            'contoh_design.mimes' => 'Format file contoh desain harus berupa jpeg, jpg, png, webp, svg, atau pdf.',
-            'contoh_design.max' => 'Ukuran file contoh desain maksimal 2 MB.',
+            'jenis_spk.in' => 'Jenis SPK harus Produksi, Pengrajin, atau Owner.',
+            'customer.required_unless' => 'Nama pelanggan wajib diisi.',
+            'contoh_design.mimes' => 'Format file harus berupa jpeg, jpg, png, webp, svg, pdf, doc, docx, xls, atau xlsx.',
+            'contoh_design.max' => 'Ukuran file maksimal 5 MB.',
         ]);
 
         $spk = Spk::find($id);
@@ -755,13 +840,14 @@ class SpkController extends Controller
         $spk->pekerjaan = $request->pekerjaan;
         $spk->tgl_mulai = Carbon::createFromFormat('d/m/Y H:i', $waktu_buat)->format('Y-m-d H:i');
         $spk->target_selesai = Carbon::createFromFormat('d/m/Y H:i', $request->tgl_selesai)->format('Y-m-d H:i');
-        $spk->customer = $request->customer;
-        $spk->jumlah = intval(str_replace(',', '', $request->jumlah));
-        $spk->satuan = $request->satuan;
-        $spk->jenis_bahan = $request->jenis_bahan;
-        $spk->ketebalan = $request->ketebalan;
-        $spk->ukuran = $request->ukuran;
-        $spk->lain = $request->lain;
+        $spk->customer = $jenisSpk === 'Owner' ? '-' : trim((string) $request->input('customer', ''));
+        $spk->jumlah = $jenisSpk === 'Owner' ? ($spk->jumlah ?: 1) : intval(str_replace(',', '', $request->jumlah));
+        $spk->satuan = $jenisSpk === 'Owner' ? ($spk->satuan ?: 'Pcs') : $request->satuan;
+        $spk->jenis_bahan = $jenisSpk === 'Owner' ? '-' : ($request->jenis_bahan ?? '-');
+        $spk->ketebalan = $jenisSpk === 'Owner' ? '-' : ($request->ketebalan ?? '-');
+        $spk->ukuran = $jenisSpk === 'Owner' ? '-' : ($request->ukuran ?? '-');
+        $spk->lain = $jenisSpk === 'Owner' ? '-' : ($request->lain ?? '-');
+        $spk->deskripsi = $jenisSpk === 'Owner' ? $this->sanitizeRichText($request->input('deskripsi')) : null;
         $spk->express = $request->express;
         $spk->save();
 
@@ -867,6 +953,8 @@ class SpkController extends Controller
         ]));
         curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'post');
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 3);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 5);
         curl_exec($ch);
         curl_close($ch);
     }

@@ -2498,6 +2498,9 @@ body.theme-light .dataTables_paginate .paginate_button.disabled {
             <select class="ibk-search-input w-100" id="jenis_spk_modal" name="jenis_spk" required>
               <option value="Produksi">SPK Produksi</option>
               <option value="Pengrajin">SPK Pengrajin</option>
+              @if(Auth::check() && Auth::user()->hasRole('Pemilik', 'Developer'))
+                <option value="Owner">SPK Owner</option>
+              @endif
             </select>
           </div>
           

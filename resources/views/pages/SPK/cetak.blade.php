@@ -8,7 +8,7 @@
   $storeWa = '0817 0769 999';
 
   $spkKode = 'SPK-' . ($spk->nomor_tampil ?? ($spk->id ?? '0'));
-  $jenisSpkLabel = ($spk->jenis_spk === 'Pengrajin') ? 'SPK Pengrajin' : 'SPK Produksi';
+  $jenisSpkLabel = $spk->jenis_spk_label;
   $pageTitle = 'Surat Perintah Kerja (' . $jenisSpkLabel . ') - ' . $spkKode;
   $ogDesc = $jenisSpkLabel . ' #' . ($spk->nomor_tampil ?? ($spk->id ?? '0')) . ' | ' . ($spk->customer ?? '-') . ' | ' . ($spk->pekerjaan ?? '-') . ' - IBEKAMI.ID';
   $pdfFileName = 'SPK-' . \Illuminate\Support\Str::slug($spkKode . '-' . ($spk->customer ?: 'IBEKAMI')) . '.pdf';
@@ -608,14 +608,17 @@
               <th>Tanggal Mulai</th>
               <td>{{ $tanggal }}</td>
             </tr>
+            @if(!$spk->is_owner || (!empty($spk->customer) && trim((string) $spk->customer) !== '-'))
             <tr>
               <th>Pelanggan / Customer</th>
               <td><span class="spk-val-strong">{{ $spk->customer }}</span></td>
             </tr>
+            @endif
             <tr>
               <th>Jenis Pekerjaan</th>
               <td>{{ $spk->pekerjaan }}</td>
             </tr>
+            @if(!$spk->is_owner)
             <tr>
               <th>Jumlah Pesanan</th>
               <td><span class="spk-val-strong">{{ number_format($spk->jumlah) }} {{ $spk->satuan }}</span></td>
@@ -638,6 +641,22 @@
               <th>Keterangan Lainnya</th>
               <td>{{ $spk->lain ?? '-' }}</td>
             </tr>
+            @endif
+            @if($spk->is_owner && !empty($spk->deskripsi))
+            <tr>
+              <th>Deskripsi</th>
+              <td>
+                <div class="spk-cetak-richtext">
+                  <style>
+                    .spk-cetak-richtext table { width: 100%; border-collapse: collapse; margin: 6px 0; }
+                    .spk-cetak-richtext th, .spk-cetak-richtext td { border: 1px solid #374151; padding: 4px 6px; vertical-align: top; }
+                    .spk-cetak-richtext th { background: #F9FAFB; font-weight: 700; text-align: center; }
+                  </style>
+                  {!! $spk->deskripsi !!}
+                </div>
+              </td>
+            </tr>
+            @endif
             <tr>
               <th>Prioritas Express</th>
               <td>

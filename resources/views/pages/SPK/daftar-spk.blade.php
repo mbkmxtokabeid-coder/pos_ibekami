@@ -419,6 +419,16 @@
   #table-spk {
     min-width: 1420px !important;
   }
+  #table-spk.spk-owner-compact {
+    min-width: 100% !important;
+    width: 100% !important;
+  }
+  #table-spk.spk-owner-compact thead th:nth-child(5),
+  #table-spk.spk-owner-compact tbody td:nth-child(5) {
+    min-width: 70px !important;
+    width: 75px !important;
+    max-width: 80px !important;
+  }
   .tokabe-table tbody tr {
     content-visibility: auto;
     contain-intrinsic-size: 0 64px;
@@ -582,6 +592,23 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
+  }
+  .badge-stage-owner {
+    background: rgba(14, 165, 233, 0.14);
+    border: 1px solid rgba(14, 165, 233, 0.28);
+    color: #38BDF8;
+    font-weight: 600;
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .theme-light .badge-stage-owner {
+    background: rgba(2, 132, 199, 0.10);
+    border: 1px solid rgba(2, 132, 199, 0.26);
+    color: #0369A1;
   }
   .badge-stage-pending {
     background: var(--ibk-input-bg);
@@ -954,12 +981,38 @@
     color: var(--ibk-text) !important;
   }
 
-  /* Filter Tab Jenis SPK (Semua / Produksi / Pengrajin) */
+  /* Filter Tab Jenis SPK (Semua / Produksi / Pengrajin / Owner) */
+  #table-spk_wrapper > .row:first-child > div.spk-toolbar-filter-col,
+  .spk-toolbar-filter-col {
+    max-width: none !important;
+    flex: 1 1 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    flex-wrap: wrap !important;
+    gap: 10px 12px !important;
+  }
+  #table-spk_wrapper .dataTables_filter {
+    flex: 0 0 auto !important;
+    width: auto !important;
+  }
+  #table-spk_wrapper .dataTables_filter label {
+    width: auto !important;
+  }
+  #table-spk_wrapper .dataTables_filter input {
+    width: 260px !important;
+    min-width: 220px !important;
+  }
+  #table-spk_wrapper .spk-toolbar-filter-col .spk-jenis-tabs,
+  .spk-toolbar-filter-col .spk-jenis-tabs {
+    order: 2 !important;
+    flex: 0 1 auto !important;
+  }
   .spk-jenis-tabs {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 4px;
+    padding: 3px;
     border-radius: 10px;
     background: var(--ibk-input-bg);
     border: 1px solid var(--ibk-border);
@@ -977,7 +1030,7 @@
     color: var(--ibk-text-muted);
     font-size: 12.5px;
     font-weight: 600;
-    padding: 6px 12px;
+    padding: 5px 11px;
     border-radius: 7px;
     display: inline-flex;
     align-items: center;
@@ -1187,8 +1240,9 @@
       @php
         $showJenisFilter = Auth::check() && Auth::user()->hasRole('Admin', 'AdminTKB', 'Pemilik', 'Developer', 'Magang');
         $countSpkAll = count($spk);
-        $countSpkProduksi = $spk->filter(fn($s) => strtolower(trim((string) ($s->jenis_spk ?: 'Produksi'))) !== 'pengrajin')->count();
+        $countSpkProduksi = $spk->filter(fn($s) => !in_array(strtolower(trim((string) ($s->jenis_spk ?: 'Produksi'))), ['pengrajin', 'owner'], true))->count();
         $countSpkPengrajin = $spk->filter(fn($s) => strtolower(trim((string) ($s->jenis_spk ?? ''))) === 'pengrajin')->count();
+        $countSpkOwner = $spk->filter(fn($s) => strtolower(trim((string) ($s->jenis_spk ?? ''))) === 'owner')->count();
       @endphp
       <div class="ibk-card">
         <div class="ibk-card-header">
@@ -1199,9 +1253,11 @@
             </div>
             <span class="badge-count-pill" id="spk-header-count-pill">{{ $countSpkAll }} Berkas</span>
           </div>
+        </div>
 
-          @if($showJenisFilter)
-            <div class="spk-jenis-tabs" role="tablist" aria-label="Filter Jenis SPK">
+        @if($showJenisFilter)
+          <div id="spkJenisTabsTemplate" class="d-none">
+            <div class="spk-jenis-tabs" id="spkJenisTabs" role="tablist" aria-label="Filter Jenis SPK">
               <button type="button" class="spk-jenis-tab active" data-jenis="" data-count="{{ $countSpkAll }}" role="tab" aria-selected="true">
                 <span>Semua</span>
                 <span class="spk-jenis-count">{{ $countSpkAll }}</span>
@@ -1216,9 +1272,14 @@
                 <span>SPK Pengrajin</span>
                 <span class="spk-jenis-count">{{ $countSpkPengrajin }}</span>
               </button>
+              <button type="button" class="spk-jenis-tab" data-jenis="Owner" data-count="{{ $countSpkOwner }}" role="tab" aria-selected="false">
+                <i class="ri-user-star-line fs-13" aria-hidden="true"></i>
+                <span>SPK Owner</span>
+                <span class="spk-jenis-count">{{ $countSpkOwner }}</span>
+              </button>
             </div>
-          @endif
-        </div>
+          </div>
+        @endif
 
         <div class="card-body p-0">
           <table class="table align-middle mb-0 tokabe-table" id="table-spk" aria-label="Tabel Riwayat SPK">
@@ -1238,19 +1299,25 @@
               </tr>
             </thead>
             <tbody>
+              @php
+                $authUser = Auth::user();
+                $authRole = $authUser ? strtolower(trim((string) $authUser->role)) : '';
+                $authId = $authUser ? (int) $authUser->id : 0;
+                $canManageSpk = $authUser && $authUser->hasRole('Admin', 'AdminTKB', 'Pemilik', 'Developer');
+                $isAdminActor = $authUser && $authUser->isAdmin();
+              @endphp
               @foreach ($spk as $surat)
                 @php
                   $statusNorm = $surat->status_kerja_norm ?? ($surat->status_kerja === 'Selesai' ? 'Selesai' : (in_array($surat->status_kerja, ['Diproses', 'Proses Design', 'Proses Produksi'], true) ? 'Diproses' : 'Belum Diproses'));
                   $isLate = ($surat->color == 'red' && $statusNorm !== 'Selesai');
                   $isExpress = ($surat->express == 'Y' && $statusNorm !== 'Selesai');
-                  $tglMulai = $surat->tgl_mulai ? \Carbon\Carbon::parse($surat->tgl_mulai) : null;
-                  $tglTarget = $surat->target_selesai ? \Carbon\Carbon::parse($surat->target_selesai) : null;
+                  $tglMulaiTs = $surat->tgl_mulai ? strtotime((string) $surat->tgl_mulai) : false;
+                  $tglTargetTs = $surat->target_selesai ? strtotime((string) $surat->target_selesai) : false;
                   $jenisSpk = $surat->jenis_spk ?: 'Produksi';
-                  $canManageSpk = Auth::check() && Auth::user()->hasRole('Admin', 'AdminTKB', 'Pemilik', 'Developer');
-                  $canProcessThis = Auth::check() && (
-                    Auth::user()->hasRole('Admin', 'AdminTKB', 'Pemilik', 'Developer')
-                    || (strtolower(Auth::user()->role) === 'produksi' && $jenisSpk === 'Produksi')
-                    || (strtolower(Auth::user()->role) === 'pengrajin' && $jenisSpk === 'Pengrajin' && (empty($surat->assigned_user_id) || (int)$surat->assigned_user_id === (int)Auth::id()))
+                  $canProcessThis = $authUser && (
+                    $canManageSpk
+                    || ($authRole === 'produksi' && $jenisSpk === 'Produksi')
+                    || ($authRole === 'pengrajin' && $jenisSpk === 'Pengrajin' && (empty($surat->assigned_user_id) || (int)$surat->assigned_user_id === $authId))
                   );
                 @endphp
                 <tr class="{{ $isLate ? 'row-accent-danger' : ($isExpress ? 'row-accent-warning' : '') }}">
@@ -1270,7 +1337,7 @@
                     </div>
                   </td>
 
-                  {{-- Jenis SPK (Produksi / Pengrajin) --}}
+                  {{-- Jenis SPK (Produksi / Pengrajin / Owner) --}}
                   <td class="text-center text-nowrap">
                     @if($jenisSpk === 'Pengrajin')
                       <span class="badge-stage-design">
@@ -1280,6 +1347,11 @@
                       @if($surat->assignedUser)
                         <div class="fs-11 text-muted mt-1 text-truncate" style="max-width: 130px; margin: 0 auto;" title="{{ $surat->assignedUser->nama }}">{{ $surat->assignedUser->nama }}</div>
                       @endif
+                    @elseif($jenisSpk === 'Owner')
+                      <span class="badge-stage-owner">
+                        <i class="ri-user-star-line fs-12" aria-hidden="true"></i>
+                        <span>Owner</span>
+                      </span>
                     @else
                       <span class="badge-stage-production">
                         <i class="ri-settings-3-line fs-12" aria-hidden="true"></i>
@@ -1290,9 +1362,9 @@
 
                   {{-- Tanggal SPK --}}
                   <td class="text-nowrap text-center num">
-                    @if($tglMulai)
-                      <div class="fw-semibold" style="font-size: 12px; color: var(--ibk-text); line-height: 1.2;">{{ $tglMulai->format('d/m/Y') }}</div>
-                      <small class="text-muted" style="font-size: 11px;">{{ $tglMulai->format('H:i') }} WIB</small>
+                    @if($tglMulaiTs)
+                      <div class="fw-semibold" style="font-size: 12px; color: var(--ibk-text); line-height: 1.2;">{{ date('d/m/Y', $tglMulaiTs) }}</div>
+                      <small class="text-muted" style="font-size: 11px;">{{ date('H:i', $tglMulaiTs) }} WIB</small>
                     @else
                       <span class="text-muted">-</span>
                     @endif
@@ -1307,9 +1379,13 @@
 
                   {{-- Pelanggan --}}
                   <td class="text-center text-nowrap">
-                    <div class="fw-bold text-truncate" style="max-width: 125px; margin: 0 auto; color: var(--ibk-text); font-size: 12.5px;" title="{{ $surat->customer }}">
-                      <i class="ri-user-3-line text-muted fs-12 me-1" aria-hidden="true"></i>{{ $surat->customer }}
-                    </div>
+                    @if($jenisSpk === 'Owner' && (empty($surat->customer) || trim((string) $surat->customer) === '-'))
+                      <span class="text-muted">-</span>
+                    @else
+                      <div class="fw-bold text-truncate" style="max-width: 125px; margin: 0 auto; color: var(--ibk-text); font-size: 12.5px;" title="{{ $surat->customer }}">
+                        <i class="ri-user-3-line text-muted fs-12 me-1" aria-hidden="true"></i>{{ $surat->customer }}
+                      </div>
+                    @endif
                   </td>
 
                   {{-- Jenis Bahan --}}
@@ -1321,9 +1397,9 @@
 
                   {{-- Target Penyelesaian --}}
                   <td class="text-center text-nowrap num">
-                    @if($tglTarget)
-                      <div class="fw-semibold" style="font-size: 12px; color: var(--ibk-text); line-height: 1.2;">{{ $tglTarget->format('d/m/Y') }}</div>
-                      <small class="text-muted" style="font-size: 11px;">{{ $tglTarget->format('H:i') }} WIB</small>
+                    @if($tglTargetTs)
+                      <div class="fw-semibold" style="font-size: 12px; color: var(--ibk-text); line-height: 1.2;">{{ date('d/m/Y', $tglTargetTs) }}</div>
+                      <small class="text-muted" style="font-size: 11px;">{{ date('H:i', $tglTargetTs) }} WIB</small>
                     @else
                       <span class="text-muted">-</span>
                     @endif
@@ -1347,9 +1423,8 @@
                   {{-- Status Kerja (Admin: Belum Selesai / Tandai Selesai tanpa WA; Produksi/Pengrajin: 3 Tahap + WA Admin) --}}
                   <td class="text-center text-nowrap">
                     @php
-                      $isAdminActor = Auth::check() && Auth::user()->isAdmin();
-                      $rowWaUrl = (!$isAdminActor && $statusNorm === 'Selesai')
-                        ? \App\Http\Controllers\SpkController::buildAdminWaUrl($surat, Auth::user())
+                      $rowWaUrl = ($canProcessThis && !$isAdminActor && $statusNorm === 'Selesai')
+                        ? \App\Http\Controllers\SpkController::buildAdminWaUrl($surat, $authUser)
                         : null;
                     @endphp
                     @if ($canProcessThis && $isAdminActor)
@@ -1509,6 +1584,22 @@
                               <span>Cetak SPK</span>
                             </a>
                           </li>
+                        @endif
+                        <li>
+                          <button type="button" class="dropdown-item btn-share-spk"
+                            data-nomor="{{ $surat->nomor_tampil }}"
+                            data-jenis="{{ $jenisSpk }}"
+                            data-pelanggan="{{ $surat->customer }}"
+                            data-pekerjaan="{{ $surat->pekerjaan }}"
+                            data-target="{{ $tglTargetTs ? date('d/m/Y H:i', $tglTargetTs) . ' WIB' : '-' }}"
+                            data-status="{{ $statusNorm }}"
+                            data-timeline="{{ $surat->timeline ?: '-' }}"
+                            data-url="{{ url('/lihat-spk/' . $surat->id) }}">
+                            <i class="ri-whatsapp-line fs-15 text-success" aria-hidden="true"></i>
+                            <span>Share SPK</span>
+                          </button>
+                        </li>
+                        @if ($canManageSpk)
                           <li class="dropdown-divider"></li>
                           <li>
                             <button type="button" data-bs-toggle="modal" data-bs-target="#deleteModal" class="dropdown-item dropdown-item--danger hapus-btn" value="{{ $surat->id }}" data-url="{{ url('/delete-spk/' . $surat->id) }}">
@@ -1596,7 +1687,7 @@
       scrollX: false,
       deferRender: true,
       orderClasses: false,
-      dom: "<'row p-3 pb-2 align-items-center'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6 d-flex justify-content-md-end'f>>" +
+      dom: "<'row p-3 pb-2 align-items-center'<'col-sm-12 col-md-auto'l><'col-sm-12 col-md spk-toolbar-filter-col'f>>" +
            "<'table-responsive'tr>" +
            "<'row d-none'<'col-sm-6'i><'col-sm-6'p>>",
       drawCallback: function() {
@@ -1618,16 +1709,70 @@
       }
     });
 
+    // Pindahkan Filter Tab Jenis SPK ke samping input Cari SPK / pelanggan
+    var jenisTabsEl = $('#spkJenisTabs');
+    var filterColEl = $('#table-spk_wrapper .spk-toolbar-filter-col');
+    if (jenisTabsEl.length && filterColEl.length) {
+      filterColEl.append(jenisTabsEl);
+      $('#spkJenisTabsTemplate').remove();
+    }
+
     setTimeout(function() { syncCustomFooter('#table-spk'); }, 50);
     setTimeout(function() { syncCustomFooter('#table-spk'); }, 200);
     setTimeout(function() { syncCustomFooter('#table-spk'); }, 500);
 
-    // Filter Tab Jenis SPK (Semua / SPK Produksi / SPK Pengrajin)
+    // Tombol Share SPK via WhatsApp sesuai jenis SPK
+    $(document).on('click', '.btn-share-spk', function() {
+      var btn = $(this);
+      var nomor = btn.data('nomor') || '';
+      var jenis = String(btn.data('jenis') || 'Produksi').trim();
+      var jenisLower = jenis.toLowerCase();
+      var pelanggan = String(btn.data('pelanggan') || '').trim();
+      var pekerjaan = btn.data('pekerjaan') || '-';
+      var target = btn.data('target') || '-';
+      var status = btn.data('status') || 'Belum Diproses';
+      var timeline = btn.data('timeline') || '-';
+      var detailUrl = btn.data('url') || window.location.href;
+
+      var targetPhone = (jenisLower === 'pengrajin' || jenisLower === 'owner')
+        ? '628170769999'
+        : '6282213873270';
+
+      var jenisLabel = jenisLower === 'pengrajin'
+        ? 'SPK Pengrajin'
+        : (jenisLower === 'owner' ? 'SPK Owner' : 'SPK Produksi');
+
+      var lines = [
+        'Halo, berikut update progress *' + jenisLabel + ' #' + nomor + '*:',
+        '• Jenis SPK: ' + jenisLabel
+      ];
+      if (jenisLower !== 'owner' || (pelanggan !== '' && pelanggan !== '-')) {
+        lines.push('• Pelanggan: ' + (pelanggan || '-'));
+      }
+      lines.push('• Pekerjaan: ' + pekerjaan);
+      lines.push('• Target Selesai: ' + target);
+      lines.push('• Status Kerja: ' + status);
+      if (timeline && timeline !== '-') {
+        lines.push('• Timeline: ' + timeline);
+      }
+      lines.push('• Link SPK: ' + detailUrl);
+
+      var waUrl = 'https://wa.me/' + targetPhone + '?text=' + encodeURIComponent(lines.join('\n'));
+      window.open(waUrl, '_blank', 'noopener');
+    });
+
+    // Filter Tab Jenis SPK (Semua / SPK Produksi / SPK Pengrajin / SPK Owner)
     $(document).on('click', '.spk-jenis-tab', function() {
       var jenis = $(this).data('jenis') || '';
       var count = $(this).data('count');
+      var isOwnerTab = (jenis === 'Owner');
       $('.spk-jenis-tab').removeClass('active').attr('aria-selected', 'false');
       $(this).addClass('active').attr('aria-selected', 'true');
+      // Khusus Filter SPK Owner: sembunyikan kolom Pelanggan (5) & Jenis Bahan (6) dan rapikan lebar tabel
+      $('#table-spk').toggleClass('spk-owner-compact', isOwnerTab);
+      spkTable.column(5).visible(!isOwnerTab, false);
+      spkTable.column(6).visible(!isOwnerTab, false);
+      spkTable.columns.adjust();
       spkTable.column(2).search(jenis).draw();
       if (typeof count !== 'undefined') {
         $('#spk-header-count-pill').text(count + ' Berkas');

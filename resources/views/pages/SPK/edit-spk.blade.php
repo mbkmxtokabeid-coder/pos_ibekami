@@ -471,6 +471,9 @@
                 <select class="input-custom" name="jenis_spk" id="jenisSpkSelect" required>
                   <option value="Produksi" {{ old('jenis_spk', $spk->jenis_spk ?? 'Produksi') === 'Produksi' ? 'selected' : '' }}>SPK Produksi</option>
                   <option value="Pengrajin" {{ old('jenis_spk', $spk->jenis_spk ?? 'Produksi') === 'Pengrajin' ? 'selected' : '' }}>SPK Pengrajin</option>
+                  @if((Auth::check() && Auth::user()->hasRole('Pemilik', 'Developer')) || ($spk->jenis_spk === 'Owner'))
+                    <option value="Owner" {{ old('jenis_spk', $spk->jenis_spk ?? 'Produksi') === 'Owner' ? 'selected' : '' }}>SPK Owner</option>
+                  @endif
                 </select>
               </div>
 
@@ -481,7 +484,7 @@
                 <select class="input-custom" name="pekerjaan" required>
                   <option disabled value="">Pilih Pekerjaan</option>
                   @php
-                    $defaultPekerjaan = ['Plakat', 'Stempel', 'Tumbler', 'Cutting/Grafir', 'Print UV', 'Reklame', 'Cetakan Umum', 'Souvenir', 'Customized', 'Material'];
+                    $defaultPekerjaan = ['Plakat', 'Stempel', 'Tumbler', 'Cutting/Grafir', 'Print UV', 'Reklame', 'Cetakan Umum', 'Souvenir', 'Customized', 'Material', 'Administrasi'];
                   @endphp
                   @if(!in_array($spk->pekerjaan, $defaultPekerjaan) && !empty($spk->pekerjaan))
                     <option value="{{ $spk->pekerjaan }}" selected>{{ $spk->pekerjaan }}</option>
@@ -508,11 +511,15 @@
                 <div class="field-hint">Diambil dari tanggal pembuatan sistem</div>
               </div>
 
-              <div class="col-md-6">
+              @php
+                $isOwnerJenis = old('jenis_spk', $spk->jenis_spk ?? 'Produksi') === 'Owner';
+                $customerInputVal = old('customer', ($spk->customer === '-' && $isOwnerJenis) ? '' : $spk->customer);
+              @endphp
+              <div class="col-md-6 {{ $isOwnerJenis ? 'd-none' : '' }}" id="customerFieldWrapper">
                 <label class="form-label-custom">
                   Pelanggan / Customer <span class="required-star">*</span>
                 </label>
-                <input type="text" class="input-custom" id="pelanggan" name="customer" list="customer" value="{{ $spk->customer }}" placeholder="Nama Customer" required>
+                <input type="text" class="input-custom" id="pelanggan" name="customer" list="customer" value="{{ $customerInputVal }}" placeholder="Nama Customer" {{ $isOwnerJenis ? 'disabled' : 'required' }}>
                 <datalist id="customer">
                   @foreach ($customer as $cust)
                     <option value="{{ $cust }}"></option>
@@ -521,7 +528,7 @@
               </div>
 
               {{-- Section Divider 2 --}}
-              <div class="col-12">
+              <div class="col-12 {{ $isOwnerJenis ? 'd-none' : '' }}" id="editSpecSectionDivider">
                 <div class="section-divider">
                   <i class="ri-tools-line" style="color: var(--ibk-brand);"></i>
                   <span>Spesifikasi Produksi & Bahan</span>
@@ -570,7 +577,7 @@
                 }
               @endphp
 
-              <div class="col-12">
+              <div class="col-12 {{ $isOwnerJenis ? 'd-none' : '' }}" id="editSpecFieldsWrapper">
                 <div class="spec-vertical-stack">
                   {{-- 1. Jumlah + Satuan menyatu --}}
                   <div>
@@ -648,7 +655,7 @@
               </div>
 
               {{-- Section Divider 3 --}}
-              <div class="col-12">
+              <div class="col-12 {{ $isOwnerJenis ? 'd-none' : '' }}" id="editTargetSectionDivider">
                 <div class="section-divider">
                   <i class="ri-time-line" style="color: var(--ibk-brand);"></i>
                   <span>Target Waktu & Desain</span>
@@ -674,16 +681,16 @@
                 <div class="field-hint">Format: dd/mm/yyyy hh:mm</div>
               </div>
 
-              <div class="col-md-5">
-                <label class="form-label-custom">
-                  File Contoh Desain
+              <div class="col-md-5" id="editDesignFieldWrapper">
+                <label class="form-label-custom" id="editDesignFieldLabel">
+                  {{ $isOwnerJenis ? 'Dokumen / Gambar' : 'File Contoh Desain' }}
                 </label>
 
                 @if(!empty($spk->gambar))
                   <div class="existing-image-box">
                     <img src="{{ asset('images/spk/' . $spk->gambar) }}" alt="Preview Desain" onerror="this.style.display='none'">
                     <div>
-                      <div style="font-size: 12.5px; font-weight: 600; color: var(--ibk-text);">Desain Tersimpan</div>
+                      <div style="font-size: 12.5px; font-weight: 600; color: var(--ibk-text);">File Tersimpan</div>
                       <a href="{{ asset('images/spk/' . $spk->gambar) }}" target="_blank" style="font-size: 11.5px; color: var(--ibk-brand-text); text-decoration: none;">
                         <i class="ri-external-link-line me-1"></i>Buka File Asli
                       </a>
@@ -691,9 +698,12 @@
                   </div>
                 @endif
 
-                <input type="file" name="contoh_design" class="input-custom" id="upload" accept="image/*,.pdf">
-                <div class="field-hint">Maksimal ukuran file: 1.5 MB (Biarkan kosong jika tidak ingin mengganti)</div>
+                <input type="file" name="contoh_design" class="input-custom" id="upload" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx">
+                <div class="field-hint">Maksimal ukuran file: 5 MB (Biarkan kosong jika tidak ingin mengganti)</div>
               </div>
+
+              {{-- Editor Deskripsi (Rich Text Word-style) khusus saat Jenis SPK = SPK Owner --}}
+              @include('pages.SPK.partials.owner-deskripsi-editor', ['initialDeskripsi' => old('deskripsi', $spk->deskripsi ?? '')])
             </div>
 
             {{-- Action Buttons --}}
@@ -744,6 +754,71 @@
 
     document.addEventListener('DOMContentLoaded', function () {
       initPageTheme();
+
+      // Tampilkan/sembunyikan input Pelanggan, Spesifikasi, & Desain khusus untuk SPK Owner
+      var jenisSpkEl = document.getElementById('jenisSpkSelect');
+      var customerWrapperEl = document.getElementById('customerFieldWrapper');
+      var pelangganEl = document.getElementById('pelanggan');
+      var editSpecDividerEl = document.getElementById('editSpecSectionDivider');
+      var editSpecWrapperEl = document.getElementById('editSpecFieldsWrapper');
+      var editTargetDividerEl = document.getElementById('editTargetSectionDivider');
+      var editDesignWrapperEl = document.getElementById('editDesignFieldWrapper');
+      var jumlahEditEl = document.getElementById('cleave-numeral');
+      var satuanEditEl = document.getElementById('satuanSelect');
+      var ownerDeskripsiWrapperEl = document.getElementById('ownerDeskripsiWrapper');
+      var ownerDeskripsiInputEl = document.getElementById('ownerDeskripsiInput');
+
+      function syncCustomerFieldByJenisSpk() {
+        if (!jenisSpkEl) return;
+        var isOwner = jenisSpkEl.value === 'Owner';
+
+        if (customerWrapperEl && pelangganEl) {
+          if (isOwner) {
+            customerWrapperEl.classList.add('d-none');
+            pelangganEl.required = false;
+            pelangganEl.disabled = true;
+            pelangganEl.classList.remove('is-invalid');
+            var errSpan = customerWrapperEl.querySelector('.invalid-feedback, .help-block, span.error-help-block');
+            if (errSpan) errSpan.style.display = 'none';
+          } else {
+            customerWrapperEl.classList.remove('d-none');
+            pelangganEl.disabled = false;
+            pelangganEl.required = true;
+            if (pelangganEl.value.trim() === '-') {
+              pelangganEl.value = '';
+            }
+          }
+        }
+
+        [editSpecDividerEl, editSpecWrapperEl, editTargetDividerEl].forEach(function (el) {
+          if (!el) return;
+          el.classList.toggle('d-none', isOwner);
+          el.querySelectorAll('input, select, textarea').forEach(function (field) {
+            field.disabled = isOwner;
+          });
+        });
+
+        var editDesignLabelEl = document.getElementById('editDesignFieldLabel');
+        if (editDesignLabelEl) {
+          editDesignLabelEl.textContent = isOwner ? 'Dokumen / Gambar' : 'File Contoh Desain';
+        }
+        if (editDesignWrapperEl) {
+          editDesignWrapperEl.classList.remove('d-none');
+          editDesignWrapperEl.classList.toggle('col-12', isOwner);
+          editDesignWrapperEl.classList.toggle('col-md-5', !isOwner);
+          editDesignWrapperEl.style.order = isOwner ? '99' : '';
+        }
+
+        if (jumlahEditEl) jumlahEditEl.required = !isOwner;
+        if (satuanEditEl) satuanEditEl.required = !isOwner;
+        if (ownerDeskripsiWrapperEl) ownerDeskripsiWrapperEl.classList.toggle('d-none', !isOwner);
+        if (ownerDeskripsiInputEl) ownerDeskripsiInputEl.disabled = !isOwner;
+      }
+
+      if (jenisSpkEl) {
+        jenisSpkEl.addEventListener('change', syncCustomerFieldByJenisSpk);
+        syncCustomerFieldByJenisSpk();
+      }
 
       // Sinkronkan input Ketebalan + satuan mm ke hidden input
       var ketebalanValEl = document.getElementById('ketebalanValueInput');

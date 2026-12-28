@@ -32,6 +32,7 @@ class Spk extends Model
         'ketebalan',
         'ukuran',
         'lain',
+        'deskripsi',
         'express',
         'timeline',
         'timeline_design',
@@ -49,6 +50,23 @@ class Spk extends Model
     public function getIsPengrajinAttribute(): bool
     {
         return strtolower(trim((string) $this->jenis_spk)) === 'pengrajin';
+    }
+
+    public function getIsOwnerAttribute(): bool
+    {
+        return strtolower(trim((string) $this->jenis_spk)) === 'owner';
+    }
+
+    public function getJenisSpkLabelAttribute(): string
+    {
+        $jenis = strtolower(trim((string) $this->jenis_spk));
+        if ($jenis === 'pengrajin') {
+            return 'SPK Pengrajin';
+        }
+        if ($jenis === 'owner') {
+            return 'SPK Owner';
+        }
+        return 'SPK Produksi';
     }
 
     /**
