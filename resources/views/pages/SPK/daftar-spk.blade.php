@@ -1359,7 +1359,7 @@
         const tlKeseluruhanMonth = {!! json_encode($tlMonth) !!};
         const tlProductionsMonth = {!! json_encode($tlProdMonth) !!};
       </script>
-      <script src="{{ asset('js/halaman/spk.js') }}?v={{ time() }}"></script>
+      <script src="{{ asset('js/halaman/spk.js') }}?v=20261229a"></script>
 
       <!-- 4. Table Section -->
       @php
@@ -1430,6 +1430,7 @@
                 $authId = $authUser ? (int) $authUser->id : 0;
                 $canManageSpk = $authUser && $authUser->hasRole('Admin', 'AdminTKB', 'Pemilik', 'Developer');
                 $isAdminActor = $authUser && $authUser->isAdmin();
+                $baseUrl = rtrim(url('/'), '/');
               @endphp
               @foreach ($spk as $surat)
                 @php
@@ -1572,14 +1573,14 @@
                         <ul class="dropdown-menu dropdown-menu-end">
                           @if($statusNorm === 'Selesai')
                             <li>
-                              <a class="dropdown-item" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Belum Diproses') }}">
+                              <a class="dropdown-item" href="{{ $baseUrl . '/ubah-proses-spk/' . $surat->id . '?status=Belum%20Diproses' }}">
                                 <i class="ri-time-line fs-15 text-secondary" aria-hidden="true"></i>
                                 <span>Ubah ke Belum Selesai</span>
                               </a>
                             </li>
                           @else
                             <li>
-                              <a class="dropdown-item text-success" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Selesai') }}">
+                              <a class="dropdown-item text-success" href="{{ $baseUrl . '/ubah-proses-spk/' . $surat->id . '?status=Selesai' }}">
                                 <i class="ri-checkbox-circle-line fs-15 text-success" aria-hidden="true"></i>
                                 <span>Tandai Selesai</span>
                               </a>
@@ -1614,33 +1615,33 @@
                           <ul class="dropdown-menu dropdown-menu-end">
                             @if($statusNorm === 'Belum Diproses')
                               <li>
-                                <a class="dropdown-item" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Diproses') }}">
+                                <a class="dropdown-item" href="{{ $baseUrl . '/ubah-proses-spk/' . $surat->id . '?status=Diproses' }}">
                                   <i class="ri-play-circle-line fs-15 text-warning" aria-hidden="true"></i>
                                   <span>Ubah ke Diproses</span>
                                 </a>
                               </li>
                             @elseif($statusNorm === 'Diproses')
                               <li>
-                                <a class="dropdown-item" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Belum Diproses') }}">
+                                <a class="dropdown-item" href="{{ $baseUrl . '/ubah-proses-spk/' . $surat->id . '?status=Belum%20Diproses' }}">
                                   <i class="ri-time-line fs-15 text-secondary" aria-hidden="true"></i>
                                   <span>Ubah ke Belum Diproses</span>
                                 </a>
                               </li>
                               <li>
-                                <a class="dropdown-item text-success" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Selesai') }}">
+                                <a class="dropdown-item text-success" href="{{ $baseUrl . '/ubah-proses-spk/' . $surat->id . '?status=Selesai' }}">
                                   <i class="ri-checkbox-circle-line fs-15 text-success" aria-hidden="true"></i>
                                   <span>Tandai Selesai (Kirim WA)</span>
                                 </a>
                               </li>
                             @else
                               <li>
-                                <a class="dropdown-item" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Diproses') }}">
+                                <a class="dropdown-item" href="{{ $baseUrl . '/ubah-proses-spk/' . $surat->id . '?status=Diproses' }}">
                                   <i class="ri-play-circle-line fs-15 text-warning" aria-hidden="true"></i>
                                   <span>Ubah ke Diproses</span>
                                 </a>
                               </li>
                               <li>
-                                <a class="dropdown-item" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Belum Diproses') }}">
+                                <a class="dropdown-item" href="{{ $baseUrl . '/ubah-proses-spk/' . $surat->id . '?status=Belum%20Diproses' }}">
                                   <i class="ri-time-line fs-15 text-secondary" aria-hidden="true"></i>
                                   <span>Ubah ke Belum Diproses</span>
                                 </a>
@@ -1691,7 +1692,7 @@
                       </button>
                       <ul class="dropdown-menu dropdown-menu-end spk-action-menu">
                         <li>
-                          <a class="dropdown-item item-orange" href="{{ url('/lihat-spk/' . $surat->id) }}">
+                          <a class="dropdown-item item-orange" href="{{ $baseUrl . '/lihat-spk/' . $surat->id }}">
                             <i class="ri-eye-line" aria-hidden="true"></i>
                             <span>Lihat SPK</span>
                           </a>
@@ -1702,14 +1703,14 @@
                           @if ($isAdminActor)
                             @if($statusNorm === 'Selesai')
                               <li>
-                                <a class="dropdown-item item-muted" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Belum Diproses') }}">
+                                <a class="dropdown-item item-muted" href="{{ $baseUrl . '/ubah-proses-spk/' . $surat->id . '?status=Belum%20Diproses' }}">
                                   <i class="ri-time-line" aria-hidden="true"></i>
                                   <span>Belum Selesai</span>
                                 </a>
                               </li>
                             @else
                               <li>
-                                <a class="dropdown-item item-green" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Selesai') }}">
+                                <a class="dropdown-item item-green" href="{{ $baseUrl . '/ubah-proses-spk/' . $surat->id . '?status=Selesai' }}">
                                   <i class="ri-checkbox-circle-line" aria-hidden="true"></i>
                                   <span>Tandai Selesai</span>
                                 </a>
@@ -1718,33 +1719,33 @@
                           @else
                             @if($statusNorm === 'Belum Diproses')
                               <li>
-                                <a class="dropdown-item item-amber" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Diproses') }}">
+                                <a class="dropdown-item item-amber" href="{{ $baseUrl . '/ubah-proses-spk/' . $surat->id . '?status=Diproses' }}">
                                   <i class="ri-play-circle-line" aria-hidden="true"></i>
                                   <span>Ubah ke Diproses</span>
                                 </a>
                               </li>
                             @elseif($statusNorm === 'Diproses')
                               <li>
-                                <a class="dropdown-item item-muted" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Belum Diproses') }}">
+                                <a class="dropdown-item item-muted" href="{{ $baseUrl . '/ubah-proses-spk/' . $surat->id . '?status=Belum%20Diproses' }}">
                                   <i class="ri-time-line" aria-hidden="true"></i>
                                   <span>Ubah ke Belum Diproses</span>
                                 </a>
                               </li>
                               <li>
-                                <a class="dropdown-item item-green" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Selesai') }}">
+                                <a class="dropdown-item item-green" href="{{ $baseUrl . '/ubah-proses-spk/' . $surat->id . '?status=Selesai' }}">
                                   <i class="ri-checkbox-circle-line" aria-hidden="true"></i>
                                   <span>Selesai &amp; Kirim WA</span>
                                 </a>
                               </li>
                             @else
                               <li>
-                                <a class="dropdown-item item-amber" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Diproses') }}">
+                                <a class="dropdown-item item-amber" href="{{ $baseUrl . '/ubah-proses-spk/' . $surat->id . '?status=Diproses' }}">
                                   <i class="ri-play-circle-line" aria-hidden="true"></i>
                                   <span>Ubah ke Diproses</span>
                                 </a>
                               </li>
                               <li>
-                                <a class="dropdown-item item-muted" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Belum Diproses') }}">
+                                <a class="dropdown-item item-muted" href="{{ $baseUrl . '/ubah-proses-spk/' . $surat->id . '?status=Belum%20Diproses' }}">
                                   <i class="ri-time-line" aria-hidden="true"></i>
                                   <span>Ubah ke Belum Diproses</span>
                                 </a>
@@ -1764,13 +1765,13 @@
                         @if ($canManageSpk)
                           <li class="dropdown-divider"></li>
                           <li>
-                            <a class="dropdown-item item-blue" href="{{ url('/edit-spk/' . $surat->id) }}">
+                            <a class="dropdown-item item-blue" href="{{ $baseUrl . '/edit-spk/' . $surat->id }}">
                               <i class="ri-pencil-line" aria-hidden="true"></i>
                               <span>Edit SPK</span>
                             </a>
                           </li>
                           <li>
-                            <a class="dropdown-item item-amber" target="_blank" href="{{ url('/cetak-spk/' . $surat->id) }}">
+                            <a class="dropdown-item item-amber" target="_blank" href="{{ $baseUrl . '/cetak-spk/' . $surat->id }}">
                               <i class="ri-printer-line" aria-hidden="true"></i>
                               <span>Cetak SPK</span>
                             </a>
@@ -1785,7 +1786,7 @@
                             data-target="{{ $tglTargetTs ? date('d/m/Y H:i', $tglTargetTs) . ' WIB' : '-' }}"
                             data-status="{{ $statusNorm }}"
                             data-timeline="{{ $surat->timeline ?: '-' }}"
-                            data-url="{{ url('/lihat-spk/' . $surat->id) }}">
+                            data-url="{{ $baseUrl . '/lihat-spk/' . $surat->id }}">
                             <i class="ri-whatsapp-line fs-15 text-success" aria-hidden="true"></i>
                             <span>Share SPK</span>
                           </button>
@@ -1793,7 +1794,7 @@
                         @if ($canManageSpk)
                           <li class="dropdown-divider"></li>
                           <li>
-                            <button type="button" data-bs-toggle="modal" data-bs-target="#deleteModal" class="dropdown-item item-red hapus-btn" value="{{ $surat->id }}" data-url="{{ url('/delete-spk/' . $surat->id) }}">
+                            <button type="button" data-bs-toggle="modal" data-bs-target="#deleteModal" class="dropdown-item item-red hapus-btn" value="{{ $surat->id }}" data-url="{{ $baseUrl . '/delete-spk/' . $surat->id }}">
                               <i class="ri-delete-bin-line" aria-hidden="true"></i>
                               <span>Hapus SPK</span>
                             </button>
@@ -1908,9 +1909,7 @@
       $('#spkJenisTabsTemplate').remove();
     }
 
-    setTimeout(function() { syncCustomFooter('#table-spk'); }, 50);
-    setTimeout(function() { syncCustomFooter('#table-spk'); }, 200);
-    setTimeout(function() { syncCustomFooter('#table-spk'); }, 500);
+    requestAnimationFrame(function() { syncCustomFooter('#table-spk'); });
 
     // Tombol Share SPK via WhatsApp sesuai jenis SPK
     $(document).on('click', '.btn-share-spk', function() {

@@ -290,15 +290,22 @@
     }
     .spj-info-grid {
       display: grid;
-      grid-template-columns: auto auto;
-      gap: 0.28em 0.9em;
+      grid-template-columns: auto auto auto;
+      gap: 0.28em 0.45em;
       font-size: 0.92em;
       padding-top: 0.12em;
       flex-shrink: 0;
+      align-items: baseline;
     }
     .spj-info-label {
       color: #6B7280;
       white-space: nowrap;
+    }
+    .spj-info-colon {
+      color: #6B7280;
+      font-weight: 600;
+      text-align: center;
+      padding: 0 0.1em;
     }
     .spj-info-val {
       font-weight: 700;
@@ -309,30 +316,28 @@
     /* TABLE DATA (Warm Cream & Orange Accent identik SPB) */
     .spj-table {
       width: 100%;
-      border-collapse: collapse;
+      border-collapse: separate;
+      border-spacing: 0;
       font-size: 0.94em;
-      border: 1px solid #F3E4D5;
+      border: 1px solid #DFB995;
+      border-bottom: 0;
       border-radius: 0.5em;
       overflow: hidden;
     }
     .spj-table th,
     .spj-table td {
       padding: 0.62em 0.9em;
-      border-bottom: 1px solid #F3E4D5;
+      border-bottom: 1px solid #DFB995 !important;
       text-align: left;
       vertical-align: top;
       overflow-wrap: break-word;
-    }
-    .spj-table tr:last-child th,
-    .spj-table tr:last-child td {
-      border-bottom: none;
     }
     .spj-table th {
       width: 34%;
       background: #FDF1E6;
       color: #44403C;
       font-weight: 700;
-      border-right: 1px solid #F3E4D5;
+      border-right: 1px solid #DFB995;
     }
     .spj-table td {
       background: #FFFFFF;
@@ -499,6 +504,19 @@
         flex-direction: column;
         gap: 0.9em;
       }
+      .spj-info-grid {
+        width: 100%;
+        background: #FFF9F3;
+        border: 1px solid #F3E4D5;
+        border-radius: 0.5em;
+        padding: 0.65em 0.85em;
+        grid-template-columns: max-content auto minmax(0, 1fr);
+        gap: 0.35em 0.5em;
+      }
+      .spj-info-val {
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
       .doc-footer {
         flex-direction: column;
         align-items: flex-start;
@@ -659,6 +677,43 @@
         text-align: right !important;
         padding-right: 2.2em !important;
       }
+      .spj-meta-row {
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        justify-content: space-between !important;
+      }
+      .spj-info-grid {
+        width: auto !important;
+        background: transparent !important;
+        border: none !important;
+        padding: 0.12em 0 0 0 !important;
+        grid-template-columns: auto auto auto !important;
+        gap: 0.28em 0.45em !important;
+      }
+      .spj-info-val {
+        white-space: nowrap !important;
+      }
+      .spj-table {
+        border-collapse: collapse !important;
+        overflow: visible !important;
+        border-radius: 0 !important;
+        border: 1.5pt solid #D4A97E !important;
+      }
+      .spj-table tr:first-child th,
+      .spj-table tr:first-child td {
+        border-top: 1.5pt solid #D4A97E !important;
+      }
+      .spj-table th,
+      .spj-table td {
+        border-bottom: 1.5pt solid #D4A97E !important;
+      }
+      .spj-table tr:last-child th,
+      .spj-table tr:last-child td {
+        border-bottom: 1.5pt solid #D4A97E !important;
+      }
+      .spj-table th {
+        border-right: 1.5pt solid #D4A97E !important;
+      }
       .spj-table tr {
         page-break-inside: avoid;
         break-inside: avoid;
@@ -707,16 +762,20 @@
         </div>
 
         <div class="spj-info-grid">
-          <div class="spj-info-label">Nomor SPJ :</div>
+          <div class="spj-info-label">Nomor SPJ</div>
+          <div class="spj-info-colon">:</div>
           <div class="spj-info-val">{{ $spj->nomor_spj }}</div>
-          <div class="spj-info-label">SPJ :</div>
+          <div class="spj-info-label">SPJ</div>
+          <div class="spj-info-colon">:</div>
           <div class="spj-info-val">{{ $spj->perusahaan ?: '-' }}</div>
-          <div class="spj-info-label">Tanggal Cetak :</div>
+          <div class="spj-info-label">Tanggal Cetak</div>
+          <div class="spj-info-colon">:</div>
           <div class="spj-info-val">{{ $current_date }}</div>
         </div>
       </section>
 
       <table class="spj-table">
+        <tbody>
         <tr>
           <th>Tanggal Tugas</th>
           <td>{{ $spj->tanggal_tugas ?: '-' }}</td>
@@ -755,6 +814,7 @@
             @endif
           </td>
         </tr>
+        </tbody>
       </table>
     </main>
 
@@ -798,7 +858,7 @@
 
       var fit = 1.0;
       var minFit = 0.55;
-      var step = 0.02;
+      var step = 0.05;
 
       while (isOverflowing() && fit > minFit) {
         fit = Math.max(minFit, +(fit - step).toFixed(2));

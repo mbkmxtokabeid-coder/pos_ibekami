@@ -290,30 +290,28 @@
     /* TABLE DATA (Warm Cream & Orange Accent identik SPB) */
     .spk-table {
       width: 100%;
-      border-collapse: collapse;
+      border-collapse: separate;
+      border-spacing: 0;
       font-size: 0.94em;
-      border: 1px solid #F3E4D5;
+      border: 1px solid #E8CEB6;
+      border-bottom: 0;
       border-radius: 0.5em;
       overflow: hidden;
     }
     .spk-table th,
     .spk-table td {
       padding: 0.68em 0.95em;
-      border-bottom: 1px solid #F3E4D5;
+      border-bottom: 1px solid #E8CEB6 !important;
       text-align: left;
       vertical-align: top;
       overflow-wrap: break-word;
-    }
-    .spk-table tr:last-child th,
-    .spk-table tr:last-child td {
-      border-bottom: none;
     }
     .spk-table th {
       width: 30%;
       background: #FDF1E6;
       color: #44403C;
       font-weight: 700;
-      border-right: 1px solid #F3E4D5;
+      border-right: 1px solid #E8CEB6;
     }
     .spk-table td {
       background: #FFFFFF;
@@ -640,6 +638,19 @@
         text-align: right !important;
         padding-right: 2.2em !important;
       }
+      .spk-table {
+        overflow: visible !important;
+        border-radius: 0 !important;
+        border: 0.9pt solid #E8CEB6 !important;
+        border-bottom: 0 !important;
+      }
+      .spk-table th,
+      .spk-table td {
+        border-bottom: 0.9pt solid #E8CEB6 !important;
+      }
+      .spk-table th {
+        border-right: 0.9pt solid #E8CEB6 !important;
+      }
       .spk-table tr {
         page-break-inside: avoid;
         break-inside: avoid;
@@ -796,9 +807,11 @@
 <script src="{{ asset('js/print-toolbar.js') }}?v=20261229a"></script>
 <script>
   (function () {
-    function fitSpkSheetToPaper() {
+    var spkFitReady = false;
+    function fitSpkSheetToPaper(force) {
       var sheet = document.getElementById('spk-sheet');
       if (!sheet) return;
+      if (!force && spkFitReady) return;
       var bodyEl = sheet.querySelector('.doc-body');
 
       function isOverflowing() {
@@ -812,7 +825,7 @@
 
       var fit = 1.0;
       var minFit = 0.55;
-      var step = 0.02;
+      var step = 0.05;
 
       while (isOverflowing() && fit > minFit) {
         fit = Math.max(minFit, +(fit - step).toFixed(2));
@@ -825,9 +838,12 @@
       }
       sheet.classList.remove('is-measuring');
       sheet.classList.toggle('is-multipage', needsMulti);
+      spkFitReady = true;
     }
 
-    window.addEventListener('beforeprint', fitSpkSheetToPaper);
+    window.addEventListener('beforeprint', function () {
+      fitSpkSheetToPaper(false);
+    });
 
     window.initIbkPrintToolbar({
       docType: 'spk',
@@ -845,7 +861,8 @@
       showPageNumbers: true,
       autoPrint: false,
       onConfigChange: function () {
-        requestAnimationFrame(fitSpkSheetToPaper);
+        spkFitReady = false;
+        requestAnimationFrame(function () { fitSpkSheetToPaper(true); });
       }
     });
 

@@ -268,7 +268,24 @@ class SpkController extends Controller
         $tlProdWeek = $dataPerMinggu['tlProd'];
         $tlWeek = $dataPerMinggu['timeline'];
 
-        $spkQuery = Spk::with('assignedUser')->orderByDesc('created_at');
+        $spkQuery = Spk::select([
+                'id',
+                'jenis_spk',
+                'assigned_user_id',
+                'pekerjaan',
+                'tgl_mulai',
+                'target_selesai',
+                'customer',
+                'jumlah',
+                'satuan',
+                'jenis_bahan',
+                'express',
+                'timeline',
+                'status_kerja',
+                'created_at',
+            ])
+            ->with('assignedUser:id,nama')
+            ->orderByDesc('created_at');
         $this->applyVisibilityScope($spkQuery, $user);
         $spk = $spkQuery->get();
 
@@ -881,7 +898,7 @@ class SpkController extends Controller
 
     public function cetakSPK($id)
     {
-        $spk = Spk::with('assignedUser')->find($id);
+        $spk = Spk::with('assignedUser:id,nama')->find($id);
         if (!$spk) {
             Alert::error('Gagal', 'Data SPK tidak ditemukan');
             return redirect()->route('daftar-spk');
