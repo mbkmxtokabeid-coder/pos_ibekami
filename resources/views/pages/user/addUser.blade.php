@@ -350,7 +350,7 @@
               </div>
 
               <!-- Action Buttons -->
-              <div class="pt-3 border-top border-secondary border-opacity-25 d-flex align-items-center justify-content-end gap-2">
+              <div class="pt-3 border-top border-secondary border-opacity-25 d-flex flex-wrap align-items-center justify-content-end gap-2">
                 <a href="{{ route('user.index') }}" class="btn-tokabe-reset">
                   <i class="las la-arrow-left fs-16"></i>
                   <span>Batal</span>

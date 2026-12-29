@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="en" data-layout="vertical" data-topbar="light" data-sidebar="light" data-sidebar-size="sm-hover" data-sidebar-image="none" data-preloader="disable">
+<html lang="id" translate="no" data-layout="vertical" data-topbar="light" data-sidebar="light" data-sidebar-size="sm-hover" data-sidebar-image="none" data-preloader="disable">
 
 <head>
 
 <meta charset="utf-8" />
+<meta name="google" content="notranslate" />
 <script>
     // 0. ZERO-LATENCY SYNCHRONOUS THEME RESTORATION (ELIMINATES THEME FLICKER / FOUC)
     (function() {
@@ -59,7 +60,7 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="Kasir Ibekami" content="Ibekami">
 <title>Ibekami Kasir</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta content="Kasir Ibekami" name="description" />
 
 <!-- App favicon -->
@@ -81,6 +82,12 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    if (window.flatpickr && window.flatpickr.defaultConfig) {
+        window.flatpickr.defaultConfig.disableMobile = true;
+        window.flatpickr.defaultConfig.position = 'auto center';
+    }
+</script>
 <!-- Layout config Js -->
 <script src="{{asset('js/layout.js')}}"></script>
 <!-- Bootstrap Css -->
@@ -89,6 +96,10 @@
 <link href="{{asset('css/icons.min.css')}}" rel="stylesheet" type="text/css" />
 <!-- App Css-->
 <link href="{{asset('css/app.min.css')}}" rel="stylesheet" type="text/css" />
+<!-- Global Responsive Custom Select & Date/Time Picker -->
+<link href="{{asset('css/ibk-custom-select.css')}}?v=20261226d" rel="stylesheet" type="text/css" />
+<!-- Global Mobile-Friendly System (All Roles & All Devices) -->
+<link href="{{asset('css/ibk-mobile.css')}}?v=20261228d" rel="stylesheet" type="text/css" />
 
 <script>
     // Pastikan default sidebar adalah sm-hover untuk micro-expand rail
@@ -745,7 +756,7 @@
         flex-direction: column !important;
         padding: 0 !important;
         overflow: hidden !important;
-        z-index: 1002 !important;
+        z-index: 1040 !important;
         contain: paint;
     }
 
@@ -1406,42 +1417,126 @@
     @media (max-width: 767.98px) {
         .ibk-mobile-topbar {
             display: flex !important;
-            align-items: center;
-            justify-content: space-between;
+            flex-direction: column;
+            align-items: stretch;
+            justify-content: center;
             position: fixed;
             top: 0;
             left: 0;
             right: 0;
-            height: 56px;
-            padding: 0 14px;
+            height: auto;
+            padding: env(safe-area-inset-top) 0 0 0;
             background: var(--shadcn-sidebar-bg);
             border-bottom: 1px solid var(--shadcn-sidebar-border);
-            box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
-            z-index: 1001;
+            box-shadow: 0 1px 6px rgba(0, 0, 0, 0.06);
+            z-index: 1040 !important;
         }
-        .ibk-mobile-topbar-left {
+        .ibk-mobile-topbar-top {
             display: flex;
             align-items: center;
-            gap: 10px;
+            justify-content: space-between;
+            gap: 8px;
+            min-height: 40px;
+            padding: 4px 10px 4px 10px;
             min-width: 0;
         }
-        .ibk-mobile-menu-btn {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            border: 1px solid var(--shadcn-sidebar-border);
-            background: var(--shadcn-sidebar-surface);
-            color: var(--shadcn-sidebar-text);
-            display: inline-flex;
+        .ibk-mobile-topbar-sub {
+            display: flex;
             align-items: center;
-            justify-content: center;
-            font-size: 20px;
-            cursor: pointer;
-            flex-shrink: 0;
-            transition: background 150ms ease, transform 120ms ease;
+            padding: 0;
+            margin: 0;
+            background: transparent;
+        }
+        .ibk-mobile-menu-btn {
+            width: 44px !important;
+            height: 34px !important;
+            border-radius: 0 10px 0 0 !important;
+            border: none !important;
+            border-top: 1px solid rgba(234, 88, 12, 0.22) !important;
+            border-right: 1px solid rgba(234, 88, 12, 0.22) !important;
+            outline: none !important;
+            box-shadow: none !important;
+            background: #FFF7ED !important;
+            color: #EA580C !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 19px !important;
+            line-height: 1 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            cursor: pointer !important;
+            flex-shrink: 0 !important;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 150ms ease, color 150ms ease, transform 140ms ease !important;
+        }
+        html:not(.theme-light) .ibk-mobile-menu-btn {
+            background: rgba(245, 158, 11, 0.16) !important;
+            border-top-color: rgba(245, 158, 11, 0.30) !important;
+            border-right-color: rgba(245, 158, 11, 0.30) !important;
+            color: #FBBF24 !important;
+        }
+        .ibk-mobile-menu-btn i {
+            font-size: 19px !important;
+            line-height: 1 !important;
+            display: inline-block;
+            transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+        }
+        body.ibk-mobile-nav-open .ibk-mobile-menu-btn {
+            background: #EA580C !important;
+            color: #FFFFFF !important;
+            border-top-color: #EA580C !important;
+            border-right-color: #EA580C !important;
+        }
+        html:not(.theme-light) body.ibk-mobile-nav-open .ibk-mobile-menu-btn {
+            background: #F59E0B !important;
+            color: #09090B !important;
+            border-top-color: #F59E0B !important;
+            border-right-color: #F59E0B !important;
+        }
+        body.ibk-mobile-nav-open .ibk-mobile-menu-btn i {
+            transform: rotate(90deg) scale(1.05);
         }
         .ibk-mobile-menu-btn:active {
-            transform: scale(0.94);
+            background: #FFEDD5 !important;
+        }
+        html:not(.theme-light) .ibk-mobile-menu-btn:active {
+            background: rgba(245, 158, 11, 0.28) !important;
+        }
+        .ibk-mobile-menu-btn:focus,
+        .ibk-mobile-menu-btn:focus-visible {
+            outline: none !important;
+            box-shadow: none !important;
+        }
+        .ibk-mobile-role-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #C2410C;
+            background: #FFF7ED;
+            border: 1px solid rgba(234, 88, 12, 0.25);
+            padding: 3px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 130px;
+            flex-shrink: 0;
+        }
+        html:not(.theme-light) .ibk-mobile-role-chip {
+            color: #FDBA74;
+            background: rgba(245, 158, 11, 0.14);
+            border-color: rgba(245, 158, 11, 0.30);
+        }
+        .ibk-mobile-role-chip i {
+            font-size: 12px;
+            color: #EA580C;
+            flex-shrink: 0;
+        }
+        html:not(.theme-light) .ibk-mobile-role-chip i {
+            color: #FBBF24;
         }
         .ibk-mobile-brand {
             display: inline-flex;
@@ -1478,7 +1573,7 @@
         }
         .main-content {
             margin-left: 0 !important;
-            padding-top: 56px !important;
+            padding-top: calc(74px + env(safe-area-inset-top)) !important;
         }
         .page-content {
             padding-top: 16px !important;
@@ -1498,8 +1593,8 @@
             flex-direction: column !important;
             margin-left: 0 !important;
             transform: translateX(-105%) !important;
-            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1) !important;
-            z-index: 1050 !important;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.28s !important;
+            z-index: 1055 !important;
             visibility: hidden;
         }
         .app-menu.navbar-menu.shadcn-sidebar #scrollbar {
@@ -1514,6 +1609,7 @@
         }
         body.ibk-mobile-nav-open .app-menu.navbar-menu.shadcn-sidebar {
             transform: translateX(0) !important;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s !important;
             visibility: visible !important;
         }
         /* Pastikan teks menu, badge, & panah submenu terlihat penuh di drawer mobile */
@@ -1544,6 +1640,23 @@
             backdrop-filter: blur(2px);
             z-index: 1045 !important;
             cursor: pointer;
+        }
+    }
+    @media (max-width: 359.98px) {
+        .ibk-mobile-role-chip i {
+            display: none;
+        }
+        .ibk-mobile-brand-name {
+            font-size: 13.5px;
+        }
+        .ibk-mobile-brand-tag {
+            font-size: 9px;
+            padding: 1px 5px;
+        }
+    }
+    @media (max-width: 300px) {
+        .ibk-mobile-brand-tag {
+            display: none;
         }
     }
 
@@ -3205,15 +3318,23 @@ html.theme-light #layout-wrapper table.dataTable > tbody > tr.child {
 
         {{-- MOBILE TOPBAR (Hanya tampil di layar < 768px) --}}
         <header class="ibk-mobile-topbar" id="ibkMobileTopbar">
-            <div class="ibk-mobile-topbar-left">
-                <button type="button" class="ibk-mobile-menu-btn" id="ibkMobileMenuBtn" aria-label="Buka menu navigasi" aria-expanded="false">
-                    <i class="ri-menu-2-line" id="ibkMobileMenuIcon"></i>
-                </button>
+            <div class="ibk-mobile-topbar-top">
                 <a href="{{ url('/') }}" class="ibk-mobile-brand">
                     <img src="{{ asset('images/Ibekami.png') }}" alt="Ibekami" class="ibk-mobile-brand-logo" onerror="this.onerror=null;this.src='{{ asset('images/ibekamiputih.png') }}';">
                     <span class="ibk-mobile-brand-name">Ibekami</span>
                     <span class="ibk-mobile-brand-tag">POS</span>
                 </a>
+                @if(Auth::check())
+                    <span class="ibk-mobile-role-chip" title="{{ Auth::user()->nama }} ({{ Auth::user()->role }})">
+                        <i class="ri-user-3-line" aria-hidden="true"></i>
+                        <span>{{ Auth::user()->role }}</span>
+                    </span>
+                @endif
+            </div>
+            <div class="ibk-mobile-topbar-sub">
+                <button type="button" class="ibk-mobile-menu-btn" id="ibkMobileMenuBtn" aria-label="Buka menu navigasi" aria-expanded="false">
+                    <i class="ri-menu-2-line" id="ibkMobileMenuIcon"></i>
+                </button>
             </div>
         </header>
 
@@ -3223,7 +3344,7 @@ html.theme-light #layout-wrapper table.dataTable > tbody > tr.child {
         <!-- Start right Content here -->
         <div class="main-content">
             @if(session('impersonator_id') && Auth::check() && (int) session('impersonator_id') !== (int) Auth::id())
-                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2" style="background: linear-gradient(90deg, #0E7490, #0891B2); color: #fff; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.2); z-index: 1030; position: relative;">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2" style="background: linear-gradient(90deg, #0E7490, #0891B2); color: #fff; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.2); z-index: 990; position: relative;">
                     <div class="d-flex align-items-center gap-2">
                         <i class="ri-user-shared-line fs-16"></i>
                         <span>Mode Impersonate aktif: sedang login sebagai <strong>{{ Auth::user()->nama }}</strong> ({{ Auth::user()->role }}@if(Auth::user()->status !== 'Aktif') &bull; {{ Auth::user()->status }}@endif). Akun asal: <strong>{{ session('impersonator_name', 'Developer') }}</strong>.</span>

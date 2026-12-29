@@ -284,6 +284,17 @@ class LaporanExport implements FromArray, ShouldAutoSize, WithHeadings, WithEven
                     ]);
                     $event->sheet->getDelegate()->setCellValue('J' . $row, $text);
                 }
+
+                // Responsive Page Setup: A4 Landscape, muat 1 halaman lebar di semua perangkat & saat cetak/PDF
+                $sheet = $event->sheet->getDelegate();
+                $pageSetup = $sheet->getPageSetup();
+                $pageSetup->setPaperSize(\PhpOffice\PhpSpreadsheet\Worksheet\PageSetup::PAPERSIZE_A4);
+                $pageSetup->setOrientation(\PhpOffice\PhpSpreadsheet\Worksheet\PageSetup::ORIENTATION_LANDSCAPE);
+                $pageSetup->setFitToPage(true);
+                $pageSetup->setFitToWidth(1);
+                $pageSetup->setFitToHeight(0);
+                $pageSetup->setRowsToRepeatAtTopByStartAndEnd(1, 2);
+                $sheet->getPageMargins()->setTop(0.35)->setBottom(0.35)->setLeft(0.3)->setRight(0.3);
             },
         ];
     }

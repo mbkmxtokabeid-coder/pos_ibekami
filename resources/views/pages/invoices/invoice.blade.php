@@ -1032,6 +1032,51 @@ body.theme-light .btn-batal-custom:hover {
         text-align: left !important;
     }
 }
+
+/* Responsive horizontal table swipe & action buttons (Mobile S 320px, Tablet, Desktop) */
+.page-content,
+.container-fluid,
+.inv-form-card,
+.card {
+    max-width: 100%;
+    min-width: 0;
+}
+.table-responsive {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x pan-y;
+}
+.inv-action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+@media (max-width: 575.98px) {
+    .inv-action-bar {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+    .inv-action-bar .btn,
+    .inv-action-bar a.btn {
+        width: 100% !important;
+        justify-content: center !important;
+        text-align: center !important;
+        padding: 9px 10px !important;
+        font-size: 12.5px !important;
+        white-space: normal !important;
+        line-height: 1.25 !important;
+        margin: 0 !important;
+    }
+}
+@media (max-width: 359.98px) {
+    .inv-action-bar {
+        grid-template-columns: 1fr !important;
+    }
+}
 </style>
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -2414,7 +2459,7 @@ body.theme-light .btn-batal-custom:hover {
                         </div>
 
                         <!-- Action Buttons (Bottom Left, Image 2) -->
-                        <div class="d-flex align-items-center gap-2 mt-4 pt-3 border-top border-secondary border-opacity-25 d-print-none">
+                        <div class="inv-action-bar mt-4 pt-3 border-top border-secondary border-opacity-25 d-print-none">
                             <button type="submit" id="simpan" class="btn btn-save-custom btn-load">
                                 <span class="d-flex align-items-center">
                                     <span id="loading-spinner" class="spinner-border spinner-border-sm flex-shrink-0 me-2" role="status" style="display: none;"></span>
@@ -2483,6 +2528,8 @@ body.theme-light .btn-batal-custom:hover {
                 flatpickr(dateField, {
                     dateFormat: "Y-m-d",
                     defaultDate: "{{ $hariIni }}",
+                    disableMobile: true,
+                    position: "auto center",
                     onChange: function (selectedDates, dateStr) {
                         if (!dateStr) return;
                         fetch(`/invoice/generate-nomor?tanggal=${encodeURIComponent(dateStr)}`)
@@ -2515,6 +2562,8 @@ body.theme-light .btn-batal-custom:hover {
                     dateFormat: "H:i",
                     time_24hr: true,
                     allowInput: true,
+                    disableMobile: true,
+                    position: "auto center",
                     defaultDate: timeField.value || "{{ $formatJam }}"
                 });
             }
@@ -2522,6 +2571,8 @@ body.theme-light .btn-batal-custom:hover {
             if (dateInput) {
                 flatpickr(dateInput, {
                     dateFormat: "Y-m-d",
+                    disableMobile: true,
+                    position: "auto center",
                     @if(old('tgl_selesai'))
                     defaultDate: "{{ old('tgl_selesai') }}",
                     @endif

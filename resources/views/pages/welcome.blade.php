@@ -944,8 +944,9 @@ html[data-theme="light"] .page-content {
 }
 .ref-legend-group {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 16px;
+    gap: 6px 14px;
 }
 .ref-legend-item {
     display: inline-flex;
@@ -954,12 +955,28 @@ html[data-theme="light"] .page-content {
     font-size: 12px;
     font-weight: 500;
     color: var(--text-secondary);
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 .ref-legend-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
     display: inline-block;
+    flex-shrink: 0;
+}
+.ref-chart-swipe-hint {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    opacity: 0.85;
+    margin-bottom: 4px;
+}
+.ref-chart-swipe-hint.is-scrollable {
+    display: inline-flex;
 }
 .ref-chart-scroll-wrapper {
     width: 100%;
@@ -970,6 +987,31 @@ html[data-theme="light"] .page-content {
     scrollbar-color: rgba(245, 158, 11, 0.42) rgba(255, 255, 255, 0.03);
     cursor: grab;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    overscroll-behavior-x: contain;
+}
+@media (max-width: 575.98px) {
+    .ref-glass-card {
+        padding: 16px 14px !important;
+    }
+    .ref-chart-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+    .ref-chart-title {
+        font-size: 14px !important;
+        line-height: 1.3;
+    }
+    .ref-legend-group {
+        gap: 4px 12px;
+    }
+    .ref-legend-item {
+        font-size: 11.5px;
+    }
+    .ref-chart-scroll-wrapper::-webkit-scrollbar {
+        height: 5px;
+    }
 }
 .ref-chart-scroll-wrapper:active {
     cursor: grabbing;
@@ -1143,7 +1185,21 @@ html[data-theme="light"] .page-content {
     font-size: 12px;
     font-weight: 500;
     color: var(--text-secondary);
-    margin-left: 4px;
+    white-space: nowrap;
+}
+.ref-kpi-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 6px;
+    row-gap: 2px;
+    line-height: 1.25;
+    min-width: 0;
+    word-break: break-word;
+}
+.ref-kpi-card > .overflow-hidden {
+    min-width: 0;
+    flex: 1 1 auto;
 }
 
 /* 8. Row 3 Left: Custom Progress-Track Bars for Jenis Barang */
@@ -1316,6 +1372,111 @@ html[data-theme="light"] .page-content {
     background: #14110F !important;
     border: 1px solid var(--border-glass) !important;
     border-radius: 10px !important;
+    max-width: 100%;
+    min-width: 0;
+}
+@media (max-width: 575.98px) {
+    .custom-filter-panel {
+        width: 100% !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        padding: 10px !important;
+        gap: 8px !important;
+    }
+    .custom-filter-panel .segmented-control {
+        width: 100% !important;
+        max-width: 100% !important;
+        display: flex !important;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+    .custom-filter-panel .segmented-control::-webkit-scrollbar {
+        display: none;
+    }
+    .custom-filter-panel .segmented-item {
+        flex: 1 1 auto !important;
+        justify-content: center !important;
+        text-align: center !important;
+        font-size: 11px !important;
+        padding: 5px 6px !important;
+        white-space: nowrap !important;
+    }
+    #payment-inputs-container,
+    #barang-inputs-container,
+    #inv-mgmt-custom-panel > .d-inline-flex {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        gap: 6px !important;
+    }
+    #payment-ctrl-range,
+    #barang-ctrl-range,
+    #inv-mgmt-ctrl-range,
+    #payment-ctrl-month,
+    #barang-ctrl-month,
+    #inv-mgmt-ctrl-month,
+    #payment-ctrl-year,
+    #barang-ctrl-year,
+    #inv-mgmt-ctrl-year {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+    }
+    #payment-input-date,
+    #barang-input-date,
+    #inv-mgmt-single-date {
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+    #payment-range-start,
+    #payment-range-end,
+    #barang-range-start,
+    #barang-range-end,
+    #inv-mgmt-start-date,
+    #inv-mgmt-end-date {
+        flex: 1 1 calc(50% - 18px) !important;
+        width: auto !important;
+        min-width: 110px !important;
+    }
+    .custom-filter-panel .ibk-cs-wrap,
+    .custom-filter-panel .dash-select {
+        flex: 1 1 0 !important;
+        width: auto !important;
+        min-width: 0 !important;
+    }
+    #payment-ctrl-year .ibk-cs-wrap,
+    #barang-ctrl-year .ibk-cs-wrap,
+    #inv-mgmt-ctrl-year .ibk-cs-wrap {
+        width: 100% !important;
+        flex: 1 1 100% !important;
+    }
+    .custom-filter-panel .btn-dash-primary {
+        width: 100% !important;
+        justify-content: center !important;
+        height: 36px !important;
+    }
+}
+@media (max-width: 399.98px) {
+    #payment-range-start,
+    #payment-range-end,
+    #barang-range-start,
+    #barang-range-end,
+    #inv-mgmt-start-date,
+    #inv-mgmt-end-date {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+    }
+    #payment-ctrl-range > span,
+    #barang-ctrl-range > span,
+    #inv-mgmt-ctrl-range > span {
+        width: 100%;
+        text-align: center;
+        line-height: 1;
+    }
 }
 .dash-input, .dash-select {
     background: #181512 !important;
@@ -1917,12 +2078,16 @@ body.theme-light .inv-mgmt-kpi-sub { color: #64748B; }
     justify-content: space-between;
     gap: 8px 12px;
     margin-bottom: 10px;
+    max-width: 100%;
+    min-width: 0;
 }
 .inv-mgmt-mini-controls {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
+    max-width: 100%;
+    min-width: 0;
 }
 .inv-mgmt-mini-seg {
     display: inline-flex;
@@ -1931,6 +2096,13 @@ body.theme-light .inv-mgmt-kpi-sub { color: #64748B; }
     border-radius: 8px;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.08);
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+.inv-mgmt-mini-seg::-webkit-scrollbar {
+    display: none;
 }
 body.theme-light .inv-mgmt-mini-seg {
     background: #F1F5F9;
@@ -1950,6 +2122,7 @@ body.theme-light .inv-mgmt-mini-seg {
     align-items: center;
     gap: 4px;
     white-space: nowrap;
+    flex-shrink: 0;
 }
 body.theme-light .inv-mgmt-mini-btn { color: #64748B; }
 .inv-mgmt-mini-btn.is-active {
@@ -1965,7 +2138,7 @@ body.theme-light .inv-mgmt-mini-btn.is-active {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    gap: 6px 12px;
     font-size: 12px;
     font-weight: 500;
     color: #94A3B8;
@@ -1975,6 +2148,43 @@ body.theme-light .inv-mgmt-legend { color: #475569; }
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    white-space: nowrap;
+}
+@media (max-width: 575.98px) {
+    .inv-mgmt-chart-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+    .inv-mgmt-mini-controls {
+        width: 100%;
+    }
+    .inv-mgmt-mini-seg {
+        display: flex;
+        width: 100%;
+    }
+    .inv-mgmt-mini-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+        text-align: center;
+        font-size: 10.5px;
+        padding: 5px 6px;
+    }
+    #stok-dash-kat-wrap,
+    #stok-dash-tinta-item-wrap {
+        width: 100%;
+    }
+    #stok-dash-kat-wrap .dash-select,
+    #stok-dash-tinta-item-wrap .dash-select,
+    #stok-dash-kat-wrap .ibk-cs-wrap,
+    #stok-dash-tinta-item-wrap .ibk-cs-wrap {
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+    .inv-mgmt-legend {
+        font-size: 11.5px;
+        gap: 6px 12px;
+    }
 }
 .inv-mgmt-legend-dot {
     width: 8px;
@@ -2259,6 +2469,10 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
                                     Pendapatan Asli
                                 </span>
                             </div>
+                        </div>
+                        <div class="ref-chart-swipe-hint" id="payment_chart_swipe_hint" aria-hidden="true">
+                            <i class="ri-arrow-left-right-line"></i>
+                            <span>Geser ke samping untuk melihat bulan/tanggal lainnya</span>
                         </div>
                         <div class="ref-chart-scroll-wrapper" id="payment_chart_scroll_wrapper">
                             <div id="stacked_column_chart" class="apex-charts" data-colors='["#F59E0B", "#34D399"]' dir="ltr"></div>
@@ -2626,7 +2840,7 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
                     </div>
                     <div class="overflow-hidden">
                         <span class="ref-kpi-overline">Jenis terpopuler</span>
-                        <div class="text-truncate" id="summary-top-jenis">-</div>
+                        <div class="ref-kpi-wrap" id="summary-top-jenis">-</div>
                     </div>
                 </div>
             </div>
@@ -2637,7 +2851,7 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
                     </div>
                     <div class="overflow-hidden">
                         <span class="ref-kpi-overline">Kategori terlaris</span>
-                        <div class="text-truncate" id="summary-top-kategori">-</div>
+                        <div class="ref-kpi-wrap" id="summary-top-kategori">-</div>
                     </div>
                 </div>
             </div>
@@ -3300,8 +3514,8 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
         });
     </script>
     @if (!$isRestrictedAdmin)
-    <script src="{{asset('js/halaman/dashboard.js')}}"></script>
-    <script src="{{asset('js/halaman/dashboard-barang.js')}}"></script>
+    <script src="{{asset('js/halaman/dashboard.js')}}?v=20261226e"></script>
+    <script src="{{asset('js/halaman/dashboard-barang.js')}}?v=20261226e"></script>
     @endif
     <script>
         (function () {

@@ -160,6 +160,10 @@
     width: 100%;
     padding-left: 34px;
   }
+  .al-select {
+    min-width: 145px;
+    padding-right: 30px;
+  }
   .al-input:focus,
   .al-select:focus {
     border-color: var(--al-accent);
@@ -397,22 +401,30 @@
     }
     .al-toolbar .al-search-wrap .al-input {
       width: 100% !important;
-      font-size: 12px !important;
+      font-size: 12.5px !important;
       padding-left: 34px !important;
       padding-right: 10px !important;
       box-sizing: border-box !important;
     }
     .al-toolbar .al-select,
-    .al-toolbar input[type="date"].al-input {
+    .al-toolbar .ibk-cs-wrap,
+    .al-toolbar input[type="date"].al-input,
+    .al-toolbar input.flatpickr-input.al-input,
+    .al-toolbar input[data-ibk-date-alt].al-input {
       width: 100% !important;
       min-width: 0 !important;
       max-width: 100% !important;
-      font-size: 12px !important;
-      padding: 8px 26px 8px 10px !important;
+      font-size: 12.5px !important;
       box-sizing: border-box !important;
     }
-    .al-toolbar input[type="date"].al-input {
-      padding: 8px 10px !important;
+    .al-toolbar .ibk-cs-wrap .ibk-cs-trigger {
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+    .al-toolbar input[type="date"].al-input,
+    .al-toolbar input.flatpickr-input.al-input,
+    .al-toolbar input[data-ibk-date-alt].al-input {
+      padding: 8px 12px !important;
     }
     .al-toolbar #btnResetFilter {
       width: 100% !important;
@@ -423,6 +435,22 @@
       flex-direction: column !important;
       gap: 10px !important;
       text-align: center !important;
+    }
+  }
+  @media (min-width: 768px) {
+    .al-toolbar input.flatpickr-input.al-input,
+    .al-toolbar input[data-ibk-date-alt].al-input {
+      width: 148px;
+    }
+  }
+  @media (max-width: 575.98px) {
+    .al-toolbar .al-select,
+    .al-toolbar .ibk-cs-wrap,
+    .al-toolbar input[type="date"].al-input,
+    .al-toolbar input.flatpickr-input.al-input,
+    .al-toolbar input[data-ibk-date-alt].al-input,
+    .al-toolbar #btnResetFilter {
+      grid-column: 1 / -1 !important;
     }
   }
 </style>
@@ -530,8 +558,8 @@
           <option value="critical">Critical</option>
         </select>
 
-        <input type="date" id="filterDateFrom" class="al-input" title="Dari tanggal">
-        <input type="date" id="filterDateTo" class="al-input" title="Sampai tanggal">
+        <input type="date" id="filterDateFrom" class="al-input" placeholder="Dari Tanggal" title="Dari tanggal" aria-label="Dari Tanggal">
+        <input type="date" id="filterDateTo" class="al-input" placeholder="Sampai Tanggal" title="Sampai tanggal" aria-label="Sampai Tanggal">
 
         <button type="button" id="btnResetFilter" class="al-btn">
           <i class="las la-redo-alt"></i> Reset

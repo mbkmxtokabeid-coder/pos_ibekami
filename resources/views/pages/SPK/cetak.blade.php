@@ -544,13 +544,21 @@
         border-radius: 0 !important;
         box-shadow: none !important;
         transform: none !important;
+        display: flex !important;
+        flex-direction: column !important;
         font-size: calc(10.5pt * var(--doc-scale) * var(--doc-fit)) !important;
         line-height: 1.4 !important;
       }
+      .doc-sheet:not(.is-multipage) {
+        min-height: calc(var(--paper-h) - var(--page-margin-bottom) - 1mm) !important;
+      }
       .doc-body {
         padding: 1.15em 0 0.95em 0 !important;
+        flex: 1 0 auto !important;
       }
       .doc-footer {
+        margin-top: auto !important;
+        flex-shrink: 0 !important;
         padding: 0.85em 2.2em 0.9em 4.2em !important;
         page-break-inside: avoid;
         break-inside: avoid;
@@ -708,7 +716,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-<script src="{{ asset('js/print-toolbar.js') }}?v=20261215b"></script>
+<script src="{{ asset('js/print-toolbar.js') }}?v=20261226a"></script>
 <script>
   (function () {
     function fitSpkSheetToPaper() {
@@ -755,6 +763,8 @@
       shareTitle: @json($pageTitle),
       shareText: @json($ogDesc),
       pageMarginMode: 'zero',
+      pdfFillPage: true,
+      fullPagePrint: true,
       showPageNumbers: true,
       autoPrint: false,
       onConfigChange: function () {

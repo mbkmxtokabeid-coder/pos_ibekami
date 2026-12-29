@@ -184,7 +184,7 @@
     border: 1px solid var(--ibk-border);
     border-radius: 12px;
     box-shadow: var(--ibk-card-shadow);
-    overflow: hidden;
+    overflow: visible;
     margin-bottom: 24px;
   }
 
@@ -349,6 +349,126 @@
     font-size: 11.5px !important;
     margin-top: 4px !important;
   }
+
+  /* Custom Responsive Dropdown (replaces giant white Android radio popup) */
+  .ibk-cs-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .ibk-cs-native {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .ibk-cs-trigger {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--ibk-input-border, var(--ibk-border));
+    background: var(--ibk-input-bg, var(--ibk-surface));
+    color: var(--ibk-input-text, var(--ibk-text));
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .ibk-cs-trigger:focus,
+  .ibk-cs-wrap.is-open .ibk-cs-trigger {
+    border-color: #EA580C;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14);
+    outline: none;
+  }
+  .ibk-cs-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .ibk-cs-arrow {
+    font-size: 16px;
+    color: var(--ibk-text-muted);
+    flex-shrink: 0;
+    transition: transform 150ms ease;
+  }
+  .ibk-cs-wrap.is-open .ibk-cs-arrow {
+    transform: rotate(180deg);
+    color: #EA580C;
+  }
+  .ibk-cs-menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 5px);
+    max-height: 240px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--ibk-popover-bg, var(--ibk-surface));
+    border: 1px solid var(--ibk-border);
+    border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+    padding: 5px;
+    z-index: 1060;
+    display: none;
+  }
+  .ibk-cs-wrap.is-open .ibk-cs-menu { display: block; }
+  .ibk-cs-wrap.open-up .ibk-cs-menu { top: auto; bottom: calc(100% + 5px); }
+  .ibk-cs-option {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--ibk-text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 10px;
+    border-radius: 7px;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  .ibk-cs-option:hover { background: var(--ibk-surface-hover); }
+  .ibk-cs-option.is-selected { background: var(--ibk-brand-soft); color: var(--ibk-brand-text); font-weight: 600; }
+  .ibk-cs-option:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-ref-back { white-space: nowrap !important; }
+  .flatpickr-calendar {
+    max-width: calc(100vw - 24px) !important;
+    z-index: 1080 !important;
+  }
+  @media (max-width: 575.98px) {
+    .form-actions-bar {
+      flex-direction: column-reverse !important;
+      align-items: stretch !important;
+      gap: 10px !important;
+    }
+    .form-actions-bar .btn-submit-spj,
+    .form-actions-bar .btn-cancel {
+      width: 100% !important;
+      justify-content: center !important;
+      white-space: nowrap !important;
+    }
+    .flatpickr-calendar {
+      width: 300px !important;
+      font-size: 12.5px !important;
+    }
+    .flatpickr-days,
+    .dayContainer {
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+    }
+  }
 </style>
 @endsection
 
@@ -435,7 +555,7 @@
                     <label class="form-label-custom" for="tanggal_tugas">
                       Tanggal Tugas <span class="required-star">*</span>
                     </label>
-                    <input type="text" class="input-custom num @error('tanggal_tugas') is-invalid @enderror" name="tanggal_tugas" id="tanggal_tugas" data-provider="flatpickr" data-date-format="d/m/Y" placeholder="dd/mm/yyyy" value="{{ old('tanggal_tugas', \Carbon\Carbon::parse($spj->tanggal_tugas)->format('d/m/Y')) }}" required>
+                    <input type="text" class="input-custom num @error('tanggal_tugas') is-invalid @enderror" name="tanggal_tugas" id="tanggal_tugas" placeholder="dd/mm/yyyy" value="{{ old('tanggal_tugas', \Carbon\Carbon::parse($spj->tanggal_tugas)->format('d/m/Y')) }}" required>
                     @error('tanggal_tugas')
                       <div class="error-help-block">{{ $message }}</div>
                     @enderror
@@ -643,22 +763,111 @@
       });
     }
 
-    // Initialize flatpickr time pickers
+    // Initialize flatpickr date & time pickers (consistent responsive UI on all devices)
     if (typeof flatpickr !== 'undefined') {
+      flatpickr("#tanggal_tugas", {
+        dateFormat: "d/m/Y",
+        allowInput: true,
+        disableMobile: true,
+        position: "auto center"
+      });
+
       flatpickr("#waktu_berangkat", {
         enableTime: true,
         noCalendar: true,
         dateFormat: "H:i",
-        time_24hr: true
+        time_24hr: true,
+        disableMobile: true,
+        position: "auto center"
       });
 
       flatpickr("#jam_kembali", {
         enableTime: true,
         noCalendar: true,
         dateFormat: "H:i",
-        time_24hr: true
+        time_24hr: true,
+        disableMobile: true,
+        position: "auto center"
       });
     }
+
+    // Upgrade native <select> into custom responsive dropdown
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('.form-page-wrapper select:not(.ibk-cs-native)').forEach(function (sel) {
+        var wrap = document.createElement('div');
+        wrap.className = 'ibk-cs-wrap';
+        sel.parentNode.insertBefore(wrap, sel);
+        wrap.appendChild(sel);
+        sel.classList.add('ibk-cs-native');
+        sel.setAttribute('tabindex', '-1');
+
+        var trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'ibk-cs-trigger';
+        var labelSpan = document.createElement('span');
+        labelSpan.className = 'ibk-cs-label';
+        var arrow = document.createElement('i');
+        arrow.className = 'ri-arrow-down-s-line ibk-cs-arrow';
+        trigger.appendChild(labelSpan);
+        trigger.appendChild(arrow);
+        wrap.appendChild(trigger);
+
+        var menu = document.createElement('div');
+        menu.className = 'ibk-cs-menu';
+        wrap.appendChild(menu);
+
+        function syncLabel() {
+          var opt = sel.options[sel.selectedIndex];
+          labelSpan.textContent = opt ? opt.textContent.trim() : '-- Pilih --';
+          menu.querySelectorAll('.ibk-cs-option').forEach(function (btn) {
+            btn.classList.toggle('is-selected', btn.getAttribute('data-val') === sel.value);
+          });
+        }
+
+        Array.from(sel.options).forEach(function (opt) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ibk-cs-option';
+          btn.setAttribute('data-val', opt.value);
+          btn.textContent = opt.textContent.trim();
+          if (opt.disabled) btn.disabled = true;
+          btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (opt.disabled) return;
+            sel.value = opt.value;
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+            syncLabel();
+            wrap.classList.remove('is-open', 'open-up');
+          });
+          menu.appendChild(btn);
+        });
+
+        syncLabel();
+        sel.addEventListener('change', syncLabel);
+
+        trigger.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          var wasOpen = wrap.classList.contains('is-open');
+          document.querySelectorAll('.ibk-cs-wrap.is-open').forEach(function (w) { w.classList.remove('is-open', 'open-up'); });
+          if (!wasOpen) {
+            var rect = trigger.getBoundingClientRect();
+            wrap.classList.toggle('open-up', (window.innerHeight - rect.bottom) < 200 && rect.top > 200);
+            wrap.classList.add('is-open');
+          }
+        });
+      });
+
+      document.addEventListener('click', function () {
+        document.querySelectorAll('.ibk-cs-wrap.is-open').forEach(function (w) { w.classList.remove('is-open', 'open-up'); });
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.ibk-cs-wrap.is-open').forEach(function (w) { w.classList.remove('is-open', 'open-up'); });
+        }
+      });
+    });
   })();
 </script>
 @endsection

@@ -12,8 +12,8 @@ let currentBarangData = null;
 // 1. Oranye Emas (#F59E0B), 2. Biru Langit (#38BDF8), 3. Hijau Emerald (#10B981), 4. Ungu Violet (#A855F7),
 // 5. Merah Menyala (#EF4444), 6. Kuning Lemon Muda (#FEF08A), 7. Pink Cerah (#F472B6), 8. Abu-abu Perak (#94A3B8)
 const colorPalette = [
-    '#F59E0B', '#38BDF8', '#10B981', '#A855F7',
-    '#EF4444', '#FEF08A', '#F472B6', '#94A3B8'
+    '#F59E0B', '#0EA5E9', '#10B981', '#8B5CF6',
+    '#EF4444', '#EAB308', '#EC4899', '#64748B'
 ];
 
 /**
@@ -413,7 +413,20 @@ function renderChartKategori(data) {
             }
         },
         colors: colorPalette.slice(0, data.labels.length),
-        stroke: { width: 0 },
+        stroke: {
+            show: true,
+            width: 2,
+            colors: [isLightMode ? '#FFFFFF' : '#14110F']
+        },
+        states: {
+            hover: {
+                filter: { type: 'lighten', value: 0.08 }
+            },
+            active: {
+                allowMultipleDataPointsSelection: false,
+                filter: { type: 'lighten', value: 0.06 }
+            }
+        },
         plotOptions: {
             pie: {
                 donut: {
@@ -496,18 +509,18 @@ function renderChartKategori(data) {
             }
         },
         responsive: [{
-            breakpoint: 480,
+            breakpoint: 576,
             options: {
                 chart: {
-                    height: 265
+                    height: 270
                 },
                 plotOptions: {
                     pie: {
                         donut: {
-                            size: '74%',
+                            size: '70%',
                             labels: {
                                 name: {
-                                    fontSize: '10px',
+                                    fontSize: '10.5px',
                                     offsetY: -4
                                 },
                                 value: {
@@ -515,7 +528,7 @@ function renderChartKategori(data) {
                                     offsetY: 4
                                 },
                                 total: {
-                                    fontSize: '10px'
+                                    fontSize: '10.5px'
                                 }
                             }
                         }
@@ -523,10 +536,11 @@ function renderChartKategori(data) {
                 },
                 legend: {
                     position: 'bottom',
-                    fontSize: '11px',
+                    horizontalAlign: 'center',
+                    fontSize: '11.5px',
                     itemMargin: {
-                        horizontal: 6,
-                        vertical: 3
+                        horizontal: 8,
+                        vertical: 4
                     }
                 }
             }

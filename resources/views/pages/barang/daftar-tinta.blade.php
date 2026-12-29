@@ -660,9 +660,32 @@
       padding: 16px 22px !important;
       background-color: var(--ibk-modal-header-bg) !important;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
+    }
+    .tokabe-modal-header > div {
+      min-width: 0;
+      flex: 1 1 auto;
+      padding-right: 4px;
+    }
+    .tokabe-modal-header .btn-close {
+      flex-shrink: 0 !important;
+      margin: 2px 0 0 auto !important;
+      padding: 6px !important;
+    }
+    .flatpickr-calendar { max-width: calc(100vw - 24px) !important; z-index: 2060 !important; }
+    @media (max-width: 575.98px) {
+      .tokabe-modal-header { padding: 14px 16px !important; }
+      .tokabe-modal-body { padding: 16px !important; }
+      .tokabe-modal-footer { padding: 12px 16px !important; flex-direction: column-reverse !important; align-items: stretch !important; }
+      .tokabe-modal-footer > div { width: 100% !important; display: flex !important; flex-direction: column-reverse !important; align-items: stretch !important; }
+      .tokabe-modal-footer .btn,
+      .tokabe-modal-footer .btn-tokabe-modal-cancel,
+      .tokabe-modal-footer .btn-tokabe-modal-delete,
+      .tokabe-modal-footer .ibk-btn-primary { width: 100% !important; justify-content: center !important; }
+      .flatpickr-calendar { width: 300px !important; font-size: 12.5px !important; }
+      .flatpickr-days, .dayContainer { width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
     }
     .tokabe-modal-icon {
       width: 38px;
@@ -1357,14 +1380,16 @@
         tambahTintaPicker = flatpickr(tambahEl, {
           dateFormat: "d/m/Y",
           allowInput: true,
-          disableMobile: true
+          disableMobile: true,
+          position: "auto center"
         });
       }
       if (editEl) {
         editTintaPicker = flatpickr(editEl, {
           dateFormat: "d/m/Y",
           allowInput: true,
-          disableMobile: true
+          disableMobile: true,
+          position: "auto center"
         });
       }
     }

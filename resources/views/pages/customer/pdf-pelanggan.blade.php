@@ -144,10 +144,29 @@
       font-size: 10.5px;
       color: #94A3B8;
     }
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    @media screen and (max-width: 991.98px) {
+      body { padding: 18px 20px; }
+    }
+    @media screen and (max-width: 639.98px) {
+      body { padding: 14px 12px; font-size: 11.5px; }
+      .no-print-bar { justify-content: stretch; }
+      .btn-print { width: 100%; justify-content: center; padding: 10px 14px; font-size: 13px; }
+      .report-title { font-size: 19px; }
+      .report-meta { flex-direction: column; align-items: flex-start; gap: 2px; }
+      .report-table thead th, .report-table tbody td { padding: 8px 9px; font-size: 11px; }
+      .report-footer-note { text-align: left; }
+    }
     @media print {
       body { padding: 0; }
       .no-print-bar { display: none !important; }
-      .report-table tr { page-break-inside: avoid; }
+      .table-scroll { overflow: visible !important; }
+      .report-table thead { display: table-header-group; }
+      .report-table tr { page-break-inside: avoid; break-inside: avoid; }
     }
   </style>
 </head>
@@ -170,6 +189,7 @@
   </div>
   <hr class="report-divider">
 
+  <div class="table-scroll">
   <table class="report-table">
     <thead>
       <tr>
@@ -231,6 +251,7 @@
       @endforelse
     </tbody>
   </table>
+  </div>
 
   <div class="report-footer-note">Daftar pelanggan &middot; {{ $brandLabel }}</div>
 </div>

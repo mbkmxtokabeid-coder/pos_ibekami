@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="id" class="dark" data-theme="dark">
+<html lang="id" translate="no" class="dark" data-theme="dark">
 
 <head>
     <meta charset="utf-8" />
+    <meta name="google" content="notranslate" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Atur Ulang Kata Sandi — Ibekami</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta content="Atur Ulang Kata Sandi Sistem Kasir Ibekami" name="description" />
     <meta content="Ibekami" name="author" />
 

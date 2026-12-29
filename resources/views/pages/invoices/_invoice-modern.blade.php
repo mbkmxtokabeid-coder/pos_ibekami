@@ -1559,22 +1559,22 @@
         height: auto !important;
       }
       .invoice-sheet:not(.is-multipage) {
-        min-height: 268mm !important;
+        min-height: 274mm !important;
       }
       html.print-a4.orient-landscape .invoice-sheet:not(.is-multipage) {
-        min-height: 184mm !important;
+        min-height: 189mm !important;
       }
       html.print-a5 .invoice-sheet:not(.is-multipage) {
-        min-height: 186mm !important;
+        min-height: 191mm !important;
       }
       html.print-a5.orient-landscape .invoice-sheet:not(.is-multipage) {
-        min-height: 126mm !important;
+        min-height: 131mm !important;
       }
       html.print-a6 .invoice-sheet:not(.is-multipage) {
-        min-height: 89mm !important;
+        min-height: 94mm !important;
       }
       html.print-a6.orient-portrait .invoice-sheet:not(.is-multipage) {
-        min-height: 132mm !important;
+        min-height: 137mm !important;
       }
       .inv-body {
         flex: 1 0 auto !important;
@@ -2188,7 +2188,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-<script src="{{ asset('js/print-toolbar.js') }}?v=20261215a"></script>
+<script src="{{ asset('js/print-toolbar.js') }}?v=20261226a"></script>
 <script>
   window.initIbkPrintToolbar({
     docType: 'invoice',
@@ -2201,6 +2201,7 @@
     shareTitle: @json($pageTitle),
     shareText: @json($ogDesc),
     pageMarginMode: 'standard',
+    pdfFillPage: true,
     autoPrint: @json(!empty($autoPrint)),
     onConfigChange: function (size, orient) {
       var sheet = document.getElementById('invoice-sheet');

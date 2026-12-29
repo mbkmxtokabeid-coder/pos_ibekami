@@ -464,8 +464,7 @@
     word-break: break-word;
   }
   .tokabe-table tbody tr {
-    content-visibility: auto;
-    contain-intrinsic-size: 0 64px;
+    content-visibility: visible;
   }
   .tokabe-table tbody tr,
   .tokabe-table tbody td {
@@ -474,6 +473,132 @@
   .tokabe-table tbody tr:hover td {
     background-color: var(--ibk-surface-hover) !important;
   }
+
+  /* Sticky Right Action Column (Ultra-Slim across Mobile, Tablet, & Desktop) */
+  #table-spk thead th.tokabe-th-aksi,
+  #table-spk tbody td.tokabe-col-aksi {
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    padding: 8px 2px !important;
+    text-align: center !important;
+    position: sticky !important;
+    right: 0 !important;
+    background-color: var(--ibk-card-bg) !important;
+    border-left: 1px solid var(--ibk-border) !important;
+    box-shadow: -5px 0 10px -4px rgba(0, 0, 0, 0.20) !important;
+  }
+  #table-spk thead th.tokabe-th-aksi {
+    z-index: 6 !important;
+    font-size: 9.5px !important;
+    letter-spacing: 0 !important;
+    background-color: var(--ibk-th-bg, var(--ibk-card-bg)) !important;
+  }
+  body.theme-light #table-spk thead th.tokabe-th-aksi,
+  html.theme-light #table-spk thead th.tokabe-th-aksi {
+    background-color: var(--ibk-th-bg, #F8FAFC) !important;
+    box-shadow: -5px 0 10px -4px rgba(15, 23, 42, 0.08) !important;
+  }
+  #table-spk tbody td.tokabe-col-aksi {
+    z-index: 4 !important;
+  }
+  body.theme-light #table-spk tbody td.tokabe-col-aksi,
+  html.theme-light #table-spk tbody td.tokabe-col-aksi {
+    box-shadow: -5px 0 10px -4px rgba(15, 23, 42, 0.06) !important;
+  }
+  #table-spk tbody tr:hover td.tokabe-col-aksi {
+    background-color: var(--ibk-surface-hover) !important;
+  }
+  #table-spk tbody tr.tokabe-dropdown-open,
+  #table-spk tbody td.tokabe-col-aksi.tokabe-dropdown-open {
+    z-index: 30 !important;
+  }
+  #table-spk .tokabe-col-aksi .btn-action-ghost {
+    width: 28px !important;
+    height: 28px !important;
+    padding: 0 !important;
+    border-radius: 8px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 1px solid transparent !important;
+    color: var(--ibk-text-muted) !important;
+    background: transparent !important;
+  }
+  .tokabe-col-aksi .btn-action-ghost:hover,
+  .tokabe-col-aksi .btn-action-ghost.show,
+  .tokabe-col-aksi .btn-action-ghost[aria-expanded="true"] {
+    background: rgba(245, 158, 11, 0.14) !important;
+    border-color: rgba(245, 158, 11, 0.45) !important;
+    color: #EA580C !important;
+  }
+  .spk-action-menu {
+    min-width: 210px !important;
+    max-width: calc(100vw - 20px) !important;
+    padding: 8px !important;
+    border-radius: 12px !important;
+    background: #1A1614 !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45) !important;
+  }
+  body.theme-light .spk-action-menu,
+  html.theme-light .spk-action-menu {
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12) !important;
+  }
+  .spk-action-menu .dropdown-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 8px 10px !important;
+    border-radius: 8px !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    transition: background-color 120ms ease !important;
+  }
+  .spk-action-menu .dropdown-item i {
+    font-size: 16px !important;
+    flex-shrink: 0;
+  }
+  .spk-action-menu .dropdown-divider {
+    margin: 6px 4px !important;
+    opacity: 0.7;
+  }
+  .spk-action-menu .item-orange,
+  .spk-action-menu .item-orange i { color: #EA580C !important; }
+  .spk-action-menu .item-orange:hover { background: rgba(234, 88, 12, 0.10) !important; }
+  .spk-action-menu .item-amber,
+  .spk-action-menu .item-amber i { color: #D97706 !important; }
+  .spk-action-menu .item-amber:hover { background: rgba(245, 158, 11, 0.12) !important; }
+  .spk-action-menu .item-blue,
+  .spk-action-menu .item-blue i { color: #2563EB !important; }
+  .spk-action-menu .item-blue:hover { background: rgba(37, 99, 235, 0.10) !important; }
+  .spk-action-menu .item-green,
+  .spk-action-menu .item-green i { color: #16A34A !important; }
+  .spk-action-menu .item-green:hover { background: rgba(22, 163, 74, 0.10) !important; }
+  .spk-action-menu .item-muted,
+  .spk-action-menu .item-muted i { color: #64748B !important; }
+  .spk-action-menu .item-muted:hover { background: rgba(100, 116, 139, 0.12) !important; }
+  .spk-action-menu .item-red,
+  .spk-action-menu .item-red i { color: #DC2626 !important; }
+  .spk-action-menu .item-red:hover { background: rgba(220, 38, 38, 0.10) !important; }
+  .spk-action-menu .dropdown-item.is-current {
+    background: rgba(245, 158, 11, 0.12) !important;
+    font-weight: 700 !important;
+  }
+  html:not(.theme-light) .spk-action-menu .item-orange,
+  html:not(.theme-light) .spk-action-menu .item-orange i { color: #FB923C !important; }
+  html:not(.theme-light) .spk-action-menu .item-amber,
+  html:not(.theme-light) .spk-action-menu .item-amber i { color: #FBBF24 !important; }
+  html:not(.theme-light) .spk-action-menu .item-blue,
+  html:not(.theme-light) .spk-action-menu .item-blue i { color: #60A5FA !important; }
+  html:not(.theme-light) .spk-action-menu .item-green,
+  html:not(.theme-light) .spk-action-menu .item-green i { color: #4ADE80 !important; }
+  html:not(.theme-light) .spk-action-menu .item-muted,
+  html:not(.theme-light) .spk-action-menu .item-muted i { color: #CBD5E1 !important; }
+  html:not(.theme-light) .spk-action-menu .item-red,
+  html:not(.theme-light) .spk-action-menu .item-red i { color: #F87171 !important; }
 
   /* Row Highlights */
   .row-accent-danger td {
@@ -1295,7 +1420,7 @@
                 <th scope="col" class="text-center text-nowrap" style="width: 115px;">TARGET SELESAI</th>
                 <th scope="col" class="text-center" style="width: 165px;">TIMELINE</th>
                 <th scope="col" class="text-center text-nowrap" style="width: 145px;">STATUS KERJA</th>
-                <th scope="col" class="text-center text-nowrap" style="width: 55px;">AKSI</th>
+                <th scope="col" class="text-center text-nowrap tokabe-th-aksi">AKSI</th>
               </tr>
             </thead>
             <tbody>
@@ -1558,29 +1683,95 @@
                     @endif
                   </td>
 
-                  {{-- Aksi --}}
-                  <td class="text-center text-nowrap">
-                    <div class="dropdown">
+                  {{-- Aksi (Sticky Right + Invoice-style Action Menu) --}}
+                  <td class="text-center text-nowrap tokabe-col-aksi">
+                    <div class="dropdown tokabe-action-dropdown">
                       <button class="btn btn-action-ghost" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" aria-label="Menu Aksi SPK #{{ $surat->id }}">
-                        <i class="ri-more-fill fs-16" aria-hidden="true"></i>
+                        <i class="ri-more-2-fill fs-16" aria-hidden="true"></i>
                       </button>
-                      <ul class="dropdown-menu dropdown-menu-end">
+                      <ul class="dropdown-menu dropdown-menu-end spk-action-menu">
                         <li>
-                          <a class="dropdown-item" href="{{ url('/lihat-spk/' . $surat->id) }}">
-                            <i class="ri-eye-line fs-15 text-warning" aria-hidden="true"></i>
+                          <a class="dropdown-item item-orange" href="{{ url('/lihat-spk/' . $surat->id) }}">
+                            <i class="ri-eye-line" aria-hidden="true"></i>
                             <span>Lihat SPK</span>
                           </a>
                         </li>
+
+                        @if ($canProcessThis)
+                          <li class="dropdown-divider"></li>
+                          @if ($isAdminActor)
+                            @if($statusNorm === 'Selesai')
+                              <li>
+                                <a class="dropdown-item item-muted" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Belum Diproses') }}">
+                                  <i class="ri-time-line" aria-hidden="true"></i>
+                                  <span>Belum Selesai</span>
+                                </a>
+                              </li>
+                            @else
+                              <li>
+                                <a class="dropdown-item item-green" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Selesai') }}">
+                                  <i class="ri-checkbox-circle-line" aria-hidden="true"></i>
+                                  <span>Tandai Selesai</span>
+                                </a>
+                              </li>
+                            @endif
+                          @else
+                            @if($statusNorm === 'Belum Diproses')
+                              <li>
+                                <a class="dropdown-item item-amber" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Diproses') }}">
+                                  <i class="ri-play-circle-line" aria-hidden="true"></i>
+                                  <span>Ubah ke Diproses</span>
+                                </a>
+                              </li>
+                            @elseif($statusNorm === 'Diproses')
+                              <li>
+                                <a class="dropdown-item item-muted" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Belum Diproses') }}">
+                                  <i class="ri-time-line" aria-hidden="true"></i>
+                                  <span>Ubah ke Belum Diproses</span>
+                                </a>
+                              </li>
+                              <li>
+                                <a class="dropdown-item item-green" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Selesai') }}">
+                                  <i class="ri-checkbox-circle-line" aria-hidden="true"></i>
+                                  <span>Selesai &amp; Kirim WA</span>
+                                </a>
+                              </li>
+                            @else
+                              <li>
+                                <a class="dropdown-item item-amber" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Diproses') }}">
+                                  <i class="ri-play-circle-line" aria-hidden="true"></i>
+                                  <span>Ubah ke Diproses</span>
+                                </a>
+                              </li>
+                              <li>
+                                <a class="dropdown-item item-muted" href="{{ url('/ubah-proses-spk/' . $surat->id . '?status=Belum Diproses') }}">
+                                  <i class="ri-time-line" aria-hidden="true"></i>
+                                  <span>Ubah ke Belum Diproses</span>
+                                </a>
+                              </li>
+                              @if($rowWaUrl)
+                                <li>
+                                  <a class="dropdown-item item-green" href="{{ $rowWaUrl }}" target="_blank" rel="noopener">
+                                    <i class="ri-whatsapp-line" aria-hidden="true"></i>
+                                    <span>Kabari Admin (WA)</span>
+                                  </a>
+                                </li>
+                              @endif
+                            @endif
+                          @endif
+                        @endif
+
                         @if ($canManageSpk)
+                          <li class="dropdown-divider"></li>
                           <li>
-                            <a class="dropdown-item" href="{{ url('/edit-spk/' . $surat->id) }}">
-                              <i class="ri-pencil-line fs-15 text-info" aria-hidden="true"></i>
+                            <a class="dropdown-item item-blue" href="{{ url('/edit-spk/' . $surat->id) }}">
+                              <i class="ri-pencil-line" aria-hidden="true"></i>
                               <span>Edit SPK</span>
                             </a>
                           </li>
                           <li>
-                            <a class="dropdown-item" target="_blank" href="{{ url('/cetak-spk/' . $surat->id) }}">
-                              <i class="ri-printer-line fs-15 text-warning" aria-hidden="true"></i>
+                            <a class="dropdown-item item-amber" target="_blank" href="{{ url('/cetak-spk/' . $surat->id) }}">
+                              <i class="ri-printer-line" aria-hidden="true"></i>
                               <span>Cetak SPK</span>
                             </a>
                           </li>
@@ -1602,8 +1793,8 @@
                         @if ($canManageSpk)
                           <li class="dropdown-divider"></li>
                           <li>
-                            <button type="button" data-bs-toggle="modal" data-bs-target="#deleteModal" class="dropdown-item dropdown-item--danger hapus-btn" value="{{ $surat->id }}" data-url="{{ url('/delete-spk/' . $surat->id) }}">
-                              <i class="ri-delete-bin-line fs-15 text-danger" aria-hidden="true"></i>
+                            <button type="button" data-bs-toggle="modal" data-bs-target="#deleteModal" class="dropdown-item item-red hapus-btn" value="{{ $surat->id }}" data-url="{{ url('/delete-spk/' . $surat->id) }}">
+                              <i class="ri-delete-bin-line" aria-hidden="true"></i>
                               <span>Hapus SPK</span>
                             </button>
                           </li>
@@ -1759,6 +1950,17 @@
 
       var waUrl = 'https://wa.me/' + targetPhone + '?text=' + encodeURIComponent(lines.join('\n'));
       window.open(waUrl, '_blank', 'noopener');
+    });
+
+    // Elevate active action dropdown row & sticky cell above sibling rows
+    $(document).on('show.bs.dropdown', '.tokabe-action-dropdown', function () {
+      $('#table-spk tbody tr, #table-spk tbody td.tokabe-col-aksi').removeClass('tokabe-dropdown-open');
+      $(this).closest('tr').addClass('tokabe-dropdown-open');
+      $(this).closest('td').addClass('tokabe-dropdown-open');
+    });
+    $(document).on('hidden.bs.dropdown', '.tokabe-action-dropdown', function () {
+      $(this).closest('tr').removeClass('tokabe-dropdown-open');
+      $(this).closest('td').removeClass('tokabe-dropdown-open');
     });
 
     // Filter Tab Jenis SPK (Semua / SPK Produksi / SPK Pengrajin / SPK Owner)

@@ -1,6 +1,7 @@
 @extends('layout.template')
 
 @section('head')
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -249,6 +250,7 @@
       border-bottom: 1px solid var(--ibk-border);
       padding: 16px 22px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
@@ -293,6 +295,101 @@
       padding: 8px 14px !important;
       height: 40px !important;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .form-select-modern {
+      padding-right: 36px !important;
+      background-position: right 12px center !important;
+    }
+    select[name="satuan[]"] {
+      min-width: 108px;
+      width: 100%;
+    }
+    input[name="qty[]"] {
+      min-width: 72px;
+    }
+    @media (max-width: 575.98px) {
+      .ibk-form-header {
+        padding: 14px 16px;
+      }
+      .ibk-form-header .ibk-btn-primary {
+        width: 100%;
+      }
+    }
+
+    /* Fixed-position Custom Responsive Dropdown (never clipped by .table-responsive & replaces giant white Android popup) */
+    .spb-cs-wrap { position: relative; width: 100%; }
+    .spb-cs-native {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .spb-cs-trigger {
+      width: 100%;
+      min-width: 108px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--ibk-input-border);
+      background: var(--ibk-input-bg);
+      color: var(--ibk-input-text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .spb-cs-trigger:focus,
+    .spb-cs-trigger.is-open {
+      border-color: #EA580C;
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15);
+      outline: none;
+    }
+    .spb-cs-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .spb-cs-arrow { font-size: 16px; color: var(--ibk-text-muted); flex-shrink: 0; transition: transform 150ms ease; }
+    .spb-cs-trigger.is-open .spb-cs-arrow { transform: rotate(180deg); color: #EA580C; }
+    .spb-cs-portal {
+      position: fixed;
+      max-height: 240px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--ibk-surface);
+      border: 1px solid var(--ibk-border);
+      border-radius: 10px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+      padding: 5px;
+      z-index: 2050;
+      display: none;
+    }
+    .spb-cs-portal.is-open { display: block; }
+    .spb-cs-option {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--ibk-text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 10px;
+      border-radius: 7px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .spb-cs-option:hover { background: var(--ibk-surface-hover); }
+    .spb-cs-option.is-selected { background: var(--ibk-brand-soft); color: var(--ibk-brand-text); font-weight: 600; }
+    .spb-cs-option:disabled { opacity: 0.45; cursor: not-allowed; }
+    .flatpickr-calendar { max-width: calc(100vw - 24px) !important; z-index: 2060 !important; }
+    @media (max-width: 575.98px) {
+      .flatpickr-calendar { width: 300px !important; font-size: 12.5px !important; }
+      .flatpickr-days, .dayContainer { width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
     }
     textarea.form-control-modern {
       height: auto !important;
@@ -541,8 +638,8 @@
                     <tr>
                       <th scope="col" style="width: 50px;" class="text-center">#</th>
                       <th scope="col" style="min-width: 260px;">Item & Deskripsi <span class="required-star">*</span></th>
-                      <th scope="col" style="width: 140px;">Satuan <span class="required-star">*</span></th>
-                      <th scope="col" style="width: 110px;" class="text-center">Quantity <span class="required-star">*</span></th>
+                      <th scope="col" style="min-width: 128px;">Satuan <span class="required-star">*</span></th>
+                      <th scope="col" style="min-width: 96px;" class="text-center">Quantity <span class="required-star">*</span></th>
                       <th scope="col" style="min-width: 200px;">Keterangan</th>
                       <th scope="col" style="width: 70px;" class="text-center">Aksi</th>
                     </tr>
@@ -616,6 +713,7 @@
 @endsection
 
 @section('plugins')
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
   <script src="{{ asset('libs/cleave.js/cleave.min.js') }}"></script>
   <script src="{{ asset('js/halaman/spb.js') }}?v=20261215"></script>
   <script>
@@ -631,8 +729,112 @@
       }
     }
 
-    $(document).ready(function() {
-      initPageTheme();
-    });
+    (function () {
+      var activePortal = null;
+      var activeTrigger = null;
+
+      function closePortal() {
+        if (activePortal && activePortal.parentNode) activePortal.parentNode.removeChild(activePortal);
+        if (activeTrigger) activeTrigger.classList.remove('is-open');
+        activePortal = null;
+        activeTrigger = null;
+      }
+
+      function enhanceSpbSelects(root) {
+        (root || document).querySelectorAll('#newlink select:not(.spb-cs-native):not([data-choices])').forEach(function (sel) {
+          var wrap = document.createElement('div');
+          wrap.className = 'spb-cs-wrap';
+          sel.parentNode.insertBefore(wrap, sel);
+          wrap.appendChild(sel);
+          sel.classList.add('spb-cs-native');
+          sel.setAttribute('tabindex', '-1');
+
+          var trigger = document.createElement('button');
+          trigger.type = 'button';
+          trigger.className = 'spb-cs-trigger';
+          var labelSpan = document.createElement('span');
+          labelSpan.className = 'spb-cs-label';
+          var arrow = document.createElement('i');
+          arrow.className = 'ri-arrow-down-s-line spb-cs-arrow';
+          trigger.appendChild(labelSpan);
+          trigger.appendChild(arrow);
+          wrap.appendChild(trigger);
+
+          function syncLabel() {
+            var opt = sel.options[sel.selectedIndex];
+            labelSpan.textContent = opt ? opt.textContent.trim() : 'Pilih';
+          }
+          syncLabel();
+          sel.addEventListener('change', syncLabel);
+
+          trigger.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (activeTrigger === trigger) { closePortal(); return; }
+            closePortal();
+
+            var portal = document.createElement('div');
+            portal.className = 'spb-cs-portal is-open';
+            Array.from(sel.options).forEach(function (opt) {
+              var btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'spb-cs-option' + (opt.value === sel.value ? ' is-selected' : '');
+              btn.textContent = opt.textContent.trim();
+              if (opt.disabled) btn.disabled = true;
+              btn.addEventListener('click', function (ev) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                if (opt.disabled) return;
+                sel.value = opt.value;
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+                syncLabel();
+                closePortal();
+              });
+              portal.appendChild(btn);
+            });
+            document.body.appendChild(portal);
+
+            var rect = trigger.getBoundingClientRect();
+            var w = Math.max(rect.width, 160);
+            portal.style.width = Math.min(w, window.innerWidth - 20) + 'px';
+            portal.style.left = Math.max(10, Math.min(rect.left, window.innerWidth - Math.min(w, window.innerWidth - 20) - 10)) + 'px';
+            var spaceBelow = window.innerHeight - rect.bottom;
+            var ph = portal.offsetHeight || 180;
+            if (spaceBelow < ph + 12 && rect.top > ph + 12) {
+              portal.style.top = (rect.top - ph - 5) + 'px';
+            } else {
+              portal.style.top = (rect.bottom + 5) + 'px';
+            }
+            trigger.classList.add('is-open');
+            activePortal = portal;
+            activeTrigger = trigger;
+          });
+        });
+      }
+
+      document.addEventListener('click', closePortal);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePortal(); });
+      window.addEventListener('scroll', closePortal, true);
+      window.addEventListener('resize', closePortal);
+
+      $(document).ready(function () {
+        initPageTheme();
+        if (typeof flatpickr !== 'undefined') {
+          flatpickr('#tanggal_spb', {
+            dateFormat: 'Y-m-d',
+            altInput: true,
+            altFormat: 'd/m/Y',
+            altInputClass: 'form-control form-control-modern',
+            disableMobile: true,
+            position: 'auto center'
+          });
+        }
+        enhanceSpbSelects(document);
+        var tbody = document.getElementById('newlink');
+        if (tbody && typeof MutationObserver !== 'undefined') {
+          new MutationObserver(function () { enhanceSpbSelects(tbody); }).observe(tbody, { childList: true });
+        }
+      });
+    })();
   </script>
 @endsection

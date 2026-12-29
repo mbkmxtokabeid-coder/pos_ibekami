@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.2.2/css/buttons.dataTables.min.css">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
 
+<link rel="stylesheet" href="{{ asset('libs/flatpickr/flatpickr.min.css') }}">
 <style>
 /* ==========================================================================
    TOKABE INVENTORY — WARM OBSIDIAN & GRAPHITE DESIGN SYSTEM (UNSLOPPED)
@@ -687,8 +688,19 @@ div.dataTables_wrapper div.dataTables_paginate li.page-item.disabled .page-link 
     border-bottom: 1px solid var(--ibk-border) !important;
     padding: 16px 20px !important;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
+    gap: 12px;
+}
+.tokabe-modal-header > div {
+    min-width: 0;
+    flex: 1 1 auto;
+    padding-right: 4px;
+}
+.tokabe-modal-header .btn-close {
+    flex-shrink: 0 !important;
+    margin: 2px 0 0 auto !important;
+    padding: 6px !important;
 }
 .tokabe-modal-body {
     padding: 20px !important;
@@ -701,6 +713,17 @@ div.dataTables_wrapper div.dataTables_paginate li.page-item.disabled .page-link 
     align-items: center;
     justify-content: flex-end;
     gap: 8px;
+    flex-wrap: wrap;
+}
+.flatpickr-calendar { max-width: calc(100vw - 24px) !important; z-index: 2060 !important; }
+@media (max-width: 575.98px) {
+    .tokabe-modal-header { padding: 14px 16px !important; }
+    .tokabe-modal-body { padding: 16px !important; }
+    .tokabe-modal-footer { padding: 12px 16px !important; flex-direction: column-reverse; align-items: stretch; }
+    .tokabe-modal-footer .btn,
+    .tokabe-modal-footer .ibk-btn-primary { width: 100%; justify-content: center; }
+    .flatpickr-calendar { width: 300px !important; font-size: 12.5px !important; }
+    .flatpickr-days, .dayContainer { width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
 }
 .modal-section-title {
     font-size: 11.5px;
@@ -1196,7 +1219,11 @@ body.theme-light .ibk-btn-primary:hover {
       $('#formEditInventarisModal').attr('action', action);
       $('#edit-kode-inventaris').val(kode || '');
       $('#edit-jenis-inventaris').val(jenis || '');
-      $('#edit-tgl-beli').val(tgl || '');
+      if (window.invEditDatePicker && tgl) {
+          window.invEditDatePicker.setDate(tgl, true, 'Y-m-d');
+      } else {
+          $('#edit-tgl-beli').val(tgl || '');
+      }
 
       if (editCleaveInvStok) {
           editCleaveInvStok.setRawValue(String(stok !== undefined ? stok : 0));
@@ -1290,6 +1317,35 @@ $(document).on('click', '.dataTables_paginate .page-link, .dataTables_paginate .
 $(document).on('draw.dt', '#alternative-pagination', function() {
     $('#alternative-pagination').removeClass('dataTable-reloading');
     syncCatalogPagination();
+});
+</script>
+<script src="{{ asset('libs/flatpickr/flatpickr.min.js') }}"></script>
+<script>
+$(document).ready(function () {
+    if (typeof flatpickr !== 'undefined') {
+        var modalDateEl = document.getElementById('modal-tgl-beli');
+        var editDateEl = document.getElementById('edit-tgl-beli');
+        if (modalDateEl) {
+            flatpickr(modalDateEl, {
+                dateFormat: 'Y-m-d',
+                altInput: true,
+                altFormat: 'd/m/Y',
+                altInputClass: 'form-control form-control-modern',
+                disableMobile: true,
+                position: 'auto center'
+            });
+        }
+        if (editDateEl) {
+            window.invEditDatePicker = flatpickr(editDateEl, {
+                dateFormat: 'Y-m-d',
+                altInput: true,
+                altFormat: 'd/m/Y',
+                altInputClass: 'form-control form-control-modern',
+                disableMobile: true,
+                position: 'auto center'
+            });
+        }
+    }
 });
 </script>
 

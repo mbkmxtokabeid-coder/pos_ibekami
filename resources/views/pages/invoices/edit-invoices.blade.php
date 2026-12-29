@@ -572,6 +572,66 @@
       background-color: #059669 !important;
       box-shadow: 0 0 5px rgba(5, 150, 105, 0.4) !important;
   }
+
+  /* Responsive layout, horizontal table swipe & action buttons (Mobile S 320px, Tablet, Desktop) */
+  .page-content,
+  .container-fluid,
+  .card {
+      max-width: 100%;
+      min-width: 0;
+  }
+  .card {
+      overflow-x: clip;
+  }
+  .bank-account-badge {
+      max-width: 100%;
+      flex-wrap: wrap;
+      word-break: break-word;
+  }
+  .table-responsive {
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      touch-action: pan-x pan-y;
+  }
+  .inv-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+  }
+  @media (max-width: 575.98px) {
+      .page-title-box,
+      .page-title-right {
+          flex-wrap: wrap !important;
+          gap: 8px !important;
+      }
+      .card-body.p-4 {
+          padding: 16px !important;
+      }
+      .inv-action-bar {
+          display: grid !important;
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          gap: 8px !important;
+      }
+      .inv-action-bar .btn,
+      .inv-action-bar a.btn {
+          width: 100% !important;
+          justify-content: center !important;
+          text-align: center !important;
+          padding: 9px 10px !important;
+          font-size: 12.5px !important;
+          white-space: normal !important;
+          line-height: 1.25 !important;
+          margin: 0 !important;
+      }
+  }
+  @media (max-width: 359.98px) {
+      .inv-action-bar {
+          grid-template-columns: 1fr !important;
+      }
+  }
 </style>
 @endsection
 @extends('layout.template')
@@ -620,8 +680,8 @@
                                       <div class="col-lg-8 col-sm-6">
                                          <label for="choices-invoice">Invoice</label>
                                             <div class="input-light">
-                                               <select  data-choices data-choices-search-false
-                                               class="form-control bg-light border-0 @error('inv') is-invalid @enderror"id="choices-invoice" name="inv" required>
+                                               <select data-choices data-choices-search-false
+                                               class="form-control bg-light border-0 @error('inv') is-invalid @enderror" id="choices-invoice" name="inv" required>
                                                 {{-- Start Pilihan Jenis Invoice --}}
                                                 <option value="{{$invoice->id}}">{{$invoice->nama_invoice}}</option>
 
@@ -670,7 +730,7 @@
                                   <div class="profile-user mx-auto  mb-3">
                                    <input id="profile-img-file-input" type="file" class="profile-img-file-input"/>
                                    <label for="profile-img-file-input" class="d-block" tabindex="0">
-                                    <span class="overflow-hidden border border-dashed d-flex align-items-center justify-content-center rounded" style="height: 60px; width: 256px;">
+                                    <span class="overflow-hidden border border-dashed d-flex align-items-center justify-content-center rounded" style="height: 60px; width: 256px; max-width: 100%;">
                                       <img src="{{ asset('storage/images/perusahaan/698c05828c9a6.png') }}" onerror="this.onerror=null;this.src='{{ asset('images/perusahaan/698c05828c9a6.png') }}';" class="card-logo user-profile-image img-fluid" alt="Logo Ibekami" style="max-height: 50px; object-fit: contain;">
 
                                     </span>
@@ -812,10 +872,12 @@
                                   </div>
                                  </div>
                                         {{-- End Customer Form --}}
-                                   <!--end row-->
+                                  </div>
+                                  <!--end row-->
+                             </div>
                              <div class="card-body p-4">
-                               <table class="invoice-table  dt-responsive table table-borderless table-nowrap mb-0">
                               <div class="table-responsive">
+                               <table class="invoice-table dt-responsive table table-borderless table-nowrap mb-0">
                                 <thead class="align-middle">
                                  <tr class="table-active">
                                   <th scope="col" style="width: 50px;">#</th>
@@ -823,7 +885,7 @@
                                   <th scope="col" style="min-width: 110px; width: 110px;">Satuan</th>
                                   <th scope="col" style="width: 120px;">
                                    <div class="d-flex currency-select input-light align-items-center">Harga
-                                    <select class="form-selectborder-0 bg-light" data-choices data-choices-search-false id="choices-payment-currency" onchange="otherPayment()">
+                                    <select class="form-select border-0 bg-light" data-choices data-choices-search-false id="choices-payment-currency" onchange="otherPayment()">
                                     <option value="Rp">(Rp)</option>
                                     </select>
                                    </div></th>
@@ -1005,8 +1067,10 @@
                                    </tr>
                                   </tbody>
                                  </table>
+                              </div>
                                  <!--end table-->
                                  {{-- Start detail Payment --}}
+                                <div class="row mt-4">
                                 <div class="col-lg-4">
                                   <div class="col-lg-12"></div>
                                 </div>
@@ -1160,7 +1224,7 @@
                                 </div>
                                </div>
                                <!--end row-->
-                               <div class="hstack gap-2 justify-content-start d-print-none mt-4">
+                               <div class="inv-action-bar d-print-none mt-4">
                                 <button type="submit" id="update" class="btn btn-info"><i class="ri-printer-line align-bottom me-1"></i>Update</button>
                                 <button type="button" id="btn-save-draft" class="btn btn-warning"><i class="ri-draft-line align-bottom me-1"></i>Simpan Draf</button>
                                 <button type="button" id="btn-reset-draft" class="btn btn-outline-danger"><i class="ri-delete-bin-line align-bottom me-1"></i>Reset Draf</button>
@@ -1555,7 +1619,9 @@
             if (dateField) {
                 flatpickr(dateField, {
                     dateFormat: "Y-m-d",
-                    allowInput: true
+                    allowInput: true,
+                    disableMobile: true,
+                    position: "auto center"
                 });
             }
             if (timeField) {
@@ -1565,6 +1631,8 @@
                     dateFormat: "H:i",
                     time_24hr: true,
                     allowInput: true,
+                    disableMobile: true,
+                    position: "auto center",
                     defaultDate: timeField.value || "{{ $jam }}"
                 });
             }

@@ -206,6 +206,20 @@ class LaporanBarangExport implements FromArray, ShouldAutoSize, WithHeadings, Wi
                 $event->sheet->getDelegate()->getStyle($columnJ)->getNumberFormat()->setFormatCode('Rp#,##0.00;[Red]-Rp#,##0.00');
                 $event->sheet->getDelegate()->getStyle($columnI)->getNumberFormat()->setFormatCode('Rp#,##0.00;[Red]-Rp#,##0.00');
                 $event->sheet->getDelegate()->getStyle($totalRange)->getNumberFormat()->setFormatCode('Rp#,##0.00;[Red]-Rp#,##0.00');
+
+                // Responsive Page Setup: A4 Landscape, wrap text & muat 1 halaman lebar di semua perangkat
+                $sheet = $event->sheet->getDelegate();
+                if ($lastRow >= 3) {
+                    $sheet->getStyle('A3:K' . $lastRow)->getAlignment()->setWrapText(true);
+                }
+                $pageSetup = $sheet->getPageSetup();
+                $pageSetup->setPaperSize(\PhpOffice\PhpSpreadsheet\Worksheet\PageSetup::PAPERSIZE_A4);
+                $pageSetup->setOrientation(\PhpOffice\PhpSpreadsheet\Worksheet\PageSetup::ORIENTATION_LANDSCAPE);
+                $pageSetup->setFitToPage(true);
+                $pageSetup->setFitToWidth(1);
+                $pageSetup->setFitToHeight(0);
+                $pageSetup->setRowsToRepeatAtTopByStartAndEnd(1, 2);
+                $sheet->getPageMargins()->setTop(0.35)->setBottom(0.35)->setLeft(0.3)->setRight(0.3);
             },
         ];
     }

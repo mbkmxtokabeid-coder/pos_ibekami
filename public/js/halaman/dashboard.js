@@ -151,66 +151,85 @@ function renderRefSummaryGrid(labelPendapatan, valPendapatan, labelBeban, valBeb
 }
 window.renderRefSummaryGrid = renderRefSummaryGrid;
 
-// Helper untuk mengatur lebar dinamis grafik agar bisa di-scroll ke samping dengan jelas
+// Helper untuk mengatur lebar dinamis grafik agar bisa di-scroll ke samping dengan jelas & responsif
+function updatePaymentSwipeHint() {
+  const wrapper = document.getElementById('payment_chart_scroll_wrapper');
+  const hint = document.getElementById('payment_chart_swipe_hint');
+  if (!wrapper || !hint) return;
+  const canScroll = wrapper.scrollWidth > wrapper.clientWidth + 6;
+  hint.classList.toggle('is-scrollable', canScroll);
+}
+
 function setPaymentChartScrollableWidth(categoryCount, minPxPerItem = 64) {
   const wrapper = document.getElementById('payment_chart_scroll_wrapper');
   const chartEl = document.getElementById('stacked_column_chart');
   if (!chartEl) return '100%';
   const wrapperWidth = wrapper ? wrapper.clientWidth : (chartEl.parentElement ? chartEl.parentElement.clientWidth : 620);
   const count = Math.max(1, Number(categoryCount) || 1);
-  const targetWidth = count * minPxPerItem;
+  const effectiveMinPx = (window.innerWidth <= 575.98) ? Math.min(minPxPerItem, 56) : minPxPerItem;
+  const targetWidth = count * effectiveMinPx;
+  const yaxis = document.querySelector('#stacked_column_chart .apexcharts-yaxis');
+  if (yaxis) {
+    delete yaxis.dataset.baseX;
+    delete yaxis.dataset.baseY;
+  }
   if (targetWidth > wrapperWidth) {
     chartEl.style.minWidth = targetWidth + 'px';
     chartEl.style.width = targetWidth + 'px';
     if (wrapper) wrapper.scrollLeft = 0;
-    setTimeout(syncStickyPaymentYAxis, 60);
-    setTimeout(syncStickyPaymentYAxis, 220);
+    setTimeout(function () { syncStickyPaymentYAxis(); updatePaymentSwipeHint(); }, 60);
+    setTimeout(function () { syncStickyPaymentYAxis(); updatePaymentSwipeHint(); }, 220);
     return targetWidth;
   } else {
     chartEl.style.minWidth = '100%';
     chartEl.style.width = '100%';
     if (wrapper) wrapper.scrollLeft = 0;
-    setTimeout(syncStickyPaymentYAxis, 60);
+    setTimeout(function () { syncStickyPaymentYAxis(); updatePaymentSwipeHint(); }, 60);
     return '100%';
   }
 }
 window.setPaymentChartScrollableWidth = setPaymentChartScrollableWidth;
 
-// Menjaga Y-Axis tetap menempel (sticky) di sebelah kiri saat grafik di-scroll ke samping
+// Menjaga Y-Axis tetap menempel (sticky) di sebelah kiri secara halus (rAF) saat grafik di-scroll
+let _paymentYAxisRaf = null;
 function syncStickyPaymentYAxis() {
-  const wrapper = document.getElementById('payment_chart_scroll_wrapper');
-  const svg = document.querySelector('#stacked_column_chart svg');
-  const yaxis = document.querySelector('#stacked_column_chart .apexcharts-yaxis');
-  if (!wrapper || !svg || !yaxis) return;
+  if (_paymentYAxisRaf) return;
+  _paymentYAxisRaf = requestAnimationFrame(function () {
+    _paymentYAxisRaf = null;
+    const wrapper = document.getElementById('payment_chart_scroll_wrapper');
+    const svg = document.querySelector('#stacked_column_chart svg');
+    const yaxis = document.querySelector('#stacked_column_chart .apexcharts-yaxis');
+    if (!wrapper || !svg || !yaxis) return;
 
-  const currentTransform = yaxis.getAttribute('transform') || '';
-  if (!yaxis.dataset.baseX) {
-    const m = currentTransform.match(/translate\(([^,]+),\s*([^)]+)\)/);
-    yaxis.dataset.baseX = m ? parseFloat(m[1]) : 44;
-    yaxis.dataset.baseY = m ? parseFloat(m[2]) : 0;
-  }
+    const currentTransform = yaxis.getAttribute('transform') || '';
+    if (!yaxis.dataset.baseX) {
+      const m = currentTransform.match(/translate\(([^,]+),\s*([^)]+)\)/);
+      yaxis.dataset.baseX = m ? parseFloat(m[1]) : 44;
+      yaxis.dataset.baseY = m ? parseFloat(m[2]) : 0;
+    }
 
-  let bg = yaxis.querySelector('.yaxis-sticky-bg');
-  const isLight = document.body.classList.contains('theme-light');
-  if (!bg) {
-    bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    bg.setAttribute('class', 'yaxis-sticky-bg');
-    bg.setAttribute('x', -65);
-    bg.setAttribute('y', 0);
-    bg.setAttribute('width', 80);
-    bg.setAttribute('height', 295);
-    yaxis.insertBefore(bg, yaxis.firstChild);
-  }
-  bg.setAttribute('fill', isLight ? '#FFFFFF' : '#14110E');
-  bg.setAttribute('opacity', wrapper.scrollLeft > 2 ? '0.96' : '0');
+    let bg = yaxis.querySelector('.yaxis-sticky-bg');
+    const isLight = document.body.classList.contains('theme-light');
+    if (!bg) {
+      bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      bg.setAttribute('class', 'yaxis-sticky-bg');
+      bg.setAttribute('x', -65);
+      bg.setAttribute('y', 0);
+      bg.setAttribute('width', 80);
+      bg.setAttribute('height', 295);
+      yaxis.insertBefore(bg, yaxis.firstChild);
+    }
+    bg.setAttribute('fill', isLight ? '#FFFFFF' : '#14110E');
+    bg.setAttribute('opacity', wrapper.scrollLeft > 2 ? '0.96' : '0');
 
-  if (yaxis.parentNode === svg && svg.lastElementChild !== yaxis) {
-    svg.appendChild(yaxis);
-  }
+    if (yaxis.parentNode === svg && svg.lastElementChild !== yaxis) {
+      svg.appendChild(yaxis);
+    }
 
-  const baseX = parseFloat(yaxis.dataset.baseX) || 44;
-  const baseY = parseFloat(yaxis.dataset.baseY) || 0;
-  yaxis.setAttribute('transform', `translate(${baseX + wrapper.scrollLeft}, ${baseY})`);
+    const baseX = parseFloat(yaxis.dataset.baseX) || 44;
+    const baseY = parseFloat(yaxis.dataset.baseY) || 0;
+    yaxis.setAttribute('transform', `translate(${baseX + wrapper.scrollLeft}, ${baseY})`);
+  });
 }
 window.syncStickyPaymentYAxis = syncStickyPaymentYAxis;
 
@@ -223,6 +242,17 @@ document.addEventListener('DOMContentLoaded', function () {
   let scrollLeft = 0;
 
   wrapper.addEventListener('scroll', syncStickyPaymentYAxis, { passive: true });
+  wrapper.addEventListener('touchend', function () { syncStickyPaymentYAxis(); }, { passive: true });
+  window.addEventListener('resize', function () {
+    const yaxis = document.querySelector('#stacked_column_chart .apexcharts-yaxis');
+    if (yaxis) {
+      delete yaxis.dataset.baseX;
+      delete yaxis.dataset.baseY;
+    }
+    syncStickyPaymentYAxis();
+    updatePaymentSwipeHint();
+  }, { passive: true });
+  setTimeout(updatePaymentSwipeHint, 400);
 
   wrapper.addEventListener('mousedown', (e) => {
     isDown = true;
@@ -342,7 +372,15 @@ var options, charts,
         series: initDonutSeries,
         labels: ["Terbayar", "Belum Bayar", "Batal"],
         colors: donutchartColors,
-        stroke: { width: 0 },
+        stroke: {
+          show: true,
+          width: 2,
+          colors: [(typeof document !== 'undefined' && document.body.classList.contains('theme-light')) ? '#FFFFFF' : '#14110F']
+        },
+        states: {
+          hover: { filter: { type: 'lighten', value: 0.08 } },
+          active: { allowMultipleDataPointsSelection: false, filter: { type: 'lighten', value: 0.06 } }
+        },
         plotOptions: {
           pie: {
             donut: {

@@ -250,8 +250,8 @@
           clone.style.setProperty('min-height', '0', 'important');
           clone.style.setProperty('height', 'auto', 'important');
           clone.style.setProperty('display', 'block', 'important');
-          var bodyInit = clone.querySelector('.spb-body, .inv-body');
-          var bottomInit = clone.querySelector('.spb-bottom-grid, .inv-bottom-grid');
+          var bodyInit = clone.querySelector('.spb-body, .inv-body, .doc-body');
+          var bottomInit = clone.querySelector('.spb-bottom-grid, .inv-bottom-grid, .doc-footer');
           if (bodyInit) {
             bodyInit.style.setProperty('display', 'block', 'important');
             bodyInit.style.setProperty('flex', 'none', 'important');
@@ -320,11 +320,11 @@
           var bottomReserveMm = showPageNumbers ? (isA6 ? 5 : (isA5 ? 6 : 7)) : 2;
           var targetPagePx = Math.floor((paperHmm - bottomReserveMm) * pxPerMm);
           var naturalH = Math.ceil(Math.max(clone.scrollHeight, clone.getBoundingClientRect().height));
-          var bottomNode = clone.querySelector('.spb-bottom-grid, .inv-bottom-grid');
+          var bottomNode = clone.querySelector('.spb-bottom-grid, .inv-bottom-grid, .doc-footer');
           if (bottomNode && bottomNode.parentNode && naturalH < targetPagePx) {
             var spacer = document.createElement('div');
             spacer.className = 'ibk-pdf-spacer';
-            spacer.style.cssText = 'display:block;width:100%;height:' + (targetPagePx - naturalH) + 'px;margin:0;padding:0;';
+            spacer.style.cssText = 'display:block;width:100%;height:' + (targetPagePx - naturalH) + 'px;margin:0;padding:0;flex:0 0 auto;';
             bottomNode.parentNode.insertBefore(spacer, bottomNode);
           } else if (naturalH > Math.floor(paperHmm * pxPerMm)) {
             clone.classList.add('is-multipage');
@@ -339,7 +339,7 @@
         // Collect avoid-break element vertical bounds (in CSS px relative to clone top) for clean multi-page slicing
         var cloneRect = clone.getBoundingClientRect();
         var avoidBlocks = [];
-        clone.querySelectorAll('tr, .inv-bottom-grid, .inv-footer, .spb-bottom-grid, .spb-footer').forEach(function (el) {
+        clone.querySelectorAll('tr, .inv-bottom-grid, .inv-footer, .spb-bottom-grid, .spb-footer, .doc-footer').forEach(function (el) {
           var r = el.getBoundingClientRect();
           if (r.height > 0) {
             avoidBlocks.push({

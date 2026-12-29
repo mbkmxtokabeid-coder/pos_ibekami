@@ -159,7 +159,7 @@
     border: 1px solid var(--ibk-border);
     border-radius: 12px;
     box-shadow: var(--ibk-card-shadow);
-    overflow: hidden;
+    overflow: visible;
     margin-bottom: 24px;
   }
 
@@ -358,7 +358,7 @@
     border: 1px solid var(--ibk-input-border);
     border-radius: 8px;
     background: var(--ibk-input-bg);
-    overflow: hidden;
+    overflow: visible;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
   .input-unit-group:focus-within {
@@ -412,6 +412,246 @@
     min-width: 72px;
     color: var(--ibk-text-muted) !important;
     user-select: none;
+  }
+
+  /* Custom Responsive Dropdown (replaces giant native Android radio popup) */
+  .spk-cs-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .input-unit-group > .spk-cs-wrap {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 96px;
+  }
+  .spk-cs-native {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .spk-cs-trigger {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--ibk-input-border);
+    background: var(--ibk-input-bg);
+    color: var(--ibk-input-text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .input-unit-group > .spk-cs-wrap .spk-cs-trigger {
+    border: none;
+    border-left: 1px solid var(--ibk-input-border);
+    border-radius: 0 7px 7px 0;
+    background: var(--ibk-surface-hover);
+    font-weight: 600;
+    padding: 0 10px 0 12px;
+  }
+  .spk-cs-trigger:focus,
+  .spk-cs-wrap.is-open .spk-cs-trigger {
+    border-color: #EA580C;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14);
+    outline: none;
+  }
+  .input-unit-group > .spk-cs-wrap.is-open .spk-cs-trigger {
+    box-shadow: inset 0 0 0 1px #EA580C;
+  }
+  .spk-cs-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .spk-cs-arrow {
+    font-size: 16px;
+    color: var(--ibk-text-muted);
+    flex-shrink: 0;
+    transition: transform 150ms ease;
+  }
+  .spk-cs-wrap.is-open .spk-cs-arrow {
+    transform: rotate(180deg);
+    color: #EA580C;
+  }
+  .spk-cs-menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 5px);
+    min-width: 150px;
+    max-height: 240px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--ibk-popover-bg, var(--ibk-surface));
+    border: 1px solid var(--ibk-border);
+    border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+    padding: 5px;
+    z-index: 1060;
+    display: none;
+  }
+  .input-unit-group > .spk-cs-wrap .spk-cs-menu {
+    left: auto;
+    right: 0;
+    min-width: 155px;
+  }
+  .spk-cs-wrap.is-open .spk-cs-menu {
+    display: block;
+  }
+  .spk-cs-wrap.open-up .spk-cs-menu {
+    top: auto;
+    bottom: calc(100% + 5px);
+  }
+  .spk-cs-group-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ibk-text-dim);
+    padding: 6px 10px 3px 10px;
+  }
+  .spk-cs-option {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--ibk-text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 10px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  .spk-cs-option:hover {
+    background: var(--ibk-surface-hover);
+  }
+  .spk-cs-option.is-selected {
+    background: var(--ibk-brand-soft);
+    color: var(--ibk-brand-text);
+    font-weight: 600;
+  }
+  .spk-cs-option:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* Custom Responsive File Picker & Fallback Thumbnail */
+  .spk-img-fallback {
+    width: 56px;
+    height: 56px;
+    border-radius: 6px;
+    border: 1px solid var(--ibk-border);
+    background: var(--ibk-input-bg);
+    color: var(--ibk-text-dim);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .spk-file-picker {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px 6px 6px;
+    min-height: 44px;
+    border-radius: 10px;
+    border: 1px dashed var(--ibk-input-border);
+    background: var(--ibk-input-bg);
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+  .spk-file-picker:hover {
+    border-color: #EA580C;
+    background: var(--ibk-surface-hover);
+  }
+  .spk-file-picker input[type="file"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .spk-file-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 7px;
+    background: var(--ibk-brand-soft);
+    border: 1px solid var(--ibk-brand-border);
+    color: var(--ibk-brand-text);
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .spk-file-name {
+    font-size: 12.5px;
+    color: var(--ibk-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+    flex: 1;
+  }
+  .spk-file-name.has-file {
+    color: var(--ibk-text);
+    font-weight: 500;
+  }
+
+  /* Responsive Flatpickr Calendar */
+  .flatpickr-calendar {
+    max-width: calc(100vw - 24px) !important;
+    z-index: 1080 !important;
+  }
+
+  @media (max-width: 575.98px) {
+    .existing-image-box {
+      display: flex !important;
+      width: 100% !important;
+    }
+    .form-actions-bar {
+      flex-direction: column-reverse !important;
+      align-items: stretch !important;
+      gap: 10px !important;
+    }
+    .form-actions-bar .btn-submit-spk,
+    .form-actions-bar .btn-cancel {
+      width: 100% !important;
+      justify-content: center !important;
+      white-space: nowrap !important;
+    }
+    .flatpickr-calendar {
+      width: 300px !important;
+      font-size: 12.5px !important;
+    }
+    .flatpickr-days,
+    .dayContainer {
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+    }
   }
 </style>
 @endsection
@@ -686,9 +926,10 @@
                   {{ $isOwnerJenis ? 'Dokumen / Gambar' : 'File Contoh Desain' }}
                 </label>
 
-                @if(!empty($spk->gambar))
+                @if(!empty($spk->gambar) && $spk->gambar !== 'noImage.jpg')
                   <div class="existing-image-box">
-                    <img src="{{ asset('images/spk/' . $spk->gambar) }}" alt="Preview Desain" onerror="this.style.display='none'">
+                    <img src="{{ asset('images/spk/' . $spk->gambar) }}" alt="Preview Desain" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">
+                    <div class="spk-img-fallback" aria-hidden="true"><i class="ri-image-line"></i></div>
                     <div>
                       <div style="font-size: 12.5px; font-weight: 600; color: var(--ibk-text);">File Tersimpan</div>
                       <a href="{{ asset('images/spk/' . $spk->gambar) }}" target="_blank" style="font-size: 11.5px; color: var(--ibk-brand-text); text-decoration: none;">
@@ -698,8 +939,12 @@
                   </div>
                 @endif
 
-                <input type="file" name="contoh_design" class="input-custom" id="upload" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx">
-                <div class="field-hint">Maksimal ukuran file: 5 MB (Biarkan kosong jika tidak ingin mengganti)</div>
+                <label class="spk-file-picker" for="upload">
+                  <span class="spk-file-btn"><i class="ri-upload-2-line" aria-hidden="true"></i> Pilih File</span>
+                  <span class="spk-file-name" id="uploadFileName">Belum ada file dipilih</span>
+                  <input type="file" name="contoh_design" id="upload" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx">
+                </label>
+                <div class="field-hint">Maksimal ukuran file: 5 MB (Format: JPG, PNG, WEBP, PDF, DOC/DOCX, XLS/XLSX · Biarkan kosong jika tidak ingin mengganti)</div>
               </div>
 
               {{-- Editor Deskripsi (Rich Text Word-style) khusus saat Jenis SPK = SPK Owner --}}
@@ -906,9 +1151,141 @@
       flatpickr("#dateInput", {
         enableTime: true,
         dateFormat: "d/m/Y H:i",
-        time_24hr: true
+        time_24hr: true,
+        allowInput: true,
+        disableMobile: true,
+        position: "auto center"
       });
     }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      // Custom file label preview
+      var uploadEl = document.getElementById('upload');
+      var uploadNameEl = document.getElementById('uploadFileName');
+      if (uploadEl && uploadNameEl) {
+        uploadEl.addEventListener('change', function () {
+          if (this.files && this.files.length > 0) {
+            uploadNameEl.textContent = this.files[0].name;
+            uploadNameEl.classList.add('has-file');
+          } else {
+            uploadNameEl.textContent = 'Belum ada file dipilih';
+            uploadNameEl.classList.remove('has-file');
+          }
+        });
+      }
+
+      // Upgrade native <select> elements into sleek responsive custom dropdowns (avoids giant white Android popup)
+      var selects = document.querySelectorAll('.form-page-wrapper select:not(.spk-cs-native)');
+      selects.forEach(function (sel) {
+        var wrap = document.createElement('div');
+        wrap.className = 'spk-cs-wrap';
+        sel.parentNode.insertBefore(wrap, sel);
+        wrap.appendChild(sel);
+        sel.classList.add('spk-cs-native');
+        sel.setAttribute('tabindex', '-1');
+
+        var trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'spk-cs-trigger';
+        trigger.setAttribute('aria-haspopup', 'listbox');
+        trigger.setAttribute('aria-expanded', 'false');
+
+        var labelSpan = document.createElement('span');
+        labelSpan.className = 'spk-cs-label';
+        var arrow = document.createElement('i');
+        arrow.className = 'ri-arrow-down-s-line spk-cs-arrow';
+        arrow.setAttribute('aria-hidden', 'true');
+        trigger.appendChild(labelSpan);
+        trigger.appendChild(arrow);
+        wrap.appendChild(trigger);
+
+        var menu = document.createElement('div');
+        menu.className = 'spk-cs-menu';
+        menu.setAttribute('role', 'listbox');
+        wrap.appendChild(menu);
+
+        function syncLabel() {
+          var opt = sel.options[sel.selectedIndex];
+          labelSpan.textContent = opt ? opt.textContent.trim() : '-- Pilih --';
+          menu.querySelectorAll('.spk-cs-option').forEach(function (btn) {
+            btn.classList.toggle('is-selected', btn.getAttribute('data-val') === sel.value);
+          });
+        }
+
+        function appendOptionBtn(opt) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'spk-cs-option';
+          btn.setAttribute('role', 'option');
+          btn.setAttribute('data-val', opt.value);
+          btn.textContent = opt.textContent.trim();
+          if (opt.disabled) btn.disabled = true;
+          btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (opt.disabled) return;
+            sel.value = opt.value;
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+            syncLabel();
+            wrap.classList.remove('is-open', 'open-up');
+            trigger.setAttribute('aria-expanded', 'false');
+          });
+          menu.appendChild(btn);
+        }
+
+        Array.from(sel.children).forEach(function (child) {
+          if (child.tagName === 'OPTGROUP') {
+            var grp = document.createElement('div');
+            grp.className = 'spk-cs-group-label';
+            grp.textContent = child.getAttribute('label') || '';
+            menu.appendChild(grp);
+            Array.from(child.children).forEach(function (opt) {
+              if (opt.tagName === 'OPTION') appendOptionBtn(opt);
+            });
+          } else if (child.tagName === 'OPTION') {
+            appendOptionBtn(child);
+          }
+        });
+
+        syncLabel();
+        sel.addEventListener('change', syncLabel);
+
+        trigger.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          var wasOpen = wrap.classList.contains('is-open');
+          document.querySelectorAll('.spk-cs-wrap.is-open').forEach(function (w) {
+            w.classList.remove('is-open', 'open-up');
+            var b = w.querySelector('.spk-cs-trigger');
+            if (b) b.setAttribute('aria-expanded', 'false');
+          });
+          if (!wasOpen) {
+            var rect = trigger.getBoundingClientRect();
+            var spaceBelow = window.innerHeight - rect.bottom;
+            wrap.classList.toggle('open-up', spaceBelow < 220 && rect.top > 220);
+            wrap.classList.add('is-open');
+            trigger.setAttribute('aria-expanded', 'true');
+          }
+        });
+      });
+
+      document.addEventListener('click', function () {
+        document.querySelectorAll('.spk-cs-wrap.is-open').forEach(function (w) {
+          w.classList.remove('is-open', 'open-up');
+          var b = w.querySelector('.spk-cs-trigger');
+          if (b) b.setAttribute('aria-expanded', 'false');
+        });
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.spk-cs-wrap.is-open').forEach(function (w) {
+            w.classList.remove('is-open', 'open-up');
+            var b = w.querySelector('.spk-cs-trigger');
+            if (b) b.setAttribute('aria-expanded', 'false');
+          });
+        }
+      });
+    });
   })();
 </script>
 @endsection

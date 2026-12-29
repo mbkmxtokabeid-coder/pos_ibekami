@@ -191,6 +191,20 @@ protected $selectedInvoice;
                 //     ]);
                 //     $event->sheet->getDelegate()->setCellValue('C' . $row, $text);
                 // }
+
+                // Responsive Page Setup: A4 Portrait, wrap text & muat 1 halaman lebar di semua perangkat
+                $sheet = $event->sheet->getDelegate();
+                if ($lastRow >= 3) {
+                    $sheet->getStyle('A3:' . $lastColumn . $lastRow)->getAlignment()->setWrapText(true);
+                }
+                $pageSetup = $sheet->getPageSetup();
+                $pageSetup->setPaperSize(\PhpOffice\PhpSpreadsheet\Worksheet\PageSetup::PAPERSIZE_A4);
+                $pageSetup->setOrientation(\PhpOffice\PhpSpreadsheet\Worksheet\PageSetup::ORIENTATION_PORTRAIT);
+                $pageSetup->setFitToPage(true);
+                $pageSetup->setFitToWidth(1);
+                $pageSetup->setFitToHeight(0);
+                $pageSetup->setRowsToRepeatAtTopByStartAndEnd(1, 2);
+                $sheet->getPageMargins()->setTop(0.35)->setBottom(0.35)->setLeft(0.35)->setRight(0.35);
             },
         ];
     }

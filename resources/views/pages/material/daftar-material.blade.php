@@ -698,8 +698,19 @@ div.dataTables_wrapper div.dataTables_paginate li.page-item.disabled .page-link 
     border-bottom: 1px solid var(--ibk-border) !important;
     padding: 16px 20px !important;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
+    gap: 12px;
+}
+.tokabe-modal-header > div {
+    min-width: 0;
+    flex: 1 1 auto;
+    padding-right: 4px;
+}
+.tokabe-modal-header .btn-close {
+    flex-shrink: 0 !important;
+    margin: 2px 0 0 auto !important;
+    padding: 6px !important;
 }
 .tokabe-modal-body {
     padding: 20px !important;
@@ -712,6 +723,80 @@ div.dataTables_wrapper div.dataTables_paginate li.page-item.disabled .page-link 
     align-items: center;
     justify-content: flex-end;
     gap: 8px;
+    flex-wrap: wrap;
+}
+.stk-cs-wrap { position: relative; width: 100%; }
+.stk-cs-native {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+.stk-cs-trigger {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--ibk-input-border, var(--ibk-border));
+    background: var(--ibk-input-bg, var(--ibk-surface));
+    color: var(--ibk-input-text, var(--ibk-text));
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+}
+.stk-cs-trigger:focus,
+.stk-cs-trigger.is-open {
+    border-color: #EA580C;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14);
+    outline: none;
+}
+.stk-cs-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.stk-cs-arrow { font-size: 16px; color: var(--ibk-text-muted); flex-shrink: 0; transition: transform 150ms ease; }
+.stk-cs-trigger.is-open .stk-cs-arrow { transform: rotate(180deg); color: #EA580C; }
+.stk-cs-portal {
+    position: fixed;
+    max-height: 240px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--ibk-surface);
+    border: 1px solid var(--ibk-border);
+    border-radius: 10px;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+    padding: 5px;
+    z-index: 2060;
+    display: none;
+}
+.stk-cs-portal.is-open { display: block; }
+.stk-cs-option {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--ibk-text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 10px;
+    border-radius: 7px;
+    text-align: left;
+    cursor: pointer;
+}
+.stk-cs-option:hover { background: var(--ibk-surface-hover); }
+.stk-cs-option.is-selected { background: var(--ibk-brand-soft); color: var(--ibk-brand-text); font-weight: 600; }
+@media (max-width: 575.98px) {
+    .tokabe-modal-header { padding: 14px 16px !important; }
+    .tokabe-modal-body { padding: 16px !important; }
+    .tokabe-modal-footer { padding: 12px 16px !important; flex-direction: column-reverse; align-items: stretch; }
+    .tokabe-modal-footer .btn,
+    .tokabe-modal-footer .ibk-btn-primary { width: 100%; justify-content: center; }
 }
 .modal-section-title {
     font-size: 11.5px;
@@ -1381,6 +1466,88 @@ $(document).on('draw.dt', '#alternative-pagination', function() {
     $('#alternative-pagination').removeClass('dataTable-reloading');
     syncCatalogPagination();
 });
+
+// Upgrade modal <select> elements into sleek fixed-portal custom dropdowns (no giant Android white radio popup)
+(function () {
+    var activePortal = null, activeTrigger = null;
+    function closePortal() {
+        if (activePortal && activePortal.parentNode) activePortal.parentNode.removeChild(activePortal);
+        if (activeTrigger) activeTrigger.classList.remove('is-open');
+        activePortal = null; activeTrigger = null;
+    }
+    function enhanceModalSelects() {
+        document.querySelectorAll('.tokabe-modal select:not(.stk-cs-native)').forEach(function (sel) {
+            var wrap = document.createElement('div');
+            wrap.className = 'stk-cs-wrap';
+            sel.parentNode.insertBefore(wrap, sel);
+            wrap.appendChild(sel);
+            sel.classList.add('stk-cs-native');
+            sel.setAttribute('tabindex', '-1');
+
+            var trigger = document.createElement('button');
+            trigger.type = 'button';
+            trigger.className = 'stk-cs-trigger';
+            var labelSpan = document.createElement('span');
+            labelSpan.className = 'stk-cs-label';
+            var arrow = document.createElement('i');
+            arrow.className = 'ri-arrow-down-s-line stk-cs-arrow';
+            trigger.appendChild(labelSpan);
+            trigger.appendChild(arrow);
+            wrap.appendChild(trigger);
+
+            function syncLabel() {
+                var opt = sel.options[sel.selectedIndex];
+                labelSpan.textContent = opt ? opt.textContent.trim() : 'Pilih';
+            }
+            syncLabel();
+            sel.addEventListener('change', syncLabel);
+
+            trigger.addEventListener('click', function (e) {
+                e.preventDefault(); e.stopPropagation();
+                if (activeTrigger === trigger) { closePortal(); return; }
+                closePortal();
+                var portal = document.createElement('div');
+                portal.className = 'stk-cs-portal is-open';
+                Array.from(sel.options).forEach(function (opt) {
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'stk-cs-option' + (opt.value === sel.value ? ' is-selected' : '');
+                    btn.textContent = opt.textContent.trim();
+                    if (opt.disabled) btn.disabled = true;
+                    btn.addEventListener('click', function (ev) {
+                        ev.preventDefault(); ev.stopPropagation();
+                        if (opt.disabled) return;
+                        sel.value = opt.value;
+                        sel.dispatchEvent(new Event('change', { bubbles: true }));
+                        syncLabel();
+                        closePortal();
+                    });
+                    portal.appendChild(btn);
+                });
+                document.body.appendChild(portal);
+                var rect = trigger.getBoundingClientRect();
+                var w = Math.min(Math.max(rect.width, 140), window.innerWidth - 20);
+                portal.style.width = w + 'px';
+                portal.style.left = Math.max(10, Math.min(rect.left, window.innerWidth - w - 10)) + 'px';
+                var ph = portal.offsetHeight || 180;
+                portal.style.top = ((window.innerHeight - rect.bottom) < ph + 12 && rect.top > ph + 12)
+                    ? (rect.top - ph - 5) + 'px'
+                    : (rect.bottom + 5) + 'px';
+                trigger.classList.add('is-open');
+                activePortal = portal; activeTrigger = trigger;
+            });
+        });
+    }
+    document.addEventListener('click', closePortal);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePortal(); });
+    $(document).on('hide.bs.modal', closePortal);
+    $(document).on('shown.bs.modal', function () {
+        document.querySelectorAll('.tokabe-modal select.stk-cs-native').forEach(function (sel) {
+            sel.dispatchEvent(new Event('change'));
+        });
+    });
+    $(document).ready(enhanceModalSelects);
+})();
 </script>
 
 @endsection
