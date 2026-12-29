@@ -97,6 +97,7 @@ Route::group(['middleware' => ['auth']], function () {
             Route::get('/dashboard/data-payment-activity', [HomeController::class, 'getDataPaymentActivity'])->name('dashboard.data-payment-activity');
             Route::get('/dashboard/data-invoice-management', [HomeController::class, 'getDataInvoiceManagement'])->name('dashboard.data-invoice-management');
             Route::get('/dashboard/data-stok', [HomeController::class, 'getDataStokDashboard'])->name('dashboard.data-stok');
+            Route::get('/dashboard/data-customer-analytics', [HomeController::class, 'getDataCustomerAnalytics'])->name('dashboard.data-customer-analytics');
             
             // ROUTE INVOICE
             Route::get('/addInvoice', [PenjualanController::class, 'loadInvoice']);
@@ -304,9 +305,9 @@ Route::group(['middleware' => ['auth']], function () {
         });
         
         // ====================================================================
-        // ROUTE LOG ACTIVITY (Khusus Role Pemilik / Owner)
+        // ROUTE LOG ACTIVITY (Khusus Role Developer & Auditor)
         // ====================================================================
-        Route::group(['middleware' => ['pemilik']], function () {
+        Route::group(['middleware' => ['role:Developer,Auditor']], function () {
             Route::get('/activity-logs', [\App\Http\Controllers\ActivityLogController::class, 'index'])->name('activity-logs.index');
             Route::get('/activity-logs/data', [\App\Http\Controllers\ActivityLogController::class, 'data'])->name('activity-logs.data');
             Route::get('/activity-logs/export/csv', [\App\Http\Controllers\ActivityLogController::class, 'exportCsv'])->name('activity-logs.export');

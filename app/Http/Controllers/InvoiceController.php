@@ -346,10 +346,16 @@ class InvoiceController extends Controller
             14 => 'admin',
         ];
 
+        $customSort = strtolower(trim((string) $request->input('custom_sort', '')));
         $orderColIndex = $request->input('order.0.column');
         $orderDir = strtolower($request->input('order.0.dir', 'desc')) === 'asc' ? 'asc' : 'desc';
 
-        if ($orderColIndex !== null && isset($columnsMap[$orderColIndex])) {
+        if ($customSort === 'sisa_desc' || $customSort === 'sisa_asc') {
+            $sisaDir = $customSort === 'sisa_asc' ? 'asc' : 'desc';
+            $query->orderByRaw("CASE WHEN LOWER(TRIM(COALESCE(status, ''))) = 'belum lunas' THEN GREATEST(COALESCE(total_pembayaran, 0) - COALESCE(dp, 0), 0) ELSE 0 END {$sisaDir}")
+                ->orderByDesc('tgl_penjualan')
+                ->orderByDesc('id');
+        } elseif ($orderColIndex !== null && isset($columnsMap[$orderColIndex])) {
             $query->orderBy($columnsMap[$orderColIndex], $orderDir);
         } else {
             $query->orderByDesc('tgl_penjualan')->orderByDesc('id');

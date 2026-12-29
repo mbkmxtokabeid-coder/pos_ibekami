@@ -70,9 +70,9 @@ class UserController extends Controller
       return redirect()->back();
     }
 
-    // Cegah non-developer menonaktifkan akun Developer
-    if ($user->isDeveloper() && !Auth::user()->isDeveloper()) {
-      Alert::error('Akses Ditolak', 'Hanya Developer yang dapat mengubah status akun Developer.');
+    // Cegah non-developer menonaktifkan akun Developer atau Auditor
+    if (($user->isDeveloper() || $user->isAuditor()) && !Auth::user()->isDeveloper()) {
+      Alert::error('Akses Ditolak', 'Hanya Developer yang dapat mengubah status akun Developer atau Auditor.');
       return redirect()->back();
     }
 
@@ -102,8 +102,8 @@ class UserController extends Controller
       Alert::error('User tidak ditemukan');
       return redirect()->route('user.index');
     }
-    if ($user->isDeveloper() && !Auth::user()->isDeveloper()) {
-      Alert::error('Akses Ditolak', 'Hanya Developer yang dapat mengedit akun Developer.');
+    if (($user->isDeveloper() || $user->isAuditor()) && !Auth::user()->isDeveloper()) {
+      Alert::error('Akses Ditolak', 'Hanya Developer yang dapat mengedit akun Developer atau Auditor.');
       return redirect()->route('user.index');
     }
     $roles = User::assignableRoles(Auth::user());
@@ -118,8 +118,8 @@ class UserController extends Controller
       return redirect()->route('user.index');
     }
 
-    if ($user->isDeveloper() && !Auth::user()->isDeveloper()) {
-      Alert::error('Akses Ditolak', 'Hanya Developer yang dapat mengubah akun Developer.');
+    if (($user->isDeveloper() || $user->isAuditor()) && !Auth::user()->isDeveloper()) {
+      Alert::error('Akses Ditolak', 'Hanya Developer yang dapat mengubah akun Developer atau Auditor.');
       return redirect()->route('user.index');
     }
 
@@ -179,9 +179,9 @@ class UserController extends Controller
       return redirect()->route('user.index');
     }
 
-    // Cegah non-developer menghapus akun Developer
-    if ($user->isDeveloper() && !Auth::user()->isDeveloper()) {
-      Alert::error('Akses Ditolak', 'Hanya Developer yang dapat menghapus akun Developer.');
+    // Cegah non-developer menghapus akun Developer atau Auditor
+    if (($user->isDeveloper() || $user->isAuditor()) && !Auth::user()->isDeveloper()) {
+      Alert::error('Akses Ditolak', 'Hanya Developer yang dapat menghapus akun Developer atau Auditor.');
       return redirect()->route('user.index');
     }
 
@@ -235,8 +235,8 @@ class UserController extends Controller
       return redirect()->back();
     }
 
-    if ($user->isDeveloper() && !$actor->isDeveloper()) {
-      abort(403, 'Hanya Developer yang dapat mengubah profil akun Developer.');
+    if ($user->id != $actor->id && ($user->isDeveloper() || $user->isAuditor()) && !$actor->isDeveloper()) {
+      abort(403, 'Hanya Developer yang dapat mengubah profil akun Developer atau Auditor.');
     }
 
     $request->validate([

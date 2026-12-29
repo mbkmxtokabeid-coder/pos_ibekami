@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\POController;
+use App\Services\CustomerPurchaseAnalyticsService;
 use App\Models\Penjualan;
 use App\Models\Vendor;
 use App\Models\Pembelian;
@@ -1986,5 +1987,38 @@ class HomeController extends Controller
         ];
 
         return response()->json($payload);
+    }
+
+    /**
+     * Endpoint AJAX Customer Purchase Analytics (Khusus Pemilik & Developer).
+     */
+    public function getDataCustomerAnalytics(Request $request, CustomerPurchaseAnalyticsService $analyticsService)
+    {
+        $user = Auth::user();
+        if (!$user || !$user->isPemilikOrDev()) {
+            return response()->json([
+                'status' => 'forbidden',
+                'message' => 'Akses ditolak. Fitur Customer Purchase Analytics khusus untuk Pemilik dan Developer.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'period' => 'nullable|in:today,month,year,all,custom',
+            'year' => 'nullable|integer|min:2000|max:2100',
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date',
+            'customer' => 'nullable|string|max:191',
+            'status' => 'nullable|in:all,lunas,belum_lunas',
+            'sort' => 'nullable|in:desc,asc,sisa_desc,sisa_asc',
+            'search' => 'nullable|string|max:120',
+            'page' => 'nullable|integer|min:1',
+            'per_page' => 'nullable|integer|min:5|max:50',
+            'no_tx_page' => 'nullable|integer|min:1',
+            'no_tx_per_page' => 'nullable|integer|min:5|max:50',
+            'no_tx_search' => 'nullable|string|max:120',
+            'granularity' => 'nullable|in:daily,monthly,yearly',
+        ]);
+
+        return response()->json($analyticsService->getAnalytics($validated));
     }
 }

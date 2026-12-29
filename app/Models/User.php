@@ -70,12 +70,12 @@ class User extends Authenticatable
      */
     public static function allRoles(): array
     {
-        return ['Developer', 'Pemilik', 'Admin', 'Produksi', 'Pengrajin', 'Magang', 'AdminTKB'];
+        return ['Developer', 'Auditor', 'Pemilik', 'Admin', 'Produksi', 'Pengrajin', 'Magang', 'AdminTKB'];
     }
 
     /**
      * Role yang boleh dipilih saat tambah/edit user.
-     * Role Developer hanya boleh diassign oleh sesama Developer.
+     * Role Developer dan Auditor hanya boleh diassign oleh Developer.
      * Role Stockist sudah dinonaktifkan dan tidak lagi digunakan.
      *
      * @return array<int, string>
@@ -87,6 +87,7 @@ class User extends Authenticatable
             array_unshift($roles, 'Pemilik');
         }
         if ($actor && $actor->isDeveloper()) {
+            array_unshift($roles, 'Auditor');
             array_unshift($roles, 'Developer');
         }
         return $roles;
@@ -111,6 +112,19 @@ class User extends Authenticatable
     public function isDeveloper(): bool
     {
         return $this->normalizedRole() === 'developer';
+    }
+
+    public function isAuditor(): bool
+    {
+        return $this->normalizedRole() === 'auditor';
+    }
+
+    /**
+     * Hanya Developer dan Auditor yang diizinkan mengakses Log Activity.
+     */
+    public function canViewActivityLogs(): bool
+    {
+        return $this->hasRole('developer', 'auditor');
     }
 
     public function isPemilik(): bool

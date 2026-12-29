@@ -43,8 +43,8 @@ class ActivityLog extends Model
 
     /**
      * Role-based visibility scope:
-     * - Pemilik (Owner) dan Developer dapat melihat semua log (semua role & modul)
-     * - Role lain tidak memiliki akses melihat log aktivitas
+     * - Hanya Developer dan Auditor yang dapat melihat semua log (semua role & modul)
+     * - Role lain (termasuk Pemilik) tidak memiliki akses melihat log aktivitas
      */
     public function scopeVisibleTo(Builder $query, ?User $user): Builder
     {
@@ -52,7 +52,7 @@ class ActivityLog extends Model
             return $query->whereRaw('1 = 0');
         }
 
-        if ($user->isPemilikOrDev()) {
+        if ($user->canViewActivityLogs()) {
             return $query;
         }
 
@@ -65,6 +65,6 @@ class ActivityLog extends Model
             return false;
         }
 
-        return $user->isPemilikOrDev();
+        return $user->canViewActivityLogs();
     }
 }

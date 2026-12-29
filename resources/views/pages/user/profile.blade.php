@@ -634,6 +634,11 @@
                         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
                         <span>{{ Auth::user()->role }}</span>
                       </span>
+                    @elseif (Auth::user()->role == 'Auditor')
+                      <span class="badge-role-developer" style="background: rgba(168, 85, 247, 0.16); color: #C084FC; border-color: rgba(168, 85, 247, 0.35);">
+                        <i class="ri-history-line" aria-hidden="true"></i>
+                        <span>{{ Auth::user()->role }}</span>
+                      </span>
                     @elseif (Auth::user()->role == 'Pemilik')
                       <span class="badge-role-pemilik">
                         <i class="ri-vip-crown-line" aria-hidden="true"></i>
@@ -837,6 +842,7 @@
                   $profileBackUrl = match ($roleLower) {
                     'produksi', 'pengrajin' => url('/daftar-spk'),
                     'magang' => url('/listBarang'),
+                    'auditor' => route('activity-logs.index'),
                     default => url('/'),
                   };
                 @endphp

@@ -1038,6 +1038,11 @@
                         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
                         <span>{{ $user->role }}</span>
                       </span>
+                    @elseif ($user->role == "Auditor")
+                      <span class="badge-role-developer" style="background: rgba(168, 85, 247, 0.16); color: #C084FC; border-color: rgba(168, 85, 247, 0.35);">
+                        <i class="ri-history-line" aria-hidden="true"></i>
+                        <span>{{ $user->role }}</span>
+                      </span>
                     @elseif ($user->role == "Pemilik")
                       <span class="badge-role-pemilik">
                         <i class="ri-vip-crown-line" aria-hidden="true"></i>
@@ -1120,7 +1125,7 @@
 
                       <ul class="dropdown-menu dropdown-menu-end user-action-menu">
                         @php
-                          $isProtectedDev = $user->isDeveloper() && !Auth::user()->isDeveloper();
+                          $isProtectedDev = ($user->isDeveloper() || $user->isAuditor()) && !Auth::user()->isDeveloper();
                         @endphp
                         @if ($isProtectedDev)
                           <li>
@@ -1300,6 +1305,7 @@
                 <option value="" selected disabled>Pilih Role</option>
                 @if (Auth::check() && Auth::user()->isDeveloper())
                   <option value="Developer" {{ old('role') == 'Developer' ? 'selected' : '' }}>Developer</option>
+                  <option value="Auditor" {{ old('role') == 'Auditor' ? 'selected' : '' }}>Auditor (Log Activity)</option>
                 @endif
                 <option value="Pemilik" {{ old('role') == 'Pemilik' ? 'selected' : '' }}>Pemilik</option>
                 <option value="Admin" {{ old('role') == 'Admin' ? 'selected' : '' }}>Admin</option>

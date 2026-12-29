@@ -40,6 +40,10 @@
                         <a class="dropdown-item shadcn-item d-flex align-items-center gap-2" href="{{ route('daftar-spk') }}">
                             <i class="ri-mail-settings-line fs-16 text-warning"></i> Daftar SPK
                         </a>
+                        @elseif (Auth::check() && Auth::user()->isAuditor())
+                        <a class="dropdown-item shadcn-item d-flex align-items-center gap-2" href="{{ route('activity-logs.index') }}">
+                            <i class="ri-history-line fs-16 text-info"></i> Log Activity
+                        </a>
                         @endif
                         @if (Auth::check() && Auth::user()->isDeveloper())
                         <a class="dropdown-item shadcn-item d-flex align-items-center gap-2" href="{{ route('developer.index') }}">
@@ -315,8 +319,11 @@
                 </li>
                 @endif
 
-                {{-- ===== LOG ACTIVITY (Khusus Role Pemilik / Developer) ===== --}}
-                @if (Auth::check() && Auth::user()->isPemilikOrDev())
+                {{-- ===== LOG ACTIVITY (Khusus Role Developer & Auditor) ===== --}}
+                @if (Auth::check() && Auth::user()->canViewActivityLogs())
+                @if (Auth::user()->isAuditor())
+                <li class="menu-title mt-2"><span>Menu Auditor</span></li>
+                @endif
                 <li class="nav-item mt-2">
                     <a class="nav-link menu-link {{ (Request::is('activity-logs*') || Request::routeIs('activity-logs.*')) ? 'active' : '' }}" href="{{ route('activity-logs.index') }}">
                         <span class="icon-box"><i class="ri-history-line menu-icon"></i></span>

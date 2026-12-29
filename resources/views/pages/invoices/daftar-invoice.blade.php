@@ -2403,8 +2403,11 @@ body.theme-light .dataTables_paginate .paginate_button.disabled {
                             <li><a class="dropdown-item" href="javascript:void(0)" onclick="applyTableSort(1, 'desc', 'ID (Z-A)', this)"><i class="las la-sort-alpha-up me-2"></i>Invoice ID (Z-A)</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="javascript:void(0)" onclick="applyTableSort(2, 'asc', 'Pelanggan', this)"><i class="las la-user me-2"></i>Pelanggan (A-Z)</a></li>
-                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="applyTableSort(11, 'desc', 'Total Terbesar', this)"><i class="las la-wallet me-2"></i>Total Terbesar</a></li>
-                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="applyTableSort(11, 'asc', 'Total Terkecil', this)"><i class="las la-wallet me-2"></i>Total Terkecil</a></li>
+                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="applyTableSort(11, 'desc', 'Total Terbesar', this)"><i class="las la-wallet me-2"></i>Total Pembelian (Tertinggi)</a></li>
+                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="applyTableSort(11, 'asc', 'Total Terkecil', this)"><i class="las la-wallet me-2"></i>Total Pembelian (Terendah)</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="applyCustomSort('sisa_desc', 'Sisa Tertinggi', this)"><i class="las la-exclamation-circle me-2 text-warning"></i>Sisa Belum Dibayar (Tertinggi)</a></li>
+                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="applyCustomSort('sisa_asc', 'Sisa Terendah', this)"><i class="las la-check-circle me-2 text-success"></i>Sisa Belum Dibayar (Terendah)</a></li>
                         </ul>
                     </div>
                 </div>
@@ -2966,14 +2969,28 @@ body.theme-light .dataTables_paginate .paginate_button.disabled {
     /* ==========================================================================
        7. TABLE SORT & ROW DETAILS EXPANSION (§4.4)
        ========================================================================== */
+    var customInvoiceSort = '';
+
     function applyTableSort(colIndex, direction, label, el) {
         if (!invoiceTable) return;
+        customInvoiceSort = '';
         $('#currentSortLabel').text(label);
         if (el) {
             $(el).closest('.dropdown-menu').find('.dropdown-item').removeClass('active');
             $(el).addClass('active');
         }
         invoiceTable.order([colIndex, direction]).draw();
+    }
+
+    function applyCustomSort(sortKey, label, el) {
+        if (!invoiceTable) return;
+        customInvoiceSort = sortKey || '';
+        $('#currentSortLabel').text(label);
+        if (el) {
+            $(el).closest('.dropdown-menu').find('.dropdown-item').removeClass('active');
+            $(el).addClass('active');
+        }
+        invoiceTable.ajax.reload(null, true);
     }
 
     function toggleRowDesc(element) {
@@ -3224,6 +3241,7 @@ body.theme-light .dataTables_paginate .paginate_button.disabled {
                     d.order_by = filterOrderBy;
                     d.pembayaran = filterPembayaran;
                     d.admin_id = $('#filterAdminInvoice').val() || '';
+                    d.custom_sort = customInvoiceSort;
                 }
             },
             columns: [
@@ -3316,6 +3334,11 @@ body.theme-light .dataTables_paginate .paginate_button.disabled {
                 return;
             }
             toggleRowDesc(this);
+        });
+
+        // Reset custom sort when user clicks a column header directly
+        $('#scroll-horizontal thead').on('click', 'th', function() {
+            customInvoiceSort = '';
         });
 
         // Sort Header Change Listener

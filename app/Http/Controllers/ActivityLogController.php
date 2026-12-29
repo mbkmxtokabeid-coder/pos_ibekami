@@ -13,16 +13,16 @@ use RealRashid\SweetAlert\Facades\Alert;
 
 class ActivityLogController extends Controller
 {
-    private function isOwner($user): bool
+    private function canAccessLogs($user): bool
     {
-        return $user && $user->isPemilikOrDev();
+        return $user && $user->canViewActivityLogs();
     }
 
     public function index()
     {
         $user = Auth::user();
-        if (!$this->isOwner($user)) {
-            Alert::error('Kamu tidak memiliki akses Pemilik');
+        if (!$this->canAccessLogs($user)) {
+            Alert::error('Akses Ditolak', 'Hanya Developer dan Auditor yang dapat mengakses Log Activity.');
             return redirect('/');
         }
 
@@ -46,8 +46,8 @@ class ActivityLogController extends Controller
             ->count();
 
         $availableRoles = $isOwner
-            ? ['Developer', 'Pemilik', 'Admin', 'Admintkb', 'Stockist', 'Produksi', 'Magang']
-            : ($isAdmin ? ['Admin', 'Admintkb', 'Stockist', 'Produksi', 'Magang'] : []);
+            ? ['Developer', 'Auditor', 'Pemilik', 'Admin', 'Admintkb', 'Stockist', 'Produksi', 'Pengrajin', 'Magang']
+            : ($isAdmin ? ['Admin', 'Admintkb', 'Stockist', 'Produksi', 'Pengrajin', 'Magang'] : []);
 
         $availableModules = [
             'auth' => 'Autentikasi',
@@ -89,8 +89,8 @@ class ActivityLogController extends Controller
     public function data(Request $request)
     {
         $user = Auth::user();
-        if (!$this->isOwner($user)) {
-            return response()->json(['message' => 'Akses ditolak. Hanya Pemilik yang dapat melihat Log Activity.'], 403);
+        if (!$this->canAccessLogs($user)) {
+            return response()->json(['message' => 'Akses ditolak. Hanya Developer dan Auditor yang dapat melihat Log Activity.'], 403);
         }
 
         $isOwner = true;
@@ -186,8 +186,8 @@ class ActivityLogController extends Controller
     public function show($id)
     {
         $user = Auth::user();
-        if (!$this->isOwner($user)) {
-            return response()->json(['message' => 'Akses ditolak. Hanya Pemilik yang dapat melihat detail log ini.'], 403);
+        if (!$this->canAccessLogs($user)) {
+            return response()->json(['message' => 'Akses ditolak. Hanya Developer dan Auditor yang dapat melihat detail log ini.'], 403);
         }
 
         $log = ActivityLog::findOrFail($id);
@@ -277,8 +277,8 @@ class ActivityLogController extends Controller
     public function exportCsv(Request $request)
     {
         $user = Auth::user();
-        if (!$this->isOwner($user)) {
-            abort(403, 'Hanya Pemilik atau Developer yang dapat mengekspor Log Activity.');
+        if (!$this->canAccessLogs($user)) {
+            abort(403, 'Hanya Developer dan Auditor yang dapat mengekspor Log Activity.');
         }
 
         $query = ActivityLog::visibleTo($user);

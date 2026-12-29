@@ -298,6 +298,7 @@
                     <option value="" selected disabled>Pilih Role</option>
                     @if (Auth::check() && Auth::user()->isDeveloper())
                       <option value="Developer" {{ old('role') == 'Developer' ? 'selected' : '' }}>Developer</option>
+                      <option value="Auditor" {{ old('role') == 'Auditor' ? 'selected' : '' }}>Auditor (Log Activity)</option>
                     @endif
                     <option value="Pemilik" {{ old('role') == 'Pemilik' ? 'selected' : '' }}>Pemilik</option>
                     <option value="Admin" {{ old('role') == 'Admin' ? 'selected' : '' }}>Admin</option>

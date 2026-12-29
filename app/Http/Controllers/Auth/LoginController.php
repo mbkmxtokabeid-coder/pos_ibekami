@@ -69,6 +69,7 @@ class LoginController extends Controller
             'admin', 'admintkb', 'pemilik', 'developer' => '/',
             'produksi', 'pengrajin' => '/daftar-spk',
             'magang' => '/listBarang',
+            'auditor' => '/activity-logs',
             default => '/profile',
         };
     }

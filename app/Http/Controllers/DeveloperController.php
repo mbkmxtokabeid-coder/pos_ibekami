@@ -467,6 +467,7 @@ class DeveloperController extends Controller
         $redirect = match (strtolower(trim((string) $target->role))) {
             'produksi', 'pengrajin' => route('daftar-spk'),
             'stockist', 'magang' => route('listBarang'),
+            'auditor' => route('activity-logs.index'),
             default => url('/'),
         };
 

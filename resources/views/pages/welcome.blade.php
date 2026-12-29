@@ -2688,128 +2688,13 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
             </div>
         </div>
 
-        @if (Auth::check() && Auth::user()->hasRole('Pemilik', 'Admin', 'AdminTKB', 'Developer'))
-        <!-- ROW 1.6: GRAFIK STOK BARANG, MATERIAL & INVENTARIS (OWNER & ADMIN) -->
-        <div class="row g-3 mb-4" id="card-grafik-stok">
-            <div class="col-12">
-                <div class="ref-glass-card">
-                    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
-                        <div>
-                            <h4 class="ref-card-title mb-1">Grafik Stok Barang, Material, Inventaris &amp; Tinta</h4>
-                            <p class="ref-card-subtitle mb-0" id="stok-dash-subtitle">Pantau ketersediaan stok, item menipis, dan item habis di gudang secara cepat.</p>
-                        </div>
-
-                        <!-- Tab Selector: Stok Barang | Stok Material | Stok Inventaris | Stok Tinta -->
-                        <div class="segmented-control" role="group" aria-label="Pilih Jenis Stok">
-                            <button type="button" class="segmented-item active" data-stok-tab="barang">Stok Barang</button>
-                            <button type="button" class="segmented-item" data-stok-tab="material">Stok Material</button>
-                            <button type="button" class="segmented-item" data-stok-tab="inventaris">Stok Inventaris</button>
-                            <button type="button" class="segmented-item" data-stok-tab="tinta">Stok Tinta</button>
-                        </div>
-                    </div>
-
-                    <!-- 4 KPI Summary Boxes -->
-                    <div class="stok-dash-kpi-grid">
-                        <div class="inv-mgmt-kpi-box inv-mgmt-kpi-box--highlight">
-                            <div class="inv-mgmt-kpi-label" id="stok-dash-kpi1-label">Total Item Terdaftar</div>
-                            <div class="inv-mgmt-kpi-val tabular-nums" id="stok-dash-total-items">0 Item</div>
-                            <div class="inv-mgmt-kpi-sub" id="stok-dash-total-items-sub">Stok Barang aktif</div>
-                        </div>
-                        <div class="inv-mgmt-kpi-box">
-                            <div class="inv-mgmt-kpi-label" id="stok-dash-kpi2-label">Total Kuantitas Stok</div>
-                            <div class="inv-mgmt-kpi-val tabular-nums" style="color: #10B981;" id="stok-dash-total-qty">0</div>
-                            <div class="inv-mgmt-kpi-sub tabular-nums" id="stok-dash-total-nilai">Nilai: Rp 0</div>
-                        </div>
-                        <div class="inv-mgmt-kpi-box">
-                            <div class="inv-mgmt-kpi-label" id="stok-dash-kpi3-label">Stok Menipis (&lt; 5)</div>
-                            <div class="inv-mgmt-kpi-val tabular-nums" style="color: #F59E0B;" id="stok-dash-low-count">0 Item</div>
-                            <div class="inv-mgmt-kpi-sub" id="stok-dash-kpi3-sub">Perlu segera restok</div>
-                        </div>
-                        <div class="inv-mgmt-kpi-box">
-                            <div class="inv-mgmt-kpi-label" id="stok-dash-kpi4-label">Stok Habis (0)</div>
-                            <div class="inv-mgmt-kpi-val tabular-nums" style="color: #EF4444;" id="stok-dash-zero-count">0 Item</div>
-                            <div class="inv-mgmt-kpi-sub" id="stok-dash-kpi4-sub">Stok kosong di gudang</div>
-                        </div>
-                    </div>
-
-                    <!-- Controls + Legend -->
-                    <div class="inv-mgmt-chart-bar">
-                        <div class="inv-mgmt-mini-controls flex-wrap">
-                            <div id="stok-dash-kat-wrap" style="display: inline-flex; align-items: center;">
-                                <select id="stok-dash-kat-filter" class="form-select form-select-sm dash-select" style="height: 30px; min-width: 155px; font-size: 12px;">
-                                    <option value="all">Semua Kategori</option>
-                                </select>
-                            </div>
-
-                            <div class="inv-mgmt-mini-seg d-none" id="stok-dash-tinta-mode-seg" title="Mode Tampilan Stok Tinta">
-                                <button type="button" class="inv-mgmt-mini-btn is-active" data-tinta-mode="track_record">Track Record</button>
-                                <button type="button" class="inv-mgmt-mini-btn" data-tinta-mode="jumlah">Jumlah Tinta</button>
-                            </div>
-
-                            <div id="stok-dash-tinta-item-wrap" class="d-none" style="align-items: center;">
-                                <select id="stok-dash-tinta-item-filter" class="form-select form-select-sm dash-select" style="height: 30px; min-width: 155px; font-size: 12px;">
-                                    <option value="all">Semua Tinta</option>
-                                </select>
-                            </div>
-
-                            <div class="inv-mgmt-mini-seg" id="stok-dash-sort-seg" title="Urutan Daftar">
-                                <button type="button" class="inv-mgmt-mini-btn is-active" data-stok-sort="desc">Tertinggi &darr;</button>
-                                <button type="button" class="inv-mgmt-mini-btn" data-stok-sort="asc">Terendah &uarr;</button>
-                                <button type="button" class="inv-mgmt-mini-btn" data-stok-sort="low">Menipis &amp; Habis</button>
-                            </div>
-
-                            <div class="inv-mgmt-mini-seg" id="stok-dash-avail-seg" title="Filter Ketersediaan Stok">
-                                <button type="button" class="inv-mgmt-mini-btn is-active" data-stok-avail="available">Tersedia</button>
-                                <button type="button" class="inv-mgmt-mini-btn" data-stok-avail="unavailable">Tidak Tersedia</button>
-                                <button type="button" class="inv-mgmt-mini-btn" data-stok-avail="all">Semua</button>
-                            </div>
-                        </div>
-
-                        <div class="inv-mgmt-legend" id="stok-dash-legend">
-                            <span class="inv-mgmt-legend-item">
-                                <span class="inv-mgmt-legend-dot" style="background: #10B981;"></span> Normal (&ge; 5)
-                            </span>
-                            <span class="inv-mgmt-legend-item">
-                                <span class="inv-mgmt-legend-dot" style="background: #F59E0B;"></span> Menipis (1–4)
-                            </span>
-                            <span class="inv-mgmt-legend-item">
-                                <span class="inv-mgmt-legend-dot" style="background: #EF4444;"></span> Habis (0)
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- List Container (Stok Barang, Material, Inventaris) -->
-                    <div id="stok_dash_list_wrap" class="table-responsive" style="max-height: 410px; overflow-y: auto;">
-                        <table class="ref-clean-table align-middle mb-0" id="stok_dash_list_table">
-                            <thead>
-                                <tr>
-                                    <th class="text-center" style="width: 46px;">No</th>
-                                    <th style="min-width: 220px;">Nama Item</th>
-                                    <th style="width: 28%; min-width: 140px;">Proporsi Stok</th>
-                                    <th class="text-end" style="width: 16%; min-width: 115px;" id="stok-dash-col-meta">Harga Jual</th>
-                                    <th class="text-end" style="width: 18%; min-width: 125px;">Stok</th>
-                                </tr>
-                            </thead>
-                            <tbody id="stok_dash_list_tbody"></tbody>
-                        </table>
-                    </div>
-
-                    <!-- Chart Container (Track Record Stok Tinta) -->
-                    <div id="stok_dash_chart_wrap" class="ref-chart-scroll-wrapper" style="position: relative; min-height: 300px; display: none;">
-                        <div id="stok_dash_chart" class="apex-charts" dir="ltr"></div>
-                    </div>
-
-                    <div id="stok_dash_empty" class="text-center py-5 text-secondary" style="display: none;">
-                        <i class="ri-inbox-line fs-32 d-block mb-2 opacity-50"></i>
-                        <span class="fs-13 fw-medium">Tidak ada data stok yang sesuai filter.</span>
-                    </div>
-                </div>
-            </div>
-        </div>
+        @if (!$isRestrictedAdmin)
+        <!-- ROW 2: CUSTOMER PURCHASE ANALYTICS (PERINGKAT & TREN PELANGGAN) -->
+            @include('pages.dashboard.partials.customer-purchase-analytics')
         @endif
 
         @if (!$isRestrictedAdmin)
-        <!-- ROW 2: 4 STANDALONE KPI CARDS (Brand Harmonious Palette) -->
+        <!-- ROW 3: 4 STANDALONE KPI CARDS PENJUALAN BARANG (Brand Harmonious Palette) -->
         <div class="row g-3 mb-4">
             <div class="col-xl-3 col-sm-6">
                 <div class="ref-kpi-card">
@@ -3024,6 +2909,126 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
                 </div>
             </div>
         </div>
+
+        @if (Auth::check() && Auth::user()->hasRole('Pemilik', 'Admin', 'AdminTKB', 'Developer'))
+        <!-- ROW 5: GRAFIK STOK BARANG, MATERIAL, INVENTARIS & TINTA (OWNER & ADMIN) -->
+        <div class="row g-3 mb-4" id="card-grafik-stok">
+            <div class="col-12">
+                <div class="ref-glass-card">
+                    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
+                        <div>
+                            <h4 class="ref-card-title mb-1">Grafik Stok Barang, Material, Inventaris &amp; Tinta</h4>
+                            <p class="ref-card-subtitle mb-0" id="stok-dash-subtitle">Pantau ketersediaan stok, item menipis, dan item habis di gudang secara cepat.</p>
+                        </div>
+
+                        <!-- Tab Selector: Stok Barang | Stok Material | Stok Inventaris | Stok Tinta -->
+                        <div class="segmented-control" role="group" aria-label="Pilih Jenis Stok">
+                            <button type="button" class="segmented-item active" data-stok-tab="barang">Stok Barang</button>
+                            <button type="button" class="segmented-item" data-stok-tab="material">Stok Material</button>
+                            <button type="button" class="segmented-item" data-stok-tab="inventaris">Stok Inventaris</button>
+                            <button type="button" class="segmented-item" data-stok-tab="tinta">Stok Tinta</button>
+                        </div>
+                    </div>
+
+                    <!-- 4 KPI Summary Boxes -->
+                    <div class="stok-dash-kpi-grid">
+                        <div class="inv-mgmt-kpi-box inv-mgmt-kpi-box--highlight">
+                            <div class="inv-mgmt-kpi-label" id="stok-dash-kpi1-label">Total Item Terdaftar</div>
+                            <div class="inv-mgmt-kpi-val tabular-nums" id="stok-dash-total-items">0 Item</div>
+                            <div class="inv-mgmt-kpi-sub" id="stok-dash-total-items-sub">Stok Barang aktif</div>
+                        </div>
+                        <div class="inv-mgmt-kpi-box">
+                            <div class="inv-mgmt-kpi-label" id="stok-dash-kpi2-label">Total Kuantitas Stok</div>
+                            <div class="inv-mgmt-kpi-val tabular-nums" style="color: #10B981;" id="stok-dash-total-qty">0</div>
+                            <div class="inv-mgmt-kpi-sub tabular-nums" id="stok-dash-total-nilai">Nilai: Rp 0</div>
+                        </div>
+                        <div class="inv-mgmt-kpi-box">
+                            <div class="inv-mgmt-kpi-label" id="stok-dash-kpi3-label">Stok Menipis (&lt; 5)</div>
+                            <div class="inv-mgmt-kpi-val tabular-nums" style="color: #F59E0B;" id="stok-dash-low-count">0 Item</div>
+                            <div class="inv-mgmt-kpi-sub" id="stok-dash-kpi3-sub">Perlu segera restok</div>
+                        </div>
+                        <div class="inv-mgmt-kpi-box">
+                            <div class="inv-mgmt-kpi-label" id="stok-dash-kpi4-label">Stok Habis (0)</div>
+                            <div class="inv-mgmt-kpi-val tabular-nums" style="color: #EF4444;" id="stok-dash-zero-count">0 Item</div>
+                            <div class="inv-mgmt-kpi-sub" id="stok-dash-kpi4-sub">Stok kosong di gudang</div>
+                        </div>
+                    </div>
+
+                    <!-- Controls + Legend -->
+                    <div class="inv-mgmt-chart-bar">
+                        <div class="inv-mgmt-mini-controls flex-wrap">
+                            <div id="stok-dash-kat-wrap" style="display: inline-flex; align-items: center;">
+                                <select id="stok-dash-kat-filter" class="form-select form-select-sm dash-select" style="height: 30px; min-width: 155px; font-size: 12px;">
+                                    <option value="all">Semua Kategori</option>
+                                </select>
+                            </div>
+
+                            <div class="inv-mgmt-mini-seg d-none" id="stok-dash-tinta-mode-seg" title="Mode Tampilan Stok Tinta">
+                                <button type="button" class="inv-mgmt-mini-btn is-active" data-tinta-mode="track_record">Track Record</button>
+                                <button type="button" class="inv-mgmt-mini-btn" data-tinta-mode="jumlah">Jumlah Tinta</button>
+                            </div>
+
+                            <div id="stok-dash-tinta-item-wrap" class="d-none" style="align-items: center;">
+                                <select id="stok-dash-tinta-item-filter" class="form-select form-select-sm dash-select" style="height: 30px; min-width: 155px; font-size: 12px;">
+                                    <option value="all">Semua Tinta</option>
+                                </select>
+                            </div>
+
+                            <div class="inv-mgmt-mini-seg" id="stok-dash-sort-seg" title="Urutan Daftar">
+                                <button type="button" class="inv-mgmt-mini-btn is-active" data-stok-sort="desc">Tertinggi &darr;</button>
+                                <button type="button" class="inv-mgmt-mini-btn" data-stok-sort="asc">Terendah &uarr;</button>
+                                <button type="button" class="inv-mgmt-mini-btn" data-stok-sort="low">Menipis &amp; Habis</button>
+                            </div>
+
+                            <div class="inv-mgmt-mini-seg" id="stok-dash-avail-seg" title="Filter Ketersediaan Stok">
+                                <button type="button" class="inv-mgmt-mini-btn is-active" data-stok-avail="available">Tersedia</button>
+                                <button type="button" class="inv-mgmt-mini-btn" data-stok-avail="unavailable">Tidak Tersedia</button>
+                                <button type="button" class="inv-mgmt-mini-btn" data-stok-avail="all">Semua</button>
+                            </div>
+                        </div>
+
+                        <div class="inv-mgmt-legend" id="stok-dash-legend">
+                            <span class="inv-mgmt-legend-item">
+                                <span class="inv-mgmt-legend-dot" style="background: #10B981;"></span> Normal (&ge; 5)
+                            </span>
+                            <span class="inv-mgmt-legend-item">
+                                <span class="inv-mgmt-legend-dot" style="background: #F59E0B;"></span> Menipis (1–4)
+                            </span>
+                            <span class="inv-mgmt-legend-item">
+                                <span class="inv-mgmt-legend-dot" style="background: #EF4444;"></span> Habis (0)
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- List Container (Stok Barang, Material, Inventaris) -->
+                    <div id="stok_dash_list_wrap" class="table-responsive" style="max-height: 410px; overflow-y: auto;">
+                        <table class="ref-clean-table align-middle mb-0" id="stok_dash_list_table">
+                            <thead>
+                                <tr>
+                                    <th class="text-center" style="width: 46px;">No</th>
+                                    <th style="min-width: 220px;">Nama Item</th>
+                                    <th style="width: 28%; min-width: 140px;">Proporsi Stok</th>
+                                    <th class="text-end" style="width: 16%; min-width: 115px;" id="stok-dash-col-meta">Harga Jual</th>
+                                    <th class="text-end" style="width: 18%; min-width: 125px;">Stok</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stok_dash_list_tbody"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Chart Container (Track Record Stok Tinta) -->
+                    <div id="stok_dash_chart_wrap" class="ref-chart-scroll-wrapper" style="position: relative; min-height: 300px; display: none;">
+                        <div id="stok_dash_chart" class="apex-charts" dir="ltr"></div>
+                    </div>
+
+                    <div id="stok_dash_empty" class="text-center py-5 text-secondary" style="display: none;">
+                        <i class="ri-inbox-line fs-32 d-block mb-2 opacity-50"></i>
+                        <span class="fs-13 fw-medium">Tidak ada data stok yang sesuai filter.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @endif
 
     </div>
 </div>
@@ -3391,6 +3396,10 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
                 window.renderStokDashChart();
             }
 
+            if (typeof window.updateCustomerAnalyticsTheme === 'function') {
+                window.updateCustomerAnalyticsTheme(theme);
+            }
+
             if (promises.length > 0) {
                 return Promise.all(promises);
             }
@@ -3516,6 +3525,7 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
     @if (!$isRestrictedAdmin)
     <script src="{{asset('js/halaman/dashboard.js')}}?v=20261226e"></script>
     <script src="{{asset('js/halaman/dashboard-barang.js')}}?v=20261226e"></script>
+    <script src="{{asset('js/halaman/dashboard-customer-analytics.js')}}"></script>
     @endif
     <script>
         (function () {
