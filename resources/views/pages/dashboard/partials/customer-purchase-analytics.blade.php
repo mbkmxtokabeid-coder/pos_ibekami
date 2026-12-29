@@ -487,7 +487,7 @@
     }
 </style>
 
-<div class="cpa-section" id="customer-purchase-analytics-section" data-endpoint="{{ route('dashboard.data-customer-analytics') }}">
+<div class="cpa-section" id="customer-purchase-analytics-section" data-endpoint="{{ route('dashboard.data-customer-analytics', [], false) }}">
     <div class="ref-glass-card cpa-card-shell">
         <div class="cpa-progress-track" id="cpa-progress-track" aria-hidden="true">
             <div class="cpa-progress-bar"></div>
