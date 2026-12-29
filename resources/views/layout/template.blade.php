@@ -99,7 +99,7 @@
 <!-- Global Responsive Custom Select & Date/Time Picker -->
 <link href="{{asset('css/ibk-custom-select.css')}}?v=20261226d" rel="stylesheet" type="text/css" />
 <!-- Global Mobile-Friendly System (All Roles & All Devices) -->
-<link href="{{asset('css/ibk-mobile.css')}}?v=20261228d" rel="stylesheet" type="text/css" />
+<link href="{{asset('css/ibk-mobile.css')}}?v=20261229a" rel="stylesheet" type="text/css" />
 
 <script>
     // Pastikan default sidebar adalah sm-hover untuk micro-expand rail
@@ -1419,16 +1419,17 @@
             display: flex !important;
             flex-direction: column;
             align-items: stretch;
-            justify-content: center;
+            justify-content: flex-start;
             position: fixed;
             top: 0;
             left: 0;
             right: 0;
             height: auto;
-            padding: env(safe-area-inset-top) 0 0 0;
-            background: var(--shadcn-sidebar-bg);
-            border-bottom: 1px solid var(--shadcn-sidebar-border);
-            box-shadow: 0 1px 6px rgba(0, 0, 0, 0.06);
+            padding: 0;
+            background: transparent !important;
+            border-bottom: none !important;
+            box-shadow: none !important;
+            pointer-events: none;
             z-index: 1040 !important;
         }
         .ibk-mobile-topbar-top {
@@ -1436,48 +1437,59 @@
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            min-height: 40px;
-            padding: 4px 10px 4px 10px;
+            min-height: calc(44px + env(safe-area-inset-top));
+            padding: calc(6px + env(safe-area-inset-top)) 12px 6px 12px;
             min-width: 0;
+            background: var(--shadcn-sidebar-bg);
+            border-bottom: 1px solid var(--shadcn-sidebar-border);
+            box-shadow: 0 1px 6px rgba(0, 0, 0, 0.06);
+            pointer-events: auto;
         }
         .ibk-mobile-topbar-sub {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
+            min-height: 0;
             padding: 0;
-            margin: 0;
-            background: transparent;
+            margin: 8px 0 0 0;
+            background: transparent !important;
+            border: none !important;
+            pointer-events: none;
         }
         .ibk-mobile-menu-btn {
-            width: 44px !important;
-            height: 34px !important;
-            border-radius: 0 10px 0 0 !important;
+            width: 46px !important;
+            height: 36px !important;
+            border-radius: 0 12px 12px 0 !important;
             border: none !important;
-            border-top: 1px solid rgba(234, 88, 12, 0.22) !important;
-            border-right: 1px solid rgba(234, 88, 12, 0.22) !important;
+            border-top: 1px solid rgba(234, 88, 12, 0.24) !important;
+            border-right: 1px solid rgba(234, 88, 12, 0.24) !important;
+            border-bottom: 1px solid rgba(234, 88, 12, 0.24) !important;
             outline: none !important;
-            box-shadow: none !important;
+            box-shadow: 0 2px 6px rgba(234, 88, 12, 0.12) !important;
             background: #FFF7ED !important;
             color: #EA580C !important;
             display: inline-flex !important;
             align-items: center !important;
             justify-content: center !important;
-            font-size: 19px !important;
+            font-size: 20px !important;
             line-height: 1 !important;
             padding: 0 !important;
             margin: 0 !important;
             cursor: pointer !important;
             flex-shrink: 0 !important;
+            pointer-events: auto !important;
             -webkit-tap-highlight-color: transparent;
             transition: background-color 150ms ease, color 150ms ease, transform 140ms ease !important;
         }
         html:not(.theme-light) .ibk-mobile-menu-btn {
-            background: rgba(245, 158, 11, 0.16) !important;
-            border-top-color: rgba(245, 158, 11, 0.30) !important;
-            border-right-color: rgba(245, 158, 11, 0.30) !important;
+            background: #1C1917 !important;
+            border-top-color: rgba(245, 158, 11, 0.34) !important;
+            border-right-color: rgba(245, 158, 11, 0.34) !important;
+            border-bottom-color: rgba(245, 158, 11, 0.34) !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
             color: #FBBF24 !important;
         }
         .ibk-mobile-menu-btn i {
-            font-size: 19px !important;
+            font-size: 20px !important;
             line-height: 1 !important;
             display: inline-block;
             transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1) !important;
@@ -1487,12 +1499,14 @@
             color: #FFFFFF !important;
             border-top-color: #EA580C !important;
             border-right-color: #EA580C !important;
+            border-bottom-color: #EA580C !important;
         }
         html:not(.theme-light) body.ibk-mobile-nav-open .ibk-mobile-menu-btn {
             background: #F59E0B !important;
             color: #09090B !important;
             border-top-color: #F59E0B !important;
             border-right-color: #F59E0B !important;
+            border-bottom-color: #F59E0B !important;
         }
         body.ibk-mobile-nav-open .ibk-mobile-menu-btn i {
             transform: rotate(90deg) scale(1.05);
@@ -1573,7 +1587,7 @@
         }
         .main-content {
             margin-left: 0 !important;
-            padding-top: calc(74px + env(safe-area-inset-top)) !important;
+            padding-top: calc(92px + env(safe-area-inset-top)) !important;
         }
         .page-content {
             padding-top: 16px !important;
@@ -1585,23 +1599,51 @@
             top: 0 !important;
             bottom: 0 !important;
             left: 0 !important;
+            right: auto !important;
             width: 265px !important;
             max-width: 84vw !important;
-            height: 100vh !important;
-            height: 100dvh !important;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
             display: flex !important;
             flex-direction: column !important;
-            margin-left: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            contain: none !important;
             transform: translateX(-105%) !important;
             transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.28s !important;
             z-index: 1055 !important;
             visibility: hidden;
         }
-        .app-menu.navbar-menu.shadcn-sidebar #scrollbar {
-            flex: 1 1 auto !important;
+        .app-menu.navbar-menu.shadcn-sidebar .sidebar-org-box {
+            flex: 0 0 auto !important;
+            height: auto !important;
+            min-height: 60px !important;
+            padding: max(8px, env(safe-area-inset-top)) 0 8px 0 !important;
+        }
+        .app-menu.navbar-menu.shadcn-sidebar #scrollbar,
+        .app-menu.navbar-menu.shadcn-sidebar #scrollbar.h-100 {
+            flex: 1 1 0% !important;
+            height: auto !important;
             min-height: 0 !important;
+            max-height: 100% !important;
             overflow-y: auto !important;
+            overflow-x: hidden !important;
+            overscroll-behavior: contain !important;
             -webkit-overflow-scrolling: touch !important;
+        }
+        .app-menu.navbar-menu.shadcn-sidebar #scrollbar .simplebar-wrapper,
+        .app-menu.navbar-menu.shadcn-sidebar #scrollbar .simplebar-mask,
+        .app-menu.navbar-menu.shadcn-sidebar #scrollbar .simplebar-content-wrapper {
+            position: relative !important;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+        }
+        .app-menu.navbar-menu.shadcn-sidebar .sidebar-user-footer {
+            flex: 0 0 auto !important;
+            margin-top: auto !important;
+            padding-bottom: calc(8px + env(safe-area-inset-bottom)) !important;
         }
         /* Sidebar terbuka saat tombol hamburger diklik */
         body.ibk-mobile-nav-open {
@@ -1635,7 +1677,11 @@
         body.ibk-mobile-nav-open .vertical-overlay {
             display: block !important;
             position: fixed !important;
-            inset: 0 !important;
+            top: 0 !important;
+            bottom: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            height: auto !important;
             background: rgba(15, 23, 42, 0.55) !important;
             backdrop-filter: blur(2px);
             z-index: 1045 !important;
