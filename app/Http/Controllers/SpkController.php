@@ -250,10 +250,14 @@ class SpkController extends Controller
         ];
     }
 
-    public function indexSPK()
+    public function indexSPK(Request $request)
     {
         Carbon::setLocale('id');
         $user = Auth::user();
+
+        if ($request->query('ajax') === '1') {
+            return $this->indexSpkDataTables($request, $user);
+        }
 
         $dataPerMinggu = $this->spkChartPerWeek($user);
         $dataPerbulan = $this->spkChartPerMonth($user);
@@ -268,7 +272,105 @@ class SpkController extends Controller
         $tlProdWeek = $dataPerMinggu['tlProd'];
         $tlWeek = $dataPerMinggu['timeline'];
 
-        $spkQuery = Spk::select([
+        // 1 ultra-fast SQL aggregate query for all KPI & tab counters (0 row models transferred!)
+        $aggQuery = Spk::query();
+        $this->applyVisibilityScope($aggQuery, $user);
+        $stats = $aggQuery->selectRaw("
+            COUNT(*) AS total_all,
+            SUM(CASE WHEN LOWER(TRIM(COALESCE(NULLIF(jenis_spk, ''), 'Produksi'))) = 'pengrajin' THEN 1 ELSE 0 END) AS total_pengrajin,
+            SUM(CASE WHEN LOWER(TRIM(COALESCE(NULLIF(jenis_spk, ''), 'Produksi'))) = 'owner' THEN 1 ELSE 0 END) AS total_owner,
+            SUM(CASE WHEN status_kerja IS NULL OR status_kerja != 'Selesai' THEN 1 ELSE 0 END) AS belum_selesai,
+            SUM(CASE WHEN status_kerja = 'Selesai' THEN 1 ELSE 0 END) AS selesai_count,
+            SUM(CASE WHEN status_kerja IN ('Diproses', 'Proses Design', 'Proses Produksi') THEN 1 ELSE 0 END) AS diproses_count
+        ")->first();
+
+        $countSpkAll = (int) ($stats->total_all ?? 0);
+        $countSpkPengrajin = (int) ($stats->total_pengrajin ?? 0);
+        $countSpkOwner = (int) ($stats->total_owner ?? 0);
+        $countSpkProduksi = max(0, $countSpkAll - $countSpkPengrajin - $countSpkOwner);
+        $belum_selesai = (int) ($stats->belum_selesai ?? 0);
+        $selesai_count = (int) ($stats->selesai_count ?? 0);
+        $diproses_count = (int) ($stats->diproses_count ?? 0);
+        $belum_proses = max(0, $countSpkAll - $selesai_count - $diproses_count);
+
+        return view('pages.SPK.daftar-spk', compact(
+            'countSpkAll',
+            'countSpkProduksi',
+            'countSpkPengrajin',
+            'countSpkOwner',
+            'belum_selesai',
+            'belum_proses',
+            'diproses_count',
+            'selesai_count',
+            'noInvMonth',
+            'tlDesgnMonth',
+            'tlProdMonth',
+            'tlMonth',
+            'noInvWeek',
+            'tlDesgnWeek',
+            'tlProdWeek',
+            'tlWeek'
+        ));
+    }
+
+    /**
+     * Endpoint AJAX Server-Side DataTables untuk Daftar SPK (hanya mengirim 10-100 baris per request).
+     */
+    private function indexSpkDataTables(Request $request, ?User $user)
+    {
+        $draw = (int) $request->input('draw', 1);
+        $start = max(0, (int) $request->input('start', 0));
+        $length = (int) $request->input('length', 10);
+        if ($length < 1) {
+            $length = 10;
+        } elseif ($length > 100) {
+            $length = 100;
+        }
+
+        $jenisFilter = trim((string) $request->input('jenis', ''));
+        $searchValue = trim((string) $request->input('search.value', ''));
+
+        $baseQuery = Spk::query();
+        $this->applyVisibilityScope($baseQuery, $user);
+
+        if ($jenisFilter !== '') {
+            $jfLower = strtolower($jenisFilter);
+            if ($jfLower === 'produksi') {
+                $baseQuery->where(function ($q) {
+                    $q->where('jenis_spk', 'Produksi')
+                      ->orWhereNull('jenis_spk')
+                      ->orWhere('jenis_spk', '');
+                });
+            } elseif ($jfLower === 'pengrajin') {
+                $baseQuery->where('jenis_spk', 'Pengrajin');
+            } elseif ($jfLower === 'owner') {
+                $baseQuery->where('jenis_spk', 'Owner');
+            }
+        }
+
+        $recordsTotal = (clone $baseQuery)->count();
+
+        if ($searchValue !== '') {
+            $like = '%' . $searchValue . '%';
+            $cleanId = ltrim($searchValue, '#');
+            $baseQuery->where(function ($q) use ($like, $cleanId) {
+                $q->where('pekerjaan', 'like', $like)
+                  ->orWhere('customer', 'like', $like)
+                  ->orWhere('jenis_bahan', 'like', $like)
+                  ->orWhere('jenis_spk', 'like', $like)
+                  ->orWhere('status_kerja', 'like', $like)
+                  ->orWhereHas('assignedUser', function ($uq) use ($like) {
+                      $uq->where('nama', 'like', $like);
+                  });
+                if ($cleanId !== '' && ctype_digit($cleanId)) {
+                    $q->orWhere('id', (int) $cleanId);
+                }
+            });
+        }
+
+        $recordsFiltered = $searchValue === '' ? $recordsTotal : (clone $baseQuery)->count();
+
+        $rows = $baseQuery->select([
                 'id',
                 'jenis_spk',
                 'assigned_user_id',
@@ -285,86 +387,247 @@ class SpkController extends Controller
                 'created_at',
             ])
             ->with('assignedUser:id,nama')
-            ->orderByDesc('created_at');
-        $this->applyVisibilityScope($spkQuery, $user);
-        $spk = $spkQuery->get();
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->skip($start)
+            ->take($length)
+            ->get();
 
-        // Nomor urut tampilan khusus SPK Pengrajin dimulai dari 0001 (tanpa mengubah spk.id asli)
-        $pengrajinSeqMap = Spk::where('jenis_spk', 'Pengrajin')
-            ->orderBy('id', 'asc')
-            ->pluck('id')
-            ->flip();
-        foreach ($spk as $sRow) {
-            if ($sRow->is_pengrajin && $pengrajinSeqMap->has($sRow->id)) {
-                $sRow->setAttribute('display_nomor', sprintf('%04d', $pengrajinSeqMap->get($sRow->id) + 1));
+        // Hitung nomor urut Pengrajin hanya bila ada baris Pengrajin di halaman ini
+        $hasPengrajin = $rows->contains(fn ($r) => $r->is_pengrajin);
+        if ($hasPengrajin) {
+            $pengrajinSeqMap = Spk::where('jenis_spk', 'Pengrajin')
+                ->orderBy('id', 'asc')
+                ->pluck('id')
+                ->flip();
+            foreach ($rows as $sRow) {
+                if ($sRow->is_pengrajin && $pengrajinSeqMap->has($sRow->id)) {
+                    $sRow->setAttribute('display_nomor', sprintf('%04d', $pengrajinSeqMap->get($sRow->id) + 1));
+                }
             }
         }
-
-        $belum_selesai = $spk->where('status_kerja', '!=', 'Selesai')->count();
-        $belum_proses = $spk->filter(function ($item) {
-            return $this->normalizeStatusKerja($item->status_kerja) === 'Belum Diproses';
-        })->count();
-        $diproses_count = $spk->filter(function ($item) {
-            return $this->normalizeStatusKerja($item->status_kerja) === 'Diproses';
-        })->count();
-        $selesai_count = $spk->filter(function ($item) {
-            return $this->normalizeStatusKerja($item->status_kerja) === 'Selesai';
-        })->count();
 
         $tglSekarang = Carbon::now('Asia/Jakarta');
-        foreach ($spk as $item) {
-            $item->status_kerja_norm = $this->normalizeStatusKerja($item->status_kerja);
+        $authRole = $user ? strtolower(trim((string) $user->role)) : '';
+        $authId = $user ? (int) $user->id : 0;
+        $canManageSpk = $user && $user->hasRole('Admin', 'AdminTKB', 'Pemilik', 'Developer');
+        $isAdminActor = $user && $user->isAdmin();
+        $baseUrl = rtrim(url('/'), '/');
 
-            if ($item->status_kerja_norm !== 'Selesai') {
-                $target = !empty($item->target_selesai) ? Carbon::parse($item->target_selesai) : null;
+        $data = [];
+        foreach ($rows as $idx => $surat) {
+            $statusNorm = $this->normalizeStatusKerja($surat->status_kerja);
+            $timelineText = $surat->timeline;
+            $color = 'green';
+
+            if ($statusNorm !== 'Selesai') {
+                $target = !empty($surat->target_selesai) ? Carbon::parse($surat->target_selesai) : null;
                 if (!$target) {
-                    $item->timeline = '-';
-                    $item->color = 'default';
-                    continue;
-                }
-
-                $diff = $tglSekarang->diff($target);
-                $timelineText = '';
-                if ($diff->days > 0) {
-                    $timelineText .= $diff->days . ' hari ';
-                }
-                if ($diff->h >= 0) {
-                    $timelineText .= $diff->h . ' jam ';
-                }
-                if ($diff->i > 0) {
-                    $timelineText .= $diff->i . ' menit';
-                }
-
-                if ($tglSekarang > $target) {
-                    $item->timeline = 'Lewat ' . trim($timelineText);
-                    $item->color = 'red';
-                } elseif ($diff->days < 1 && $diff->h <= 1) {
-                    $item->timeline = trim($timelineText);
-                    $item->color = 'red';
+                    $timelineText = '-';
+                    $color = 'default';
                 } else {
-                    $item->timeline = trim($timelineText);
-                    $item->color = $item->status_kerja_norm === 'Diproses' ? 'purple' : 'default';
+                    $diff = $tglSekarang->diff($target);
+                    $parts = [];
+                    if ($diff->days > 0) $parts[] = $diff->days . ' hari';
+                    if ($diff->h >= 0) $parts[] = $diff->h . ' jam';
+                    if ($diff->i > 0) $parts[] = $diff->i . ' menit';
+                    $joined = trim(implode(' ', $parts));
+                    if ($tglSekarang > $target) {
+                        $timelineText = 'Lewat ' . $joined;
+                        $color = 'red';
+                    } elseif ($diff->days < 1 && $diff->h <= 1) {
+                        $timelineText = $joined;
+                        $color = 'red';
+                    } else {
+                        $timelineText = $joined;
+                        $color = $statusNorm === 'Diproses' ? 'purple' : 'default';
+                    }
                 }
-            } else {
-                $item->color = 'green';
             }
+
+            $isLate = ($color === 'red' && $statusNorm !== 'Selesai');
+            $isExpress = ($surat->express === 'Y' && $statusNorm !== 'Selesai');
+            $rowClass = $isLate ? 'row-accent-danger' : ($isExpress ? 'row-accent-warning' : '');
+            $tglMulaiTs = $surat->tgl_mulai ? strtotime((string) $surat->tgl_mulai) : false;
+            $tglTargetTs = $surat->target_selesai ? strtotime((string) $surat->target_selesai) : false;
+            $jenisSpk = $surat->jenis_spk ?: 'Produksi';
+            $nomorTampil = e($surat->nomor_tampil);
+            $id = (int) $surat->id;
+
+            $canProcessThis = $user && (
+                $canManageSpk
+                || ($authRole === 'produksi' && $jenisSpk === 'Produksi')
+                || ($authRole === 'pengrajin' && $jenisSpk === 'Pengrajin' && (empty($surat->assigned_user_id) || (int) $surat->assigned_user_id === $authId))
+            );
+
+            // Col 1: ID SPK
+            $expressBadge = $surat->express === 'Y'
+                ? '<span class="badge py-0.5 px-1.5 fs-10 fw-bold" style="background: rgba(234, 88, 12, 0.16); color: #EA580C; border: 1px solid rgba(234, 88, 12, 0.3); border-radius: 4px;">KILAT</span>'
+                : '';
+            $colId = '<div class="d-inline-flex align-items-center gap-1">'
+                . '<span class="badge-invoice-no"><i class="ri-file-list-2-line text-muted" aria-hidden="true"></i><span>#' . $nomorTampil . '</span></span>'
+                . $expressBadge
+                . '</div>';
+
+            // Col 2: Jenis SPK
+            if ($jenisSpk === 'Pengrajin') {
+                $assignedHtml = '';
+                if ($surat->assignedUser) {
+                    $aName = e($surat->assignedUser->nama);
+                    $assignedHtml = '<div class="fs-11 text-muted mt-1 text-truncate" style="max-width: 130px; margin: 0 auto;" title="' . $aName . '">' . $aName . '</div>';
+                }
+                $colJenis = '<span class="badge-stage-design"><i class="ri-hammer-line fs-12" aria-hidden="true"></i><span>Pengrajin</span></span>' . $assignedHtml;
+            } elseif ($jenisSpk === 'Owner') {
+                $colJenis = '<span class="badge-stage-owner"><i class="ri-user-star-line fs-12" aria-hidden="true"></i><span>Owner</span></span>';
+            } else {
+                $colJenis = '<span class="badge-stage-production"><i class="ri-settings-3-line fs-12" aria-hidden="true"></i><span>Produksi</span></span>';
+            }
+
+            // Col 3: Tanggal SPK
+            $colTgl = $tglMulaiTs
+                ? '<div class="fw-semibold" style="font-size: 12px; color: var(--ibk-text); line-height: 1.2;">' . date('d/m/Y', $tglMulaiTs) . '</div><small class="text-muted" style="font-size: 11px;">' . date('H:i', $tglMulaiTs) . ' WIB</small>'
+                : '<span class="text-muted">-</span>';
+
+            // Col 4: Pekerjaan
+            $pekEsc = e($surat->pekerjaan);
+            $colPek = '<div class="spk-pekerjaan-clamp" title="' . $pekEsc . '">' . $pekEsc . '</div>';
+
+            // Col 5: Pelanggan
+            if ($jenisSpk === 'Owner' && (empty($surat->customer) || trim((string) $surat->customer) === '-')) {
+                $colCust = '<span class="text-muted">-</span>';
+            } else {
+                $custEsc = e($surat->customer);
+                $colCust = '<div class="fw-bold text-truncate" style="max-width: 125px; margin: 0 auto; color: var(--ibk-text); font-size: 12.5px;" title="' . $custEsc . '"><i class="ri-user-3-line text-muted fs-12 me-1" aria-hidden="true"></i>' . $custEsc . '</div>';
+            }
+
+            // Col 6: Jenis Bahan
+            $bahanText = $surat->jenis_bahan ?: '-';
+            $bahanEsc = e($bahanText);
+            $colBahan = '<div class="text-muted text-truncate" style="max-width: 120px; font-size: 12.5px;" title="' . $bahanEsc . '">' . $bahanEsc . '</div>';
+
+            // Col 7: Target Selesai
+            $colTarget = $tglTargetTs
+                ? '<div class="fw-semibold" style="font-size: 12px; color: var(--ibk-text); line-height: 1.2;">' . date('d/m/Y', $tglTargetTs) . '</div><small class="text-muted" style="font-size: 11px;">' . date('H:i', $tglTargetTs) . ' WIB</small>'
+                : '<span class="text-muted">-</span>';
+
+            // Col 8: Timeline
+            $tlTitle = $isLate ? 'Melewati batas target penyelesaian' : 'Status waktu pengerjaan';
+            $tlBadge = $isLate
+                ? '<span class="badge-timeline-overdue"><i class="ri-alarm-warning-fill" aria-hidden="true"></i>' . e($timelineText) . '</span>'
+                : '<span class="badge-timeline-ontime"><i class="ri-check-line" aria-hidden="true"></i>' . e($timelineText ?: 'Tepat waktu') . '</span>';
+            $colTl = '<div class="d-flex align-items-center justify-content-center" style="height: 36px;" title="' . $tlTitle . '">' . $tlBadge . '</div>';
+
+            // Col 9: Status Kerja
+            $rowWaUrl = ($canProcessThis && !$isAdminActor && $statusNorm === 'Selesai')
+                ? self::buildAdminWaUrl($surat, $user)
+                : null;
+            $rowWaEsc = $rowWaUrl ? e($rowWaUrl) : '';
+
+            if ($canProcessThis && $isAdminActor) {
+                if ($statusNorm === 'Selesai') {
+                    $btnInner = '<span class="badge-status-selesai"><i class="ri-checkbox-circle-fill fs-13" aria-hidden="true"></i><span>Selesai</span><i class="ri-arrow-down-s-line fs-14 ms-1" aria-hidden="true"></i></span>';
+                    $menuInner = '<li><a class="dropdown-item" href="' . $baseUrl . '/ubah-proses-spk/' . $id . '?status=Belum%20Diproses"><i class="ri-time-line fs-15 text-secondary" aria-hidden="true"></i><span>Ubah ke Belum Selesai</span></a></li>';
+                } else {
+                    $btnInner = '<span class="badge-stage-pending"><i class="ri-time-line fs-13" aria-hidden="true"></i><span>Belum Selesai</span><i class="ri-arrow-down-s-line fs-14 ms-1" aria-hidden="true"></i></span>';
+                    $menuInner = '<li><a class="dropdown-item text-success" href="' . $baseUrl . '/ubah-proses-spk/' . $id . '?status=Selesai"><i class="ri-checkbox-circle-line fs-15 text-success" aria-hidden="true"></i><span>Tandai Selesai</span></a></li>';
+                }
+                $colStatus = '<div class="dropdown d-inline-block"><button class="btn btn-badge-action dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-popper-config=\'{"strategy":"fixed"}\' aria-expanded="false" aria-label="Ubah Status Kerja SPK #' . $id . '">' . $btnInner . '</button><ul class="dropdown-menu dropdown-menu-end">' . $menuInner . '</ul></div>';
+            } elseif ($canProcessThis) {
+                if ($statusNorm === 'Selesai') {
+                    $btnInner = '<span class="badge-status-selesai"><i class="ri-checkbox-circle-fill fs-13" aria-hidden="true"></i><span>Selesai</span><i class="ri-arrow-down-s-line fs-14 ms-1" aria-hidden="true"></i></span>';
+                    $menuInner = '<li><a class="dropdown-item" href="' . $baseUrl . '/ubah-proses-spk/' . $id . '?status=Diproses"><i class="ri-play-circle-line fs-15 text-warning" aria-hidden="true"></i><span>Ubah ke Diproses</span></a></li>'
+                        . '<li><a class="dropdown-item" href="' . $baseUrl . '/ubah-proses-spk/' . $id . '?status=Belum%20Diproses"><i class="ri-time-line fs-15 text-secondary" aria-hidden="true"></i><span>Ubah ke Belum Diproses</span></a></li>'
+                        . ($rowWaEsc ? '<li class="dropdown-divider"></li><li><a class="dropdown-item text-success" href="' . $rowWaEsc . '" target="_blank" rel="noopener"><i class="ri-whatsapp-line fs-15 text-success" aria-hidden="true"></i><span>Kabari Admin via WA</span></a></li>' : '');
+                } elseif ($statusNorm === 'Diproses') {
+                    $btnInner = '<span class="badge-stage-production"><i class="ri-loader-4-line fs-13" aria-hidden="true"></i><span>Diproses</span><i class="ri-arrow-down-s-line fs-14 ms-1" aria-hidden="true"></i></span>';
+                    $menuInner = '<li><a class="dropdown-item" href="' . $baseUrl . '/ubah-proses-spk/' . $id . '?status=Belum%20Diproses"><i class="ri-time-line fs-15 text-secondary" aria-hidden="true"></i><span>Ubah ke Belum Diproses</span></a></li>'
+                        . '<li><a class="dropdown-item text-success" href="' . $baseUrl . '/ubah-proses-spk/' . $id . '?status=Selesai"><i class="ri-checkbox-circle-line fs-15 text-success" aria-hidden="true"></i><span>Tandai Selesai (Kirim WA)</span></a></li>';
+                } else {
+                    $btnInner = '<span class="badge-stage-pending"><i class="ri-time-line fs-13" aria-hidden="true"></i><span>Belum Diproses</span><i class="ri-arrow-down-s-line fs-14 ms-1" aria-hidden="true"></i></span>';
+                    $menuInner = '<li><a class="dropdown-item" href="' . $baseUrl . '/ubah-proses-spk/' . $id . '?status=Diproses"><i class="ri-play-circle-line fs-15 text-warning" aria-hidden="true"></i><span>Ubah ke Diproses</span></a></li>';
+                }
+                $waMini = ($statusNorm === 'Selesai' && $rowWaEsc)
+                    ? '<a href="' . $rowWaEsc . '" target="_blank" rel="noopener" class="btn-wa-mini" title="Kabari Admin via WhatsApp" aria-label="Kabari Admin via WhatsApp untuk SPK #' . $id . '"><i class="ri-whatsapp-line" aria-hidden="true"></i></a>'
+                    : '';
+                $colStatus = '<div class="d-inline-flex align-items-center justify-content-center gap-1"><div class="dropdown d-inline-block"><button class="btn btn-badge-action dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-popper-config=\'{"strategy":"fixed"}\' aria-expanded="false" aria-label="Ubah Status Kerja SPK #' . $id . '">' . $btnInner . '</button><ul class="dropdown-menu dropdown-menu-end">' . $menuInner . '</ul></div>' . $waMini . '</div>';
+            } else {
+                if ($statusNorm === 'Selesai') {
+                    $colStatus = '<span class="badge-status-selesai"><i class="ri-checkbox-circle-fill fs-13" aria-hidden="true"></i><span>Selesai</span></span>';
+                } elseif ($statusNorm === 'Diproses') {
+                    $colStatus = '<span class="badge-stage-production"><i class="ri-loader-4-line fs-13" aria-hidden="true"></i><span>Diproses</span></span>';
+                } else {
+                    $colStatus = '<span class="badge-stage-pending"><i class="ri-time-line fs-13" aria-hidden="true"></i><span>Belum Diproses</span></span>';
+                }
+            }
+
+            // Col 10: Aksi Dropdown
+            $aksiItems = '<li><a class="dropdown-item item-orange" href="' . $baseUrl . '/lihat-spk/' . $id . '"><i class="ri-eye-line" aria-hidden="true"></i><span>Lihat SPK</span></a></li>';
+            if ($canProcessThis) {
+                $aksiItems .= '<li class="dropdown-divider"></li>';
+                if ($isAdminActor) {
+                    if ($statusNorm === 'Selesai') {
+                        $aksiItems .= '<li><a class="dropdown-item item-muted" href="' . $baseUrl . '/ubah-proses-spk/' . $id . '?status=Belum%20Diproses"><i class="ri-time-line" aria-hidden="true"></i><span>Belum Selesai</span></a></li>';
+                    } else {
+                        $aksiItems .= '<li><a class="dropdown-item item-green" href="' . $baseUrl . '/ubah-proses-spk/' . $id . '?status=Selesai"><i class="ri-checkbox-circle-line" aria-hidden="true"></i><span>Tandai Selesai</span></a></li>';
+                    }
+                } else {
+                    if ($statusNorm === 'Belum Diproses') {
+                        $aksiItems .= '<li><a class="dropdown-item item-amber" href="' . $baseUrl . '/ubah-proses-spk/' . $id . '?status=Diproses"><i class="ri-play-circle-line" aria-hidden="true"></i><span>Ubah ke Diproses</span></a></li>';
+                    } elseif ($statusNorm === 'Diproses') {
+                        $aksiItems .= '<li><a class="dropdown-item item-muted" href="' . $baseUrl . '/ubah-proses-spk/' . $id . '?status=Belum%20Diproses"><i class="ri-time-line" aria-hidden="true"></i><span>Ubah ke Belum Diproses</span></a></li>';
+                        $aksiItems .= '<li><a class="dropdown-item item-green" href="' . $baseUrl . '/ubah-proses-spk/' . $id . '?status=Selesai"><i class="ri-checkbox-circle-line" aria-hidden="true"></i><span>Selesai &amp; Kirim WA</span></a></li>';
+                    } else {
+                        $aksiItems .= '<li><a class="dropdown-item item-amber" href="' . $baseUrl . '/ubah-proses-spk/' . $id . '?status=Diproses"><i class="ri-play-circle-line" aria-hidden="true"></i><span>Ubah ke Diproses</span></a></li>';
+                        $aksiItems .= '<li><a class="dropdown-item item-muted" href="' . $baseUrl . '/ubah-proses-spk/' . $id . '?status=Belum%20Diproses"><i class="ri-time-line" aria-hidden="true"></i><span>Ubah ke Belum Diproses</span></a></li>';
+                        if ($rowWaEsc) {
+                            $aksiItems .= '<li><a class="dropdown-item item-green" href="' . $rowWaEsc . '" target="_blank" rel="noopener"><i class="ri-whatsapp-line" aria-hidden="true"></i><span>Kabari Admin (WA)</span></a></li>';
+                        }
+                    }
+                }
+            }
+            if ($canManageSpk) {
+                $aksiItems .= '<li class="dropdown-divider"></li>'
+                    . '<li><a class="dropdown-item item-blue" href="' . $baseUrl . '/edit-spk/' . $id . '"><i class="ri-pencil-line" aria-hidden="true"></i><span>Edit SPK</span></a></li>'
+                    . '<li><a class="dropdown-item item-amber" target="_blank" href="' . $baseUrl . '/cetak-spk/' . $id . '"><i class="ri-printer-line" aria-hidden="true"></i><span>Cetak SPK</span></a></li>';
+            }
+            $aksiItems .= '<li><button type="button" class="dropdown-item btn-share-spk"'
+                . ' data-nomor="' . $nomorTampil . '"'
+                . ' data-jenis="' . e($jenisSpk) . '"'
+                . ' data-pelanggan="' . e($surat->customer) . '"'
+                . ' data-pekerjaan="' . $pekEsc . '"'
+                . ' data-target="' . e($tglTargetTs ? date('d/m/Y H:i', $tglTargetTs) . ' WIB' : '-') . '"'
+                . ' data-status="' . e($statusNorm) . '"'
+                . ' data-timeline="' . e($timelineText ?: '-') . '"'
+                . ' data-url="' . $baseUrl . '/lihat-spk/' . $id . '">'
+                . '<i class="ri-whatsapp-line fs-15 text-success" aria-hidden="true"></i><span>Share SPK</span></button></li>';
+            if ($canManageSpk) {
+                $aksiItems .= '<li class="dropdown-divider"></li>'
+                    . '<li><button type="button" data-bs-toggle="modal" data-bs-target="#deleteModal" class="dropdown-item item-red hapus-btn" value="' . $id . '" data-url="' . $baseUrl . '/delete-spk/' . $id . '"><i class="ri-delete-bin-line" aria-hidden="true"></i><span>Hapus SPK</span></button></li>';
+            }
+            $colAksi = '<div class="dropdown tokabe-action-dropdown"><button class="btn btn-action-ghost" type="button" data-bs-toggle="dropdown" data-bs-popper-config=\'{"strategy":"fixed"}\' aria-expanded="false" aria-label="Menu Aksi SPK #' . $id . '"><i class="ri-more-2-fill fs-16" aria-hidden="true"></i></button><ul class="dropdown-menu dropdown-menu-end spk-action-menu">' . $aksiItems . '</ul></div>';
+
+            $data[] = [
+                'DT_RowClass' => $rowClass,
+                'no' => (string) ($start + $idx + 1),
+                'id_spk' => $colId,
+                'jenis_spk' => $colJenis,
+                'tgl_mulai' => $colTgl,
+                'pekerjaan' => $colPek,
+                'customer' => $colCust,
+                'jenis_bahan' => $colBahan,
+                'target_selesai' => $colTarget,
+                'timeline' => $colTl,
+                'status_kerja' => $colStatus,
+                'aksi' => $colAksi,
+            ];
         }
 
-        return view('pages.SPK.daftar-spk', compact(
-            'spk',
-            'belum_selesai',
-            'belum_proses',
-            'diproses_count',
-            'selesai_count',
-            'noInvMonth',
-            'tlDesgnMonth',
-            'tlProdMonth',
-            'tlMonth',
-            'noInvWeek',
-            'tlDesgnWeek',
-            'tlProdWeek',
-            'tlWeek'
-        ));
+        return response()->json([
+            'draw' => $draw,
+            'recordsTotal' => $recordsTotal,
+            'recordsFiltered' => $recordsFiltered,
+            'data' => $data,
+        ]);
     }
 
     /**
