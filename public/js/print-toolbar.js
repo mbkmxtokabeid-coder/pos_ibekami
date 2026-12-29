@@ -12,6 +12,7 @@
     var showPageNumbers = !!cfg.showPageNumbers;
     var pdfFillPage = !!cfg.pdfFillPage;
     var fullPagePrint = !!cfg.fullPagePrint;
+    var forceA4Print = !!cfg.forceA4Print;
     var onConfigChange = typeof cfg.onConfigChange === 'function' ? cfg.onConfigChange : null;
 
     // Load saved localStorage preferences if URL didn't explicitly pass ?size / ?orientation
@@ -75,7 +76,13 @@
       }
 
       var pageSizeCss, pageMarginCss, pageNumSizeCss, pageRightPadCss;
-      if (fullPagePrint) {
+      if (forceA4Print) {
+        // Print preview always uses A4 (matching Gambar 1 exactly on Portrait & Landscape, avoiding Windows Letter overflow)
+        pageSizeCss = 'A4 ' + normOrient;
+        pageMarginCss = pageMarginMode === 'zero' ? (showPageNumbers ? '0 0 6mm 0' : '0') : (normOrient === 'landscape' ? '9mm' : '10mm');
+        pageNumSizeCss = '8.5pt';
+        pageRightPadCss = '9mm';
+      } else if (fullPagePrint) {
         // Use orientation-only @page size so Chrome/Windows (Letter or A4) & Android always print edge-to-edge with margin-top: 0 (hides browser date/title header!)
         pageSizeCss = normOrient;
         pageMarginCss = pageMarginMode === 'zero' ? (showPageNumbers ? '0 0 6mm 0' : '0') : (normOrient === 'landscape' ? '9mm' : '10mm');

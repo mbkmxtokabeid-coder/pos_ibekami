@@ -13,26 +13,10 @@
   $ogDesc = $jenisSpkLabel . ' #' . ($spk->nomor_tampil ?? ($spk->id ?? '0')) . ' | ' . ($spk->customer ?? '-') . ' | ' . ($spk->pekerjaan ?? '-') . ' - IBEKAMI.ID';
   $pdfFileName = 'SPK-' . \Illuminate\Support\Str::slug($spkKode . '-' . ($spk->customer ?: 'IBEKAMI')) . '.pdf';
 
-  $initPageSizeCss = match ($defaultPrintSize) {
-      'a6' => $defaultOrientation === 'landscape' ? '148mm 105mm' : '105mm 148mm',
-      'a5' => 'A5 ' . $defaultOrientation,
-      default => 'A4 ' . $defaultOrientation,
-  };
-  $initPageBottomMargin = match ($defaultPrintSize) {
-      'a6' => '4mm',
-      'a5' => '5mm',
-      default => '6mm',
-  };
-  $initPageRightPad = match ($defaultPrintSize) {
-      'a6' => '4.5mm',
-      'a5' => '6.5mm',
-      default => '9mm',
-  };
-  $initPageNumSize = match ($defaultPrintSize) {
-      'a6' => '6.5pt',
-      'a5' => '7.5pt',
-      default => '8.5pt',
-  };
+  $initPageSizeCss = 'A4 ' . $defaultOrientation;
+  $initPageBottomMargin = '6mm';
+  $initPageRightPad = '9mm';
+  $initPageNumSize = '8.5pt';
 @endphp
 <!doctype html>
 <html lang="id" class="print-{{ $defaultPrintSize }} orient-{{ $defaultOrientation }}">
@@ -207,30 +191,37 @@
     }
     .banner-orb-1 {
       position: absolute;
-      right: 0.7em;
-      top: -1.8em;
-      width: 4.5em;
-      height: 4.5em;
+      right: -0.9em;
+      top: -1.4em;
+      width: 4.6em;
+      height: 4.6em;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.16);
+      pointer-events: none;
+      z-index: 0;
     }
     .banner-orb-2 {
       position: absolute;
-      right: 0.9em;
-      bottom: -2.2em;
-      width: 4.2em;
-      height: 4.2em;
+      right: 0.8em;
+      bottom: -2.0em;
+      width: 3.6em;
+      height: 3.6em;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.28);
+      pointer-events: none;
+      z-index: 0;
     }
     .banner-orb-3 {
       position: absolute;
-      right: 6.4em;
-      bottom: 0.9em;
-      width: 1.1em;
-      height: 1.1em;
+      right: 4.8em;
+      top: 0.9em;
+      bottom: auto;
+      width: 0.8em;
+      height: 0.8em;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+      z-index: 0;
     }
 
     /* BODY */
@@ -389,39 +380,47 @@
     }
     .foot-orb-l1 {
       position: absolute;
-      left: -1.1em;
-      bottom: -2.2em;
-      width: 4.6em;
-      height: 4.6em;
+      left: -1.4em;
+      bottom: -2.4em;
+      width: 4.4em;
+      height: 4.4em;
       border-radius: 50%;
-      background: rgba(180, 83, 9, 0.35);
+      background: rgba(180, 83, 9, 0.30);
+      pointer-events: none;
+      z-index: 0;
     }
     .foot-orb-l2 {
       position: absolute;
-      left: 3.4em;
-      top: 0.8em;
-      width: 1.3em;
-      height: 1.3em;
+      left: 1.55em;
+      top: 0.7em;
+      width: 1.05em;
+      height: 1.05em;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.38);
+      pointer-events: none;
+      z-index: 0;
     }
     .foot-orb-r1 {
       position: absolute;
       right: 0.8em;
       top: 0.55em;
-      width: 1.65em;
-      height: 1.65em;
+      width: 1.25em;
+      height: 1.25em;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.42);
+      pointer-events: none;
+      z-index: 0;
     }
     .foot-orb-r2 {
       position: absolute;
-      right: -0.7em;
-      bottom: -0.85em;
-      width: 2em;
-      height: 2em;
+      right: -0.8em;
+      bottom: -0.9em;
+      width: 2.1em;
+      height: 2.1em;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.22);
+      pointer-events: none;
+      z-index: 0;
     }
 
     /* LANDSCAPE COMPACT TUNING */
@@ -433,7 +432,7 @@
     html.orient-landscape .spk-table td { padding: 0.45em 0.75em; }
     html.orient-landscape .spk-image-container { min-height: 8em; padding: 0.85em 1em; }
     html.orient-landscape .spk-image-empty { min-height: 4.5em; }
-    html.orient-landscape .doc-footer { padding: 0.62em 2em 0.66em 4em; }
+    html.orient-landscape .doc-footer { padding: 0.62em 2.2em 0.66em 5em; }
 
     @media screen and (max-width: 640px) {
       .doc-header {
@@ -445,7 +444,35 @@
       }
       .doc-orange-banner {
         border-bottom-left-radius: 0;
-        padding: 1em 1.25em;
+        padding: 1em 3.6em 1em 1.25em;
+      }
+      .doc-orange-banner h1 {
+        font-size: clamp(1.35em, 5.2vw, 1.85em);
+      }
+      .doc-banner-sub {
+        font-size: clamp(0.76em, 3vw, 0.88em);
+      }
+      .banner-orb-1 {
+        width: 3.5em;
+        height: 3.5em;
+        right: -1.1em;
+        top: -1.3em;
+        background: rgba(255, 255, 255, 0.16);
+      }
+      .banner-orb-2 {
+        width: 2.8em;
+        height: 2.8em;
+        right: 0.3em;
+        bottom: -1.6em;
+        background: rgba(255, 255, 255, 0.26);
+      }
+      .banner-orb-3 {
+        width: 0.65em;
+        height: 0.65em;
+        right: 3.2em;
+        top: 0.7em;
+        bottom: auto;
+        background: rgba(255, 255, 255, 0.44);
       }
       .doc-body {
         padding: 1.1em 1.1em 1.25em 1.1em;
@@ -456,11 +483,40 @@
       .doc-footer {
         flex-direction: column;
         align-items: flex-start;
-        padding: 1em 1.25em;
+        gap: 0.55em;
+        padding: 1em 2.8em 1em 1.25em;
       }
       .footer-right {
         text-align: left;
         padding-right: 0;
+      }
+      .foot-orb-l1 {
+        width: 3.8em;
+        height: 3.8em;
+        left: -1.9em;
+        bottom: -2.2em;
+        background: rgba(180, 83, 9, 0.28);
+      }
+      .foot-orb-l2 {
+        width: 0.75em;
+        height: 0.75em;
+        left: 0.35em;
+        top: 0.45em;
+        background: rgba(255, 255, 255, 0.34);
+      }
+      .foot-orb-r1 {
+        width: 1.05em;
+        height: 1.05em;
+        right: 0.6em;
+        top: 0.5em;
+        background: rgba(255, 255, 255, 0.34);
+      }
+      .foot-orb-r2 {
+        width: 2.1em;
+        height: 2.1em;
+        right: -0.9em;
+        bottom: -0.9em;
+        background: rgba(255, 255, 255, 0.22);
       }
     }
 
@@ -468,14 +524,20 @@
       position: fixed !important;
       left: -9999px !important;
       top: 0 !important;
-      width: var(--paper-w) !important;
+      width: 210mm !important;
       max-width: none !important;
       min-height: 0 !important;
-      height: calc(var(--paper-h) - var(--page-margin-bottom)) !important;
-      padding: var(--safe-pad-y) var(--safe-pad-x) 2mm var(--safe-pad-x) !important;
-      font-size: calc(10.5pt * var(--doc-scale) * var(--doc-fit)) !important;
+      height: 291mm !important;
+      padding: 8mm 9mm 2mm 9mm !important;
+      font-size: calc(10.5pt * var(--doc-fit)) !important;
       line-height: 1.4 !important;
       visibility: hidden !important;
+    }
+    html.orient-landscape .doc-sheet.is-measuring {
+      width: 297mm !important;
+      height: 204mm !important;
+      padding: 7mm 9mm 2mm 9mm !important;
+      font-size: calc(10.08pt * var(--doc-fit)) !important;
     }
     .doc-sheet.is-measuring .doc-body {
       padding: 1.15em 0 0.95em 0 !important;
@@ -535,22 +597,30 @@
         overflow: visible !important;
       }
       .doc-sheet {
-        width: var(--paper-w) !important;
-        max-width: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
         min-height: 0 !important;
         height: auto !important;
-        padding: var(--safe-pad-y) var(--safe-pad-x) 2mm var(--safe-pad-x) !important;
+        padding: 8mm 9mm 2mm 9mm !important;
         margin: 0 !important;
         border-radius: 0 !important;
         box-shadow: none !important;
         transform: none !important;
         display: flex !important;
         flex-direction: column !important;
-        font-size: calc(10.5pt * var(--doc-scale) * var(--doc-fit)) !important;
+        font-size: calc(10.5pt * var(--doc-fit)) !important;
         line-height: 1.4 !important;
       }
       .doc-sheet:not(.is-multipage) {
-        min-height: calc(var(--paper-h) - var(--page-margin-bottom) - 1mm) !important;
+        min-height: 288mm !important;
+      }
+      html.orient-landscape .doc-sheet {
+        width: 100% !important;
+        padding: 7mm 9mm 2mm 9mm !important;
+        font-size: calc(10.08pt * var(--doc-fit)) !important;
+      }
+      html.orient-landscape .doc-sheet:not(.is-multipage) {
+        min-height: 201mm !important;
       }
       .doc-body {
         padding: 1.15em 0 0.95em 0 !important;
@@ -559,9 +629,16 @@
       .doc-footer {
         margin-top: auto !important;
         flex-shrink: 0 !important;
-        padding: 0.85em 2.2em 0.9em 4.2em !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 0.85em 2.2em 0.9em 5em !important;
         page-break-inside: avoid;
         break-inside: avoid;
+      }
+      .footer-right {
+        text-align: right !important;
+        padding-right: 2.2em !important;
       }
       .spk-table tr {
         page-break-inside: avoid;
@@ -716,7 +793,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-<script src="{{ asset('js/print-toolbar.js') }}?v=20261226a"></script>
+<script src="{{ asset('js/print-toolbar.js') }}?v=20261229a"></script>
 <script>
   (function () {
     function fitSpkSheetToPaper() {
@@ -764,7 +841,7 @@
       shareText: @json($ogDesc),
       pageMarginMode: 'zero',
       pdfFillPage: true,
-      fullPagePrint: true,
+      forceA4Print: true,
       showPageNumbers: true,
       autoPrint: false,
       onConfigChange: function () {

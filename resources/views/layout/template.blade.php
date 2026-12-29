@@ -99,7 +99,7 @@
 <!-- Global Responsive Custom Select & Date/Time Picker -->
 <link href="{{asset('css/ibk-custom-select.css')}}?v=20261226d" rel="stylesheet" type="text/css" />
 <!-- Global Mobile-Friendly System (All Roles & All Devices) -->
-<link href="{{asset('css/ibk-mobile.css')}}?v=20261229a" rel="stylesheet" type="text/css" />
+<link href="{{asset('css/ibk-mobile.css')}}?v=20261229b" rel="stylesheet" type="text/css" />
 
 <script>
     // Pastikan default sidebar adalah sm-hover untuk micro-expand rail
@@ -1602,14 +1602,15 @@
             right: auto !important;
             width: 265px !important;
             max-width: 84vw !important;
-            height: auto !important;
+            height: var(--ibk-vvh, 100dvh) !important;
             min-height: 0 !important;
-            max-height: none !important;
+            max-height: 100lvh !important;
             display: flex !important;
             flex-direction: column !important;
             padding: 0 !important;
             margin: 0 !important;
             contain: none !important;
+            overscroll-behavior: none !important;
             transform: translateX(-105%) !important;
             transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.28s !important;
             z-index: 1055 !important;
@@ -1620,6 +1621,7 @@
             height: auto !important;
             min-height: 60px !important;
             padding: max(8px, env(safe-area-inset-top)) 0 8px 0 !important;
+            touch-action: none;
         }
         .app-menu.navbar-menu.shadcn-sidebar #scrollbar,
         .app-menu.navbar-menu.shadcn-sidebar #scrollbar.h-100 {
@@ -1630,6 +1632,7 @@
             overflow-y: auto !important;
             overflow-x: hidden !important;
             overscroll-behavior: contain !important;
+            touch-action: pan-y !important;
             -webkit-overflow-scrolling: touch !important;
         }
         .app-menu.navbar-menu.shadcn-sidebar #scrollbar .simplebar-wrapper,
@@ -1643,11 +1646,18 @@
         .app-menu.navbar-menu.shadcn-sidebar .sidebar-user-footer {
             flex: 0 0 auto !important;
             margin-top: auto !important;
-            padding-bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+            padding-bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+            touch-action: none;
         }
         /* Sidebar terbuka saat tombol hamburger diklik */
+        html.ibk-mobile-nav-open,
         body.ibk-mobile-nav-open {
             overflow: hidden !important;
+            overscroll-behavior: none !important;
+            height: 100% !important;
+        }
+        html.ibk-mobile-nav-open #layout-wrapper {
+            overflow: visible !important;
         }
         body.ibk-mobile-nav-open .app-menu.navbar-menu.shadcn-sidebar {
             transform: translateX(0) !important;
@@ -1674,6 +1684,7 @@
         body.ibk-mobile-nav-open .shadcn-sidebar .menu-text {
             display: inline-block !important;
         }
+        html.ibk-mobile-nav-open .vertical-overlay,
         body.ibk-mobile-nav-open .vertical-overlay {
             display: block !important;
             position: fixed !important;
@@ -1681,9 +1692,15 @@
             bottom: 0 !important;
             left: 0 !important;
             right: 0 !important;
-            height: auto !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            height: 100lvh !important;
+            min-height: 100% !important;
             background: rgba(15, 23, 42, 0.55) !important;
             backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+            touch-action: none !important;
+            overscroll-behavior: none !important;
             z-index: 1045 !important;
             cursor: pointer;
         }
@@ -3447,13 +3464,44 @@ html.theme-light #layout-wrapper table.dataTable > tbody > tr.child {
                 });
             }
 
-            // 1b. Mobile Sidebar Drawer Toggle (< 768px)
+            // 1b. Mobile Sidebar Drawer Toggle (< 768px) with strict scroll-lock
             var mobileMenuBtn = document.getElementById("ibkMobileMenuBtn");
             var mobileMenuIcon = document.getElementById("ibkMobileMenuIcon");
             var verticalOverlay = document.querySelector(".vertical-overlay");
+            var mobileNavScrollY = 0;
+
+            function syncMobileViewportHeight() {
+                var h = (window.visualViewport && window.visualViewport.height)
+                    ? Math.round(window.visualViewport.height)
+                    : window.innerHeight;
+                if (h > 0) {
+                    document.documentElement.style.setProperty("--ibk-vvh", h + "px");
+                }
+            }
 
             function setMobileNavOpen(open) {
-                document.body.classList.toggle("ibk-mobile-nav-open", open);
+                var currentlyOpen = document.body.classList.contains("ibk-mobile-nav-open");
+                if (open && !currentlyOpen) {
+                    mobileNavScrollY = window.scrollY || window.pageYOffset || 0;
+                    syncMobileViewportHeight();
+                    document.documentElement.classList.add("ibk-mobile-nav-open");
+                    document.body.classList.add("ibk-mobile-nav-open");
+                    document.body.style.position = "fixed";
+                    document.body.style.top = (-mobileNavScrollY) + "px";
+                    document.body.style.left = "0";
+                    document.body.style.right = "0";
+                    document.body.style.width = "100%";
+                } else if (!open && currentlyOpen) {
+                    document.documentElement.classList.remove("ibk-mobile-nav-open");
+                    document.body.classList.remove("ibk-mobile-nav-open");
+                    document.body.style.position = "";
+                    document.body.style.top = "";
+                    document.body.style.left = "";
+                    document.body.style.right = "";
+                    document.body.style.width = "";
+                    document.documentElement.style.removeProperty("--ibk-vvh");
+                    window.scrollTo(0, mobileNavScrollY);
+                }
                 if (mobileMenuBtn) {
                     mobileMenuBtn.setAttribute("aria-expanded", open ? "true" : "false");
                 }
@@ -3473,6 +3521,9 @@ html.theme-light #layout-wrapper table.dataTable > tbody > tr.child {
                 verticalOverlay.addEventListener("click", function () {
                     setMobileNavOpen(false);
                 });
+                verticalOverlay.addEventListener("touchmove", function (e) {
+                    e.preventDefault();
+                }, { passive: false });
             }
             document.addEventListener("keydown", function (e) {
                 if (e.key === "Escape" && document.body.classList.contains("ibk-mobile-nav-open")) {
@@ -3482,8 +3533,17 @@ html.theme-light #layout-wrapper table.dataTable > tbody > tr.child {
             window.addEventListener("resize", function () {
                 if (window.innerWidth >= 768 && document.body.classList.contains("ibk-mobile-nav-open")) {
                     setMobileNavOpen(false);
+                } else if (document.body.classList.contains("ibk-mobile-nav-open")) {
+                    syncMobileViewportHeight();
                 }
             });
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener("resize", function () {
+                    if (document.body.classList.contains("ibk-mobile-nav-open")) {
+                        syncMobileViewportHeight();
+                    }
+                });
+            }
 
             // 2. Keep sidebar expanded while dropdown is open
             var sidebar = document.querySelector(".navbar-menu");

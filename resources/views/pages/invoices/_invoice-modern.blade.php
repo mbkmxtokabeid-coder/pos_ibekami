@@ -170,19 +170,9 @@
   }
 
   $itemCount = count($normalizedItems);
-  if ($defaultPrintSize === 'a6') {
-      $isMultiPage = $defaultOrientation === 'portrait'
-          ? ($itemCount >= 6 || $totalDescLen > 300)
-          : ($itemCount >= 5 || $totalDescLen > 240);
-  } elseif ($defaultPrintSize === 'a5') {
-      $isMultiPage = $defaultOrientation === 'landscape'
-          ? ($itemCount >= 5 || $totalDescLen > 280)
-          : ($itemCount >= 8 || $totalDescLen > 420);
-  } else {
-      $isMultiPage = $defaultOrientation === 'landscape'
-          ? ($itemCount >= 9 || $totalDescLen > 520)
-          : ($itemCount >= 14 || $totalDescLen > 850);
-  }
+  $isMultiPage = $defaultOrientation === 'landscape'
+      ? ($itemCount >= 9 || $totalDescLen > 520)
+      : ($itemCount >= 14 || $totalDescLen > 850);
 
   $pageTitle = trim(($namaInv ?? 'Invoice') . ' ' . ($penjualan->nomor_invoice ?? '') . ' - ' . ($penjualan->customer ?? ''));
   $ogDesc = 'Status: ' . $statusDisplayText
@@ -221,16 +211,8 @@
 
   <!-- Dynamic @page size & orientation (A4/A5/A6, Portrait/Landscape) -->
   @php
-    $initPageSizeCss = match ($defaultPrintSize) {
-        'a6' => $defaultOrientation === 'portrait' ? '105mm 148mm' : '148mm 105mm',
-        'a5' => 'A5 ' . $defaultOrientation,
-        default => 'A4 ' . $defaultOrientation,
-    };
-    $initPageMarginCss = match ($defaultPrintSize) {
-        'a6' => '4mm',
-        'a5' => $defaultOrientation === 'landscape' ? '7mm' : '8mm',
-        default => $defaultOrientation === 'landscape' ? '9mm' : '10mm',
-    };
+    $initPageSizeCss = 'A4 ' . $defaultOrientation;
+    $initPageMarginCss = $defaultOrientation === 'landscape' ? '9mm' : '10mm';
   @endphp
   <style id="dynamic-page-style">
     @page {
@@ -1561,20 +1543,8 @@
       .invoice-sheet:not(.is-multipage) {
         min-height: 274mm !important;
       }
-      html.print-a4.orient-landscape .invoice-sheet:not(.is-multipage) {
+      html.orient-landscape .invoice-sheet:not(.is-multipage) {
         min-height: 189mm !important;
-      }
-      html.print-a5 .invoice-sheet:not(.is-multipage) {
-        min-height: 191mm !important;
-      }
-      html.print-a5.orient-landscape .invoice-sheet:not(.is-multipage) {
-        min-height: 131mm !important;
-      }
-      html.print-a6 .invoice-sheet:not(.is-multipage) {
-        min-height: 94mm !important;
-      }
-      html.print-a6.orient-portrait .invoice-sheet:not(.is-multipage) {
-        min-height: 137mm !important;
       }
       .inv-body {
         flex: 1 0 auto !important;
@@ -1726,205 +1696,21 @@
       .footer-left, .footer-right { font-size: 8.5pt; line-height: 1.45; }
       .footer-right { padding-right: 11mm; }
 
-      /* --- A5 PRINT SCALE (when html.print-a5) --- */
-      html.print-a5 body {
-        font-size: 7.5pt;
-        line-height: 1.32;
-      }
-      html.print-a5 .watermark-bg {
-        font-size: 48pt;
-      }
-      html.print-a5 .inv-header {
-        min-height: 15mm;
-      }
-      html.print-a5 .inv-brand-box {
-        width: 39mm;
-        padding: 1.8mm 2.5mm 1.5mm 3mm;
-      }
-      html.print-a5 .inv-brand-logo {
-        height: 8.5mm;
-      }
-      html.print-a5 .inv-brand-text {
-        font-size: 6.5pt;
-      }
-      html.print-a5 .inv-brand-tagline {
-        font-size: 4.6pt;
-      }
-      html.print-a5 .inv-orange-banner {
-        border-bottom-left-radius: 7mm;
-        padding: 2.5mm 7mm 3mm 8mm;
-      }
-      html.print-a5 .inv-orange-banner h1 {
-        font-size: 17pt;
-      }
-      html.print-a5 .banner-orb-1 { width: 34px; height: 34px; right: 5px; top: -14px; }
-      html.print-a5 .banner-orb-2 { width: 30px; height: 30px; right: 6px; bottom: -15px; }
-      html.print-a5 .banner-orb-3 { width: 9px; height: 9px; right: 44px; bottom: 7px; }
-      html.print-a5 .inv-body {
-        padding: 4mm 5mm 4mm 5mm;
-      }
-      html.print-a5 .inv-meta-row {
-        gap: 3mm;
-        margin-bottom: 3.5mm;
-      }
-      html.print-a5 .bill-to-wrap {
-        gap: 2.5mm;
-      }
-      html.print-a5 .bill-to-label { font-size: 7pt; }
-      html.print-a5 .bill-to-name { font-size: 10pt; margin-bottom: 1mm; }
-      html.print-a5 .bill-to-line { font-size: 7pt; gap: 1.5mm; margin-bottom: 0.6mm; }
-      html.print-a5 .bill-dot { width: 1.4mm; height: 1.4mm; margin-top: 1.1mm; }
-      html.print-a5 .inv-info-grid { font-size: 7pt; gap: 0.8mm 2.5mm; }
-      html.print-a5 .pay-status-badge { font-size: 6.5pt; padding: 0.4mm 2mm; }
-      html.print-a5 .inv-table { margin-bottom: 4mm; }
-      html.print-a5 .inv-table thead th { padding: 1.6mm 1.4mm; font-size: 7pt; }
-      html.print-a5 .inv-table tbody td { padding: 1.6mm 1.4mm; font-size: 7pt; }
-      html.print-a5 .inv-table thead th:first-child { width: 6mm; }
-      html.print-a5 .bank-card {
-        margin-left: -5mm;
-        padding: 2.2mm 3mm 2.2mm 5mm;
-        border-radius: 0 2.5mm 2.5mm 0;
-      }
-      html.print-a5 .bank-label { font-size: 6pt; }
-      html.print-a5 .bank-name { font-size: 7.5pt; }
-      html.print-a5 .bank-holder { font-size: 6.5pt; }
-      html.print-a5 .bank-number { font-size: 9.5pt; }
-      html.print-a5 .sig-grid { gap: 3mm; }
-      html.print-a5 .sig-space { height: 12mm; }
-      html.print-a5 .sig-stamp { height: 11mm; }
-      html.print-a5 .sig-ttd { height: 11.5mm; }
-      html.print-a5 .sig-paraf { height: 10mm; }
-      html.print-a5 .sig-name { font-size: 7pt; }
-      html.print-a5 .sig-role { font-size: 6pt; }
-      html.print-a5 .total-line { font-size: 7pt; padding: 0.6mm 0; }
-      html.print-a5 .total-divider { margin: 1.5mm 0 2mm 0; }
-      html.print-a5 .grand-label { font-size: 7.5pt; }
-      html.print-a5 .grand-status { font-size: 6pt; }
-      html.print-a5 .grand-amount { font-size: 11.5pt; }
-      html.print-a5 .inv-footer {
-        padding: 2.8mm 6mm 2.8mm 14mm;
-      }
-      html.print-a5 .footer-left,
-      html.print-a5 .footer-right { font-size: 6.5pt; line-height: 1.35; }
-      html.print-a5 .footer-right { padding-right: 8mm; }
-      html.print-a5 .foot-orb-l1 { width: 32px; height: 32px; left: -8px; bottom: -16px; }
-      html.print-a5 .foot-orb-l2 { width: 10px; height: 10px; left: 26px; top: 6px; }
-      html.print-a5 .foot-orb-r1 { width: 13px; height: 13px; right: 6px; top: 4px; }
-      html.print-a5 .foot-orb-r2 { width: 15px; height: 15px; right: -5px; bottom: -6px; }
-      html.print-a5 .foot-orb-r3 { width: 7px; height: 7px; right: 2px; bottom: 3px; }
+      /* A5 & A6 Print Preview menggunakan skala penuh seperti A4 (PDF Download tetap menyesuaikan ukuran A4/A5/A6 via .pdf-export-active) */
 
-      /* --- A6 LANDSCAPE PRINT SCALE (when html.print-a6) --- */
-      html.print-a6 body {
-        font-size: 6.5pt;
-        line-height: 1.28;
-      }
-      html.print-a6 .watermark-bg {
-        font-size: 42pt;
-      }
-      html.print-a6 .inv-header {
-        min-height: 12.5mm;
-      }
-      html.print-a6 .inv-brand-box {
-        width: 32mm;
-        padding: 1.5mm 2mm 1.2mm 3mm;
-      }
-      html.print-a6 .inv-brand-logo {
-        height: 7mm;
-      }
-      html.print-a6 .inv-brand-text {
-        font-size: 5.5pt;
-      }
-      html.print-a6 .inv-brand-tagline {
-        font-size: 3.9pt;
-      }
-      html.print-a6 .inv-orange-banner {
-        border-bottom-left-radius: 5mm;
-        padding: 2mm 6mm 2mm 7mm;
-      }
-      html.print-a6 .inv-orange-banner h1 {
-        font-size: 14.5pt;
-      }
-      html.print-a6 .banner-orb-1 { width: 26px; height: 26px; right: 4px; top: -11px; }
-      html.print-a6 .banner-orb-2 { width: 24px; height: 24px; right: 5px; bottom: -12px; }
-      html.print-a6 .banner-orb-3 { width: 7px; height: 7px; right: 36px; bottom: 6px; }
-      html.print-a6 .inv-body {
-        padding: 2.5mm 4.5mm 2.5mm 4.5mm;
-      }
-      html.print-a6 .inv-meta-row {
-        gap: 3mm;
-        margin-bottom: 2.5mm;
-      }
-      html.print-a6 .bill-to-wrap { gap: 2.5mm; }
-      html.print-a6 .bill-to-label { font-size: 6pt; }
-      html.print-a6 .bill-to-name { font-size: 9pt; margin-bottom: 0.8mm; }
-      html.print-a6 .bill-to-line { font-size: 6pt; gap: 1.2mm; margin-bottom: 0.4mm; }
-      html.print-a6 .bill-dot { width: 1.2mm; height: 1.2mm; margin-top: 0.9mm; }
-      html.print-a6 .inv-info-grid { font-size: 6pt; gap: 0.6mm 2mm; }
-      html.print-a6 .pay-status-badge { font-size: 5.5pt; padding: 0.3mm 1.8mm; }
-      html.print-a6 .inv-table { margin-bottom: 2.5mm; }
-      html.print-a6 .inv-table thead th { padding: 1.2mm 1.2mm; font-size: 6pt; }
-      html.print-a6 .inv-table tbody td { padding: 1.2mm 1.2mm; font-size: 6pt; }
-      html.print-a6 .inv-table thead th:first-child { width: 5mm; }
-      html.print-a6 .inv-bottom-grid { padding-top: 1mm; }
-      html.print-a6 .bank-card {
-        margin-left: -4.5mm;
-        padding: 1.8mm 2.5mm 1.8mm 4.5mm;
-        border-radius: 0 2mm 2mm 0;
-      }
-      html.print-a6 .bank-label { font-size: 5.2pt; }
-      html.print-a6 .bank-name { font-size: 6.5pt; }
-      html.print-a6 .bank-holder { font-size: 5.5pt; }
-      html.print-a6 .bank-number { font-size: 8.5pt; }
-      html.print-a6 .sig-grid { gap: 2.5mm; }
-      html.print-a6 .sig-space { height: 10mm; }
-      html.print-a6 .sig-stamp { height: 9.5mm; }
-      html.print-a6 .sig-ttd { height: 10mm; }
-      html.print-a6 .sig-paraf { height: 8.5mm; }
-      html.print-a6 .sig-name { font-size: 6pt; }
-      html.print-a6 .sig-role { font-size: 5.2pt; }
-      html.print-a6 .total-line { font-size: 6pt; padding: 0.4mm 0; }
-      html.print-a6 .total-divider { margin: 1mm 0 1.4mm 0; border-top-width: 1.2px; }
-      html.print-a6 .grand-label { font-size: 6.5pt; }
-      html.print-a6 .grand-status { font-size: 5.2pt; }
-      html.print-a6 .grand-amount { font-size: 10.5pt; }
-      html.print-a6 .inv-footer {
-        padding: 2mm 5mm 2mm 10mm;
-      }
-      html.print-a6 .footer-left,
-      html.print-a6 .footer-right { font-size: 5.5pt; line-height: 1.3; }
-      html.print-a6 .footer-right { padding-right: 7mm; }
-      html.print-a6 .foot-orb-l1 { width: 28px; height: 28px; left: -7px; bottom: -14px; }
-      html.print-a6 .foot-orb-l2 { width: 9px; height: 9px; left: 22px; top: 5px; }
-      html.print-a6 .foot-orb-r1 { width: 11px; height: 11px; right: 5px; top: 3px; }
-      html.print-a6 .foot-orb-r2 { width: 13px; height: 13px; right: -4px; bottom: -5px; }
-      html.print-a6 .foot-orb-r3 { width: 6px; height: 6px; right: 2px; bottom: 2px; }
-
-      /* --- LANDSCAPE VERTICAL TUNING FOR A4 & A5 --- */
-      html.print-a4.orient-landscape .inv-header { min-height: 18mm; }
-      html.print-a4.orient-landscape .inv-brand-logo { height: 11mm; }
-      html.print-a4.orient-landscape .inv-orange-banner h1 { font-size: 21pt; }
-      html.print-a4.orient-landscape .inv-body { padding: 4.5mm 8mm 4.5mm 8mm; }
-      html.print-a4.orient-landscape .inv-meta-row { margin-bottom: 4mm; }
-      html.print-a4.orient-landscape .inv-table { margin-bottom: 4.5mm; }
-      html.print-a4.orient-landscape .inv-table thead th,
-      html.print-a4.orient-landscape .inv-table tbody td { padding: 2mm 2.2mm; }
-      html.print-a4.orient-landscape .sig-space { height: 13mm; }
-      html.print-a4.orient-landscape .sig-stamp { height: 12.5mm; }
-      html.print-a4.orient-landscape .sig-ttd { height: 13mm; }
-      html.print-a4.orient-landscape .inv-footer { padding: 3.2mm 9mm 3.2mm 22mm; }
-
-      html.print-a5.orient-landscape .inv-header { min-height: 13.5mm; }
-      html.print-a5.orient-landscape .inv-brand-logo { height: 8.5mm; }
-      html.print-a5.orient-landscape .inv-orange-banner h1 { font-size: 15.5pt; }
-      html.print-a5.orient-landscape .inv-body { padding: 3mm 5mm 3mm 5mm; }
-      html.print-a5.orient-landscape .inv-meta-row { margin-bottom: 2.8mm; }
-      html.print-a5.orient-landscape .inv-table { margin-bottom: 3mm; }
-      html.print-a5.orient-landscape .inv-table thead th,
-      html.print-a5.orient-landscape .inv-table tbody td { padding: 1.4mm 1.5mm; }
-      html.print-a5.orient-landscape .sig-space { height: 10.5mm; }
-      html.print-a5.orient-landscape .sig-stamp { height: 10mm; }
-      html.print-a5.orient-landscape .sig-ttd { height: 10.5mm; }
-      html.print-a5.orient-landscape .inv-footer { padding: 2.2mm 6mm 2.2mm 13mm; }
+      /* --- LANDSCAPE VERTICAL TUNING (FULL-PAGE A4 / A5 / A6) --- */
+      html.orient-landscape .inv-header { min-height: 18mm; }
+      html.orient-landscape .inv-brand-logo { height: 11mm; }
+      html.orient-landscape .inv-orange-banner h1 { font-size: 21pt; }
+      html.orient-landscape .inv-body { padding: 4.5mm 8mm 4.5mm 8mm; }
+      html.orient-landscape .inv-meta-row { margin-bottom: 4mm; }
+      html.orient-landscape .inv-table { margin-bottom: 4.5mm; }
+      html.orient-landscape .inv-table thead th,
+      html.orient-landscape .inv-table tbody td { padding: 2mm 2.2mm; }
+      html.orient-landscape .sig-space { height: 13mm; }
+      html.orient-landscape .sig-stamp { height: 12.5mm; }
+      html.orient-landscape .sig-ttd { height: 13mm; }
+      html.orient-landscape .inv-footer { padding: 3.2mm 9mm 3.2mm 22mm; }
     }
   </style>
 </head>
@@ -2188,7 +1974,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-<script src="{{ asset('js/print-toolbar.js') }}?v=20261226a"></script>
+<script src="{{ asset('js/print-toolbar.js') }}?v=20261229a"></script>
 <script>
   window.initIbkPrintToolbar({
     docType: 'invoice',
@@ -2202,20 +1988,16 @@
     shareText: @json($ogDesc),
     pageMarginMode: 'standard',
     pdfFillPage: true,
+    forceA4Print: true,
     autoPrint: @json(!empty($autoPrint)),
     onConfigChange: function (size, orient) {
       var sheet = document.getElementById('invoice-sheet');
       if (!sheet) return;
       var count = parseInt(sheet.getAttribute('data-item-count') || '0', 10);
       var descLen = parseInt(sheet.getAttribute('data-desc-len') || '0', 10);
-      var multi = false;
-      if (size === 'a6') {
-        multi = orient === 'portrait' ? (count >= 6 || descLen > 300) : (count >= 5 || descLen > 240);
-      } else if (size === 'a5') {
-        multi = orient === 'landscape' ? (count >= 5 || descLen > 280) : (count >= 8 || descLen > 420);
-      } else {
-        multi = orient === 'landscape' ? (count >= 9 || descLen > 520) : (count >= 14 || descLen > 850);
-      }
+      var multi = orient === 'landscape'
+        ? (count >= 9 || descLen > 520)
+        : (count >= 14 || descLen > 850);
       sheet.classList.toggle('is-multipage', multi);
     }
   });

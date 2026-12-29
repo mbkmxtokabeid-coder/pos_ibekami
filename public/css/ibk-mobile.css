@@ -15,6 +15,14 @@ body,
     max-width: 100%;
     overflow-x: clip;
 }
+html.ibk-mobile-nav-open,
+body.ibk-mobile-nav-open {
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+}
+html.ibk-mobile-nav-open #layout-wrapper {
+    overflow: visible !important;
+}
 
 a,
 button,

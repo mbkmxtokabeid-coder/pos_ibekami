@@ -33,7 +33,7 @@
       . ' | ' . $storeKota . ', ' . $tanggalFormatted . ' - IBEKAMI.ID';
   $pdfFileName = $spbNomor . '-' . \Illuminate\Support\Str::slug($spb->customer ?: 'IBEKAMI') . '.pdf';
 
-  $initPageSizeCss = $defaultOrientation;
+  $initPageSizeCss = 'A4 ' . $defaultOrientation;
   $initPageBottomMargin = '6mm';
   $initPageRightPad = '9mm';
   $initPageNumSize = '8.5pt';
@@ -1017,7 +1017,7 @@
         line-height: 1.4 !important;
       }
       .spb-sheet:not(.is-multipage) {
-        min-height: 268mm !important;
+        min-height: 288mm !important;
       }
       html.orient-landscape .spb-sheet {
         width: 100% !important;
@@ -1025,7 +1025,7 @@
         font-size: calc(10.08pt * var(--spb-fit)) !important;
       }
       html.orient-landscape .spb-sheet:not(.is-multipage) {
-        min-height: 196mm !important;
+        min-height: 201mm !important;
       }
       .spb-body {
         padding: 1.15em 0 0.9em 0 !important;
@@ -1297,7 +1297,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-<script src="{{ asset('js/print-toolbar.js') }}?v=20261226a"></script>
+<script src="{{ asset('js/print-toolbar.js') }}?v=20261229a"></script>
 <script>
   (function () {
     function fitSpbSheetToPaper() {
@@ -1348,7 +1348,7 @@
       shareText: @json($ogDesc),
       pageMarginMode: 'zero',
       pdfFillPage: true,
-      fullPagePrint: true,
+      forceA4Print: true,
       showPageNumbers: true,
       autoPrint: false,
       onConfigChange: function () {

@@ -94,24 +94,19 @@
         portal.style.left = Math.round(left) + 'px';
 
         var spaceBelow = vh - rect.bottom - margin;
-        var spaceAbove = rect.top - topSafe;
         var naturalMax = vw <= 575.98 ? Math.min(230, Math.round(vh * 0.44)) : Math.min(280, Math.round(vh * 0.46));
 
-        var openDown = true;
-        if (spaceBelow < 110 && spaceAbove > spaceBelow) {
-            openDown = false;
-        }
-
-        var available = openDown ? spaceBelow : spaceAbove;
-        var finalMax = Math.max(110, Math.min(naturalMax, Math.floor(available - 6)));
+        // Always open downward for consistent UX across all devices (mobile/tablet/laptop)
+        var available = Math.max(0, spaceBelow);
+        var finalMax = Math.max(88, Math.min(naturalMax, Math.floor(available - 6)));
         portal.style.maxHeight = finalMax + 'px';
 
-        var ph = Math.min(portal.offsetHeight || finalMax, finalMax);
-        if (openDown) {
-            portal.style.top = Math.max(topSafe, Math.round(rect.bottom + 5)) + 'px';
-        } else {
-            portal.style.top = Math.max(topSafe, Math.round(rect.top - ph - 5)) + 'px';
+        var topPos = Math.max(topSafe, Math.round(rect.bottom + 5));
+        if (topPos + finalMax > vh - margin) {
+            finalMax = Math.max(72, vh - margin - topPos);
+            portal.style.maxHeight = finalMax + 'px';
         }
+        portal.style.top = topPos + 'px';
     }
 
     function copyWrapperSizing(sel, wrap, trigger) {
@@ -355,6 +350,20 @@
 
             document.body.appendChild(portal);
             portal.classList.add('is-open');
+
+            // If trigger sits near bottom edge on short screens, nudge scroll down slightly so downward list has room
+            var initRect = trigger.getBoundingClientRect();
+            var initVh = window.innerHeight || document.documentElement.clientHeight;
+            var initBelow = initVh - initRect.bottom - 10;
+            var desiredBelow = initVh < 620 ? 185 : 220;
+            if (initBelow < desiredBelow && !trigger.closest('.modal')) {
+                var maxScroll = Math.max(0, document.documentElement.scrollHeight - initVh);
+                var delta = Math.min(desiredBelow - initBelow, maxScroll - (window.scrollY || window.pageYOffset || 0));
+                if (delta > 8) {
+                    window.scrollBy(0, Math.ceil(delta));
+                }
+            }
+
             positionPortal(portal, trigger);
 
             // Scroll selected option into view
