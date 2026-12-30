@@ -1077,6 +1077,103 @@ body.theme-light .btn-batal-custom:hover {
         grid-template-columns: 1fr !important;
     }
 }
+
+/* Toggle Material Per Item (Mode Custom) — Responsif Light & Dark */
+.item-material-mode-wrap {
+    display: none;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+}
+body.theme-light .item-material-mode-wrap,
+html.theme-light .item-material-mode-wrap {
+    background: #FFFBEB;
+    border-color: #FDE68A;
+}
+.item-material-mode-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--inv-text-muted, #A1A1AA);
+    white-space: nowrap;
+}
+body.theme-light .item-material-mode-label,
+html.theme-light .item-material-mode-label {
+    color: #92400E;
+}
+.item-material-mode-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1 1 auto;
+}
+.item-mat-mode-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px 11px;
+    min-height: 32px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    color: #D4D4D8;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    line-height: 1.2;
+}
+body.theme-light .item-mat-mode-btn,
+html.theme-light .item-mat-mode-btn {
+    border-color: #E2E8F0;
+    background: #FFFFFF;
+    color: #475569;
+}
+.item-mat-mode-btn:hover {
+    border-color: #EA580C;
+    color: #EA580C;
+}
+.item-mat-mode-btn.active[data-mode="internal"] {
+    background: #EA580C;
+    border-color: #EA580C;
+    color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(234, 88, 12, 0.28);
+}
+.item-mat-mode-btn.active[data-mode="vendor"] {
+    background: #475569;
+    border-color: #475569;
+    color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(71, 85, 105, 0.25);
+}
+@media (max-width: 575.98px) {
+    .item-material-mode-wrap {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding: 8px;
+    }
+    .item-material-mode-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+    }
+    .item-mat-mode-btn {
+        min-height: 36px;
+        padding: 6px 8px;
+        font-size: 11.5px;
+        width: 100%;
+    }
+}
+@media (max-width: 359.98px) {
+    .item-material-mode-group {
+        grid-template-columns: 1fr;
+    }
+}
 </style>
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -1139,19 +1236,9 @@ body.theme-light .btn-batal-custom:hover {
     @endif
 
     function updateMaterialVisibility($select) {
-        var td = $select.closest('td');
-        var materialContainers = td.find('.materials-container');
-        var tambahBtn = td.find('.btn-tambah-material, .add-material');
-        var isVendorLuar = ($('#lokasi_pengerjaan').val() === 'vendor');
-
-        if (isVendorLuar) {
-            materialContainers.hide();
-            tambahBtn.hide();
-            materialContainers.find('select.material-select').val('').removeAttr('required').removeClass('is-invalid');
-            materialContainers.find('input.material-panjang, input.material-lebar, input.material-qty').val('').removeAttr('required').removeClass('is-invalid');
-        } else {
-            materialContainers.slideDown(150);
-            tambahBtn.slideDown(150);
+        var row = $select.closest('tr.product');
+        if (typeof window.syncRowMaterialUI === 'function' && row.length) {
+            window.syncRowMaterialUI(row, true);
         }
     }
 
@@ -1583,15 +1670,18 @@ body.theme-light .btn-batal-custom:hover {
                 qtyInput.removeClass('is-invalid');
             }
 
-            // Validasi Spesifikasi Material berdasarkan Lokasi Pengerjaan
+            // Validasi Spesifikasi Material berdasarkan Lokasi Pengerjaan (Dengan Material / Tanpa Material / Custom)
             var lokasiPengerjaan = $('#lokasi_pengerjaan').val() || 'internal';
-            if (lokasiPengerjaan === 'internal') {
+            var itemUsesMaterial = (lokasiPengerjaan === 'internal') ||
+                (lokasiPengerjaan === 'custom' && String(row.find('input.item-pakai-material-input').val()) === '1');
+            if (itemUsesMaterial) {
                 var matContainer = row.find('.materials-container');
                 var matRows = matContainer.find('.material-row');
+                var modeLabel = (lokasiPengerjaan === 'custom') ? 'opsi Dengan Material' : 'Pilihan Pengerjaan: Dengan Material';
 
                 if (matRows.length === 0) {
                     itemValid = false;
-                    itemErrorMsg = 'Spesifikasi Material & Ukuran untuk item #' + itemNum + ' wajib diisi (Pilihan Pengerjaan: Dengan Material)!';
+                    itemErrorMsg = 'Spesifikasi Material & Ukuran untuk item #' + itemNum + ' wajib diisi (' + modeLabel + ')!';
                     firstInvalidEl = row.find('.btn-tambah-material');
                     return false;
                 }
@@ -1870,19 +1960,71 @@ body.theme-light .btn-batal-custom:hover {
     window.syncLayananUI(false);
     window.syncPengantaranUI();
 
-    // Toggle Spesifikasi Material & Ukuran berdasarkan Pilihan Pengerjaan (Dengan Material vs Tanpa Material)
+    // Toggle Spesifikasi Material & Ukuran berdasarkan Pilihan Pengerjaan (Dengan Material / Tanpa Material / Custom)
+    window.syncRowMaterialUI = function($row, animate) {
+        var lokasi = $('#lokasi_pengerjaan').val() || 'internal';
+        var $modeWrap = $row.find('.item-material-mode-wrap');
+        var $modeInput = $row.find('input.item-pakai-material-input');
+        var $matContainer = $row.find('.materials-container');
+        var $tambahBtn = $row.find('.btn-tambah-material, .add-material');
+
+        if (lokasi === 'custom') {
+            $modeWrap.css('display', 'flex');
+            var useMat = String($modeInput.val()) === '1';
+            $modeWrap.find('.item-mat-mode-btn').removeClass('active').attr('aria-pressed', 'false');
+            $modeWrap.find('.item-mat-mode-btn[data-mode="' + (useMat ? 'internal' : 'vendor') + '"]').addClass('active').attr('aria-pressed', 'true');
+
+            if (useMat) {
+                animate ? ($matContainer.slideDown(150), $tambahBtn.slideDown(150)) : ($matContainer.show(), $tambahBtn.show());
+            } else {
+                $matContainer.hide();
+                $tambahBtn.hide();
+                $matContainer.find('select.material-select').val('').removeAttr('required').removeClass('is-invalid');
+                $matContainer.find('input.material-panjang, input.material-lebar, input.material-qty').val('').removeAttr('required').removeClass('is-invalid');
+            }
+        } else if (lokasi === 'vendor') {
+            $modeWrap.hide();
+            $matContainer.hide();
+            $tambahBtn.hide();
+            $matContainer.find('select.material-select').val('').removeAttr('required').removeClass('is-invalid');
+            $matContainer.find('input.material-panjang, input.material-lebar, input.material-qty').val('').removeAttr('required').removeClass('is-invalid');
+        } else {
+            $modeWrap.hide();
+            animate ? ($matContainer.slideDown(150), $tambahBtn.slideDown(150)) : ($matContainer.show(), $tambahBtn.show());
+        }
+    };
+
     window.syncLokasiPengerjaanUI = function() {
         var lokasi = $('#lokasi_pengerjaan').val() || 'internal';
         var hintEl = $('#lokasi-pengerjaan-hint');
         if (lokasi === 'vendor') {
-            $('.materials-container, .btn-tambah-material, .add-material').hide();
-            $('.materials-container .material-select, .materials-container .material-panjang, .materials-container .material-lebar, .materials-container .material-qty').val('').removeAttr('required').removeClass('is-invalid');
             hintEl.text('Tanpa material: input bahan/material & ukuran tidak wajib dan tidak akan ditampilkan pada hasil cetak invoice.');
+        } else if (lokasi === 'custom') {
+            hintEl.text('Custom: atur masing-masing item di bawah apakah memakai material atau tanpa material.');
         } else {
-            $('.materials-container, .btn-tambah-material, .add-material').show();
             hintEl.text('Dengan material: input bahan/material dan ukuran wajib diisi serta akan ditampilkan pada hasil cetak invoice.');
         }
+
+        $('#newlink tr.product').each(function() {
+            var $row = $(this);
+            var $modeInput = $row.find('input.item-pakai-material-input');
+            if (lokasi === 'internal') {
+                $modeInput.val('1');
+            } else if (lokasi === 'vendor') {
+                $modeInput.val('0');
+            }
+            window.syncRowMaterialUI($row, false);
+        });
     };
+
+    $(document).on('click', '.item-mat-mode-btn', function() {
+        var $btn = $(this);
+        var mode = $btn.data('mode');
+        var $row = $btn.closest('tr.product');
+        $row.find('input.item-pakai-material-input').val(mode === 'internal' ? '1' : '0');
+        window.syncRowMaterialUI($row, true);
+    });
+
     $('#lokasi_pengerjaan').on('change', window.syncLokasiPengerjaanUI);
     window.syncLokasiPengerjaanUI();
 
@@ -2089,6 +2231,7 @@ body.theme-light .btn-batal-custom:hover {
                                             <select class="form-select inv-dark-control" id="lokasi_pengerjaan" name="lokasi_pengerjaan" required>
                                                 <option value="internal" {{ old('lokasi_pengerjaan', 'internal') === 'internal' ? 'selected' : '' }}>Dengan Material</option>
                                                 <option value="vendor" {{ old('lokasi_pengerjaan') === 'vendor' ? 'selected' : '' }}>Tanpa Material</option>
+                                                <option value="custom" {{ old('lokasi_pengerjaan') === 'custom' ? 'selected' : '' }}>Custom</option>
                                             </select>
                                             <small id="lokasi-pengerjaan-hint" class="text-muted d-block mt-1" style="font-size: 11.5px;">
                                                 Dengan material: input bahan/material dan ukuran wajib diisi serta akan ditampilkan pada hasil cetak invoice.
@@ -2202,6 +2345,21 @@ body.theme-light .btn-batal-custom:hover {
                                             @error('deskripsi_item.0')
                                                 <div class="invalid-feedback d-block">{{ $message }}</div>
                                             @enderror
+
+                                            <!-- Toggle Material Per Item (Muncul saat Pilihan Pengerjaan = Custom) -->
+                                            @php $initMatMode0 = old('item_pakai_material.0', old('lokasi_pengerjaan', 'internal') === 'vendor' ? '0' : '1'); @endphp
+                                            <div class="item-material-mode-wrap" role="group" aria-label="Pilihan material item 1">
+                                                <input type="hidden" class="item-pakai-material-input" name="item_pakai_material[0]" value="{{ $initMatMode0 }}">
+                                                <span class="item-material-mode-label">Mode Item:</span>
+                                                <div class="item-material-mode-group">
+                                                    <button type="button" class="item-mat-mode-btn {{ $initMatMode0 === '1' ? 'active' : '' }}" data-mode="internal" aria-pressed="{{ $initMatMode0 === '1' ? 'true' : 'false' }}">
+                                                        <i class="ri-layers-line"></i> Dengan Material
+                                                    </button>
+                                                    <button type="button" class="item-mat-mode-btn {{ $initMatMode0 === '0' ? 'active' : '' }}" data-mode="vendor" aria-pressed="{{ $initMatMode0 === '0' ? 'true' : 'false' }}">
+                                                        <i class="ri-subtract-line"></i> Tanpa Material
+                                                    </button>
+                                                </div>
+                                            </div>
 
                                             <!-- Multi-Material Sub-Component Box -->
                                             <div class="materials-container material-container-0" data-row-index="0">
@@ -2622,6 +2780,7 @@ body.theme-light .btn-batal-custom:hover {
             $(this).find('input[name^="hrg"]').attr('name', `hrg[${idx}]`);
             $(this).find('input[name^="qty"]').attr('name', `qty[${idx}]`);
             $(this).find('input[name^="jlh_hrg"]').attr('name', `jlh_hrg[${idx}]`);
+            $(this).find('input.item-pakai-material-input').attr('name', `item_pakai_material[${idx}]`);
 
             var $matContainer = $(this).find('.materials-container');
             if ($matContainer.length) {
@@ -2657,6 +2816,20 @@ body.theme-light .btn-batal-custom:hover {
                     </select>
                 </div>
                 <textarea class="form-control inv-dark-control mb-2" id="productDetails-${nextNum}" name="deskripsi_item[${currentIdx}]" rows="2" placeholder="Deskripsi Item (Wajib Diisi)" required></textarea>
+
+                <!-- Toggle Material Per Item (Muncul saat Pilihan Pengerjaan = Custom) -->
+                <div class="item-material-mode-wrap" role="group" aria-label="Pilihan material item ${nextNum}">
+                    <input type="hidden" class="item-pakai-material-input" name="item_pakai_material[${currentIdx}]" value="${($('#lokasi_pengerjaan').val() === 'vendor') ? '0' : '1'}">
+                    <span class="item-material-mode-label">Mode Item:</span>
+                    <div class="item-material-mode-group">
+                        <button type="button" class="item-mat-mode-btn ${($('#lokasi_pengerjaan').val() === 'vendor') ? '' : 'active'}" data-mode="internal" aria-pressed="${($('#lokasi_pengerjaan').val() === 'vendor') ? 'false' : 'true'}">
+                            <i class="ri-layers-line"></i> Dengan Material
+                        </button>
+                        <button type="button" class="item-mat-mode-btn ${($('#lokasi_pengerjaan').val() === 'vendor') ? 'active' : ''}" data-mode="vendor" aria-pressed="${($('#lokasi_pengerjaan').val() === 'vendor') ? 'true' : 'false'}">
+                            <i class="ri-subtract-line"></i> Tanpa Material
+                        </button>
+                    </div>
+                </div>
                 
                 <!-- CONTAINER MATERIAL UNTUK ITEM BARU -->
                 <div class="materials-container material-container-${currentIdx}" data-row-index="${currentIdx}">

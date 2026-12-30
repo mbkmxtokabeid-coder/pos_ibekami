@@ -181,15 +181,24 @@ class PenjualanController extends Controller
         // DP bersifat opsional (dapat bernilai 0 atau kosong jika belum dibayarkan)
 
         // --- 1. VALIDASI LOKASI PENGERJAAN & STOK MULTI-MATERIAL ---
-        $lokasiPengerjaan = in_array($request->lokasi_pengerjaan, ['internal', 'vendor'], true)
+        $lokasiPengerjaan = in_array($request->lokasi_pengerjaan, ['internal', 'vendor', 'custom'], true)
             ? $request->lokasi_pengerjaan
             : 'internal';
 
-        if ($lokasiPengerjaan === 'internal' && !empty($request->barang_id)) {
+        if (($lokasiPengerjaan === 'internal' || $lokasiPengerjaan === 'custom') && !empty($request->barang_id)) {
+            $itemPakaiMaterialMap = is_array($request->item_pakai_material) ? $request->item_pakai_material : [];
             foreach ($request->barang_id as $key => $value) {
+                if (empty($value)) {
+                    continue;
+                }
+                if ($lokasiPengerjaan === 'custom' && (string) ($itemPakaiMaterialMap[$key] ?? '0') !== '1') {
+                    continue;
+                }
+
                 $itemNo = is_numeric($key) ? ($key + 1) : 1;
                 $matIdsRow = isset($request->material_id[$key]) && is_array($request->material_id[$key]) ? $request->material_id[$key] : [];
                 $hasValidMat = false;
+                $modeLabel = $lokasiPengerjaan === 'custom' ? 'opsi Dengan Material' : 'pilihan pengerjaan Dengan Material';
 
                 foreach ($matIdsRow as $matIndex => $matId) {
                     if (!empty($matId)) {
@@ -199,7 +208,7 @@ class PenjualanController extends Controller
                         if ($pVal <= 0 || $lVal <= 0) {
                             return response()->json([
                                 'status' => 'error',
-                                'message' => "Ukuran (Panjang & Lebar) pada item #{$itemNo} wajib diisi lebih dari 0 untuk pilihan pengerjaan Dengan Material."
+                                'message' => "Ukuran (Panjang & Lebar) pada item #{$itemNo} wajib diisi lebih dari 0 untuk {$modeLabel}."
                             ], 422);
                         }
 
@@ -217,7 +226,7 @@ class PenjualanController extends Controller
                 if (!$hasValidMat) {
                     return response()->json([
                         'status' => 'error',
-                        'message' => "Material/bahan dan ukuran pada item #{$itemNo} wajib diisi untuk pilihan pengerjaan Dengan Material."
+                        'message' => "Material/bahan dan ukuran pada item #{$itemNo} wajib diisi untuk {$modeLabel}."
                     ], 422);
                 }
             }
@@ -485,8 +494,11 @@ class PenjualanController extends Controller
                     continue;
                 }
                     
-                    // Jika pengerjaan menggunakan Vendor Luar, kosongkan material internal
-                    if ($lokasiPengerjaan === 'vendor') {
+                    // Jika Tanpa Material (atau pada mode Custom item ini diset Tanpa Material), kosongkan material internal
+                    $itemPakaiMaterialMap = is_array($request->item_pakai_material) ? $request->item_pakai_material : [];
+                    $itemUseMaterial = ($lokasiPengerjaan === 'internal')
+                        || ($lokasiPengerjaan === 'custom' && (string) ($itemPakaiMaterialMap[$key] ?? '0') === '1');
+                    if (!$itemUseMaterial) {
                         $matIds = [];
                         $matQtys = [];
                         $matPanjangs = [];

@@ -27,7 +27,7 @@ class InvoiceRequest extends FormRequest
 
         $rules = [
             'inv' => 'required',
-            'kode' => 'required',
+            'kode' => 'nullable',
             'tgl_jual' => 'required',
             'pelanggan' => 'required|min:2',
             'perusahaan' => 'nullable',

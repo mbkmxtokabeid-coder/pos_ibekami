@@ -358,18 +358,381 @@
       color: #475569 !important;
   }
 
-  /* Readonly Highlights */
+  /* Readonly Invoice No — selaras dengan Tambah Invoice */
   #noInvoice, #invoicenoInput {
-      font-family: "JetBrains Mono", ui-monospace, monospace !important;
-      font-weight: 700 !important;
-      color: #FBBF24 !important;
-      border-color: rgba(245, 158, 11, 0.45) !important;
-      background-color: rgba(245, 158, 11, 0.08) !important;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+      font-weight: 600 !important;
+      color: #D4D4D8 !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      background-color: rgba(12, 10, 8, 0.88) !important;
   }
   body.theme-light #noInvoice, body.theme-light #invoicenoInput {
+      color: #475569 !important;
+      border: 1px solid #E2E8F0 !important;
+      background-color: #F8FAFC !important;
+  }
+
+  /* Main Card, Controls, Logo, Material Box, & Action Buttons — selaras 100% dengan Tambah Invoice */
+  .inv-main-card {
+      background: #14110F !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      border-radius: 14px !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;
+      overflow: hidden;
+  }
+  body.theme-light .inv-main-card {
+      background: #FFFFFF !important;
+      border: 1px solid #E2E8F0 !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  }
+  .inv-form-label {
+      color: #FAFAFA !important;
+      font-size: 13.5px !important;
+      font-weight: 600 !important;
+      margin-bottom: 6px;
+      letter-spacing: 0.2px;
+  }
+  .col-form-label.inv-form-label {
+      margin-bottom: 0;
+      padding-top: 8px;
+      padding-bottom: 8px;
+  }
+  .inv-required-mark {
+      color: #f87171 !important;
+      font-weight: 700 !important;
+      margin-left: 2px;
+  }
+  body.theme-light .inv-form-label {
+      color: #1E293B !important;
+  }
+  .inv-dark-control {
+      background-color: rgba(18, 14, 10, 0.85) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      color: #FAFAFA !important;
+      border-radius: 8px !important;
+      font-size: 13.5px !important;
+      height: 40px !important;
+      transition: all 0.15s ease-in-out !important;
+  }
+  .inv-dark-control:hover {
+      border-color: rgba(245, 158, 11, 0.4) !important;
+  }
+  .inv-dark-control:focus {
+      background-color: rgba(24, 18, 14, 0.96) !important;
+      border-color: #F59E0B !important;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28) !important;
+      color: #FFFFFF !important;
+      outline: none !important;
+  }
+  textarea.inv-dark-control {
+      height: auto !important;
+      min-height: 56px !important;
+  }
+  body.theme-light .inv-dark-control {
+      background-color: #FFFFFF !important;
+      border: 1px solid #CBD5E1 !important;
+      color: #0F172A !important;
+  }
+  body.theme-light .inv-dark-control:hover {
+      border-color: #94A3B8 !important;
+  }
+  body.theme-light .inv-dark-control:focus {
+      background-color: #FFFFFF !important;
+      border-color: #EA580C !important;
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.2) !important;
+      color: #0F172A !important;
+  }
+  .inv-dark-control:disabled,
+  .inv-dark-control[readonly],
+  .inv-readonly {
+      background-color: rgba(12, 10, 8, 0.88) !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      color: #D4D4D8 !important;
+      font-weight: 500 !important;
+      cursor: default !important;
+  }
+  .inv-readonly.font-mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+  }
+  body.theme-light .inv-dark-control:disabled,
+  body.theme-light .inv-dark-control[readonly],
+  body.theme-light .inv-readonly {
+      background-color: #F8FAFC !important;
+      border: 1px solid #E2E8F0 !important;
+      color: #475569 !important;
+  }
+  .inv-logo-card {
+      width: 220px;
+      max-width: 100%;
+      height: 110px;
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      background: rgba(24, 20, 17, 0.6);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+  }
+  .inv-logo-card img {
+      max-height: 85px;
+      max-width: 180px;
+      object-fit: contain;
+  }
+  body.theme-light .inv-logo-card {
+      background: #FFFFFF !important;
+      border: 1px solid #E2E8F0 !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+  }
+  .inv-dark-table {
+      border-color: rgba(255, 255, 255, 0.06) !important;
+      min-width: 820px;
+  }
+  .inv-dark-table thead th {
+      background-color: transparent !important;
+      color: #A1A1AA !important;
+      font-size: 12px !important;
+      font-weight: 500 !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.02em !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.085) !important;
+      padding: 12px 10px !important;
+      white-space: nowrap !important;
+  }
+  .inv-dark-table tbody > tr > td,
+  .inv-dark-table tbody > tr > th {
+      vertical-align: top !important;
+      padding: 12px 10px !important;
+      color: #FAFAFA;
+      border: none !important;
+  }
+  .inv-dark-table th.product-id,
+  .inv-dark-table td.product-id,
+  .product-id {
+      vertical-align: top !important;
+      padding-top: 17px !important;
+      text-align: center !important;
+      width: 48px !important;
+  }
+  .product-id-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff !important;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  }
+  body.theme-light .inv-dark-table thead th {
+      background-color: #F8FAFC !important;
+      color: #64748B !important;
+      border-bottom: 1px solid #E2E8F0 !important;
+  }
+  body.theme-light .inv-dark-table tbody > tr > td,
+  body.theme-light .inv-dark-table tbody > tr > th {
+      color: #1E293B !important;
+  }
+  body.theme-light .product-id-badge {
+      background: #F1F5F9 !important;
+      border: 1px solid #CBD5E1 !important;
+      color: #334155 !important;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+  }
+  .material-box-wrapper {
+      background-color: rgba(18, 14, 10, 0.9) !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      border-left: 3px solid #F59E0B !important;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 8px;
+  }
+  .material-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .material-box-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #F59E0B;
+  }
+  .btn-tambah-material {
+      color: #F59E0B !important;
+      transition: all 0.15s ease !important;
+  }
+  .btn-tambah-material:hover {
+      color: #FBBF24 !important;
+  }
+  body.theme-light .material-box-wrapper {
+      background-color: #FFFBEB !important;
+      border: 1px solid #FDE68A !important;
+      border-left: 3px solid #EA580C !important;
+  }
+  body.theme-light .material-box-title {
+      color: #B45309 !important;
+  }
+  body.theme-light .btn-tambah-material {
+      color: #EA580C !important;
+  }
+  body.theme-light .btn-tambah-material:hover {
       color: #C2410C !important;
-      border-color: #FDBA74 !important;
+  }
+  .btn-hapus-item {
+      background-color: rgba(239, 68, 68, 0.12) !important;
+      border: 1px solid rgba(239, 68, 68, 0.35) !important;
+      color: #f87171 !important;
+      border-radius: 6px !important;
+      padding: 6px 14px !important;
+      font-size: 12.5px !important;
+      font-weight: 500 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+      transition: all 0.15s ease !important;
+      cursor: pointer;
+      white-space: nowrap;
+  }
+  .btn-hapus-item:hover {
+      background-color: #ef4444 !important;
+      color: #ffffff !important;
+      border-color: #ef4444 !important;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3) !important;
+  }
+  body.theme-light .btn-hapus-item {
+      background-color: #FEE2E2 !important;
+      border-color: #FCA5A5 !important;
+      color: #DC2626 !important;
+  }
+  .btn-add-item-custom {
+      background-color: rgba(245, 158, 11, 0.08) !important;
+      border: 1px solid #F59E0B !important;
+      color: #F59E0B !important;
+      border-radius: 8px !important;
+      padding: 7px 18px !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      transition: all 0.15s ease !important;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+  }
+  .btn-add-item-custom:hover {
+      background-color: #F59E0B !important;
+      color: #1A0F05 !important;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3) !important;
+  }
+  body.theme-light .btn-add-item-custom {
       background-color: #FFF7ED !important;
+      border-color: #EA580C !important;
+      color: #EA580C !important;
+  }
+  body.theme-light .btn-add-item-custom:hover {
+      background-color: #EA580C !important;
+      color: #FFFFFF !important;
+  }
+  .btn-save-custom {
+      background: linear-gradient(135deg, #F97316 0%, #F59E0B 100%) !important;
+      border: 1px solid transparent !important;
+      color: #1A0F05 !important;
+      border-radius: 8px !important;
+      padding: 9px 26px !important;
+      font-size: 13.5px !important;
+      font-weight: 700 !important;
+      box-shadow: 0 4px 16px rgba(249, 115, 22, 0.4) !important;
+      transition: all 0.15s ease !important;
+      cursor: pointer;
+  }
+  body.theme-light .btn-save-custom {
+      background: linear-gradient(135deg, #EA580C 0%, #F59E0B 100%) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 16px rgba(234, 88, 12, 0.35) !important;
+  }
+  .btn-save-draft-custom {
+      background-color: rgba(245, 158, 11, 0.12) !important;
+      border: 1px solid rgba(245, 158, 11, 0.35) !important;
+      color: #FBBF24 !important;
+      border-radius: 8px !important;
+      padding: 8px 18px !important;
+      font-size: 13.5px !important;
+      font-weight: 600 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      transition: all 0.15s ease !important;
+      cursor: pointer;
+  }
+  body.theme-light .btn-save-draft-custom {
+      background-color: #FFFBEB !important;
+      border: 1px solid #FCD34D !important;
+      color: #D97706 !important;
+  }
+  .btn-reset-draft-custom {
+      background-color: rgba(239, 68, 68, 0.1) !important;
+      border: 1px solid rgba(239, 68, 68, 0.3) !important;
+      color: #f87171 !important;
+      border-radius: 8px !important;
+      padding: 8px 18px !important;
+      font-size: 13.5px !important;
+      font-weight: 500 !important;
+      cursor: pointer;
+  }
+  body.theme-light .btn-reset-draft-custom {
+      background-color: #FEE2E2 !important;
+      border-color: #FCA5A5 !important;
+      color: #DC2626 !important;
+  }
+  .btn-batal-custom {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      color: #cbd5e1 !important;
+      border-radius: 8px !important;
+      padding: 8px 18px !important;
+      font-size: 13.5px !important;
+      font-weight: 500 !important;
+      text-decoration: none !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      cursor: pointer;
+  }
+  body.theme-light .btn-batal-custom {
+      background-color: #FFFFFF !important;
+      border: 1px solid #CBD5E1 !important;
+      color: #475569 !important;
+  }
+  .inv-datetime-row > [class*="col-"] {
+      min-width: 0;
+  }
+  .inv-datetime-row .form-control,
+  .inv-datetime-row .flatpickr-input,
+  .inv-datetime-row .flatpickr-mobile {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+  }
+  .table-responsive:has(.choices.is-open),
+  .inv-main-card:has(.choices.is-open),
+  .card:has(.choices.is-open) {
+      overflow: visible !important;
+  }
+  @media (max-width: 575.98px) {
+      .inv-logo-card {
+          width: 170px;
+          height: 86px;
+      }
+      .inv-logo-card img {
+          max-height: 64px;
+          max-width: 145px;
+      }
   }
 
   /* Table Items */
@@ -583,6 +946,104 @@
   .card {
       overflow-x: clip;
   }
+
+  /* Toggle Material Per Item (Mode Custom) — Responsif Light & Dark */
+  .item-material-mode-wrap {
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      margin-bottom: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+  }
+  body.theme-light .item-material-mode-wrap,
+  html.theme-light .item-material-mode-wrap {
+      background: #FFFBEB;
+      border-color: #FDE68A;
+  }
+  .item-material-mode-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #D4D4D8;
+      white-space: nowrap;
+  }
+  body.theme-light .item-material-mode-label,
+  html.theme-light .item-material-mode-label {
+      color: #92400E;
+  }
+  .item-material-mode-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex: 1 1 auto;
+  }
+  .item-mat-mode-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 5px 11px;
+      min-height: 32px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: #D4D4D8;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      line-height: 1.2;
+  }
+  body.theme-light .item-mat-mode-btn,
+  html.theme-light .item-mat-mode-btn {
+      border-color: #E2E8F0;
+      background: #FFFFFF;
+      color: #475569;
+  }
+  .item-mat-mode-btn:hover {
+      border-color: #EA580C;
+      color: #EA580C;
+  }
+  .item-mat-mode-btn.active[data-mode="internal"] {
+      background: #EA580C;
+      border-color: #EA580C;
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(234, 88, 12, 0.28);
+  }
+  .item-mat-mode-btn.active[data-mode="vendor"] {
+      background: #475569;
+      border-color: #475569;
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(71, 85, 105, 0.25);
+  }
+  @media (max-width: 575.98px) {
+      .item-material-mode-wrap {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 6px;
+          padding: 8px;
+      }
+      .item-material-mode-group {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          width: 100%;
+      }
+      .item-mat-mode-btn {
+          min-height: 36px;
+          padding: 6px 8px;
+          font-size: 11.5px;
+          width: 100%;
+      }
+  }
+  @media (max-width: 359.98px) {
+      .item-material-mode-group {
+          grid-template-columns: 1fr;
+      }
+  }
   .bank-account-badge {
       max-width: 100%;
       flex-wrap: wrap;
@@ -666,245 +1127,247 @@
                     <!-- end page title -->
 
                     <div class="row justify-content-center">
-                       <div class="col-xxl-12">
-                         <div class="card">
+                       <div class="col-12">
+                         <div class="card inv-main-card p-3 p-md-4">
                            <form action="{{ url('/updateInvoice/' . $inv->id) }}" id="invoice_form" data-invoice-id="{{ $inv->id }}" method="POST" enctype="multipart/form-data">
                             @csrf
                             @method('put')
-                             <div class="card-body border-bottom border-bottom-dashed p-4">
-                               <div class="row">
-                                 <div class="col-lg-6">
-                                   <div class="row g-3 mb-2">
-                                       <!--end col-->
+                            <!-- Top Section: 2 Columns Grid (Sama persis dengan Tambah Invoice) -->
+                            <div class="row g-4 mb-4">
+                              <!-- Left Column: Invoice Metadata -->
+                              <div class="col-lg-5 col-md-6 col-12">
+                                <!-- Invoice Name / Type -->
+                                <div class="mb-3">
+                                  <label for="choices-invoice" class="form-label inv-form-label">
+                                    Invoice <span class="inv-required-mark">*</span>
+                                  </label>
+                                  <select data-choices data-choices-search-false class="form-select inv-dark-control @error('inv') is-invalid @enderror" id="choices-invoice" name="inv" required>
+                                    <option value="{{$invoice->id}}">{{$invoice->nama_invoice}}</option>
+                                  </select>
+                                  @error('inv')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                  @enderror
+                                </div>
 
-                                      <div class="col-lg-8 col-sm-6">
-                                         <label for="choices-invoice">Invoice</label>
-                                            <div class="input-light">
-                                               <select data-choices data-choices-search-false
-                                               class="form-control bg-light border-0 @error('inv') is-invalid @enderror" id="choices-invoice" name="inv" required>
-                                                {{-- Start Pilihan Jenis Invoice --}}
-                                                <option value="{{$invoice->id}}">{{$invoice->nama_invoice}}</option>
-
-                                                {{-- End Pilihan Jenis Invoice --}}
-                                                </select>
-
-                                                {{-- @error('inv')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror --}}
-                                            </div>
+                                <!-- Invoice No -->
+                                <div class="mb-3">
+                                  <label for="{{ $kode !== '' ? 'invoicenoInput' : 'noInvoice' }}" class="form-label inv-form-label">Invoice No</label>
+                                  @if($kode !== '')
+                                    <div class="d-flex gap-2">
+                                      <div style="width: 100px; flex-shrink: 0;">
+                                        <input type="text" class="form-control inv-dark-control inv-readonly text-center fw-bold @error('kode') is-invalid @enderror" id="invoicenoInput" placeholder="kode" name="kode" value="{{$kode}}" readonly>
+                                        @error('kode')
+                                          <div class="invalid-feedback d-block">{{ $message }}</div>
+                                        @enderror
                                       </div>
-
-                                         {{-- End coloumn --}}
-                                   </div>
-                                      <div class="row mb-2 col-lg-8 col-sm-6">
-                                         <label for="invoicenoInput">Invoice No</label>
-                                          <div class="col-lg-4">
-                                            <input type="text" class="form-control bg-light border-0 @error('kode') is-invalid @enderror" id="invoicenoInput" placeholder="kode" name="kode" value="{{$kode}}" readonly >
-                                                @error('kode')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                          </div>
-                                          <div class="col-lg-7">
-                                            <input type="text" class="form-control bg-light border-0" id="noInvoice" placeholder="kode Unik" name="kodeUnik" value="{{$nomor_unik}}" >
-                                          </div>
+                                      <div class="flex-grow-1" style="min-width: 0;">
+                                        <input type="text" class="form-control inv-dark-control inv-readonly fw-semibold font-mono" id="noInvoice" placeholder="kode Unik" name="kodeUnik" value="{{$nomor_unik}}">
                                       </div>
-                                        <!--end col-->
-                                      <div class="row g-2 mb-2 col-12 col-lg-9">
-                                          <label for="date-field" class="form-label mb-1">Tanggal Penjualan</label>
-                                          <div class="col-12 col-sm-7">
-                                            <input type="text" class="form-control bg-light border-0 flatpickr-input w-100" id="date-field" name="tgl_jual" data-provider="flatpickr" data-date-format="Y-m-d" value="{{ $inv->tgl_penjualan ? substr($inv->tgl_penjualan, 0, 10) : '' }}" style="cursor: pointer;">
-                                          </div>
-                                          <div class="col-12 col-sm-5">
-                                            <input type="text" class="form-control bg-light border-0 flatpickr-input w-100" id="time-field" placeholder="H:i" name="jam" value="{{ $jam }}" style="cursor: pointer;" autocomplete="off">
-                                          </div>
-                                        </div>
-                                        <!--end col-->
+                                    </div>
+                                  @else
+                                    <input type="hidden" name="kode" id="invoicenoInput" value="">
+                                    <input type="text" class="form-control inv-dark-control inv-readonly fw-semibold font-mono" id="noInvoice" placeholder="Nomor Invoice" name="kodeUnik" value="{{$nomor_unik}}">
+                                  @endif
+                                </div>
 
-
-                                        <!--end col-->
-                                    {{-- </div> --}}
-
-                                 </div>
-                                  <!--end col-->
-                                 <div class="col-lg-4 ms-auto">
-                                  <div class="profile-user mx-auto  mb-3">
-                                   <input id="profile-img-file-input" type="file" class="profile-img-file-input"/>
-                                   <label for="profile-img-file-input" class="d-block" tabindex="0">
-                                    <span class="overflow-hidden border border-dashed d-flex align-items-center justify-content-center rounded" style="height: 60px; width: 256px; max-width: 100%;">
-                                      <img src="{{ asset('storage/images/perusahaan/698c05828c9a6.png') }}" onerror="this.onerror=null;this.src='{{ asset('images/perusahaan/698c05828c9a6.png') }}';" class="card-logo user-profile-image img-fluid" alt="Logo Ibekami" style="max-height: 50px; object-fit: contain;">
-
-                                    </span>
-                                   </label>
+                                <!-- Tanggal Penjualan -->
+                                <div class="mb-3">
+                                  <label for="date-field" class="form-label inv-form-label">Tanggal Penjualan</label>
+                                  <div class="row g-2 inv-datetime-row">
+                                    <div class="col-12 col-sm-7">
+                                      <input type="text" class="form-control inv-dark-control flatpickr-input w-100" id="date-field" name="tgl_jual" data-provider="flatpickr" data-date-format="Y-m-d" value="{{ $inv->tgl_penjualan ? substr($inv->tgl_penjualan, 0, 10) : '' }}" placeholder="YYYY-MM-DD" style="cursor: pointer;">
+                                    </div>
+                                    <div class="col-12 col-sm-5">
+                                      <input type="text" class="form-control inv-dark-control text-sm-center flatpickr-input w-100" id="time-field" placeholder="H:i" name="jam" value="{{ $jam }}" style="cursor: pointer;" autocomplete="off">
+                                    </div>
                                   </div>
-                                 </div>
-                                {{-- Customer Form --}}
-                                 <div class="row mt-2">
-                                  <div class="col-xxl-5">
+                                </div>
+                              </div>
+
+                              <!-- Right Column: Brand Logo & Customer Details -->
+                              <div class="col-lg-7 col-md-6 col-12">
+                                <!-- Top Right Logo Box -->
+                                <div class="d-flex justify-content-center justify-content-md-end mb-4">
+                                  <div class="inv-logo-card">
+                                    <img src="{{ asset('storage/images/perusahaan/698c05828c9a6.png') }}"
+                                         onerror="this.onerror=null;this.src='{{ asset('images/perusahaan/698c05828c9a6.png') }}';"
+                                         alt="Logo Ibekami">
                                   </div>
-                                  <div class="col-xxl-7">
-                                   {{-- <div class="card no-border border-0"> --}}
-                                    <div class="row mb-3">
-                                     <label for="customer" class="col-lg-5 col-form-label col-form-label-md">Nama Customer</label>
-                                       <div class="col-lg-7">
-                                        <input type="text" class="form-control form-control-md @error('pelanggan') is-invalid @enderror" name="pelanggan" id="customer" placeholder="Nama Customer"value="{{ $inv->customer }}">
-                                        @error('pelanggan')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                       </div>
-                                      </div>
-                                      <div class="row mb-4">
-                                       <label for="usaha" class="col-lg-5 col-form-label col-form-label-md">Nama Perusahaan / Instansi</label>
-                                       <div class="col-lg-7">
-                                        <input type="text" class="form-control form-control-md  @error('perusahaan') is-invalid @enderror " id="usaha" name="perusahaan" placeholder="Nama Perusahaan / instansi" value="{{ $perusahaan }}">
-                                        @error('perusahaan')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                       </div>
-                                      </div>
-                                         {{-- Start No.Telepon --}}
-                                      <div class="row mb-3" style="margin-top: -10px;">
-                                       <div class="col-lg-5">
-                                        <label for="contactNumber" class="form-label col-form-label col-form-label-md">Nomor Telepon</label>
-                                       </div>
-                                       <div class="col-lg-7">
-                                        <input type="text" class="form-control @error('tlp') is-invalid @enderror" id="phone-number" name="tlp" placeholder="08xxxxxxxx" value="{{ $inv->no_telepon }}">
-                                        @error('tlp')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                       </div>
-                                      </div>
-                                      {{-- End No.Telepon --}}
-                                      {{-- Start Admin --}}
-                                      <div class="row mb-3">
-                                       <div class="col-lg-5">
-                                        <label for="choices-admin" class="form-label col-form-label col-form-label-md">Nama Admin</label>
-                                       </div>
-                                       {{-- test --}}
+                                </div>
 
-                                       <div class="col-lg-7">
-                                        <select class="form-select bg-light border-0 @error('adm') is-invalid @enderror" name="adm" id="choices-admin" required>
-                                          <option value="">Pilih Admin</option>
-                                          @foreach ($admin as $adm)
-                                              @php
-                                                  $hasSig = !empty($adm->tanda_tangan_url);
-                                                  $selectedAdminId = old('adm', $inv->admin);
-                                              @endphp
-                                              <option value="{{ $adm->id }}"
-                                                  data-has-signature="{{ $hasSig ? '1' : '0' }}"
-                                                  data-admin-name="{{ $adm->nama }}"
-                                                  {{ ($selectedAdminId == $adm->id || $selectedAdminId == $adm->nama) ? 'selected' : '' }}>
-                                                  {{ $adm->nama }} {{ $hasSig ? '✓ (Ada TTD)' : '⚠️ (Belum ada TTD)' }}
-                                              </option>
-                                          @endforeach
-                                        </select>
-                                        <div id="admin-signature-alert" class="mt-2" style="display: none;"></div>
-                                        @error('adm')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                       </div>
+                                <!-- Customer Form Fields -->
+                                <div class="customer-fields-container">
+                                  <!-- Nama Customer -->
+                                  <div class="row align-items-center mb-3">
+                                    <label for="customer" class="col-sm-4 col-form-label inv-form-label">
+                                      Nama Customer <span class="inv-required-mark">*</span>
+                                    </label>
+                                    <div class="col-sm-8">
+                                      <input type="text" class="form-control inv-dark-control @error('pelanggan') is-invalid @enderror" name="pelanggan" id="customer" placeholder="Nama Customer" value="{{ $inv->customer }}">
+                                      @error('pelanggan')
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                                      @enderror
+                                    </div>
+                                  </div>
 
-                                      </div>
-                                      {{-- End Admin --}}
-                                      {{-- Start Pilihan Pengerjaan --}}
-                                      <div class="row mb-3">
-                                       <div class="col-lg-5">
-                                          <label for="lokasi_pengerjaan" class="form-label col-form-label col-form-label-md">Pilihan Pengerjaan</label>
-                                       </div>
-                                       <div class="col-lg-7">
-                                        @php $currentLokasi = old('lokasi_pengerjaan', $inv->lokasi_pengerjaan ?? 'internal'); @endphp
-                                        <select class="form-select bg-light border-0" id="lokasi_pengerjaan" name="lokasi_pengerjaan" required>
-                                          <option value="internal" {{ $currentLokasi === 'internal' ? 'selected' : '' }}>Dengan Material</option>
-                                          <option value="vendor" {{ $currentLokasi === 'vendor' ? 'selected' : '' }}>Tanpa Material</option>
-                                        </select>
-                                       </div>
-                                      </div>
-                                      {{-- End Pilihan Pengerjaan --}}
-                                      {{-- Start Order By --}}
-                                      <div class="row mb-3">
-                                       <div class="col-lg-5">
-                                          <label for="choices-orderBy" class="form-label col-form-label col-form-label-md">Order Dari</label>
-                                       </div>
-                                       <div class="col-lg-7">
-                                        <select class="form-control bg-light border-0 @error('order') is-invalid @enderror" data-choices data-choices-search-false  id="choices-orderBy" name="order" required>
+                                  <!-- Nama Perusahaan -->
+                                  <div class="row align-items-center mb-3">
+                                    <label for="usaha" class="col-sm-4 col-form-label inv-form-label">
+                                      Nama Perusahaan
+                                    </label>
+                                    <div class="col-sm-8">
+                                      <input type="text" class="form-control inv-dark-control @error('perusahaan') is-invalid @enderror" id="usaha" name="perusahaan" placeholder="Nama Perusahaan / Instansi" value="{{ $perusahaan }}">
+                                      @error('perusahaan')
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                                      @enderror
+                                    </div>
+                                  </div>
+
+                                  <!-- Nomor Telepon -->
+                                  <div class="row align-items-center mb-3">
+                                    <label for="phone-number" class="col-sm-4 col-form-label inv-form-label">
+                                      Nomor Telepon <span class="inv-required-mark">*</span>
+                                    </label>
+                                    <div class="col-sm-8">
+                                      <input type="text" class="form-control inv-dark-control @error('tlp') is-invalid @enderror" id="phone-number" name="tlp" placeholder="08xxxxxxxx" value="{{ $inv->no_telepon }}">
+                                      @error('tlp')
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                                      @enderror
+                                    </div>
+                                  </div>
+
+                                  <!-- Nama Admin -->
+                                  <div class="row align-items-start mb-3">
+                                    <label for="choices-admin" class="col-sm-4 col-form-label inv-form-label">
+                                      Nama Admin <span class="inv-required-mark">*</span>
+                                    </label>
+                                    <div class="col-sm-8">
+                                      <select class="form-select inv-dark-control @error('adm') is-invalid @enderror" name="adm" id="choices-admin" required>
+                                        <option value="">Pilih Admin</option>
+                                        @foreach ($admin as $adm)
+                                          @php
+                                            $hasSig = !empty($adm->tanda_tangan_url);
+                                            $selectedAdminId = old('adm', $inv->admin);
+                                          @endphp
+                                          <option value="{{ $adm->id }}"
+                                              data-has-signature="{{ $hasSig ? '1' : '0' }}"
+                                              data-admin-name="{{ $adm->nama }}"
+                                              {{ ($selectedAdminId == $adm->id || $selectedAdminId == $adm->nama) ? 'selected' : '' }}>
+                                              {{ $adm->nama }} {{ $hasSig ? '✓ (Ada TTD)' : '⚠️ (Belum ada TTD)' }}
+                                          </option>
+                                        @endforeach
+                                      </select>
+                                      <div id="admin-signature-alert" class="mt-2" style="display: none;"></div>
+                                      @error('adm')
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                                      @enderror
+                                    </div>
+                                  </div>
+
+                                  <!-- Pilihan Pengerjaan -->
+                                  <div class="row align-items-start mb-3">
+                                    <label for="lokasi_pengerjaan" class="col-sm-4 col-form-label inv-form-label">
+                                      Pilihan Pengerjaan <span class="inv-required-mark">*</span>
+                                    </label>
+                                    <div class="col-sm-8">
+                                      @php $currentLokasi = old('lokasi_pengerjaan', $inv->lokasi_pengerjaan ?? 'internal'); @endphp
+                                      <select class="form-select inv-dark-control" id="lokasi_pengerjaan" name="lokasi_pengerjaan" required>
+                                        <option value="internal" {{ $currentLokasi === 'internal' ? 'selected' : '' }}>Dengan Material</option>
+                                        <option value="vendor" {{ $currentLokasi === 'vendor' ? 'selected' : '' }}>Tanpa Material</option>
+                                        <option value="custom" {{ $currentLokasi === 'custom' ? 'selected' : '' }}>Custom</option>
+                                      </select>
+                                      <small id="lokasi-pengerjaan-hint" class="text-muted d-block mt-1" style="font-size: 11.5px;">
+                                        @if($currentLokasi === 'vendor')
+                                          Tanpa material: input bahan/material &amp; ukuran tidak wajib dan tidak akan ditampilkan pada hasil cetak invoice.
+                                        @elseif($currentLokasi === 'custom')
+                                          Custom: atur masing-masing item di bawah apakah memakai material atau tanpa material.
+                                        @else
+                                          Dengan material: input bahan/material dan ukuran wajib diisi serta akan ditampilkan pada hasil cetak invoice.
+                                        @endif
+                                      </small>
+                                    </div>
+                                  </div>
+
+                                  <!-- Order Dari -->
+                                  <div class="row align-items-center mb-3">
+                                    <label for="choices-orderBy" class="col-sm-4 col-form-label inv-form-label">
+                                      Order Dari <span class="inv-required-mark">*</span>
+                                    </label>
+                                    <div class="col-sm-8">
+                                      <select class="form-select inv-dark-control @error('order') is-invalid @enderror" data-choices data-choices-search-false id="choices-orderBy" name="order" required>
                                         <option value="{{ $inv->order_by }}" selected>{{ $inv->order_by }}</option>
                                         @foreach ($order as $ord)
-
-                                        @if ($inv->order_by != $ord->order_by)
-                                        <option value="{{ $ord->order_by }}">{{ $ord->order_by }}</option>
-                                        @endif
+                                          @if ($inv->order_by != $ord->order_by)
+                                            <option value="{{ $ord->order_by }}">{{ $ord->order_by }}</option>
+                                          @endif
                                         @endforeach
-                                        </select>
-                                        @error('order')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                       </div>
-                                      </div>
-                                      {{-- End Order By--}}
-                                      {{-- start Hide div --}}
-                                        <div id="divSales"style="display: none; margin-bottom: -5px;">
-                                          <div class="row mb-3">
-                                            <div class="col-lg-5">
-                                              <label for="colFormLabelNamaSales" class="col-form-label col-form-label-md">Nama Sales</label>
-                                            </div>
-                                            <div class="col-lg-7" style="margin-top: -10px;">
-                                                <input type="text" class="form-control form-control-md mt-2 @error('sales') is-invalid @enderror" id="colFormLabelNamaSales" placeholder="Nama Sales" name="sales" value="{{ $sales }}">
-                                                @error('sales')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                            </div>
-                                          </div>
-                                        </div>
-                                      {{-- end Hide div --}}
-                                      {{-- Start Date --}}
-                                      <div class="row mb-3">
-                                       <div class="col-lg-5">
-                                        <label for="dateInput" class="form-label col-form-label col-form-label-md">Target Penyelesaian  </label>
-                                       </div>
-                                       <div class="col-lg-7">
-                                        <input type="date" class="form-control @error ('tgl_selesai') is-invalid @enderror" data-provider="flatpickr"  name="tgl_selesai" id="dateInput" placeholder=" YYYY/MM/DD" value="{{ $inv->tgl_selesai }}">
-                                        @error('tgl_selesai')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                       </div>
-                                      </div>
-                                     {{-- End Date --}}
-                                   {{-- </div> --}}
+                                      </select>
+                                      @error('order')
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                                      @enderror
+                                    </div>
                                   </div>
-                                 </div>
-                                        {{-- End Customer Form --}}
+
+                                  <!-- Nama Sales (Conditional via JS) -->
+                                  <div id="divSales" style="display: none;">
+                                    <div class="row align-items-center mb-3">
+                                      <label for="colFormLabelNamaSales" class="col-sm-4 col-form-label inv-form-label">
+                                        Nama Sales <span class="inv-required-mark">*</span>
+                                      </label>
+                                      <div class="col-sm-8">
+                                        <input type="text" class="form-control inv-dark-control @error('sales') is-invalid @enderror" id="colFormLabelNamaSales" placeholder="Nama Sales" name="sales" value="{{ $sales }}">
+                                        @error('sales')
+                                          <div class="invalid-feedback d-block">{{ $message }}</div>
+                                        @enderror
+                                      </div>
+                                    </div>
                                   </div>
-                                  <!--end row-->
-                             </div>
-                             <div class="card-body p-4">
-                              <div class="table-responsive">
-                               <table class="invoice-table dt-responsive table table-borderless table-nowrap mb-0">
-                                <thead class="align-middle">
-                                 <tr class="table-active">
-                                  <th scope="col" style="width: 50px;">#</th>
-                                  <th scope="col">Item</th>
-                                  <th scope="col" style="min-width: 110px; width: 110px;">Satuan</th>
-                                  <th scope="col" style="width: 120px;">
-                                   <div class="d-flex currency-select input-light align-items-center">Harga
-                                    <select class="form-select border-0 bg-light" data-choices data-choices-search-false id="choices-payment-currency" onchange="otherPayment()">
-                                    <option value="Rp">(Rp)</option>
-                                    </select>
-                                   </div></th>
-                                  <th scope="col" style="width: 120px;">Quantity</th>
-                                  <th scope="col" class="text-center" style="width: 150px;">Jumlah Harga</th>
-                                  <th scope="col" class="text-end" style="width: 105px;"></th>
-                                 </tr>
+
+                                  <!-- Target Penyelesaian -->
+                                  <div class="row align-items-center mb-3">
+                                    <label for="dateInput" class="col-sm-4 col-form-label inv-form-label">
+                                      Target Penyelesaian <span class="inv-required-mark">*</span>
+                                    </label>
+                                    <div class="col-sm-8">
+                                      <div class="position-relative">
+                                        <input type="text" class="form-control inv-dark-control flatpickr-input @error('tgl_selesai') is-invalid @enderror" data-provider="flatpickr" data-date-format="Y-m-d" name="tgl_selesai" id="dateInput" placeholder="YYYY-MM-DD" value="{{ $inv->tgl_selesai }}" style="cursor: pointer; padding-right: 38px;">
+                                        <i class="ri-calendar-2-line position-absolute text-muted" style="right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: 16px;"></i>
+                                      </div>
+                                      @error('tgl_selesai')
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                                      @enderror
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <!-- Item Table Section (Sama persis dengan Tambah Invoice) -->
+                            <div class="table-responsive mt-2">
+                              <table class="table invoice-table align-middle inv-dark-table mb-0">
+                                <thead>
+                                  <tr>
+                                    <th scope="col" style="width: 48px;" class="text-center">#</th>
+                                    <th scope="col" style="min-width: 280px;">ITEM <span class="inv-required-mark">*</span></th>
+                                    <th scope="col" style="width: 110px;">SATUAN <span class="inv-required-mark">*</span></th>
+                                    <th scope="col" style="width: 135px;">HARGA (Rp) <span class="inv-required-mark">*</span></th>
+                                    <th scope="col" style="width: 96px;" class="text-center">QUANTITY <span class="inv-required-mark">*</span></th>
+                                    <th scope="col" style="width: 145px;" class="text-end">JUMLAH HARGA</th>
+                                    <th scope="col" style="width: 96px;" class="text-center"></th>
+                                  </tr>
+                                </thead>
                                 </thead>
                                 <tbody id="newlink">
                                   @foreach ($penjualan_barang as $index => $jual)
                                   @foreach ($barang[$index] as $item)
                                  <tr id="{{$index + 1}}" class="product">
-                                  <th scope="row" class="product-id">{{$index + 1}}</th>
+                                  <th scope="row" class="product-id text-center fw-bold"><span class="product-id-badge">{{$index + 1}}</span></th>
                                    <td class="text-start">
                                     <div class="mb-2">
-                                      <label class="visually-hidden" for="productName">Item</label>
+                                      <label class="visually-hidden" for="productName-{{$index+1}}">Item</label>
 
                                       {{-- PENAMBAHAN INDEX PADA NAME AGAR ARRAY TIDAK TERTUKAR SAAT DISUBMIT --}}
-                                      <select class="form-select" data-choices data-choices-sorting="true" id="productName-{{$index+1}}" name="barang_id[{{$index}}]" >
+                                      <select class="form-select inv-dark-control" data-choices data-choices-sorting="true" id="productName-{{$index+1}}" name="barang_id[{{$index}}]" >
                                           <option value="{{ $item->id }}" data-kategori-id="{{$item->kategori_id}}">{{ $item->jenis_barang }}</option>
                                           @foreach ($jenisBarang as $jns)
                                             @if ($item->id != $jns->id)
@@ -913,10 +1376,41 @@
                                           @endforeach
                                       </select>
                                   </div>
-                                     <textarea class="form-control bg-light border-0" id="productDetails-{{$index+1}}" name="deskripsi_item[{{$index}}]" rows="2" placeholder="Deskripsi Item" >{{$jual->deskripsi_item}}</textarea>
+                                     <textarea class="form-control inv-dark-control mb-2" id="productDetails-{{$index+1}}" name="deskripsi_item[{{$index}}]" rows="2" placeholder="Deskripsi Item (Wajib Diisi)" >{{$jual->deskripsi_item}}</textarea>
+
+                                     @php
+                                         $rawMatIdCheck = $jual->material_id;
+                                         $matIdsCheck = is_string($rawMatIdCheck) ? json_decode($rawMatIdCheck, true) : $rawMatIdCheck;
+                                         if (!is_array($matIdsCheck)) {
+                                             $matIdsCheck = !empty($rawMatIdCheck) ? [$rawMatIdCheck] : [];
+                                         }
+                                         $hasStoredMaterial = !empty(array_filter($matIdsCheck));
+                                         $defaultItemMatMode = $currentLokasi === 'vendor'
+                                             ? '0'
+                                             : ($currentLokasi === 'custom' ? ($hasStoredMaterial ? '1' : '0') : '1');
+                                         $itemMatModeVal = (string) old('item_pakai_material.' . $index, $defaultItemMatMode);
+                                     @endphp
+                                     <!-- Toggle Material Per Item (Muncul saat Pilihan Pengerjaan = Custom) -->
+                                     <div class="item-material-mode-wrap" role="group" aria-label="Pilihan material item {{ $index + 1 }}">
+                                         <input type="hidden" class="item-pakai-material-input" name="item_pakai_material[{{$index}}]" value="{{ $itemMatModeVal }}">
+                                         <span class="item-material-mode-label">Mode Item:</span>
+                                         <div class="item-material-mode-group">
+                                             <button type="button" class="item-mat-mode-btn {{ $itemMatModeVal === '1' ? 'active' : '' }}" data-mode="internal" aria-pressed="{{ $itemMatModeVal === '1' ? 'true' : 'false' }}">
+                                                 <i class="ri-layers-line"></i> Dengan Material
+                                             </button>
+                                             <button type="button" class="item-mat-mode-btn {{ $itemMatModeVal === '0' ? 'active' : '' }}" data-mode="vendor" aria-pressed="{{ $itemMatModeVal === '0' ? 'true' : 'false' }}">
+                                                 <i class="ri-subtract-line"></i> Tanpa Material
+                                             </button>
+                                         </div>
+                                     </div>
 
                                      <!-- START KOLOM MULTI-MATERIAL (EDIT) -->
-                                     <div class="material-container-{{$index}} mt-2">
+                                     <div class="materials-container material-container-{{$index}}" data-row-index="{{$index}}">
+                                       <div class="material-box-wrapper">
+                                         <div class="material-box-header">
+                                           <span class="material-box-title">Spesifikasi Material <span class="text-danger fw-bold" title="Wajib Diisi">*</span></span>
+                                           <span class="text-muted fs-11">P × L × Qty</span>
+                                         </div>
                                          @php
                                              // CEK APAKAH DATA SUDAH ARRAY (Casting Model) ATAU MASIH STRING JSON
                                              $rawMatId = $jual->material_id;
@@ -971,62 +1465,63 @@
                                                      }
                                                  }
                                              @endphp
-                                             <div class="row mt-2 material-row border-top pt-2 position-relative">
-                                                 <div class="col-md-3">
-                                                     <label class="form-label text-muted mb-1" style="font-size: 0.8rem;">Pilih Material</label>
-                                                     <select class="form-select form-select-sm material-select" name="material_id[{{$index}}][]">
-                                                         <option value="">-- Pilih Material --</option>
-                                                         @if(isset($materials))
-                                                             @foreach ($materials as $mat)
-                                                                 @php
-                                                                     $maxStok = $mat->stok;
-                                                                     $isSelected = '';
-                                                                     if($matId == $mat->id) {
-                                                                         $maxStok = $mat->stok + (float)$matQty;
-                                                                         $isSelected = 'selected';
-                                                                     }
-                                                                 @endphp
-                                                                 <option value="{{ $mat->id }}"
-                                                                         data-stok="{{ $maxStok }}"
-                                                                         data-satuan="{{ $mat->satuan }}"
-                                                                         {{ $isSelected }}>
-                                                                     {{ $mat->kode_material }} - {{ $mat->jenis_material }} (Max: {{ floor($maxStok) == $maxStok ? number_format($maxStok, 0, '', '') : $maxStok }})
-                                                                 </option>
-                                                             @endforeach
-                                                         @endif
-                                                     </select>
+                                             <div class="material-row {{ $matIndex > 0 ? 'mt-2 pt-2 border-top border-secondary border-opacity-25' : 'pt-1' }}">
+                                               <div class="row g-2 align-items-start">
+                                                 <div class="col-xl-4 col-lg-12">
+                                                   <select class="form-select form-select-sm inv-dark-control material-select" name="material_id[{{$index}}][]" style="height: 32px !important; font-size: 12px !important;">
+                                                     <option value="">-- Pilih Material --</option>
+                                                     @if(isset($materials))
+                                                       @foreach ($materials as $mat)
+                                                         @php
+                                                           $maxStok = $mat->stok;
+                                                           $isSelected = '';
+                                                           if($matId == $mat->id) {
+                                                             $maxStok = $mat->stok + (float)$matQty;
+                                                             $isSelected = 'selected';
+                                                           }
+                                                         @endphp
+                                                         <option value="{{ $mat->id }}"
+                                                                 data-stok="{{ $maxStok }}"
+                                                                 data-satuan="{{ $mat->satuan }}"
+                                                                 {{ $isSelected }}>
+                                                           {{ $mat->kode_material }} - {{ $mat->jenis_material }} (Max: {{ floor($maxStok) == $maxStok ? number_format($maxStok, 0, '', '') : $maxStok }})
+                                                         </option>
+                                                       @endforeach
+                                                     @endif
+                                                   </select>
                                                  </div>
-                                                 <div class="col-md-2">
-                                                     <label class="form-label text-muted mb-1" style="font-size: 0.8rem;">Panjang</label>
-                                                     <input type="number" step="any" class="form-control form-control-sm material-panjang" name="material_panjang[{{$index}}][]" placeholder="0" value="{{ $matPanjang }}">
+                                                 <div class="col-xl-3 col-lg-6 col-12">
+                                                   <div class="d-flex align-items-center gap-1">
+                                                     <input type="number" step="any" class="form-control form-control-sm inv-dark-control material-panjang" name="material_panjang[{{$index}}][]" placeholder="P" value="{{ $matPanjang }}" style="height: 32px !important; font-size: 12px !important;">
+                                                     <span class="text-muted fw-bold px-1">×</span>
+                                                     <input type="number" step="any" class="form-control form-control-sm inv-dark-control material-lebar" name="material_lebar[{{$index}}][]" placeholder="L" value="{{ $matLebar }}" style="height: 32px !important; font-size: 12px !important;">
+                                                   </div>
                                                  </div>
-                                                 <div class="col-md-2">
-                                                     <label class="form-label text-muted mb-1" style="font-size: 0.8rem;">Lebar</label>
-                                                     <input type="number" step="any" class="form-control form-control-sm material-lebar" name="material_lebar[{{$index}}][]" placeholder="0" value="{{ $matLebar }}">
+                                                 <div class="col-xl-2 col-lg-3 col-5">
+                                                   <input type="number" step="any" class="form-control form-control-sm inv-dark-control inv-readonly material-qty" name="material_qty[{{$index}}][]" placeholder="Hasil" min="0" max="{{ $currentMax }}" value="{{ $matQty }}" style="height: 32px !important; font-size: 12px !important;">
+                                                   <span class="text-danger fw-medium sisa-stok-info mt-1" style="font-size: 10.5px; {{ $matId ? 'display: block;' : 'display: none;' }}">Sisa: <span class="sisa-stok-angka">{{ $sisaStok }}</span></span>
                                                  </div>
-                                                 <div class="col-md-2">
-                                                     <label class="form-label text-muted mb-1" style="font-size: 0.8rem;">Hasil</label>
-                                                     <input type="number" step="any" class="form-control form-control-sm material-qty" name="material_qty[{{$index}}][]" placeholder="0" min="0" max="{{ $currentMax }}" value="{{ $matQty }}">
-                                                     <span class="text-danger fw-medium sisa-stok-info" style="font-size: 0.75rem; {{ $matId ? '' : 'display: none;' }}">Sisa: <span class="sisa-stok-angka">{{ $sisaStok }}</span></span>
+                                                 <div class="col-xl-2 col-lg-2 col-4">
+                                                   <input type="text" class="form-control form-control-sm inv-dark-control inv-readonly material-satuan" name="material_satuan[{{$index}}][]" placeholder="Satuan" value="{{ $currentSatuan }}" readonly style="height: 32px !important; font-size: 12px !important;">
                                                  </div>
-                                                 <div class="col-md-2">
-                                                     <label class="form-label text-muted mb-1" style="font-size: 0.8rem;">Satuan</label>
-                                                     <input type="text" class="form-control form-control-sm material-satuan bg-light" name="material_satuan[{{$index}}][]" value="{{ $currentSatuan }}" readonly>
+                                                 <div class="col-xl-1 col-lg-1 col-3 text-end">
+                                                   <button type="button" class="btn btn-sm btn-soft-danger btn-hapus-material w-100" style="padding: 4px 6px; height: 32px;" title="Hapus material">
+                                                     <i class="ri-delete-bin-line"></i>
+                                                   </button>
                                                  </div>
-                                                 <div class="col-md-1 d-flex align-items-end">
-                                                    <button type="button" class="btn btn-sm btn-soft-danger btn-hapus-material"><i class="las la-times"></i></button>
-                                                 </div>
+                                               </div>
                                              </div>
                                          @endforeach
+                                       </div>
                                      </div>
-                                     <div class="mt-2 text-end">
-                                         <button type="button" class="btn btn-sm btn-soft-info btn-tambah-material" data-index="{{$index}}"><i class="las la-plus"></i> Tambah Material</button>
-                                     </div>
+                                     <button type="button" class="btn btn-link text-decoration-none p-0 mt-2 btn-tambah-material fs-12 fw-semibold" data-index="{{$index}}">
+                                       <i class="ri-add-circle-line me-1"></i> Tambah Material Lainnya
+                                     </button>
                                      <!-- END KOLOM MULTI-MATERIAL (EDIT) -->
 
                                    </td>
                                    <td>
-                                    <select class="form-select bg-light border-0" style="min-width: 95px;" id="satuan-{{$index+1}}" name="satuan[{{$index}}]" required>
+                                    <select class="form-select inv-dark-control" style="min-width: 95px;" id="satuan-{{$index+1}}" name="satuan[{{$index}}]" required>
                                     
                                     <option value="{{$jual->satuan}}"selected>{{$jual->satuan}}</option>
                                     @foreach(['Pcs', 'Set', 'Und', 'Blok', 'Rim', 'Lbr', 'Ktk', 'Unit', 'Kg', 'Lainnya', 'Pax'] as $option)
@@ -1037,44 +1532,36 @@
                                     </select>
                                    </td>
                                    <td>
-                                    <input type="text" class="form-control product-price bg-light border-0" id="productRate-{{$index+1}}" name="hrg[{{$index}}]" data-cleave='{ "numeral": true, "numeralThousandsGroupStyle": "thousand" }' placeholder="0" oninput="autoCalc(this)" onchange="autoCalc(this)" value="{{ $jual->hargaBarang }}" required/>
+                                    <input type="text" class="form-control inv-dark-control product-price numeric" id="productRate-{{$index+1}}" name="hrg[{{$index}}]" data-cleave='{ "numeral": true, "numeralThousandsGroupStyle": "thousand" }' placeholder="Rp. 0.000" oninput="autoCalc(this)" onchange="autoCalc(this)" value="{{ $jual->hargaBarang }}" required/>
                                     </td>
                                     <td>
-                                     <div class="input-step">
-                                      <input type="number" class="text-center" id="product-qty-{{$index+1}}" value="{{$jual->qty}}" name="qty[{{$index}}]" oninput="autoCalc(this)" onchange="autoCalc(this)">
-                                     </div>
+                                      <input type="number" class="form-control inv-dark-control text-center fw-bold" id="product-qty-{{$index+1}}" value="{{$jual->qty}}" min="1" step="any" name="qty[{{$index}}]" oninput="autoCalc(this)" onchange="autoCalc(this)" required>
                                     </td>
                                     <td class="text-end">
-                                     <div>
-                                      <input type="text" class="form-control bg-light border-0 product-line-price" id="productPrice-{{$index+1}}" name="jlh_hrg[{{$index}}]" placeholder="0" value="{{ number_format($jual->jumlah_harga, 0, ',', '.') }}" readonly/>
-                                     </div>
+                                      <input type="text" class="form-control inv-dark-control inv-readonly product-line-price numeric text-end font-mono" id="productPrice-{{$index+1}}" name="jlh_hrg[{{$index}}]" placeholder="Rp.0.000" value="{{ number_format($jual->jumlah_harga, 0, ',', '.') }}" readonly/>
                                     </td>
-                                    <td class="product-removal"><a href="javascript:void(0)" class="btn btn-success">Delete</a>
+                                    <td class="product-removal text-center">
+                                      <button type="button" class="btn btn-hapus-item" title="Hapus Baris Item">
+                                        <i class="ri-delete-bin-line"></i> Hapus
+                                      </button>
                                     </td>
                                    </tr>
                                    @endforeach
                                    @endforeach
-                                  </tbody>
-
-                                  <tbody>
-                                   <tr id="newForm" style="display: none;">
-                                    <td class="d-none" colspan="5"><p>Add New Form</p>
-                                    </td>
-                                   </tr>
-                                   <tr>
-                                    <td colspan="2"><button type="button" onclick="window.new_link()" id="add-item" class="btn btn-soft-secondary fw-medium"><i class="ri-add-fill me-1 align-bottom"></i> Add Item</button>
-                                    </td>
-                                   </tr>
                                   </tbody>
                                  </table>
                               </div>
                                  <!--end table-->
-                                 {{-- Start detail Payment --}}
-                                <div class="row mt-4">
-                                <div class="col-lg-4">
-                                  <div class="col-lg-12"></div>
-                                </div>
-                                <div class="col-lg-8">
+
+                              <div class="mt-3 mb-4 pb-3 border-bottom border-bottom-dashed">
+                                <button type="button" onclick="window.new_link()" id="add-item" class="btn btn-add-item-custom">
+                                  <i class="ri-add-line align-bottom"></i> Add Item
+                                </button>
+                              </div>
+
+                              {{-- Start detail Payment (Left-aligned sama seperti Tambah Invoice) --}}
+                              <div class="row mt-2" id="section-detail-pembayaran">
+                                <div class="col-lg-6 col-md-9 col-12">
                                   @php
                                     $currentLayanan = old('layanan', $inv->layanan ?? 'Reguler');
                                     $currentBiayaExpress = old('biaya_express', (int) ($inv->biaya_express ?? 0));
@@ -1084,153 +1571,130 @@
                                     $currentAlamatKirim = old('alamat_pengiriman', $inv->alamat_pengiriman ?? '');
                                     $isDikirimActive = ($currentPengantaran === 'Dikirim');
                                   @endphp
-                                  <div class="row mb-1">
-                                    <div class="col-lg-4">
-                                      <label for="select-layanan" class="form-label col-form-label col-form-label-md">Layanan</label>
-                                    </div>
-                                    <div class="col-lg-6">
-                                      <select class="form-select bg-light border-0" id="select-layanan" name="layanan">
+                                  <div class="row align-items-center mb-3">
+                                    <label for="select-layanan" class="col-sm-4 col-form-label inv-form-label">Layanan <span class="inv-required-mark">*</span></label>
+                                    <div class="col-sm-8">
+                                      <select class="form-select inv-dark-control" id="select-layanan" name="layanan">
                                         <option value="Reguler" {{ $currentLayanan === 'Reguler' ? 'selected' : '' }}>Reguler</option>
                                         <option value="Express" {{ $currentLayanan === 'Express' ? 'selected' : '' }}>Express</option>
                                       </select>
                                     </div>
                                   </div>
-                                  <div class="row mb-1" id="div-biaya-express-row" style="{{ $isExpressActive ? 'display: flex;' : 'display: none;' }}">
-                                    <div class="col-lg-4">
-                                      <label for="input-biaya-express" class="form-label col-form-label col-form-label-md text-warning fw-semibold mb-0">Biaya Express</label>
+                                  <div class="row align-items-center mb-3" id="div-biaya-express-row" style="{{ $isExpressActive ? 'display: flex;' : 'display: none;' }}">
+                                    <div class="col-sm-4">
+                                      <label for="input-biaya-express" class="col-form-label inv-form-label text-warning mb-0">Biaya Express</label>
                                       <small class="text-muted d-block" style="font-size: 11px;">(Default Rp 60.000, bisa diubah)</small>
                                     </div>
-                                    <div class="col-lg-6">
-                                      <input id="input-biaya-express" name="biaya_express" type="text" class="form-control bg-light border-0 text-warning fw-bold" placeholder="60.000" value="{{ $isExpressActive ? number_format((int) preg_replace('/[^0-9]/', '', (string) $currentBiayaExpress), 0, ',', '.') : '0' }}">
+                                    <div class="col-sm-8">
+                                      <input id="input-biaya-express" name="biaya_express" type="text" class="form-control inv-dark-control text-warning fw-bold font-mono" placeholder="60.000" value="{{ $isExpressActive ? number_format((int) preg_replace('/[^0-9]/', '', (string) $currentBiayaExpress), 0, ',', '.') : '0' }}">
                                     </div>
                                   </div>
-                                  <div class="row mb-1">
-                                    <div class="col-lg-4">
-                                      <label for="select-pengantaran" class="form-label col-form-label col-form-label-md">Pengantaran</label>
-                                    </div>
-                                    <div class="col-lg-6">
-                                      <select class="form-select bg-light border-0" id="select-pengantaran" name="pengantaran">
+                                  <div class="row align-items-center mb-3">
+                                    <label for="select-pengantaran" class="col-sm-4 col-form-label inv-form-label">Pengantaran <span class="inv-required-mark">*</span></label>
+                                    <div class="col-sm-8">
+                                      <select class="form-select inv-dark-control" id="select-pengantaran" name="pengantaran">
                                         <option value="Ambil di Tempat" {{ $currentPengantaran === 'Ambil di Tempat' ? 'selected' : '' }}>Ambil di Tempat</option>
                                         <option value="Dikirim" {{ $currentPengantaran === 'Dikirim' ? 'selected' : '' }}>Dikirim</option>
                                       </select>
                                     </div>
                                   </div>
-                                  <div class="row mb-1" id="div-ongkir-row" style="{{ $isDikirimActive ? 'display: flex;' : 'display: none;' }}">
-                                    <div class="col-lg-4">
-                                      <label for="input-ongkir" class="form-label col-form-label col-form-label-md">Ongkir</label>
-                                    </div>
-                                    <div class="col-lg-6">
-                                      <input id="input-ongkir" name="ongkir" type="text" class="form-control bg-light border-0" placeholder="0" value="{{ $isDikirimActive ? number_format((int) preg_replace('/[^0-9]/', '', (string) $currentOngkir), 0, ',', '.') : '0' }}">
+                                  <div class="row align-items-center mb-3" id="div-ongkir-row" style="{{ $isDikirimActive ? 'display: flex;' : 'display: none;' }}">
+                                    <label for="input-ongkir" class="col-sm-4 col-form-label inv-form-label">Ongkir</label>
+                                    <div class="col-sm-8">
+                                      <input id="input-ongkir" name="ongkir" type="text" class="form-control inv-dark-control font-mono" placeholder="0" value="{{ $isDikirimActive ? number_format((int) preg_replace('/[^0-9]/', '', (string) $currentOngkir), 0, ',', '.') : '0' }}">
                                     </div>
                                   </div>
-                                  <div class="row mb-1" id="div-alamat-pengiriman-row" style="{{ $isDikirimActive ? 'display: flex;' : 'display: none;' }}">
-                                    <div class="col-lg-4">
-                                      <label for="input-alamat-pengiriman" class="form-label col-form-label col-form-label-md">Alamat Pengiriman</label>
-                                    </div>
-                                    <div class="col-lg-6">
-                                      <textarea id="input-alamat-pengiriman" name="alamat_pengiriman" rows="2" class="form-control bg-light border-0" placeholder="Masukkan alamat lengkap tujuan pengiriman...">{{ $currentAlamatKirim }}</textarea>
+                                  <div class="row align-items-start mb-3" id="div-alamat-pengiriman-row" style="{{ $isDikirimActive ? 'display: flex;' : 'display: none;' }}">
+                                    <label for="input-alamat-pengiriman" class="col-sm-4 col-form-label inv-form-label">Alamat Pengiriman</label>
+                                    <div class="col-sm-8">
+                                      <textarea id="input-alamat-pengiriman" name="alamat_pengiriman" rows="2" class="form-control inv-dark-control" placeholder="Masukkan alamat lengkap tujuan pengiriman...">{{ $currentAlamatKirim }}</textarea>
                                     </div>
                                   </div>
-                                  <div class="row mb-1">
-                                    <div class="col-lg-4">
-                                    <label for="jenisPembayaran" class="form-label col-form-label col-form-label-md">Jenis Pembayaran</label>
+                                  <div class="row align-items-center mb-3">
+                                    <label for="choices-payment-type" class="col-sm-4 col-form-label inv-form-label">Jenis Pembayaran <span class="inv-required-mark">*</span></label>
+                                    <div class="col-sm-8">
+                                      <select class="form-select inv-dark-control @error('jns_pem') is-invalid @enderror" data-choices data-choices-search-false data-choices-removeItem id="choices-payment-type" name="jns_pem">
+                                        <option selected value="{{ $inv->jenis_pembayaran }}">{{ $inv->jenis_pembayaran }}</option>
+                                        @foreach (['Cash Lunas', 'Cash Belum Lunas', 'Transfer DP', 'Transfer Lunas', 'PO'] as $option)
+                                          @if ($option !== $inv->jenis_pembayaran)
+                                            <option value="{{ $option }}">{{ $option }}</option>
+                                          @endif
+                                        @endforeach
+                                      </select>
+                                      @error('jns_pem')
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                                      @enderror
                                     </div>
-                                      <div class="col-lg-6">
-                                        <select class="form-control bg-light border-0 @error('jns_pem') is-invalid @enderror" data-choices data-choices-search-false data-choices-removeItem id="choices-payment-type" name="jns_pem">
-                                          <option selected value="{{ $inv->jenis_pembayaran }}">{{ $inv->jenis_pembayaran }}</option>
-                                          @foreach (['Cash Lunas', 'Cash Belum Lunas', 'Transfer DP', 'Transfer Lunas', 'PO'] as $option)
-                                            @if ($option !== $inv->jenis_pembayaran)
-                                              <option value="{{ $option }}">{{ $option }}</option>
-                                            @endif
-                                          @endforeach
-                                        </select>
-
-                                        @error('jns_pem')
-                                          <div class="invalid-feedback">{{ $message }}</div>
-                                          @enderror
+                                  </div>
+                                  <div class="row mb-3" style="{{ ($inv->no_rek !== null) ? 'display: flex;' : 'display: none;' }}">
+                                    <div class="col-sm-4"></div>
+                                    <div class="col-sm-8">
+                                      <div class="bank-account-badge w-100" id="alamatPembayaran">
+                                        <span class="badge-dot-green"></span>
+                                        <input class="d-none" type="radio" name="norek" id="flexRadioDefault1" value="BNI" {{ ($inv->no_rek ==='BNI') ? 'checked' : '' }}>
+                                        <span class="bank-account-text fs-12 fw-semibold">{{ $inv->norek_text }}</span>
                                       </div>
                                     </div>
-                                    <div class="row mb-2 col-lg-12">
-                                      <div class="col lg-12" style="{{ ($inv->no_rek !== null) ? 'display: block' : 'display: none' }};">
-                                        <div class="bank-account-badge mb-2" id="alamatPembayaran">
-                                          <span class="badge-dot-green"></span>
-                                          <input class="d-none" type="radio" name="norek" id="flexRadioDefault1" value="BNI" {{ ($inv->no_rek ==='BNI') ? 'checked' : '' }}>
-                                          <span class="bank-account-text fs-12 fw-semibold">
-                                            {{ $inv->norek_text }}
-                                          </span>
-                                        </div>
-                                      </div>
+                                  </div>
+                                  <div class="row align-items-center mb-3">
+                                    <label for="total-harga" class="col-sm-4 col-form-label inv-form-label">Jumlah Harga</label>
+                                    <div class="col-sm-8">
+                                      <input type="text" class="form-control inv-dark-control inv-readonly font-mono" id="total-harga" name="tot_harga" value="{{ number_format($inv->total_harga, 0, ',', '.') }}" readonly>
                                     </div>
-                                  <div class="row mb-1">
-                                    <div class="col-lg-4">
-                                    <label for="total-harga" class="form-label col-form-label col-form-label-md">Jumlah Harga</label>
+                                  </div>
+                                  {{-- Input untuk Dp --}}
+                                  <div class="row align-items-center mb-3" id="div-dp-row" style="{{ ($inv->jenis_pembayaran === 'Transfer DP' || $inv->jenis_pembayaran === 'Cash Belum Lunas' || !empty($inv->dp)) ? 'display: flex;' : 'display: none;' }}">
+                                    <div class="col-sm-4" id="div-label" style="display: block;">
+                                      <label for="input-dp" class="col-form-label inv-form-label mb-0" id="label-dp">DP (70%)</label>
+                                      <small class="text-muted d-block" style="font-size: 11px;">(Opsional / dapat dikosongkan)</small>
                                     </div>
-                                      <div class="col-lg-6">
-                                        <input type="text" class="form-control bg-light border-0" rows="1" naplaceholder="" id="total-harga" name ="tot_harga" value="{{ number_format($inv->total_harga, 0, ',', '.') }}" readonly>
-                                      </div>
+                                    <div class="col-sm-8" id="dp" style="display: block;">
+                                      @if (!empty($inv->dp))
+                                        <input id="input-dp" name="dp" type="text" data-cleave='{ "numeral": true, "numeralThousandsGroupStyle": "thousand" }' class="form-control inv-dark-control font-mono" placeholder="0 (Boleh kosong)" value="{{ (int)$inv->dp }}">
+                                      @else
+                                        <input id="input-dp" data-cleave='{ "numeral": true, "numeralThousandsGroupStyle": "thousand" }' name="dp" type="text" class="form-control inv-dark-control font-mono" placeholder="0 (Boleh kosong)" value="0">
+                                      @endif
                                     </div>
-                                    {{-- Input untuk Dp --}}
-                                    <div class="row mb-1" id="div-dp-row" style="{{ ($inv->jenis_pembayaran === 'Transfer DP' || $inv->jenis_pembayaran === 'Cash Belum Lunas' || !empty($inv->dp)) ? 'display: flex' : 'display: none' }};">
-                                      <div class="col-lg-4" id="div-label" style="display: block" >
-                                        <label for="dp" class="form-label col-form-label col-form-label-md mb-0" id="label-dp">DP (70%)</label>
-                                        <small class="text-muted d-block" style="font-size: 11px;">(Default 70%, opsional / dapat dikosongkan)</small>
-                                      </div>
-                                      <div class="col-lg-6" id="dp" style="display: block;">
-                                        @if (!empty($inv->dp))
-                                          <input id="input-dp" name="dp" type="text" data-cleave='{ "numeral": true, "numeralThousandsGroupStyle": "thousand" }'  class="form-control bg-light border-0" rows="1" placeholder="0 (Boleh kosong)" value="{{ (int)$inv->dp }}">
-                                        @else
-                                          <input id="input-dp" data-cleave='{ "numeral": true, "numeralThousandsGroupStyle": "thousand" }' name="dp" type="text" class="form-control bg-light border-0" rows="1" placeholder="0 (Boleh kosong)" value="0">
-                                        @endif
-                                      </div>
-
-                                      </div>
-                                      {{-- End Input --}}
-                                  <div class="row mb-1">
-                                     <div class="col-lg-4">
-                                     <label for="potongan" class="form-label col-form-label col-form-label-md">Diskon/Potongan/PPN</label>
-                                     </div>
-                                       <div class="col-lg-6">
-                                         <select class="form-control bg-light border-0" name="select_potongan" data-choices data-choices-search-false data-choices-removeItem id="choices-potongan">
-                                           <option value="-" {{ $inv->diskon || $inv->potongan != 0|| $inv->ppn ? '' : 'selected' }}>-</option>
-                                           <option value="Diskon" {{ $inv->diskon ? 'selected' : '' }}>Diskon (%)</option>
-                                           <option value="Potongan" {{ $inv->potongan ? 'selected' : '' }}>Spesial Diskon (Rp)</option>
-                                           <option value="PPN" {{ $inv->ppn ? 'selected' : '' }}>PPN (%)</option>
-                                         </select>
-                                       </div>
-                                     </div>
-                                  <div class="row mb-1"  >
-                                    <div class="col-lg-4" >
+                                  </div>
+                                  {{-- End Input --}}
+                                  <div class="row align-items-center mb-3">
+                                    <label for="choices-potongan" class="col-sm-4 col-form-label inv-form-label">Diskon/Potongan/PPN</label>
+                                    <div class="col-sm-8">
+                                      <select class="form-select inv-dark-control" name="select_potongan" data-choices data-choices-search-false data-choices-removeItem id="choices-potongan">
+                                        <option value="-" {{ $inv->diskon || $inv->potongan != 0 || $inv->ppn ? '' : 'selected' }}>-</option>
+                                        <option value="Diskon" {{ $inv->diskon ? 'selected' : '' }}>Diskon (%)</option>
+                                        <option value="Potongan" {{ $inv->potongan ? 'selected' : '' }}>Spesial Diskon (Rp)</option>
+                                        <option value="PPN" {{ $inv->ppn ? 'selected' : '' }}>PPN (%)</option>
+                                      </select>
                                     </div>
-                                    <div class="col-lg-6" id="harga-potongan" style="display: block;">
-                                      <input id="input-potongan" type="text" class="form-control bg-light border-0" rows="1" name="biaya_lain" value="{{ $inv->diskon ? $inv->diskon : ($inv->potongan != 0 ? $inv->potongan : $inv->ppn) }}" placeholder="Rp. 0,000" data-cleave='{ "numeral": true, "numeralThousandsGroupStyle": "thousand" }' >
+                                  </div>
+                                  <div class="row align-items-center mb-3">
+                                    <div class="col-sm-4"></div>
+                                    <div class="col-sm-8" id="harga-potongan" style="display: block;">
+                                      <input id="input-potongan" type="text" class="form-control inv-dark-control font-mono" name="biaya_lain" value="{{ $inv->diskon ? $inv->diskon : ($inv->potongan != 0 ? $inv->potongan : $inv->ppn) }}" placeholder="Rp. 0,000" data-cleave='{ "numeral": true, "numeralThousandsGroupStyle": "thousand" }'>
                                     </div>
+                                  </div>
+                                  <div class="row align-items-center mb-3">
+                                    <label for="total-pembelian" class="col-sm-4 col-form-label inv-form-label">Total Pembayaran</label>
+                                    <div class="col-sm-8">
+                                      <input type="text" class="form-control inv-dark-control inv-readonly font-mono fw-semibold" placeholder="Total Pembayaran" id="total-pembelian" name="tot_pem" value="{{ old('tot_pem', number_format($inv->total_pembayaran, 0, ',', '.')) }}" readonly>
                                     </div>
-                                    <div class="row mb-1">
-                                    <div class="col-lg-4">
-                                    <label for="totalPembayaran" class="form-label col-form-label col-form-label-md">Total Pembayaran</label>
+                                  </div>
+                                  <div class="row align-items-center mb-3">
+                                    <label for="sisa-pembayaran" class="col-sm-4 col-form-label inv-form-label">Sisa Pembayaran</label>
+                                    <div class="col-sm-8">
+                                      <input type="text" class="form-control inv-dark-control inv-readonly font-mono fw-semibold" placeholder="Sisa Pembayaran" id="sisa-pembayaran" name="sisa_pem" value="{{ ($inv->status == 'Lunas' || $inv->jenis_pembayaran == 'Cash Lunas' || $inv->jenis_pembayaran == 'Transfer Lunas') ? '0' : number_format($inv->sisa_pembayaran, 0, ',', '.') }}" readonly>
                                     </div>
-                                      <div class="col-lg-6">
-                                        <input type="text" class="form-control bg-light border-0" rows="1" placeholder="Total Pembayaran" id="total-pembelian" name="tot_pem" value="{{ old('tot_pem', number_format($inv->total_pembayaran, 0, ',', '.')) }}" readonly>
-                                      </div>
-                                    </div>
-                                    <div class="row mb-1">
-                                    <div class="col-lg-4">
-                                    <label for="sisaPembayaran" class="form-label col-form-label col-form-label-md">Sisa Pembayaran</label>
-                                    </div>
-                                      <div class="col-lg-6">
-                                        <input type="text" class="form-control bg-light border-0" rows="1" placeholder="Sisa Pembayaran" id="sisa-pembayaran" name="sisa_pem" value="{{ ($inv->status == 'Lunas' || $inv->jenis_pembayaran == 'Cash Lunas' || $inv->jenis_pembayaran == 'Transfer Lunas') ? '0' : number_format($inv->sisa_pembayaran, 0, ',', '.') }}" readonly>
-                                      </div>
-                                    </div>
+                                  </div>
                                 </div>
-                               </div>
-                               <!--end row-->
-                               <div class="inv-action-bar d-print-none mt-4">
-                                <button type="submit" id="update" class="btn btn-info"><i class="ri-printer-line align-bottom me-1"></i>Update</button>
-                                <button type="button" id="btn-save-draft" class="btn btn-warning"><i class="ri-draft-line align-bottom me-1"></i>Simpan Draf</button>
-                                <button type="button" id="btn-reset-draft" class="btn btn-outline-danger"><i class="ri-delete-bin-line align-bottom me-1"></i>Reset Draf</button>
-                                <a href="{{ route('daftar_invoice') }}" class="btn btn-secondary btn-cancel-ibekami"><i class="ri-close-line align-bottom me-1"></i>Batal</a>
-                               </div>
-                             </div>
+                              </div>
+                              <!--end row-->
+                              <div class="inv-action-bar d-print-none mt-4 pt-3 border-top border-top-dashed">
+                                <button type="submit" id="update" class="btn btn-save-custom"><i class="ri-save-line align-bottom me-1"></i>Update Invoice</button>
+                                <button type="button" id="btn-save-draft" class="btn btn-save-draft-custom"><i class="ri-draft-line align-bottom"></i>Simpan Draf</button>
+                                <button type="button" id="btn-reset-draft" class="btn btn-reset-draft-custom"><i class="ri-delete-bin-line align-bottom me-1"></i>Reset Draf</button>
+                                <a href="{{ route('daftar_invoice') }}" class="btn btn-batal-custom"><i class="ri-close-line align-bottom me-1"></i>Batal</a>
+                              </div>
                             </form>
                            </div>
                           </div>
@@ -1377,19 +1841,9 @@
     @endif
 
     function updateMaterialVisibility($select) {
-        var td = $select.closest('td');
-        var materialContainers = td.find('.materials-container, [class*="material-container-"], .material-row');
-        var tambahBtn = td.find('.add-material, .btn-tambah-material');
-        var isVendorLuar = ($('#lokasi_pengerjaan').val() === 'vendor');
-
-        if (isVendorLuar) {
-            materialContainers.hide();
-            tambahBtn.hide();
-            materialContainers.find('select.material-select').val('').removeAttr('required');
-            materialContainers.find('input.material-panjang, input.material-lebar, input.material-qty').val('').removeAttr('required');
-        } else {
-            materialContainers.show();
-            tambahBtn.show();
+        var row = $select.closest('tr.product');
+        if (typeof window.syncEditRowMaterialUI === 'function' && row.length) {
+            window.syncEditRowMaterialUI(row);
         }
     }
 
@@ -1406,37 +1860,40 @@
     // Script Tambah Form Row Material Secara Dinamis dalam 1 Barang
     $(document).on('click', '.btn-tambah-material', function() {
         var index = $(this).data('index');
-        var container = $(this).closest('td').find('.material-container-' + index);
+        var container = $(this).closest('td').find('.material-container-' + index + ' .material-box-wrapper');
+        if (!container.length) {
+            container = $(this).closest('td').find('.material-container-' + index);
+        }
         var matTpl = document.getElementById('edit-template-options-material');
         var materialOptions = matTpl ? matTpl.innerHTML : '<option value="">-- Pilih Material --</option>';
 
         var newRow = `
-            <div class="row mt-2 material-row border-top pt-2 position-relative">
-                <div class="col-md-3">
-                    <label class="form-label text-muted mb-1" style="font-size: 0.8rem;">Pilih Material</label>
-                    <select class="form-select form-select-sm material-select" name="material_id[${index}][]">
-                        ${materialOptions}
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label text-muted mb-1" style="font-size: 0.8rem;">Panjang</label>
-                    <input type="number" step="any" class="form-control form-control-sm material-panjang" name="material_panjang[${index}][]" placeholder="0">
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label text-muted mb-1" style="font-size: 0.8rem;">Lebar</label>
-                    <input type="number" step="any" class="form-control form-control-sm material-lebar" name="material_lebar[${index}][]" placeholder="0">
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label text-muted mb-1" style="font-size: 0.8rem;">Hasil</label>
-                    <input type="number" step="any" class="form-control form-control-sm material-qty" name="material_qty[${index}][]" placeholder="0" min="0">
-                    <span class="text-danger fw-medium sisa-stok-info" style="font-size: 0.75rem; display: none;">Sisa: <span class="sisa-stok-angka">0</span></span>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label text-muted mb-1" style="font-size: 0.8rem;">Satuan</label>
-                    <input type="text" class="form-control form-control-sm material-satuan bg-light" name="material_satuan[${index}][]" readonly>
-                </div>
-                <div class="col-md-1 d-flex align-items-end">
-                    <button type="button" class="btn btn-sm btn-soft-danger btn-hapus-material"><i class="las la-times"></i></button>
+            <div class="material-row mt-2 pt-2 border-top border-secondary border-opacity-25">
+                <div class="row g-2 align-items-start">
+                    <div class="col-xl-4 col-lg-12">
+                        <select class="form-select form-select-sm inv-dark-control material-select" name="material_id[${index}][]" style="height: 32px !important; font-size: 12px !important;">
+                            ${materialOptions}
+                        </select>
+                    </div>
+                    <div class="col-xl-3 col-lg-6 col-12">
+                        <div class="d-flex align-items-center gap-1">
+                            <input type="number" step="any" class="form-control form-control-sm inv-dark-control material-panjang" name="material_panjang[${index}][]" placeholder="P" style="height: 32px !important; font-size: 12px !important;">
+                            <span class="text-muted fw-bold px-1">×</span>
+                            <input type="number" step="any" class="form-control form-control-sm inv-dark-control material-lebar" name="material_lebar[${index}][]" placeholder="L" style="height: 32px !important; font-size: 12px !important;">
+                        </div>
+                    </div>
+                    <div class="col-xl-2 col-lg-3 col-5">
+                        <input type="number" step="any" class="form-control form-control-sm inv-dark-control inv-readonly material-qty" name="material_qty[${index}][]" placeholder="Hasil" min="0" style="height: 32px !important; font-size: 12px !important;">
+                        <span class="text-danger fw-medium sisa-stok-info mt-1" style="font-size: 10.5px; display: none;">Sisa: <span class="sisa-stok-angka">0</span></span>
+                    </div>
+                    <div class="col-xl-2 col-lg-2 col-4">
+                        <input type="text" class="form-control form-control-sm inv-dark-control inv-readonly material-satuan" name="material_satuan[${index}][]" placeholder="Satuan" readonly style="height: 32px !important; font-size: 12px !important;">
+                    </div>
+                    <div class="col-xl-1 col-lg-1 col-3 text-end">
+                        <button type="button" class="btn btn-sm btn-soft-danger btn-hapus-material w-100" style="padding: 4px 6px; height: 32px;" title="Hapus material">
+                            <i class="ri-delete-bin-line"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
         `;
@@ -1477,54 +1934,74 @@
         var itemTpl = document.getElementById('edit-template-options-barang');
         var itemOptions = itemTpl ? itemTpl.innerHTML : '<option selected disabled value="">Pilih Item</option>';
 
-        // 2. Template HTML Baris Baru dengan key index unik [rowUid]
+        // 2. Template HTML Baris Baru dengan key index unik [rowUid] — selaras 100% dengan Tambah Invoice
         var template = `
-            <th scope="row" class="product-id">${displayNum}</th>
+            <th scope="row" class="product-id text-center fw-bold"><span class="product-id-badge">${displayNum}</span></th>
             <td class="text-start">
                 <div class="mb-2">
-                    <select class="form-select" name="barang_id[${rowUid}]" id="productName-${rowUid}" required>
+                    <select class="form-select inv-dark-control" name="barang_id[${rowUid}]" id="productName-${rowUid}" required>
                         ${itemOptions}
                     </select>
                 </div>
-                <textarea class="form-control bg-light border-0" id="productDetails-${rowUid}" name="deskripsi_item[${rowUid}]" rows="2" placeholder="Deskripsi Item"></textarea>
-                
-                <!-- KOLOM MULTI MATERIAL DI ITEM BARU -->
-                <div class="material-container-${rowUid} mt-2">
-                    <div class="row mt-2 material-row border-top pt-2 position-relative">
-                         <div class="col-md-3">
-                            <label class="form-label text-muted mb-1" style="font-size: 0.8rem;">Pilih Material</label>
-                            <select class="form-select form-select-sm material-select" name="material_id[${rowUid}][]">
-                                ${materialOptions}
-                            </select>
-                         </div>
-                         <div class="col-md-2">
-                            <label class="form-label text-muted mb-1" style="font-size: 0.8rem;">Panjang</label>
-                            <input type="number" step="any" class="form-control form-control-sm material-panjang" name="material_panjang[${rowUid}][]" placeholder="0">
-                         </div>
-                         <div class="col-md-2">
-                            <label class="form-label text-muted mb-1" style="font-size: 0.8rem;">Lebar</label>
-                            <input type="number" step="any" class="form-control form-control-sm material-lebar" name="material_lebar[${rowUid}][]" placeholder="0">
-                         </div>
-                         <div class="col-md-2">
-                            <label class="form-label text-muted mb-1" style="font-size: 0.8rem;">Hasil</label>
-                            <input type="number" step="any" class="form-control form-control-sm material-qty" name="material_qty[${rowUid}][]" placeholder="0" min="0">
-                            <span class="text-danger fw-medium sisa-stok-info" style="font-size: 0.75rem; display: none;">Sisa: <span class="sisa-stok-angka">0</span></span>
-                         </div>
-                         <div class="col-md-2">
-                            <label class="form-label text-muted mb-1" style="font-size: 0.8rem;">Satuan</label>
-                            <input type="text" class="form-control form-control-sm material-satuan bg-light" name="material_satuan[${rowUid}][]" readonly>
-                         </div>
-                         <div class="col-md-1 d-flex align-items-end">
-                            <button type="button" class="btn btn-sm btn-soft-danger btn-hapus-material"><i class="las la-times"></i></button>
-                         </div>
+                <textarea class="form-control inv-dark-control mb-2" id="productDetails-${rowUid}" name="deskripsi_item[${rowUid}]" rows="2" placeholder="Deskripsi Item (Wajib Diisi)"></textarea>
+
+                <!-- Toggle Material Per Item (Muncul saat Pilihan Pengerjaan = Custom) -->
+                <div class="item-material-mode-wrap" role="group" aria-label="Pilihan material item ${displayNum}">
+                    <input type="hidden" class="item-pakai-material-input" name="item_pakai_material[${rowUid}]" value="${($('#lokasi_pengerjaan').val() === 'vendor') ? '0' : '1'}">
+                    <span class="item-material-mode-label">Mode Item:</span>
+                    <div class="item-material-mode-group">
+                        <button type="button" class="item-mat-mode-btn ${($('#lokasi_pengerjaan').val() === 'vendor') ? '' : 'active'}" data-mode="internal" aria-pressed="${($('#lokasi_pengerjaan').val() === 'vendor') ? 'false' : 'true'}">
+                            <i class="ri-layers-line"></i> Dengan Material
+                        </button>
+                        <button type="button" class="item-mat-mode-btn ${($('#lokasi_pengerjaan').val() === 'vendor') ? 'active' : ''}" data-mode="vendor" aria-pressed="${($('#lokasi_pengerjaan').val() === 'vendor') ? 'true' : 'false'}">
+                            <i class="ri-subtract-line"></i> Tanpa Material
+                        </button>
                     </div>
                 </div>
-                <div class="mt-2 text-end">
-                    <button type="button" class="btn btn-sm btn-soft-info btn-tambah-material" data-index="${rowUid}"><i class="las la-plus"></i> Tambah Material</button>
+
+                <!-- KOLOM MULTI MATERIAL DI ITEM BARU -->
+                <div class="materials-container material-container-${rowUid}" data-row-index="${rowUid}">
+                    <div class="material-box-wrapper">
+                        <div class="material-box-header">
+                            <span class="material-box-title">Spesifikasi Material <span class="text-danger fw-bold" title="Wajib Diisi">*</span></span>
+                            <span class="text-muted fs-11">P × L × Qty</span>
+                        </div>
+                        <div class="material-row pt-1">
+                            <div class="row g-2 align-items-start">
+                                <div class="col-xl-4 col-lg-12">
+                                    <select class="form-select form-select-sm inv-dark-control material-select" name="material_id[${rowUid}][]" style="height: 32px !important; font-size: 12px !important;">
+                                        ${materialOptions}
+                                    </select>
+                                </div>
+                                <div class="col-xl-3 col-lg-6 col-12">
+                                    <div class="d-flex align-items-center gap-1">
+                                        <input type="number" step="any" class="form-control form-control-sm inv-dark-control material-panjang" name="material_panjang[${rowUid}][]" placeholder="P" style="height: 32px !important; font-size: 12px !important;">
+                                        <span class="text-muted fw-bold px-1">×</span>
+                                        <input type="number" step="any" class="form-control form-control-sm inv-dark-control material-lebar" name="material_lebar[${rowUid}][]" placeholder="L" style="height: 32px !important; font-size: 12px !important;">
+                                    </div>
+                                </div>
+                                <div class="col-xl-2 col-lg-3 col-5">
+                                    <input type="number" step="any" class="form-control form-control-sm inv-dark-control inv-readonly material-qty" name="material_qty[${rowUid}][]" placeholder="Hasil" min="0" style="height: 32px !important; font-size: 12px !important;">
+                                    <span class="text-danger fw-medium sisa-stok-info mt-1" style="font-size: 10.5px; display: none;">Sisa: <span class="sisa-stok-angka">0</span></span>
+                                </div>
+                                <div class="col-xl-2 col-lg-2 col-4">
+                                    <input type="text" class="form-control form-control-sm inv-dark-control inv-readonly material-satuan" name="material_satuan[${rowUid}][]" placeholder="Satuan" readonly style="height: 32px !important; font-size: 12px !important;">
+                                </div>
+                                <div class="col-xl-1 col-lg-1 col-3 text-end">
+                                    <button type="button" class="btn btn-sm btn-soft-danger btn-hapus-material w-100" style="padding: 4px 6px; height: 32px;" title="Hapus material">
+                                        <i class="ri-delete-bin-line"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
+                <button type="button" class="btn btn-link text-decoration-none p-0 mt-2 btn-tambah-material fs-12 fw-semibold" data-index="${rowUid}">
+                    <i class="ri-add-circle-line me-1"></i> Tambah Material Lainnya
+                </button>
             </td>
             <td>
-                <select class="form-select bg-light border-0" style="min-width: 95px;" name="satuan[${rowUid}]" id="satuan-${rowUid}" required>
+                <select class="form-select inv-dark-control" style="min-width: 95px;" name="satuan[${rowUid}]" id="satuan-${rowUid}" required>
                     <option value="">Pilih</option>
                     <option value="Pcs">Pcs</option>
                     <option value="Set">Set</option>
@@ -1540,20 +2017,18 @@
                 </select>
             </td>
             <td>
-                <input type="text" class="form-control product-price bg-light border-0" id="productRate-${rowUid}" name="hrg[${rowUid}]" placeholder="Rp. 0.000" oninput="autoCalc(this)" onchange="autoCalc(this)" required />
+                <input type="text" class="form-control inv-dark-control product-price numeric" id="productRate-${rowUid}" name="hrg[${rowUid}]" placeholder="Rp. 0.000" oninput="autoCalc(this)" onchange="autoCalc(this)" required />
             </td>
             <td>
-                <div class="input-step">
-                    <input type="number" class="text-center" id="product-qty-${rowUid}" value="1" name="qty[${rowUid}]" oninput="autoCalc(this)" onchange="autoCalc(this)">
-                </div>
+                <input type="number" class="form-control inv-dark-control text-center fw-bold" id="product-qty-${rowUid}" value="1" min="1" step="any" name="qty[${rowUid}]" oninput="autoCalc(this)" onchange="autoCalc(this)" required>
             </td>
             <td class="text-end">
-                <div>
-                    <input type="text" class="form-control bg-light border-0 product-line-price" id="productPrice-${rowUid}" name="jlh_hrg[${rowUid}]" placeholder="Rp.0.000" readonly />
-                </div>
+                <input type="text" class="form-control inv-dark-control inv-readonly product-line-price numeric text-end font-mono" id="productPrice-${rowUid}" name="jlh_hrg[${rowUid}]" placeholder="Rp.0.000" readonly />
             </td>
-            <td class="product-removal">
-                <a href="javascript:void(0)" class="btn btn-success">Delete</a>
+            <td class="product-removal text-center">
+                <button type="button" class="btn btn-hapus-item" title="Hapus Baris Item">
+                    <i class="ri-delete-bin-line"></i> Hapus
+                </button>
             </td>
         `;
 
@@ -1601,14 +2076,76 @@
         }
     };
 
-    window.syncEditLokasiPengerjaan = function() {
+    window.syncEditRowMaterialUI = function($row) {
         var lokasi = $('#lokasi_pengerjaan').val() || 'internal';
-        if (lokasi === 'vendor') {
-            $('.materials-container, [class*="material-container-"], .add-material, .btn-tambah-material').hide();
+        var $modeWrap = $row.find('.item-material-mode-wrap');
+        var $modeInput = $row.find('input.item-pakai-material-input');
+        var $matContainer = $row.find('.materials-container, [class*="material-container-"]');
+        var $matRows = $matContainer.find('.material-row');
+        var $tambahBtn = $row.find('.add-material, .btn-tambah-material');
+
+        if (lokasi === 'custom') {
+            $modeWrap.css('display', 'flex');
+            var useMat = String($modeInput.val()) === '1';
+            $modeWrap.find('.item-mat-mode-btn').removeClass('active').attr('aria-pressed', 'false');
+            $modeWrap.find('.item-mat-mode-btn[data-mode="' + (useMat ? 'internal' : 'vendor') + '"]').addClass('active').attr('aria-pressed', 'true');
+
+            if (useMat) {
+                $matContainer.show();
+                $matRows.show();
+                $tambahBtn.show();
+            } else {
+                $matContainer.hide();
+                $tambahBtn.hide();
+                $matContainer.find('select.material-select').val('').removeAttr('required').removeClass('is-invalid');
+                $matContainer.find('input.material-panjang, input.material-lebar, input.material-qty').val('').removeAttr('required').removeClass('is-invalid');
+            }
+        } else if (lokasi === 'vendor') {
+            $modeWrap.hide();
+            $matContainer.hide();
+            $tambahBtn.hide();
+            $matContainer.find('select.material-select').val('').removeAttr('required').removeClass('is-invalid');
+            $matContainer.find('input.material-panjang, input.material-lebar, input.material-qty').val('').removeAttr('required').removeClass('is-invalid');
         } else {
-            $('.materials-container, [class*="material-container-"], .add-material, .btn-tambah-material').show();
+            $modeWrap.hide();
+            $matContainer.show();
+            $matRows.show();
+            $tambahBtn.show();
         }
     };
+
+    window.syncEditLokasiPengerjaan = function() {
+        var lokasi = $('#lokasi_pengerjaan').val() || 'internal';
+        var hintEl = $('#lokasi-pengerjaan-hint');
+        if (hintEl.length) {
+            if (lokasi === 'vendor') {
+                hintEl.text('Tanpa material: input bahan/material & ukuran tidak wajib dan tidak akan ditampilkan pada hasil cetak invoice.');
+            } else if (lokasi === 'custom') {
+                hintEl.text('Custom: atur masing-masing item di bawah apakah memakai material atau tanpa material.');
+            } else {
+                hintEl.text('Dengan material: input bahan/material dan ukuran wajib diisi serta akan ditampilkan pada hasil cetak invoice.');
+            }
+        }
+        $('#newlink tr.product').each(function() {
+            var $row = $(this);
+            var $modeInput = $row.find('input.item-pakai-material-input');
+            if (lokasi === 'internal') {
+                $modeInput.val('1');
+            } else if (lokasi === 'vendor') {
+                $modeInput.val('0');
+            }
+            window.syncEditRowMaterialUI($row);
+        });
+    };
+
+    $(document).on('click', '.item-mat-mode-btn', function() {
+        var $btn = $(this);
+        var mode = $btn.data('mode');
+        var $row = $btn.closest('tr.product');
+        $row.find('input.item-pakai-material-input').val(mode === 'internal' ? '1' : '0');
+        window.syncEditRowMaterialUI($row);
+    });
+
     $(document).on('change', '#lokasi_pengerjaan', window.syncEditLokasiPengerjaan);
     $(document).ready(window.syncEditLokasiPengerjaan);
 

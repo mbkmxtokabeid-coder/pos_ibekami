@@ -1134,12 +1134,21 @@ class InvoiceController extends Controller
             $sisa_pemb = $cleanNominal($request->sisa_pem);
         }
 
-        $lokasiPengerjaan = in_array($request->lokasi_pengerjaan, ['internal', 'vendor'], true)
+        $lokasiPengerjaan = in_array($request->lokasi_pengerjaan, ['internal', 'vendor', 'custom'], true)
             ? $request->lokasi_pengerjaan
             : ($penjualan->lokasi_pengerjaan ?: 'internal');
 
-        if ($lokasiPengerjaan === 'internal' && ! empty($request->barang_id)) {
+        if (($lokasiPengerjaan === 'internal' || $lokasiPengerjaan === 'custom') && ! empty($request->barang_id)) {
+            $itemPakaiMaterialMap = is_array($request->item_pakai_material) ? $request->item_pakai_material : [];
+            $modeLabel = $lokasiPengerjaan === 'custom' ? 'opsi Dengan Material' : 'pilihan pengerjaan Dengan Material';
             foreach ($request->barang_id as $key => $value) {
+                if (empty($value)) {
+                    continue;
+                }
+                if ($lokasiPengerjaan === 'custom' && (string) ($itemPakaiMaterialMap[$key] ?? '0') !== '1') {
+                    continue;
+                }
+
                 $itemNo = is_numeric($key) ? ($key + 1) : 1;
                 $matIdsRow = isset($request->material_id[$key]) && is_array($request->material_id[$key]) ? $request->material_id[$key] : [];
                 $hasValidMat = false;
@@ -1149,14 +1158,14 @@ class InvoiceController extends Controller
                         $pVal = floatval($request->material_panjang[$key][$matIndex] ?? 0);
                         $lVal = floatval($request->material_lebar[$key][$matIndex] ?? 0);
                         if ($pVal <= 0 || $lVal <= 0) {
-                            Alert::error('Data Belum Lengkap', "Ukuran (Panjang & Lebar) pada item #{$itemNo} wajib diisi lebih dari 0 untuk pilihan pengerjaan Dengan Material.");
+                            Alert::error('Data Belum Lengkap', "Ukuran (Panjang & Lebar) pada item #{$itemNo} wajib diisi lebih dari 0 untuk {$modeLabel}.");
 
                             return redirect()->back()->withInput();
                         }
                     }
                 }
                 if (! $hasValidMat) {
-                    Alert::error('Data Belum Lengkap', "Material/bahan dan ukuran pada item #{$itemNo} wajib diisi untuk pilihan pengerjaan Dengan Material.");
+                    Alert::error('Data Belum Lengkap', "Material/bahan dan ukuran pada item #{$itemNo} wajib diisi untuk {$modeLabel}.");
 
                     return redirect()->back()->withInput();
                 }
@@ -1295,9 +1304,12 @@ class InvoiceController extends Controller
 
             // 2. SIMPAN ITEM BARU DAN POTONG STOK (BARANG & MATERIAL)
             $sumItemTotal = 0;
+            $itemPakaiMaterialMap = is_array($request->item_pakai_material) ? $request->item_pakai_material : [];
             foreach ($request->barang_id as $key => $value) {
                 $barangObj = Barang::find($value);
-                if ($lokasiPengerjaan === 'vendor') {
+                $itemUseMaterial = ($lokasiPengerjaan === 'internal')
+                    || ($lokasiPengerjaan === 'custom' && (string) ($itemPakaiMaterialMap[$key] ?? '0') === '1');
+                if (! $itemUseMaterial) {
                     $matIds = [];
                     $matQtys = [];
                     $matPanjangs = [];
