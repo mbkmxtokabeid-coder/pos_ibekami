@@ -474,6 +474,148 @@
         font-size: 12.5px;
     }
 
+    .cpa-clickable-row {
+        cursor: pointer;
+        transition: background-color 0.16s ease;
+    }
+
+    .cpa-clickable-row:hover {
+        background-color: rgba(16, 185, 129, 0.08) !important;
+    }
+
+    body.theme-light .cpa-clickable-row:hover {
+        background-color: rgba(16, 185, 129, 0.09) !important;
+    }
+
+    .cpa-clickable-row:hover .cpa-cust-name {
+        color: #10B981;
+    }
+
+    .cpa-row-link-icon {
+        font-size: 12px;
+        opacity: 0.45;
+        margin-left: 4px;
+        transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .cpa-clickable-row:hover .cpa-row-link-icon {
+        opacity: 1;
+        color: #10B981;
+        transform: translateX(2px);
+    }
+
+    .cpa-modal-content {
+        background: #141417;
+        color: #F1F5F9;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    body.theme-light .cpa-modal-content {
+        background: #FFFFFF;
+        color: #0F172A;
+        border-color: #E2E8F0;
+    }
+
+    .cpa-modal-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    body.theme-light .cpa-modal-header {
+        border-bottom-color: #E2E8F0;
+    }
+
+    .cpa-modal-summary {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    @media (max-width: 767.98px) {
+        .cpa-modal-summary {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    .cpa-modal-stat {
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    body.theme-light .cpa-modal-stat {
+        background: #F8FAFC;
+        border-color: #E2E8F0;
+    }
+
+    .cpa-modal-stat-label {
+        font-size: 11px;
+        color: #94A3B8;
+        margin-bottom: 2px;
+    }
+
+    body.theme-light .cpa-modal-stat-label {
+        color: #64748B;
+    }
+
+    .cpa-modal-stat-val {
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .cpa-status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .cpa-status-badge--lunas {
+        background: rgba(16, 185, 129, 0.14);
+        color: #10B981;
+    }
+
+    .cpa-status-badge--belum {
+        background: rgba(245, 158, 11, 0.16);
+        color: #F59E0B;
+    }
+
+    .cpa-inv-action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 9px;
+        border-radius: 7px;
+        font-size: 11.5px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: #E2E8F0;
+        transition: all 0.15s ease;
+    }
+
+    body.theme-light .cpa-inv-action-btn {
+        border-color: #CBD5E1;
+        color: #334155;
+    }
+
+    .cpa-inv-action-btn:hover {
+        border-color: #10B981;
+        color: #10B981;
+        background: rgba(16, 185, 129, 0.08);
+    }
+
     @media (max-width: 575.98px) {
         .cpa-select,
         .cpa-select-customer,
@@ -487,7 +629,10 @@
     }
 </style>
 
-<div class="cpa-section" id="customer-purchase-analytics-section" data-endpoint="{{ route('dashboard.data-customer-analytics', [], false) }}">
+<div class="cpa-section" id="customer-purchase-analytics-section"
+     data-endpoint="{{ route('dashboard.data-customer-analytics', [], false) }}"
+     data-invoices-endpoint="{{ route('dashboard.data-customer-analytics.invoices', [], false) }}"
+     data-list-invoice-url="{{ route('daftar_invoice', [], false) }}">
     <div class="ref-glass-card cpa-card-shell">
         <div class="cpa-progress-track" id="cpa-progress-track" aria-hidden="true">
             <div class="cpa-progress-bar"></div>
@@ -851,6 +996,69 @@
                 <div class="cpa-pagination-wrap">
                     <span class="text-secondary" id="cpa-notx-info">Menampilkan 0 data</span>
                     <div class="cpa-page-btns" id="cpa-notx-pagination"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Modal Drill-Down Daftar Invoice per Customer --}}
+    <div class="modal fade" id="cpaCustomerInvoicesModal" tabindex="-1" aria-labelledby="cpaModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content cpa-modal-content">
+                <div class="cpa-modal-header">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <h5 class="mb-0 fw-bold" id="cpaModalTitle" style="font-size: 16px;">Daftar Invoice Customer</h5>
+                            <span class="cpa-period-pill" id="cpaModalPeriodBadge">-</span>
+                        </div>
+                        <div class="cpa-cust-company mt-1" id="cpaModalSubtitle">-</div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup" id="cpaModalCloseBtn"></button>
+                </div>
+                <div class="modal-body p-3 p-md-4">
+                    <div class="cpa-modal-summary tabular-nums">
+                        <div class="cpa-modal-stat">
+                            <div class="cpa-modal-stat-label">Jumlah Invoice</div>
+                            <div class="cpa-modal-stat-val" id="cpaModalCount">0 Invoice</div>
+                        </div>
+                        <div class="cpa-modal-stat">
+                            <div class="cpa-modal-stat-label">Total Pembelian</div>
+                            <div class="cpa-modal-stat-val" id="cpaModalTotal">Rp 0</div>
+                        </div>
+                        <div class="cpa-modal-stat">
+                            <div class="cpa-modal-stat-label">Terbayar</div>
+                            <div class="cpa-modal-stat-val" style="color: #10B981;" id="cpaModalPaid">Rp 0</div>
+                        </div>
+                        <div class="cpa-modal-stat">
+                            <div class="cpa-modal-stat-label">Sisa Belum Dibayar</div>
+                            <div class="cpa-modal-stat-val" style="color: #F59E0B;" id="cpaModalUnpaid">Rp 0</div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="ref-clean-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>No. Invoice</th>
+                                    <th>Tanggal</th>
+                                    <th>Jenis</th>
+                                    <th class="text-center">Status</th>
+                                    <th class="text-end">Total</th>
+                                    <th class="text-end">Terbayar / Sisa</th>
+                                    <th class="text-end">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cpaModalInvoicesTbody">
+                                <tr><td colspan="7" class="cpa-empty-box">Memuat daftar invoice...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer d-flex justify-content-between align-items-center flex-wrap gap-2" style="border-top: 1px solid rgba(148,163,184,0.16);">
+                    <a href="{{ route('daftar_invoice', [], false) }}" id="cpaModalListInvoiceLink" class="btn btn-dash-primary btn-sm" target="_blank" rel="noopener">
+                        <i class="ri-external-link-line me-1"></i>Buka di Halaman Daftar Invoice
+                    </a>
+                    <button type="button" class="dash-btn-filter" data-bs-dismiss="modal">Tutup</button>
                 </div>
             </div>
         </div>

@@ -3385,6 +3385,17 @@ body.theme-light .dataTables_paginate .paginate_button.disabled {
         setTimeout(syncInvoiceFooter, 50);
         setTimeout(syncInvoiceFooter, 200);
         setTimeout(syncInvoiceFooter, 500);
+
+        // Auto-apply ?search=... dari URL (misal dari Customer Purchase Analytics)
+        try {
+            var urlParamsInit = new URLSearchParams(window.location.search);
+            var initialSearch = (urlParamsInit.get('search') || '').trim();
+            if (initialSearch) {
+                $('#ibkCustomSearchInput').val(initialSearch);
+                $('#ibkClearSearch').show();
+                invoiceTable.search(initialSearch).draw();
+            }
+        } catch (e) {}
     });
 
     // Dedicated sync function to move pagination and info into .ibk-table-footer and eliminate ghost rows

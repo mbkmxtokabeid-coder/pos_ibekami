@@ -2021,4 +2021,30 @@ class HomeController extends Controller
 
         return response()->json($analyticsService->getAnalytics($validated));
     }
+
+    /**
+     * Endpoint AJAX daftar invoice milik 1 customer (drill-down dari Customer Purchase Analytics).
+     */
+    public function getCustomerAnalyticsInvoices(Request $request, CustomerPurchaseAnalyticsService $analyticsService)
+    {
+        $user = Auth::user();
+        if (!$user || !$user->isPemilikOrDev()) {
+            return response()->json([
+                'status' => 'forbidden',
+                'message' => 'Akses ditolak. Fitur Customer Purchase Analytics khusus untuk Pemilik dan Developer.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'customer' => 'required|string|max:191',
+            'scope' => 'nullable|in:filtered,historical',
+            'period' => 'nullable|in:today,month,year,all,custom',
+            'year' => 'nullable|integer|min:2000|max:2100',
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date',
+            'status' => 'nullable|in:all,lunas,belum_lunas',
+        ]);
+
+        return response()->json($analyticsService->getCustomerInvoices($validated));
+    }
 }

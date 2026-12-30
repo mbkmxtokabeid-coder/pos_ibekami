@@ -3525,7 +3525,7 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
     @if (!$isRestrictedAdmin)
     <script src="{{asset('js/halaman/dashboard.js')}}?v=20261226e"></script>
     <script src="{{asset('js/halaman/dashboard-barang.js')}}?v=20261226e"></script>
-    <script src="{{asset('js/halaman/dashboard-customer-analytics.js')}}?v=20261229a"></script>
+    <script src="{{asset('js/halaman/dashboard-customer-analytics.js')}}?v=20261230a"></script>
     @endif
     <script>
         (function () {

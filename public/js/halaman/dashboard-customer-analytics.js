@@ -12,6 +12,8 @@
     }
 
     var endpoint = sectionEl.getAttribute('data-endpoint') || '/dashboard/data-customer-analytics';
+    var invoicesEndpoint = sectionEl.getAttribute('data-invoices-endpoint') || '/dashboard/data-customer-analytics/invoices';
+    var listInvoiceBaseUrl = sectionEl.getAttribute('data-list-invoice-url') || '/list-invoice';
 
     var state = {
         period: 'year',
@@ -133,7 +135,19 @@
         notxSearch: document.getElementById('cpa-notx-search'),
         notxTbody: document.getElementById('cpa-notx-tbody'),
         notxInfo: document.getElementById('cpa-notx-info'),
-        notxPagination: document.getElementById('cpa-notx-pagination')
+        notxPagination: document.getElementById('cpa-notx-pagination'),
+
+        modalEl: document.getElementById('cpaCustomerInvoicesModal'),
+        modalTitle: document.getElementById('cpaModalTitle'),
+        modalPeriodBadge: document.getElementById('cpaModalPeriodBadge'),
+        modalSubtitle: document.getElementById('cpaModalSubtitle'),
+        modalCloseBtn: document.getElementById('cpaModalCloseBtn'),
+        modalCount: document.getElementById('cpaModalCount'),
+        modalTotal: document.getElementById('cpaModalTotal'),
+        modalPaid: document.getElementById('cpaModalPaid'),
+        modalUnpaid: document.getElementById('cpaModalUnpaid'),
+        modalTbody: document.getElementById('cpaModalInvoicesTbody'),
+        modalListLink: document.getElementById('cpaModalListInvoiceLink')
     };
 
     function setLoading(isLoading) {
@@ -255,9 +269,9 @@
                 ? '<span style="color:#F59E0B;">Sisa: ' + formatRp(row.total_belum_lunas) + '</span>'
                 : '<span style="color:#10B981;">Lunas penuh</span>';
 
-            return '<tr>' +
+            return '<tr class="cpa-clickable-row" data-cust-key="' + escapeHtml(row.cust_key) + '" data-cust-name="' + escapeHtml(row.nama) + '" data-cust-scope="filtered" title="Klik untuk lihat daftar invoice ' + escapeHtml(row.nama) + '">' +
                 '<td><span class="cpa-rank-badge' + rankCls + '">' + escapeHtml(row.rank) + '</span></td>' +
-                '<td><div class="cpa-cust-name">' + escapeHtml(row.nama) + '</div>' + companyHtml + '</td>' +
+                '<td><div class="cpa-cust-name">' + escapeHtml(row.nama) + '<i class="ri-arrow-right-up-line cpa-row-link-icon"></i></div>' + companyHtml + '</td>' +
                 '<td class="text-end tabular-nums">' +
                     '<div class="fw-semibold">' + formatRp(row.total_pembelian) + '</div>' +
                     '<div class="cpa-sub-money">' + unpaidHtml + '</div>' +
@@ -298,9 +312,9 @@
                     ? '<div class="cpa-cust-company">' + subParts.join(' &bull; ') + '</div>'
                     : '';
 
-                return '<tr>' +
+                return '<tr class="cpa-clickable-row" data-cust-key="' + escapeHtml(row.cust_key) + '" data-cust-name="' + escapeHtml(row.nama) + '" data-cust-scope="filtered" title="Klik untuk lihat daftar invoice ' + escapeHtml(row.nama) + '">' +
                     '<td><span class="cpa-rank-badge' + rankCls + '">' + escapeHtml(row.rank) + '</span></td>' +
-                    '<td><div class="cpa-cust-name">' + escapeHtml(row.nama) + '</div>' + subHtml + '</td>' +
+                    '<td><div class="cpa-cust-name">' + escapeHtml(row.nama) + '<i class="ri-arrow-right-up-line cpa-row-link-icon"></i></div>' + subHtml + '</td>' +
                     '<td class="text-end tabular-nums fw-semibold">' + formatRp(row.total_pembelian) + '</td>' +
                     '<td class="text-end tabular-nums">' +
                         '<div style="color:#10B981; font-size:12px; font-weight:600;">Terbayar: ' + formatRp(row.total_terbayar) + '</div>' +
@@ -341,9 +355,9 @@
                 var companyHtml = row.perusahaan
                     ? '<div class="cpa-cust-company">' + escapeHtml(row.perusahaan) + '</div>'
                     : '';
-                return '<tr>' +
+                return '<tr class="cpa-clickable-row" data-cust-key="' + escapeHtml(row.cust_key) + '" data-cust-name="' + escapeHtml(row.nama) + '" data-cust-scope="historical" title="Klik untuk lihat riwayat invoice historis ' + escapeHtml(row.nama) + '">' +
                     '<td class="tabular-nums">' + escapeHtml(row.rank) + '</td>' +
-                    '<td><div class="cpa-cust-name">' + escapeHtml(row.nama) + '</div>' + companyHtml + '</td>' +
+                    '<td><div class="cpa-cust-name">' + escapeHtml(row.nama) + '<i class="ri-arrow-right-up-line cpa-row-link-icon"></i></div>' + companyHtml + '</td>' +
                     '<td class="tabular-nums">' + escapeHtml(row.no_telepon || '-') + '</td>' +
                     '<td class="text-center tabular-nums">' + formatNum(row.lifetime_invoices) + ' inv</td>' +
                     '<td class="text-end tabular-nums" style="white-space:nowrap;">' + escapeHtml(row.last_transaction_label || '-') + '</td>' +
@@ -990,6 +1004,118 @@
             fetchAnalytics();
         });
     }
+
+    function openCustomerInvoicesModal(custKey, custName, scope) {
+        if (!custKey || !els.modalEl) return;
+
+        if (els.modalCloseBtn) {
+            els.modalCloseBtn.classList.toggle('btn-close-white', !isLightTheme());
+        }
+        if (els.modalTitle) els.modalTitle.textContent = custName || custKey;
+        if (els.modalPeriodBadge) els.modalPeriodBadge.textContent = scope === 'historical' ? 'Semua Periode (Historis)' : (els.periodLabel ? els.periodLabel.textContent : '-');
+        if (els.modalSubtitle) els.modalSubtitle.textContent = 'Memuat daftar invoice...';
+        if (els.modalCount) els.modalCount.textContent = '...';
+        if (els.modalTotal) els.modalTotal.textContent = '...';
+        if (els.modalPaid) els.modalPaid.textContent = '...';
+        if (els.modalUnpaid) els.modalUnpaid.textContent = '...';
+        if (els.modalTbody) els.modalTbody.innerHTML = '<tr><td colspan="7" class="cpa-empty-box">Memuat daftar invoice...</td></tr>';
+        if (els.modalListLink) {
+            els.modalListLink.href = listInvoiceBaseUrl + '?search=' + encodeURIComponent(custName || custKey);
+        }
+
+        if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+            bootstrap.Modal.getOrCreateInstance(els.modalEl).show();
+        }
+
+        var params = new URLSearchParams();
+        params.set('customer', custKey);
+        params.set('scope', scope || 'filtered');
+        params.set('period', state.period);
+        if (state.year) params.set('year', state.year);
+        if (state.period === 'custom') {
+            if (state.start_date) params.set('start_date', state.start_date);
+            if (state.end_date) params.set('end_date', state.end_date);
+        }
+        params.set('status', state.status);
+
+        fetch(invoicesEndpoint + '?' + params.toString(), {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            }
+        })
+            .then(function (res) {
+                if (!res.ok) throw new Error('Gagal memuat daftar invoice (HTTP ' + res.status + ').');
+                return res.json();
+            })
+            .then(function (data) {
+                if (!data || data.status !== 'success') {
+                    throw new Error((data && data.message) || 'Data invoice tidak valid.');
+                }
+
+                var meta = data.customer || {};
+                var sum = data.summary || {};
+                var invs = Array.isArray(data.invoices) ? data.invoices : [];
+
+                if (els.modalTitle) els.modalTitle.textContent = meta.nama || custName || custKey;
+                if (els.modalPeriodBadge) els.modalPeriodBadge.textContent = data.period_label || '-';
+                if (els.modalSubtitle) {
+                    var sub = [];
+                    if (meta.perusahaan) sub.push(meta.perusahaan);
+                    if (meta.no_telepon) sub.push(meta.no_telepon);
+                    els.modalSubtitle.textContent = sub.length > 0 ? sub.join(' • ') : 'Daftar invoice penjualan valid milik customer ini';
+                }
+                if (els.modalListLink && data.list_invoice_url) {
+                    els.modalListLink.href = data.list_invoice_url;
+                }
+                if (els.modalCount) els.modalCount.textContent = formatNum(sum.jumlah_invoice) + ' Invoice';
+                if (els.modalTotal) els.modalTotal.textContent = formatRp(sum.total_pembelian);
+                if (els.modalPaid) els.modalPaid.textContent = formatRp(sum.total_terbayar);
+                if (els.modalUnpaid) els.modalUnpaid.textContent = formatRp(sum.total_belum_lunas);
+
+                if (!els.modalTbody) return;
+                if (invs.length === 0) {
+                    els.modalTbody.innerHTML = '<tr><td colspan="7" class="cpa-empty-box">Tidak ada invoice valid yang ditemukan untuk customer ini pada periode tersebut.</td></tr>';
+                    return;
+                }
+
+                els.modalTbody.innerHTML = invs.map(function (inv) {
+                    var isLunas = String(inv.status || '').toLowerCase() === 'lunas';
+                    var badgeCls = isLunas ? 'cpa-status-badge--lunas' : 'cpa-status-badge--belum';
+                    return '<tr>' +
+                        '<td class="fw-semibold tabular-nums" style="white-space:nowrap;">#' + escapeHtml(inv.nomor_invoice) + '</td>' +
+                        '<td class="tabular-nums" style="white-space:nowrap;">' + escapeHtml(inv.tgl_penjualan_label) + '</td>' +
+                        '<td><div>' + escapeHtml(inv.jenis_invoice) + '</div><div class="cpa-cust-company">' + escapeHtml(inv.jenis_pembayaran) + '</div></td>' +
+                        '<td class="text-center"><span class="cpa-status-badge ' + badgeCls + '">' + escapeHtml(inv.status) + '</span></td>' +
+                        '<td class="text-end tabular-nums fw-semibold" style="white-space:nowrap;">' + formatRp(inv.total_pembayaran) + '</td>' +
+                        '<td class="text-end tabular-nums" style="white-space:nowrap;">' +
+                            '<div style="color:#10B981; font-size:11.5px; font-weight:600;">Terbayar: ' + formatRp(inv.terbayar) + '</div>' +
+                            '<div style="color:' + (inv.belum_lunas > 0 ? '#F59E0B' : '#94A3B8') + '; font-size:11px;">Sisa: ' + formatRp(inv.belum_lunas) + '</div>' +
+                        '</td>' +
+                        '<td class="text-end" style="white-space:nowrap;">' +
+                            '<a href="' + escapeHtml(inv.cetak_url) + '" target="_blank" rel="noopener" class="cpa-inv-action-btn me-1" title="Lihat / Cetak Invoice"><i class="ri-file-text-line"></i>Lihat</a>' +
+                            '<a href="' + escapeHtml(inv.edit_url) + '" target="_blank" rel="noopener" class="cpa-inv-action-btn" title="Edit Invoice"><i class="ri-pencil-line"></i>Edit</a>' +
+                        '</td>' +
+                    '</tr>';
+                }).join('');
+            })
+            .catch(function (err) {
+                if (els.modalTbody) {
+                    els.modalTbody.innerHTML = '<tr><td colspan="7" class="cpa-empty-box text-danger">' + escapeHtml((err && err.message) || 'Gagal memuat daftar invoice.') + '</td></tr>';
+                }
+            });
+    }
+
+    // Delegated click handler untuk semua baris customer (Top 5, Peringkat, & Tanpa Transaksi)
+    sectionEl.addEventListener('click', function (e) {
+        var row = e.target.closest('tr.cpa-clickable-row');
+        if (!row) return;
+        var custKey = row.getAttribute('data-cust-key');
+        var custName = row.getAttribute('data-cust-name');
+        var scope = row.getAttribute('data-cust-scope') || 'filtered';
+        openCustomerInvoicesModal(custKey, custName, scope);
+    });
 
     // Hook untuk sinkronisasi tema Dark/Light dari updateAllChartsTheme() di welcome.blade.php
     window.updateCustomerAnalyticsTheme = function (theme) {

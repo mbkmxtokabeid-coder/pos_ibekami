@@ -691,6 +691,122 @@ class CustomerPurchaseAnalyticsService
     }
 
     /**
+     * Ambil daftar invoice penjualan milik 1 customer tertentu untuk drill-down modal.
+     *
+     * @param  array<string, mixed>  $params
+     * @return array<string, mixed>
+     */
+    public function getCustomerInvoices(array $params = []): array
+    {
+        Carbon::setLocale('id');
+
+        $normalized = $this->normalizeParams($params);
+        $scope = strtolower(trim((string) ($params['scope'] ?? 'filtered')));
+        $applyDateAndStatus = ($scope !== 'historical');
+
+        if ($normalized['customer'] === '') {
+            return [
+                'status' => 'success',
+                'customer' => null,
+                'period_label' => $applyDateAndStatus ? $normalized['period_label'] : 'Semua Periode (Historis)',
+                'summary' => [
+                    'jumlah_invoice' => 0,
+                    'total_pembelian' => 0,
+                    'total_terbayar' => 0,
+                    'total_belum_lunas' => 0,
+                ],
+                'invoices' => [],
+            ];
+        }
+
+        $paidExpr = $this->paidSqlExpr('p');
+        $unpaidExpr = $this->unpaidSqlExpr('p');
+
+        $rows = $this->baseValidInvoicesQuery($normalized, $applyDateAndStatus)
+            ->selectRaw("
+                p.id,
+                p.nomor_invoice,
+                p.tgl_penjualan,
+                p.customer,
+                p.perusahaan,
+                p.no_telepon,
+                p.status,
+                p.jenis_pembayaran,
+                COALESCE(p.total_pembayaran, 0) as total_pembayaran,
+                COALESCE(p.dp, 0) as dp,
+                ({$paidExpr}) as terbayar,
+                ({$unpaidExpr}) as belum_lunas,
+                i.nama_invoice as jenis_invoice
+            ")
+            ->orderByDesc('p.tgl_penjualan')
+            ->orderByDesc('p.id')
+            ->limit(250)
+            ->get();
+
+        $custMeta = [
+            'cust_key' => $normalized['customer'],
+            'nama' => $normalized['customer'],
+            'perusahaan' => null,
+            'no_telepon' => null,
+        ];
+
+        $totalPembelian = 0;
+        $totalTerbayar = 0;
+        $totalBelumLunas = 0;
+        $invoices = [];
+
+        foreach ($rows as $row) {
+            if ($custMeta['nama'] === $normalized['customer'] && trim((string) $row->customer) !== '') {
+                $custMeta['nama'] = trim((string) $row->customer);
+            }
+            if ($custMeta['perusahaan'] === null) {
+                $custMeta['perusahaan'] = $this->cleanPlaceholder($row->perusahaan);
+            }
+            if ($custMeta['no_telepon'] === null) {
+                $custMeta['no_telepon'] = $this->cleanPlaceholder($row->no_telepon);
+            }
+
+            $tp = round((float) $row->total_pembayaran);
+            $tb = round((float) $row->terbayar);
+            $bl = round((float) $row->belum_lunas);
+
+            $totalPembelian += $tp;
+            $totalTerbayar += $tb;
+            $totalBelumLunas += $bl;
+
+            $invoices[] = [
+                'id' => (int) $row->id,
+                'nomor_invoice' => trim((string) ($row->nomor_invoice ?? '')) ?: ('#' . $row->id),
+                'jenis_invoice' => $row->jenis_invoice ? (string) $row->jenis_invoice : '-',
+                'tgl_penjualan' => $row->tgl_penjualan ? (string) $row->tgl_penjualan : null,
+                'tgl_penjualan_label' => $this->formatDateLabel($row->tgl_penjualan),
+                'status' => trim((string) ($row->status ?? '-')),
+                'jenis_pembayaran' => trim((string) ($row->jenis_pembayaran ?? '-')),
+                'total_pembayaran' => $tp,
+                'terbayar' => $tb,
+                'belum_lunas' => $bl,
+                'cetak_url' => url('/cetak/' . $row->id),
+                'edit_url' => url('/editInvoice/' . $row->id . '/edit'),
+            ];
+        }
+
+        return [
+            'status' => 'success',
+            'scope' => $applyDateAndStatus ? 'filtered' : 'historical',
+            'period_label' => $applyDateAndStatus ? $normalized['period_label'] : 'Semua Periode (Historis)',
+            'customer' => $custMeta,
+            'list_invoice_url' => route('daftar_invoice', ['search' => $custMeta['nama']], false),
+            'summary' => [
+                'jumlah_invoice' => count($invoices),
+                'total_pembelian' => $totalPembelian,
+                'total_terbayar' => $totalTerbayar,
+                'total_belum_lunas' => $totalBelumLunas,
+            ],
+            'invoices' => $invoices,
+        ];
+    }
+
+    /**
      * Format satu baris agregasi customer.
      *
      * @param  object  $row
