@@ -322,13 +322,19 @@
   }
   .table-responsive {
     width: 100% !important;
+    max-width: 100% !important;
     display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
     overflow-x: auto !important;
+    overflow-y: hidden !important;
     -webkit-overflow-scrolling: touch !important;
     border-top: 1px solid var(--ibk-border) !important;
     border-bottom: 1px solid var(--ibk-border) !important;
+    border-right: none !important;
     scrollbar-width: thin;
     scrollbar-color: var(--ibk-text-dim, #78716C) transparent;
+    box-sizing: border-box !important;
   }
   .table-responsive::-webkit-scrollbar {
     height: 8px;
@@ -347,8 +353,7 @@
     min-width: 1050px !important;
   }
   .tokabe-table tbody tr {
-    content-visibility: auto;
-    contain-intrinsic-size: 0 64px;
+    content-visibility: visible;
     height: 64px !important;
     transition: none !important;
   }
@@ -364,6 +369,130 @@
   }
   .tokabe-table tbody tr:hover td {
     background-color: var(--ibk-surface-hover) !important;
+  }
+
+  /* Sticky Right Action Column: bersih tanpa garis di laptop; nempel rapat & ramping saat tabel butuh scroll */
+  #table-spb thead th.tokabe-th-aksi,
+  #table-spb tbody td.tokabe-col-aksi {
+    width: 70px;
+    text-align: center !important;
+    box-sizing: border-box !important;
+  }
+  .table-responsive.ibk-aksi-sticky #table-spb thead th.tokabe-th-aksi,
+  .table-responsive.ibk-aksi-sticky #table-spb tbody td.tokabe-col-aksi {
+    position: sticky !important;
+    right: -1px !important;
+    width: 52px !important;
+    min-width: 52px !important;
+    max-width: 52px !important;
+    padding: 8px 4px !important;
+    margin: 0 !important;
+    border-right: none !important;
+    background-color: var(--ibk-card-bg) !important;
+    background-clip: border-box !important;
+    box-shadow: 24px 0 0 0 var(--ibk-card-bg) !important;
+  }
+  .table-responsive.ibk-aksi-sticky #table-spb thead th.tokabe-th-aksi {
+    z-index: 6 !important;
+    background-color: var(--ibk-th-bg) !important;
+    box-shadow: 24px 0 0 0 var(--ibk-th-bg) !important;
+  }
+  body.theme-light .table-responsive.ibk-aksi-sticky #table-spb thead th.tokabe-th-aksi,
+  html.theme-light .table-responsive.ibk-aksi-sticky #table-spb thead th.tokabe-th-aksi,
+  html[data-layout-mode="light"] .table-responsive.ibk-aksi-sticky #table-spb thead th.tokabe-th-aksi {
+    background-color: #F3EFE6 !important;
+    box-shadow: 24px 0 0 0 #F3EFE6 !important;
+  }
+  .table-responsive.ibk-aksi-sticky #table-spb tbody td.tokabe-col-aksi {
+    z-index: 4 !important;
+  }
+  body.theme-light .table-responsive.ibk-aksi-sticky #table-spb tbody td.tokabe-col-aksi,
+  html.theme-light .table-responsive.ibk-aksi-sticky #table-spb tbody td.tokabe-col-aksi,
+  html[data-layout-mode="light"] .table-responsive.ibk-aksi-sticky #table-spb tbody td.tokabe-col-aksi {
+    background-color: #FFFFFF !important;
+    box-shadow: 24px 0 0 0 #FFFFFF !important;
+  }
+  .table-responsive.ibk-aksi-sticky #table-spb tbody tr:hover td.tokabe-col-aksi {
+    background-color: var(--ibk-surface-hover) !important;
+    box-shadow: 24px 0 0 0 var(--ibk-surface-hover) !important;
+  }
+  .table-responsive.ibk-aksi-pinned #table-spb thead th.tokabe-th-aksi,
+  .table-responsive.ibk-aksi-pinned #table-spb tbody td.tokabe-col-aksi {
+    border-left: 1px solid var(--ibk-border) !important;
+    box-shadow: -5px 0 10px -4px rgba(0, 0, 0, 0.22), 24px 0 0 0 var(--ibk-card-bg) !important;
+  }
+  .table-responsive.ibk-aksi-pinned #table-spb thead th.tokabe-th-aksi {
+    box-shadow: -5px 0 10px -4px rgba(0, 0, 0, 0.22), 24px 0 0 0 var(--ibk-th-bg) !important;
+  }
+  body.theme-light .table-responsive.ibk-aksi-pinned #table-spb thead th.tokabe-th-aksi,
+  html.theme-light .table-responsive.ibk-aksi-pinned #table-spb thead th.tokabe-th-aksi,
+  html[data-layout-mode="light"] .table-responsive.ibk-aksi-pinned #table-spb thead th.tokabe-th-aksi {
+    box-shadow: -5px 0 10px -4px rgba(15, 23, 42, 0.08), 24px 0 0 0 #F3EFE6 !important;
+  }
+  body.theme-light .table-responsive.ibk-aksi-pinned #table-spb tbody td.tokabe-col-aksi,
+  html.theme-light .table-responsive.ibk-aksi-pinned #table-spb tbody td.tokabe-col-aksi,
+  html[data-layout-mode="light"] .table-responsive.ibk-aksi-pinned #table-spb tbody td.tokabe-col-aksi {
+    box-shadow: -5px 0 10px -4px rgba(15, 23, 42, 0.06), 24px 0 0 0 #FFFFFF !important;
+  }
+  .table-responsive.ibk-aksi-pinned #table-spb tbody tr:hover td.tokabe-col-aksi {
+    box-shadow: -5px 0 10px -4px rgba(0, 0, 0, 0.22), 24px 0 0 0 var(--ibk-surface-hover) !important;
+  }
+  body.theme-light .table-responsive.ibk-aksi-pinned #table-spb tbody tr:hover td.tokabe-col-aksi,
+  html.theme-light .table-responsive.ibk-aksi-pinned #table-spb tbody tr:hover td.tokabe-col-aksi,
+  html[data-layout-mode="light"] .table-responsive.ibk-aksi-pinned #table-spb tbody tr:hover td.tokabe-col-aksi {
+    box-shadow: -5px 0 10px -4px rgba(15, 23, 42, 0.06), 24px 0 0 0 var(--ibk-surface-hover) !important;
+  }
+  #table-spb tbody tr.tokabe-dropdown-open,
+  #table-spb tbody td.tokabe-col-aksi.tokabe-dropdown-open {
+    z-index: 30 !important;
+  }
+  @media (max-width: 991.98px) {
+    .table-responsive.ibk-aksi-sticky #table-spb thead th.tokabe-th-aksi,
+    .table-responsive.ibk-aksi-sticky #table-spb tbody td.tokabe-col-aksi,
+    #table-spb thead th.tokabe-th-aksi,
+    #table-spb tbody td.tokabe-col-aksi {
+      position: sticky !important;
+      right: -1px !important;
+      width: 44px !important;
+      min-width: 44px !important;
+      max-width: 44px !important;
+      padding: 8px 2px !important;
+      margin: 0 !important;
+      border-right: none !important;
+      background-color: var(--ibk-card-bg) !important;
+    }
+    .table-responsive.ibk-aksi-sticky #table-spb thead th.tokabe-th-aksi,
+    #table-spb thead th.tokabe-th-aksi {
+      z-index: 6 !important;
+      font-size: 9.5px !important;
+      letter-spacing: 0 !important;
+      background-color: var(--ibk-th-bg) !important;
+    }
+    body.theme-light .table-responsive.ibk-aksi-sticky #table-spb thead th.tokabe-th-aksi,
+    html.theme-light .table-responsive.ibk-aksi-sticky #table-spb thead th.tokabe-th-aksi,
+    html[data-layout-mode="light"] .table-responsive.ibk-aksi-sticky #table-spb thead th.tokabe-th-aksi,
+    body.theme-light #table-spb thead th.tokabe-th-aksi,
+    html.theme-light #table-spb thead th.tokabe-th-aksi,
+    html[data-layout-mode="light"] #table-spb thead th.tokabe-th-aksi {
+      background-color: #F3EFE6 !important;
+    }
+    .table-responsive.ibk-aksi-sticky #table-spb tbody td.tokabe-col-aksi,
+    #table-spb tbody td.tokabe-col-aksi {
+      z-index: 4 !important;
+    }
+    body.theme-light .table-responsive.ibk-aksi-sticky #table-spb tbody td.tokabe-col-aksi,
+    html.theme-light .table-responsive.ibk-aksi-sticky #table-spb tbody td.tokabe-col-aksi,
+    html[data-layout-mode="light"] .table-responsive.ibk-aksi-sticky #table-spb tbody td.tokabe-col-aksi,
+    body.theme-light #table-spb tbody td.tokabe-col-aksi,
+    html.theme-light #table-spb tbody td.tokabe-col-aksi,
+    html[data-layout-mode="light"] #table-spb tbody td.tokabe-col-aksi {
+      background-color: #FFFFFF !important;
+    }
+    #table-spb .tokabe-col-aksi .btn-action-ghost {
+      width: 28px !important;
+      height: 28px !important;
+      border-radius: 7px !important;
+    }
   }
 
   /* Status Badges */
@@ -428,7 +557,8 @@
     border-radius: 8px !important;
     box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25) !important;
     padding: 6px !important;
-    z-index: 1050 !important;
+    max-width: calc(100vw - 20px) !important;
+    z-index: 1080 !important;
   }
   .dropdown-item {
     color: var(--ibk-text) !important;
@@ -750,7 +880,7 @@
                 <th scope="col" style="min-width: 190px;">PERUSAHAAN</th>
                 <th scope="col">NO. TELEPON</th>
                 <th scope="col" class="text-center">STATUS</th>
-                <th scope="col" class="text-center" style="width: 70px;">AKSI</th>
+                <th scope="col" class="text-center tokabe-th-aksi">AKSI</th>
               </tr>
             </thead>
             <tbody>
@@ -791,10 +921,10 @@
                       </span>
                     @endif
                   </td>
-                  <td class="text-center">
-                    <div class="dropdown">
-                      <button class="btn btn-action-ghost" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu Aksi SPB ID {{ $value->id }}">
-                        <i class="ri-more-fill fs-16" aria-hidden="true"></i>
+                  <td class="text-center tokabe-col-aksi">
+                    <div class="dropdown tokabe-action-dropdown">
+                      <button class="btn btn-action-ghost" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" aria-label="Menu Aksi SPB ID {{ $value->id }}">
+                        <i class="ri-more-fill fs-15" aria-hidden="true"></i>
                       </button>
                       <ul class="dropdown-menu dropdown-menu-end">
                         @if($value->status == "Belum diantar")
@@ -910,6 +1040,40 @@
     setTimeout(function() { syncCustomFooter('#table-spb'); }, 50);
     setTimeout(function() { syncCustomFooter('#table-spb'); }, 200);
     setTimeout(function() { syncCustomFooter('#table-spb'); }, 500);
+
+    // Tampilkan garis & efek lengket kolom AKSI hanya saat tabel benar-benar butuh scroll horizontal
+    function syncSpbAksiSticky() {
+      var wrap = $('#table-spb').closest('.table-responsive')[0];
+      if (!wrap) return;
+      var hasScroll = wrap.scrollWidth > wrap.clientWidth + 2;
+      var hasHiddenRight = hasScroll && (wrap.scrollLeft + wrap.clientWidth < wrap.scrollWidth - 2);
+      wrap.classList.toggle('ibk-aksi-sticky', hasScroll);
+      wrap.classList.toggle('ibk-aksi-pinned', hasHiddenRight);
+    }
+    var spbWrap = $('#table-spb').closest('.table-responsive')[0];
+    if (spbWrap) {
+      spbWrap.addEventListener('scroll', syncSpbAksiSticky, { passive: true });
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(syncSpbAksiSticky).observe(spbWrap);
+      }
+    }
+    $(window).on('resize', syncSpbAksiSticky);
+    $('#table-spb').on('draw.dt', function() {
+      setTimeout(syncSpbAksiSticky, 30);
+    });
+    syncSpbAksiSticky();
+    setTimeout(syncSpbAksiSticky, 150);
+    setTimeout(syncSpbAksiSticky, 450);
+
+    // Elevate sticky row/cell z-index while action dropdown is open
+    $(document).on('show.bs.dropdown', '#table-spb .tokabe-action-dropdown', function() {
+      $(this).closest('tr').addClass('tokabe-dropdown-open');
+      $(this).closest('td.tokabe-col-aksi').addClass('tokabe-dropdown-open');
+    });
+    $(document).on('hidden.bs.dropdown', '#table-spb .tokabe-action-dropdown', function() {
+      $(this).closest('tr').removeClass('tokabe-dropdown-open');
+      $(this).closest('td.tokabe-col-aksi').removeClass('tokabe-dropdown-open');
+    });
   });
 </script>
 <script src="{{ asset('js/halaman/spb.js') }}"></script>

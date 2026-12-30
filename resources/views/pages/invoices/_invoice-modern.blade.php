@@ -576,8 +576,8 @@
     }
     .inv-info-grid {
       display: grid;
-      grid-template-columns: auto auto;
-      gap: 5px 12px;
+      grid-template-columns: auto auto auto;
+      gap: 5px 6px;
       font-size: 12.5px;
       padding-top: 2px;
       align-items: center;
@@ -587,11 +587,21 @@
       color: #6B7280;
       white-space: nowrap;
     }
+    .inv-info-colon {
+      color: #6B7280;
+      font-weight: 600;
+      text-align: center;
+      padding: 0 2px;
+    }
     .inv-info-val {
       font-weight: 700;
       color: #111827;
       overflow-wrap: anywhere;
       word-break: break-word;
+      padding-left: 6px;
+    }
+    .inv-info-val-badge {
+      padding-left: 6px;
     }
     .pay-status-badge {
       display: inline-flex;
@@ -1221,8 +1231,8 @@
       }
       .inv-info-grid {
         width: 100%;
-        grid-template-columns: auto 1fr;
-        gap: 6px 12px;
+        grid-template-columns: max-content auto minmax(0, 1fr);
+        gap: 6px 6px;
         font-size: 13.5px;
         background: #FAFAF9;
         border: 1px solid #F1F5F9;
@@ -1403,6 +1413,8 @@
       background: transparent !important;
       border: none !important;
       padding: 0 !important;
+      grid-template-columns: auto auto auto !important;
+      gap: 5px 6px !important;
     }
     .pdf-export-active .inv-bottom-grid {
       display: grid !important;
@@ -1589,7 +1601,8 @@
         background: transparent !important;
         border: none !important;
         padding: 0 !important;
-        gap: 1.2mm 4mm;
+        grid-template-columns: auto auto auto !important;
+        gap: 1.2mm 1.6mm;
       }
 
       /* Bottom block & footer stay intact and never split across pages */
@@ -1760,21 +1773,26 @@
       </div>
 
       <div class="inv-info-grid">
-        <div class="inv-info-label">Nomor invoice :</div>
+        <div class="inv-info-label">Nomor invoice</div>
+        <div class="inv-info-colon">:</div>
         <div class="inv-info-val">{{ $penjualan->nomor_invoice }}</div>
-        <div class="inv-info-label">Tanggal :</div>
+        <div class="inv-info-label">Tanggal</div>
+        <div class="inv-info-colon">:</div>
         <div class="inv-info-val">Medan, {{ $formatTanggal }}</div>
-        <div class="inv-info-label">Status :</div>
-        <div>
+        <div class="inv-info-label">Status</div>
+        <div class="inv-info-colon">:</div>
+        <div class="inv-info-val-badge">
           <span class="pay-status-badge {{ $statusBadgeClass }}">
             <span class="dot"></span>{{ $statusDisplayText }}
           </span>
         </div>
         @if(!empty($metodeDisplay))
-          <div class="inv-info-label">Pembayaran :</div>
+          <div class="inv-info-label">Pembayaran</div>
+          <div class="inv-info-colon">:</div>
           <div class="inv-info-val">{{ $metodeDisplay }}</div>
         @endif
-        <div class="inv-info-label">Layanan :</div>
+        <div class="inv-info-label">Layanan</div>
+        <div class="inv-info-colon">:</div>
         <div class="inv-info-val" @if(($penjualan->layanan ?? 'Reguler') === 'Express') style="color: #EA580C;" @endif>{{ $penjualan->layanan ?: 'Reguler' }}</div>
       </div>
     </section>
