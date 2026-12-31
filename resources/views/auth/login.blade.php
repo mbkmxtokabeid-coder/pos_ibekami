@@ -96,6 +96,9 @@
             padding: 0;
             width: 100%;
             min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            overscroll-behavior: none;
             background-color: var(--background);
             color: var(--foreground);
             font-family: var(--font-sans);
@@ -252,6 +255,7 @@
             position: relative;
             z-index: 1;
             min-height: 100vh;
+            min-height: 100dvh;
             width: 100%;
             display: flex;
             flex-direction: column;
@@ -605,6 +609,105 @@
             font-size: 12.5px;
             color: var(--footer-text);
         }
+
+        /* Mobile (<= 575.98px): Pas 1 layar (tetap aman scroll saat keyboard aktif) & Header rata tengah */
+        @media (max-width: 575.98px) {
+            .login-viewport {
+                padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+            }
+            .brand-row {
+                display: flex;
+                justify-content: center;
+                width: fit-content;
+                margin: 0 auto 14px auto;
+            }
+            .heading-block {
+                text-align: center;
+                margin-bottom: 18px;
+            }
+            .heading-title {
+                font-size: 24px;
+                margin-bottom: 6px;
+            }
+            .heading-subtitle {
+                font-size: 13px;
+                max-width: 300px;
+                margin: 0 auto;
+            }
+            .login-card {
+                padding: 20px;
+                border-radius: 16px;
+            }
+            .field-group {
+                margin-bottom: 15px;
+            }
+            .remember-block {
+                margin: 14px 0 18px 0;
+            }
+            .login-footer {
+                margin-top: 18px;
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 359.98px) {
+            .login-card {
+                padding: 16px;
+            }
+            .heading-title {
+                font-size: 22px;
+            }
+        }
+
+        /* Layar pendek (mis. 320x498 / HP dengan toolbar browser) agar diam pas 1 layar tanpa scrollbar */
+        @media (max-height: 620px) and (max-width: 767.98px) {
+            .login-viewport {
+                padding: max(10px, env(safe-area-inset-top)) 14px max(10px, env(safe-area-inset-bottom));
+            }
+            .brand-row {
+                margin: 0 auto 8px auto;
+            }
+            .brand-icon {
+                width: 32px;
+                height: 32px;
+                padding: 6px;
+            }
+            .brand-title {
+                font-size: 15px;
+            }
+            .heading-block {
+                margin-bottom: 10px;
+            }
+            .heading-title {
+                font-size: 20px;
+                margin-bottom: 4px;
+            }
+            .heading-subtitle {
+                font-size: 12px;
+                line-height: 1.35;
+            }
+            .login-card {
+                padding: 14px 16px;
+                border-radius: 14px;
+            }
+            .field-group {
+                margin-bottom: 11px;
+            }
+            .field-header {
+                margin-bottom: 5px;
+            }
+            .form-input,
+            .btn-submit {
+                height: 40px;
+            }
+            .remember-block {
+                margin: 10px 0 12px 0;
+            }
+            .login-footer {
+                margin-top: 10px;
+                font-size: 11.5px;
+            }
+        }
     </style>
 </head>
 
@@ -677,7 +780,7 @@
                                 id="inputEmail"
                                 name="email"
                                 value="{{ old('email') }}"
-                                placeholder="nama@ibekami.com"
+                                placeholder="nama@ibekami.id"
                                 required
                                 autocomplete="email"
                                 autofocus>
