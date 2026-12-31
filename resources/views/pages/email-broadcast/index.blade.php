@@ -135,6 +135,75 @@
       gap: 10px;
     }
 
+    /* Baris Aksi Utama (Kiri) + Card SMTP Ringkas (Kanan dengan gap di tengah) */
+    .eb-top-control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .eb-top-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .eb-btn-lg {
+      height: 44px !important;
+      padding: 0 20px !important;
+      font-size: 14px !important;
+      border-radius: 10px !important;
+      gap: 8px !important;
+    }
+    .eb-btn-lg i {
+      font-size: 17px !important;
+    }
+
+    /* SMTP Card (Ringkas di Kanan, sejajar tinggi dengan tombol, teks ringkas) */
+    .eb-smtp-strip {
+      flex: 0 1 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      background: var(--ibk-surface);
+      border: 1px solid var(--ibk-border);
+      box-shadow: var(--ibk-card-shadow);
+      font-size: 13px;
+      color: var(--ibk-text-muted);
+    }
+    .eb-smtp-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .eb-smtp-bottom {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    @media (max-width: 767.98px) {
+      .eb-top-action-bar {
+        width: 100%;
+      }
+      .eb-top-action-bar > button {
+        flex: 1 1 auto;
+      }
+      .eb-smtp-strip {
+        width: 100%;
+      }
+    }
+
     /* Tab Switcher */
     .eb-tab-switch {
       display: inline-flex;
@@ -181,21 +250,6 @@
       color: var(--ibk-brand-text);
     }
 
-    /* SMTP Banner */
-    .eb-smtp-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 16px;
-      margin-bottom: 18px;
-      border-radius: 10px;
-      background: var(--ibk-surface);
-      border: 1px solid var(--ibk-border);
-      font-size: 12.5px;
-      color: var(--ibk-text-muted);
-    }
     .eb-smtp-pill {
       display: inline-flex;
       align-items: center;
@@ -793,34 +847,17 @@
   <div class="container-fluid">
     <div class="eb-wrapper">
 
-      <!-- 1. Page Header -->
+      <!-- 1. Page Header (Judul di Kiri, Toggle Tema di Kanan Atas) -->
       <div class="eb-header">
         <div class="eb-title">
           <h1>
-            <i class="ri-mail-send-line" aria-hidden="true"></i>
-            <span>Email Broadcast</span>
+            <i class="ri-inbox-archive-line" id="ebHeaderIcon" aria-hidden="true"></i>
+            <span id="ebHeaderTitle">Inbox Email Broadcast</span>
           </h1>
-          <div class="eb-subtitle">Kirim email massal ke customer Ibekami dengan template praktis, preview langsung, dan riwayat status pengiriman</div>
+          <div class="eb-subtitle" id="ebHeaderSubtitle">Pantau balasan customer yang masuk ke {{ $mailConfig['from_address'] ?: 'email POS' }} serta riwayat email broadcast terkirim</div>
         </div>
 
         <div class="eb-header-actions">
-          <div class="eb-tab-switch" role="tablist" aria-label="Menu Email Broadcast">
-            <button type="button" class="eb-tab-btn {{ $activeTab === 'compose' ? 'is-active' : '' }}" data-eb-tab="compose" role="tab">
-              <i class="ri-edit-box-line"></i>
-              <span>Tulis Broadcast</span>
-            </button>
-            <button type="button" class="eb-tab-btn {{ $activeTab === 'templates' ? 'is-active' : '' }}" data-eb-tab="templates" role="tab">
-              <i class="ri-layout-2-line"></i>
-              <span>Template</span>
-              <span class="eb-tab-badge" id="badgeTemplateCount">{{ $templates->count() }}</span>
-            </button>
-            <button type="button" class="eb-tab-btn {{ $activeTab === 'history' ? 'is-active' : '' }}" data-eb-tab="history" role="tab">
-              <i class="ri-history-line"></i>
-              <span>Riwayat</span>
-              <span class="eb-tab-badge" id="badgeHistoryCount">{{ $stats['total_broadcasts'] }}</span>
-            </button>
-          </div>
-
           <button type="button" class="ref-theme-toggle" id="btn-theme-toggle" onclick="toggleDashboardTheme(event)" title="Beralih Mode Tampilan" aria-label="Ganti Tema Tampilan">
             <i class="ri-sun-line fs-14" id="theme-toggle-icon" aria-hidden="true"></i>
             <span id="theme-toggle-text">Mode Terang</span>
@@ -828,27 +865,48 @@
         </div>
       </div>
 
-      <!-- 2. SMTP Status Strip -->
-      <div class="eb-smtp-strip">
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          <span class="eb-smtp-pill {{ $isLocalMailer ? 'is-local' : 'is-ready' }}">
-            <i class="{{ $isLocalMailer ? 'ri-information-line' : 'ri-checkbox-circle-line' }}"></i>
-            {{ $isLocalMailer ? 'Mode Pengiriman Lokal / Pengujian' : 'SMTP Aktif' }}
-          </span>
-          <span>
-            Pengirim: <strong style="color: var(--ibk-text);">{{ $mailConfig['from_name'] }}</strong>
-            &lt;{{ $mailConfig['from_address'] ?: 'belum diatur' }}&gt;
-            &bull; Server: <code>{{ strtoupper($mailConfig['mailer']) }}</code>
-            @if ($mailConfig['host'])
-              (<code>{{ $mailConfig['host'] }}:{{ $mailConfig['port'] }}</code>)
-            @endif
-          </span>
+      <!-- 2. Baris Aksi Utama (Kiri) & Card Status SMTP Ringkas (Kanan) -->
+      <div class="eb-top-control-row">
+        <div class="eb-top-action-bar">
+          <button type="button" class="eb-btn-secondary eb-btn-lg {{ $activeTab === 'inbox' ? 'd-none' : '' }}" id="btnBackToInbox" onclick="switchEbTab('inbox')">
+            <i class="ri-arrow-left-line"></i>
+            <span>Kembali ke Inbox</span>
+          </button>
+
+          <button type="button" class="eb-btn-primary eb-btn-lg {{ $activeTab === 'compose' ? 'd-none' : '' }}" id="btnOpenComposeView" onclick="switchEbTab('compose')">
+            <i class="ri-edit-box-line"></i>
+            <span>Tulis Broadcast</span>
+          </button>
+
+          <button type="button" class="eb-btn-secondary eb-btn-lg {{ $activeTab === 'templates' ? 'd-none' : '' }}" id="btnOpenTemplatesView" onclick="switchEbTab('templates')">
+            <i class="ri-layout-2-line"></i>
+            <span>Kelola Template</span>
+            <span class="eb-tab-badge" id="badgeTemplateCount">{{ $templates->count() }}</span>
+          </button>
         </div>
-        @if ($isLocalMailer)
-          <span style="font-size: 12px; color: var(--ibk-warn-text);">
-            <i class="ri-settings-3-line"></i> Atur <code>MAIL_HOST</code>, <code>MAIL_USERNAME</code>, dan <code>MAIL_PASSWORD</code> di <code>.env</code> untuk pengiriman SMTP live.
-          </span>
-        @endif
+
+        <div class="eb-smtp-strip">
+          <div class="eb-smtp-top">
+            <span class="eb-smtp-pill {{ $isLocalMailer ? 'is-local' : 'is-ready' }}">
+              <i class="{{ $isLocalMailer ? 'ri-information-line' : 'ri-checkbox-circle-line' }}"></i>
+              {{ $isLocalMailer ? 'Mode Lokal' : 'SMTP Aktif' }}
+            </span>
+            <span class="text-truncate">
+              <strong style="color: var(--ibk-text);">{{ $mailConfig['from_address'] ?: 'Email belum diatur' }}</strong>
+            </span>
+          </div>
+          <div class="eb-smtp-bottom">
+            @if ($isLocalMailer)
+              <span style="font-size: 12px; color: var(--ibk-warn-text);">
+                <i class="ri-settings-3-line"></i> Atur SMTP di <code>.env</code>
+              </span>
+            @else
+              <button type="button" class="eb-btn-secondary eb-btn-sm" id="btnTestSmtp">
+                <i class="ri-plug-line"></i> Tes Koneksi
+              </button>
+            @endif
+          </div>
+        </div>
       </div>
 
       <!-- 3. KPI Summary Cards -->
@@ -1111,41 +1169,91 @@
       </div>
 
       <!-- =================================================================== -->
-      <!-- TAB 3: RIWAYAT PENGIRIMAN                                           -->
+      <!-- VIEW 1 (DEFAULT): INBOX (KOTAK MASUK BALASAN & TERKIRIM BROADCAST)  -->
       <!-- =================================================================== -->
-      <div class="eb-tab-pane {{ $activeTab === 'history' ? '' : 'd-none' }}" id="ebPaneHistory">
+      <div class="eb-tab-pane {{ $activeTab === 'inbox' ? '' : 'd-none' }}" id="ebPaneInbox">
         <div class="eb-card">
           <div class="eb-card-header">
-            <h2 class="eb-card-title">
-              <i class="ri-history-line"></i>
-              <span>Riwayat Pengiriman Email Broadcast</span>
-            </h2>
             <div class="d-flex flex-wrap align-items-center gap-2">
-              <input type="text" id="searchHistoryInput" class="eb-input" style="width: 220px; height: 34px;" placeholder="Cari subjek / pengirim...">
-              <select id="filterHistoryStatus" class="eb-select" style="width: 160px; height: 34px;">
-                <option value="">Semua Status</option>
-                <option value="berhasil">Berhasil</option>
-                <option value="sebagian_gagal">Sebagian Gagal</option>
-                <option value="gagal">Gagal</option>
-              </select>
+              <div class="eb-tab-switch" role="tablist" aria-label="Submenu Inbox">
+                <button type="button" class="eb-tab-btn is-active" data-inbox-sub="incoming" id="btnInboxSubIncoming">
+                  <i class="ri-mail-unread-line"></i>
+                  <span>Kotak Masuk (Balasan)</span>
+                  <span class="eb-tab-badge" id="badgeInboxIncomingCount">{{ $stats['inbox_total'] }}</span>
+                </button>
+                <button type="button" class="eb-tab-btn" data-inbox-sub="sent" id="btnInboxSubSent">
+                  <i class="ri-send-plane-2-line"></i>
+                  <span>Terkirim (Broadcast)</span>
+                  <span class="eb-tab-badge" id="badgeHistoryCount">{{ $stats['total_broadcasts'] }}</span>
+                </button>
+              </div>
+              <span class="eb-badge warn {{ $stats['inbox_unread'] > 0 ? '' : 'd-none' }}" id="badgeInboxUnreadPill">
+                <span id="inboxUnreadNum">{{ $stats['inbox_unread'] }}</span> belum dibaca
+              </span>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <!-- Toolbar Kotak Masuk -->
+              <div id="inboxIncomingTools" class="d-flex flex-wrap align-items-center gap-2">
+                <input type="text" id="searchInboxInput" class="eb-input" style="width: 210px; height: 34px;" placeholder="Cari pengirim / subjek...">
+                <button type="button" class="eb-btn-secondary eb-btn-sm" id="btnSyncInbox" title="Tarik email balasan terbaru dari server">
+                  <i class="ri-refresh-line" id="iconSyncInbox"></i>
+                  <span>Sinkronkan Inbox</span>
+                </button>
+              </div>
+
+              <!-- Toolbar Terkirim -->
+              <div id="inboxSentTools" class="d-none d-flex flex-wrap align-items-center gap-2">
+                <input type="text" id="searchHistoryInput" class="eb-input" style="width: 210px; height: 34px;" placeholder="Cari subjek / pengirim...">
+                <select id="filterHistoryStatus" class="eb-select" style="width: 155px; height: 34px;">
+                  <option value="">Semua Status</option>
+                  <option value="berhasil">Berhasil</option>
+                  <option value="sebagian_gagal">Sebagian Gagal</option>
+                  <option value="gagal">Gagal</option>
+                </select>
+              </div>
             </div>
           </div>
-          <div class="table-responsive">
-            <table class="eb-table" id="historyTable">
-              <thead>
-                <tr>
-                  <th>Waktu Kirim</th>
-                  <th>Subjek &amp; Template</th>
-                  <th>Pengirim</th>
-                  <th class="text-center">Penerima</th>
-                  <th class="text-center">Status</th>
-                  <th class="text-end">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="historyTableBody">
-                <!-- Rendered dynamically by JS -->
-              </tbody>
-            </table>
+
+          <!-- Sub-pane A: Kotak Masuk (Balasan Customer / Email Masuk) -->
+          <div id="inboxSubIncomingPane">
+            <div class="table-responsive">
+              <table class="eb-table" id="inboxIncomingTable">
+                <thead>
+                  <tr>
+                    <th style="width: 165px;">Waktu Masuk</th>
+                    <th>Pengirim</th>
+                    <th>Subjek &amp; Cuplikan Pesan</th>
+                    <th class="text-center" style="width: 110px;">Status</th>
+                    <th class="text-end" style="width: 165px;">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="inboxIncomingBody">
+                  <!-- Rendered dynamically by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Sub-pane B: Terkirim (Riwayat Broadcast) -->
+          <div id="inboxSubSentPane" class="d-none">
+            <div class="table-responsive">
+              <table class="eb-table" id="historyTable">
+                <thead>
+                  <tr>
+                    <th>Waktu Kirim</th>
+                    <th>Subjek &amp; Template</th>
+                    <th>Pengirim</th>
+                    <th class="text-center">Penerima</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-end">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody">
+                  <!-- Rendered dynamically by JS -->
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -1287,6 +1395,36 @@
 </div>
 
 <!-- ========================================================================= -->
+<!-- MODAL: BACA PESAN MASUK (INBOX REPLY)                                     -->
+<!-- ========================================================================= -->
+<div class="modal fade eb-modal" id="modalInboxMessage" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h5 class="modal-title fw-bold mb-0" id="imSubject">-</h5>
+          <div style="font-size: 12px; color: var(--ibk-text-muted); margin-top: 3px;" id="imMeta">-</div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body">
+        <div id="imBounceNotice" class="d-none mb-3 p-3 rounded-3" style="background: var(--ibk-danger-bg); border: 1px solid var(--ibk-danger-border); color: var(--ibk-danger-text); font-size: 12.5px;">
+          <i class="ri-error-warning-line me-1"></i>
+          <strong>Notifikasi Bounce / Pengiriman Gagal:</strong> Server email melaporkan pesan tidak dapat diterima oleh alamat tujuan.
+        </div>
+        <div id="imBodyContainer" class="p-3 rounded-3" style="background: var(--ibk-surface-hover); border: 1px solid var(--ibk-border); font-size: 13.5px; line-height: 1.65; white-space: pre-wrap; word-break: break-word;"></div>
+      </div>
+      <div class="modal-footer justify-content-between">
+        <button type="button" class="eb-btn-primary" id="btnReplyFromInboxModal">
+          <i class="ri-reply-line"></i> Balas Email Ini
+        </button>
+        <button type="button" class="eb-btn-secondary" data-bs-dismiss="modal">Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
 <!-- MODAL: DETAIL RIWAYAT PENGIRIMAN                                          -->
 <!-- ========================================================================= -->
 <div class="modal fade eb-modal" id="modalHistoryDetail" tabindex="-1" aria-hidden="true">
@@ -1374,6 +1512,9 @@ document.addEventListener('DOMContentLoaded', function() {
     saveCustomerEmail: @json(route('email-broadcast.customers.save-email')),
     preview: @json(route('email-broadcast.preview')),
     send: @json(route('email-broadcast.send')),
+    testSmtp: @json(route('email-broadcast.test-smtp')),
+    inboxSync: @json(route('email-broadcast.inbox.sync')),
+    inboxBase: @json(url('/email-broadcast/inbox')),
     historyShowBase: @json(url('/email-broadcast/history')),
     templatesStore: @json(route('email-broadcast.templates.store')),
     templatesBase: @json(url('/email-broadcast/templates')),
@@ -1384,9 +1525,12 @@ document.addEventListener('DOMContentLoaded', function() {
     customers: @json($customers),
     templates: @json($templates),
     broadcasts: @json($broadcasts),
+    inboxMessages: @json($inboxMessages),
     selectedRecipients: new Map(), // key: lowercased email -> { email, nama, perusahaan, source }
     selectedFiles: [], // Array<File> (opsional)
     activeHistoryId: null,
+    activeInboxMessage: null,
+    activeInboxSub: 'incoming', // 'incoming' | 'sent'
     lastFocusedField: 'editor', // 'subjek' | 'editor'
   };
 
@@ -1412,20 +1556,51 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   // =========================================================================
-  // TAB SWITCHING
+  // VIEW SWITCHING (INBOX DEFAULT | TULIS BROADCAST | KELOLA TEMPLATE)
   // =========================================================================
-  window.switchEbTab = function(tab) {
-    document.querySelectorAll('[data-eb-tab]').forEach(btn => {
-      btn.classList.toggle('is-active', btn.dataset.ebTab === tab);
-    });
+  window.switchEbTab = function(tab, inboxSub) {
+    if (tab === 'history') tab = 'inbox';
+
+    document.getElementById('ebPaneInbox').classList.toggle('d-none', tab !== 'inbox');
     document.getElementById('ebPaneCompose').classList.toggle('d-none', tab !== 'compose');
     document.getElementById('ebPaneTemplates').classList.toggle('d-none', tab !== 'templates');
-    document.getElementById('ebPaneHistory').classList.toggle('d-none', tab !== 'history');
+
+    document.getElementById('btnBackToInbox').classList.toggle('d-none', tab === 'inbox');
+    document.getElementById('btnOpenTemplatesView').classList.toggle('d-none', tab === 'templates');
+    document.getElementById('btnOpenComposeView').classList.toggle('d-none', tab === 'compose');
+
+    const titleEl = document.getElementById('ebHeaderTitle');
+    const subEl = document.getElementById('ebHeaderSubtitle');
+    const iconEl = document.getElementById('ebHeaderIcon');
+
+    if (tab === 'inbox') {
+      iconEl.className = 'ri-inbox-archive-line';
+      titleEl.textContent = 'Inbox Email Broadcast';
+      subEl.textContent = 'Pantau balasan customer yang masuk serta riwayat email broadcast terkirim';
+      if (inboxSub) switchInboxSubTab(inboxSub);
+    } else if (tab === 'compose') {
+      iconEl.className = 'ri-mail-send-line';
+      titleEl.textContent = 'Tulis Email Broadcast';
+      subEl.textContent = 'Tulis dan kirim email massal atau personal dengan template, lampiran, dan preview langsung';
+    } else if (tab === 'templates') {
+      iconEl.className = 'ri-layout-2-line';
+      titleEl.textContent = 'Kelola Template Email';
+      subEl.textContent = 'Buat, ubah, dan kelola template email agar pengiriman broadcast lebih cepat';
+    }
   };
 
-  document.querySelectorAll('[data-eb-tab]').forEach(btn => {
-    btn.addEventListener('click', () => switchEbTab(btn.dataset.ebTab));
-  });
+  window.switchInboxSubTab = function(sub) {
+    state.activeInboxSub = sub;
+    document.getElementById('btnInboxSubIncoming').classList.toggle('is-active', sub === 'incoming');
+    document.getElementById('btnInboxSubSent').classList.toggle('is-active', sub === 'sent');
+    document.getElementById('inboxSubIncomingPane').classList.toggle('d-none', sub !== 'incoming');
+    document.getElementById('inboxSubSentPane').classList.toggle('d-none', sub !== 'sent');
+    document.getElementById('inboxIncomingTools').classList.toggle('d-none', sub !== 'incoming');
+    document.getElementById('inboxSentTools').classList.toggle('d-none', sub !== 'sent');
+  };
+
+  document.getElementById('btnInboxSubIncoming').addEventListener('click', () => switchInboxSubTab('incoming'));
+  document.getElementById('btnInboxSubSent').addEventListener('click', () => switchInboxSubTab('sent'));
 
   // =========================================================================
   // RICH EDITOR & VARIABLE CHIPS
@@ -2186,11 +2361,31 @@ document.addEventListener('DOMContentLoaded', function() {
         updateHistoryKpis();
       }
 
-      const icon = json.status === 'berhasil' ? 'success' : (json.status === 'sebagian_gagal' ? 'warning' : 'error');
+      const icon = json.status === 'berhasil' ? (json.is_simulation ? 'info' : 'success') : (json.status === 'sebagian_gagal' ? 'warning' : 'error');
+      const title = json.status === 'berhasil'
+        ? (json.is_simulation ? 'Tersimpan di Mode Simulasi (LOG)' : 'Broadcast Diterima Server SMTP!')
+        : (json.status === 'sebagian_gagal' ? 'Sebagian Email Tidak Terkirim' : 'Email Gagal Terkirim!');
+
+      let detailHtml = `<p style="margin: 0 0 10px 0;">${esc(json.message)}</p>`;
+      if (Array.isArray(json.failed_items) && json.failed_items.length > 0) {
+        const listRows = json.failed_items.slice(0, 6).map(item => `
+          <div style="text-align: left; padding: 8px 10px; margin-bottom: 6px; border-radius: 8px; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.28); font-size: 12.5px;">
+            <div style="font-weight: 700; color: #DC2626;">${esc(item.email)}</div>
+            <div style="margin-top: 2px; opacity: 0.9;">${esc(item.error)}</div>
+          </div>
+        `).join('');
+        const extraNote = json.failed_items.length > 6
+          ? `<div style="font-size: 12px; opacity: 0.75; margin-top: 4px;">...dan ${json.failed_items.length - 6} email gagal lainnya. Klik Lihat Detail Riwayat untuk daftar lengkap.</div>`
+          : '';
+        detailHtml += `<div style="max-height: 220px; overflow-y: auto; margin-top: 10px;">${listRows}${extraNote}</div>`;
+      } else if (json.status === 'berhasil' && !json.is_simulation) {
+        detailHtml += `<div style="font-size: 12px; opacity: 0.8; margin-top: 6px;">Catatan: Jika alamat tujuan tidak aktif atau ditolak oleh provider penerima, notifikasi bounce otomatis dikirim ke inbox <strong>{{ $mailConfig['from_address'] ?: 'pengirim' }}</strong>.</div>`;
+      }
+
       const result = await Swal.fire({
         icon,
-        title: json.status === 'berhasil' ? 'Broadcast Terkirim!' : 'Pengiriman Selesai dengan Catatan',
-        text: json.message,
+        title,
+        html: detailHtml,
         showCancelButton: true,
         confirmButtonColor: '#EA580C',
         confirmButtonText: 'Lihat Detail Riwayat',
@@ -2198,7 +2393,7 @@ document.addEventListener('DOMContentLoaded', function() {
       });
 
       if (result.isConfirmed && json.broadcast?.id) {
-        switchEbTab('history');
+        switchEbTab('inbox', 'sent');
         openHistoryDetail(json.broadcast.id);
       }
     } catch (err) {
@@ -2440,12 +2635,249 @@ document.addEventListener('DOMContentLoaded', function() {
   };
 
   // =========================================================================
+  // TEST KONEKSI SMTP
+  // =========================================================================
+  const btnTestSmtp = document.getElementById('btnTestSmtp');
+  if (btnTestSmtp) {
+    btnTestSmtp.addEventListener('click', async () => {
+      btnTestSmtp.disabled = true;
+      const origHtml = btnTestSmtp.innerHTML;
+      btnTestSmtp.innerHTML = '<i class="ri-loader-4-line"></i> Menguji...';
+      try {
+        const res = await fetch(ROUTES.testSmtp, {
+          method: 'POST',
+          headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF_TOKEN },
+        });
+        const json = await res.json();
+        Swal.fire({
+          icon: json.success ? 'success' : 'error',
+          title: json.success ? 'Koneksi SMTP Normal' : 'Koneksi SMTP Bermasalah',
+          text: json.message,
+          confirmButtonColor: '#EA580C',
+        });
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Gagal Menguji SMTP', text: err.message });
+      } finally {
+        btnTestSmtp.disabled = false;
+        btnTestSmtp.innerHTML = origHtml;
+      }
+    });
+  }
+
+  // =========================================================================
+  // INBOX KOTAK MASUK (BALASAN CUSTOMER VIA IMAP)
+  // =========================================================================
+  function updateInboxBadges(unreadCount) {
+    document.getElementById('badgeInboxIncomingCount').textContent = state.inboxMessages.length;
+    const unread = typeof unreadCount === 'number'
+      ? unreadCount
+      : state.inboxMessages.filter(m => !m.is_read).length;
+    const pill = document.getElementById('badgeInboxUnreadPill');
+    document.getElementById('inboxUnreadNum').textContent = unread;
+    pill.classList.toggle('d-none', unread === 0);
+  }
+
+  function renderInboxIncomingTable() {
+    const tbody = document.getElementById('inboxIncomingBody');
+    const q = document.getElementById('searchInboxInput').value.trim().toLowerCase();
+
+    const filtered = state.inboxMessages.filter(m => {
+      if (!q) return true;
+      const hay = `${m.from_name || ''} ${m.from_email || ''} ${m.subjek || ''} ${m.snippet || ''}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center py-5" style="color: var(--ibk-text-muted);">Belum ada balasan / email masuk di Inbox. Klik <strong>Sinkronkan Inbox</strong> untuk menarik email terbaru dari server.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(m => {
+      const unreadWeight = m.is_read ? '500' : '700';
+      const senderLabel = m.from_name ? `${m.from_name}` : m.from_email;
+      return `
+        <tr style="${m.is_read ? '' : 'background: var(--ibk-brand-soft);'}">
+          <td style="white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 12.5px;">
+            ${esc(formatDateTimeId(m.received_at || m.created_at))}
+          </td>
+          <td>
+            <div style="font-weight: ${unreadWeight}; color: var(--ibk-text);">${esc(senderLabel)}</div>
+            <div style="font-size: 11.5px; color: var(--ibk-text-muted);">${esc(m.from_email)}</div>
+          </td>
+          <td style="cursor: pointer;" onclick="openInboxMessage(${m.id})">
+            <div style="font-weight: ${unreadWeight}; color: var(--ibk-text);">${esc(m.subjek)}</div>
+            <div style="font-size: 12px; color: var(--ibk-text-muted); max-width: 420px;" class="text-truncate">${esc(m.snippet || '')}</div>
+          </td>
+          <td class="text-center">
+            ${m.is_bounce
+              ? '<span class="eb-badge danger"><i class="ri-error-warning-line"></i> Bounce</span>'
+              : (m.is_read
+                ? '<span class="eb-badge info">Dibaca</span>'
+                : '<span class="eb-badge brand">Baru</span>')
+            }
+          </td>
+          <td class="text-end" style="white-space: nowrap;">
+            <button type="button" class="eb-btn-secondary eb-btn-sm" onclick="openInboxMessage(${m.id})">
+              <i class="ri-mail-open-line"></i> Baca
+            </button>
+            <button type="button" class="eb-btn-secondary eb-btn-sm" onclick="replyToInboxEmail('${esc(m.from_email)}', '${esc(m.from_name || '')}', '${esc(m.subjek)}')" title="Balas email ini">
+              <i class="ri-reply-line"></i>
+            </button>
+            <button type="button" class="eb-btn-secondary eb-btn-sm eb-btn-danger-soft" onclick="deleteInboxMessage(${m.id})" title="Hapus dari Inbox POS">
+              <i class="ri-delete-bin-line"></i>
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('searchInboxInput').addEventListener('input', renderInboxIncomingTable);
+
+  window.openInboxMessage = async function(id) {
+    try {
+      const res = await fetch(`${ROUTES.inboxBase}/${id}`, {
+        headers: { 'Accept': 'application/json' },
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) throw new Error(json.message || 'Gagal membuka pesan.');
+
+      const d = json.data;
+      state.activeInboxMessage = d;
+      const localItem = state.inboxMessages.find(x => String(x.id) === String(id));
+      if (localItem) localItem.is_read = true;
+      updateInboxBadges(json.unread_count);
+      renderInboxIncomingTable();
+
+      document.getElementById('imSubject').textContent = d.subjek;
+      document.getElementById('imMeta').textContent = `Dari: ${d.from_name} <${d.from_email}> • ${d.received_at_formatted}`;
+      document.getElementById('imBounceNotice').classList.toggle('d-none', !d.is_bounce);
+
+      const bodyContainer = document.getElementById('imBodyContainer');
+      if (d.body_html) {
+        bodyContainer.style.whiteSpace = 'normal';
+        bodyContainer.innerHTML = d.body_html;
+      } else {
+        bodyContainer.style.whiteSpace = 'pre-wrap';
+        bodyContainer.textContent = d.body_text || '(Tidak ada isi pesan)';
+      }
+
+      getModal('modalInboxMessage')?.show();
+    } catch (err) {
+      Swal.fire({ icon: 'error', title: 'Gagal', text: err.message });
+    }
+  };
+
+  window.replyToInboxEmail = function(email, name, subject) {
+    getModal('modalInboxMessage')?.hide();
+    const cleanEmail = (email || '').trim().toLowerCase();
+    if (cleanEmail && isValidEmail(cleanEmail)) {
+      state.selectedRecipients.clear();
+      state.selectedRecipients.set(cleanEmail, {
+        email: cleanEmail,
+        nama: name || '',
+        perusahaan: '',
+        source: 'manual',
+      });
+      renderSelectedChips();
+      renderCustomerList();
+    }
+    const cleanSubj = (subject || '').trim();
+    inputSubjek.value = /^re:/i.test(cleanSubj) ? cleanSubj : `Re: ${cleanSubj}`;
+    emailEditor.innerHTML = `<p>Halo ${esc(name || 'Bapak/Ibu')},</p><p><br></p>`;
+    switchEbTab('compose');
+    setTimeout(() => emailEditor.focus(), 120);
+  };
+
+  document.getElementById('btnReplyFromInboxModal').addEventListener('click', () => {
+    if (state.activeInboxMessage) {
+      replyToInboxEmail(
+        state.activeInboxMessage.from_email,
+        state.activeInboxMessage.from_name,
+        state.activeInboxMessage.subjek
+      );
+    }
+  });
+
+  window.deleteInboxMessage = async function(id) {
+    const confirm = await Swal.fire({
+      title: 'Hapus Pesan dari Inbox POS?',
+      text: 'Pesan hanya dihapus dari daftar Inbox di POS (tidak menghapus email asli di server Hostinger).',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#DC2626',
+      confirmButtonText: 'Ya, Hapus',
+      cancelButtonText: 'Batal',
+    });
+    if (!confirm.isConfirmed) return;
+
+    try {
+      const res = await fetch(`${ROUTES.inboxBase}/${id}`, {
+        method: 'DELETE',
+        headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF_TOKEN },
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) throw new Error(json.message || 'Gagal menghapus pesan.');
+
+      state.inboxMessages = state.inboxMessages.filter(m => String(m.id) !== String(id));
+      updateInboxBadges(json.unread_count);
+      renderInboxIncomingTable();
+    } catch (err) {
+      Swal.fire({ icon: 'error', title: 'Gagal', text: err.message });
+    }
+  };
+
+  async function syncInboxFromServer(silent) {
+    const btn = document.getElementById('btnSyncInbox');
+    if (btn) btn.disabled = true;
+    try {
+      const res = await fetch(ROUTES.inboxSync, {
+        method: 'POST',
+        headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF_TOKEN },
+      });
+      const json = await res.json();
+      if (Array.isArray(json.messages)) {
+        state.inboxMessages = json.messages;
+        updateInboxBadges(json.unread_count);
+        renderInboxIncomingTable();
+      }
+      if (!silent) {
+        Swal.fire({
+          toast: true,
+          position: 'top-end',
+          icon: json.success ? 'success' : 'warning',
+          title: json.message || 'Sinkronisasi selesai',
+          showConfirmButton: false,
+          timer: 2600,
+        });
+      }
+    } catch (err) {
+      if (!silent) {
+        Swal.fire({ icon: 'error', title: 'Gagal Sinkronisasi', text: err.message });
+      }
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  document.getElementById('btnSyncInbox').addEventListener('click', () => syncInboxFromServer(false));
+
+  // =========================================================================
   // INITIAL RENDER
   // =========================================================================
   renderCustomerList();
   renderSelectedChips();
   renderTemplatesGrid();
+  renderInboxIncomingTable();
   renderHistoryTable();
+  updateInboxBadges();
+
+  // Sinkronisasi ringan otomatis di background saat membuka Inbox (jika SMTP live)
+  @if (!$isLocalMailer)
+  if (@json($activeTab) === 'inbox') {
+    setTimeout(() => syncInboxFromServer(true), 600);
+  }
+  @endif
 });
 </script>
 @endsection

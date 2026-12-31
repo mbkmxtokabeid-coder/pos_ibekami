@@ -252,6 +252,10 @@ Route::group(['middleware' => ['auth']], function () {
                 Route::post('/customers/save-email', [EmailBroadcastController::class, 'saveCustomerEmail'])->name('customers.save-email');
                 Route::post('/preview', [EmailBroadcastController::class, 'preview'])->name('preview');
                 Route::post('/send', [EmailBroadcastController::class, 'send'])->name('send');
+                Route::post('/test-smtp', [EmailBroadcastController::class, 'testSmtp'])->name('test-smtp');
+                Route::post('/inbox/sync', [EmailBroadcastController::class, 'syncInbox'])->name('inbox.sync');
+                Route::get('/inbox/{id}', [EmailBroadcastController::class, 'showInboxMessage'])->whereNumber('id')->name('inbox.show');
+                Route::delete('/inbox/{id}', [EmailBroadcastController::class, 'destroyInboxMessage'])->whereNumber('id')->name('inbox.destroy');
                 Route::get('/history/{id}', [EmailBroadcastController::class, 'showHistory'])->whereNumber('id')->name('history.show');
                 Route::post('/history/{id}/retry', [EmailBroadcastController::class, 'retryFailed'])->whereNumber('id')->name('history.retry');
                 Route::delete('/history/{id}', [EmailBroadcastController::class, 'destroyHistory'])->whereNumber('id')->name('history.destroy');

@@ -6,10 +6,12 @@ use App\Mail\BroadcastMail;
 use App\Models\CustomerEmail;
 use App\Models\EmailBroadcast;
 use App\Models\EmailBroadcastRecipient;
+use App\Models\EmailInboxMessage;
 use App\Models\EmailTemplate;
 use App\Models\Invoice;
 use App\Models\Penjualan;
 use App\Services\ActivityLogger;
+use App\Services\HostingerImapService;
 use Carbon\Carbon;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
@@ -142,6 +144,25 @@ class EmailBroadcastController extends Controller
                     $table->timestamps();
                 });
             }
+
+            if (!Schema::hasTable('email_inbox_messages')) {
+                Schema::create('email_inbox_messages', function (Blueprint $table) {
+                    $table->id();
+                    $table->string('message_uid', 120)->unique();
+                    $table->string('message_id', 255)->nullable()->index();
+                    $table->string('in_reply_to', 255)->nullable();
+                    $table->string('from_email', 180)->index();
+                    $table->string('from_name', 180)->nullable();
+                    $table->string('subjek', 255);
+                    $table->text('snippet')->nullable();
+                    $table->longText('body_text')->nullable();
+                    $table->longText('body_html')->nullable();
+                    $table->boolean('is_read')->default(false)->index();
+                    $table->boolean('is_bounce')->default(false)->index();
+                    $table->timestamp('received_at')->nullable()->index();
+                    $table->timestamps();
+                });
+            }
         } catch (\Throwable $e) {
             Log::error('EmailBroadcast ensureTablesExist failed: ' . $e->getMessage());
         }
@@ -160,6 +181,11 @@ class EmailBroadcastController extends Controller
             ->limit(100)
             ->get();
 
+        $inboxMessages = EmailInboxMessage::orderByDesc('received_at')
+            ->orderByDesc('id')
+            ->limit(100)
+            ->get();
+
         $customers = $this->getMergedSystemCustomers();
 
         $stats = [
@@ -168,6 +194,8 @@ class EmailBroadcastController extends Controller
             'total_gagal' => (int) EmailBroadcast::sum('total_gagal'),
             'total_customers' => count($customers),
             'customers_with_email' => collect($customers)->filter(fn ($c) => !empty($c['email']))->count(),
+            'inbox_total' => EmailInboxMessage::count(),
+            'inbox_unread' => EmailInboxMessage::where('is_read', false)->count(),
         ];
 
         $mailConfig = [
@@ -178,15 +206,19 @@ class EmailBroadcastController extends Controller
             'from_name' => config('mail.from.name', config('app.name', 'Ibekami POS')),
         ];
 
-        $activeTab = $request->query('tab', 'compose');
-        if (!in_array($activeTab, ['compose', 'templates', 'history'], true)) {
-            $activeTab = 'compose';
+        $activeTab = $request->query('tab', 'inbox');
+        if ($activeTab === 'history') {
+            $activeTab = 'inbox';
+        }
+        if (!in_array($activeTab, ['inbox', 'compose', 'templates'], true)) {
+            $activeTab = 'inbox';
         }
 
         return view('pages.email-broadcast.index', compact(
             'invoices',
             'templates',
             'broadcasts',
+            'inboxMessages',
             'customers',
             'stats',
             'mailConfig',
@@ -443,6 +475,9 @@ class EmailBroadcastController extends Controller
         $successCount = 0;
         $failedCount = 0;
         $recipientResults = [];
+        $failedItems = [];
+        $isMailFake = Mail::getFacadeRoot() instanceof \Illuminate\Support\Testing\Fakes\MailFake;
+        $isRealSmtp = !$isMailFake && !in_array(strtolower((string) config('mail.default')), ['log', 'array'], true);
 
         foreach ($uniqueRecipients as $recipient) {
             $displayName = $recipient['nama'] ?: 'Pelanggan Setia';
@@ -454,24 +489,39 @@ class EmailBroadcastController extends Controller
             $status = 'berhasil';
             $errorMessage = null;
 
-            try {
-                Mail::to($recipient['email'])->send(new BroadcastMail(
-                    $personalSubject,
-                    $personalBody,
-                    $displayName,
-                    $senderName,
-                    $storedAttachments
-                ));
-                $successCount++;
-            } catch (\Throwable $e) {
+            // Cek validitas domain/MX email sebelum dikirim via SMTP nyata
+            $domainError = $isRealSmtp ? $this->validateRecipientDomain($recipient['email']) : null;
+            if ($domainError !== null) {
                 $status = 'gagal';
-                $errorMessage = mb_substr($e->getMessage(), 0, 500);
+                $errorMessage = $domainError;
                 $failedCount++;
-                Log::warning('EmailBroadcast send failed', [
-                    'broadcast_id' => $broadcast->id,
-                    'email' => $recipient['email'],
-                    'error' => $e->getMessage(),
-                ]);
+            } else {
+                try {
+                    $sentMessage = Mail::to($recipient['email'])->send(new BroadcastMail(
+                        $personalSubject,
+                        $personalBody,
+                        $displayName,
+                        $senderName,
+                        $storedAttachments
+                    ));
+
+                    if ($sentMessage === null && $isRealSmtp) {
+                        $status = 'gagal';
+                        $errorMessage = 'Server SMTP tidak mengembalikan konfirmasi penerimaan email.';
+                        $failedCount++;
+                    } else {
+                        $successCount++;
+                    }
+                } catch (\Throwable $e) {
+                    $status = 'gagal';
+                    $errorMessage = $this->formatSmtpError($e);
+                    $failedCount++;
+                    Log::warning('EmailBroadcast send failed', [
+                        'broadcast_id' => $broadcast->id,
+                        'email' => $recipient['email'],
+                        'error' => $e->getMessage(),
+                    ]);
+                }
             }
 
             $recRow = EmailBroadcastRecipient::create([
@@ -491,6 +541,13 @@ class EmailBroadcastController extends Controller
                 'status' => $recRow->status,
                 'error_message' => $recRow->error_message,
             ];
+
+            if ($status === 'gagal') {
+                $failedItems[] = [
+                    'email' => $recRow->email,
+                    'error' => $errorMessage,
+                ];
+            }
         }
 
         $finalStatus = $failedCount === 0
@@ -522,17 +579,21 @@ class EmailBroadcastController extends Controller
         );
 
         $summaryMsg = match ($finalStatus) {
-            'berhasil' => "Semua {$successCount} email berhasil dikirim.",
-            'sebagian_gagal' => "{$successCount} email berhasil dikirim, {$failedCount} gagal terkirim.",
-            default => "Pengiriman gagal ke semua {$failedCount} penerima. Periksa konfigurasi SMTP pada file .env.",
+            'berhasil' => $isRealSmtp
+                ? "Semua {$successCount} email berhasil diterima server SMTP. Pengiriman ke inbox penerima biasanya memerlukan 1–3 menit."
+                : "Mode simulasi (" . strtoupper((string) config('mail.default')) . "): {$successCount} email dicatat di log (tidak dikirim ke inbox asli).",
+            'sebagian_gagal' => "{$successCount} email berhasil dikirim, {$failedCount} email gagal terkirim.",
+            default => "Pengiriman gagal ke semua {$failedCount} penerima.",
         };
 
         return response()->json([
             'success' => true,
             'status' => $finalStatus,
+            'is_simulation' => !$isRealSmtp,
             'message' => $summaryMsg,
             'broadcast' => $broadcast->fresh(),
             'results' => $recipientResults,
+            'failed_items' => $failedItems,
         ]);
     }
 
@@ -602,6 +663,8 @@ class EmailBroadcastController extends Controller
 
         $retriedSuccess = 0;
         $retriedFailed = 0;
+        $isMailFake = Mail::getFacadeRoot() instanceof \Illuminate\Support\Testing\Fakes\MailFake;
+        $isRealSmtp = !$isMailFake && !in_array(strtolower((string) config('mail.default')), ['log', 'array'], true);
 
         foreach ($failedRecipients as $recipient) {
             $displayName = $recipient->nama_penerima ?: 'Pelanggan Setia';
@@ -609,6 +672,17 @@ class EmailBroadcastController extends Controller
 
             $personalSubject = $this->replaceVariables($broadcast->subjek, $displayName, $companyName);
             $personalBody = $this->replaceVariables($broadcast->isi_pesan, $displayName, $companyName);
+
+            $domainError = $isRealSmtp ? $this->validateRecipientDomain($recipient->email) : null;
+            if ($domainError !== null) {
+                $recipient->update([
+                    'status' => 'gagal',
+                    'error_message' => $domainError,
+                    'sent_at' => now(),
+                ]);
+                $retriedFailed++;
+                continue;
+            }
 
             try {
                 Mail::to($recipient->email)->send(new BroadcastMail(
@@ -628,7 +702,7 @@ class EmailBroadcastController extends Controller
             } catch (\Throwable $e) {
                 $recipient->update([
                     'status' => 'gagal',
-                    'error_message' => mb_substr($e->getMessage(), 0, 500),
+                    'error_message' => $this->formatSmtpError($e),
                     'sent_at' => now(),
                 ]);
                 $retriedFailed++;
@@ -839,6 +913,184 @@ class EmailBroadcastController extends Controller
         }
 
         return array_values($merged);
+    }
+
+    /**
+     * Sinkronisasi email balasan/masuk dari IMAP (Hostinger) ke Inbox POS.
+     */
+    public function syncInbox(HostingerImapService $imap)
+    {
+        $result = $imap->syncInbox(30);
+
+        $messages = EmailInboxMessage::orderByDesc('received_at')
+            ->orderByDesc('id')
+            ->limit(100)
+            ->get();
+
+        return response()->json([
+            'success' => $result['success'],
+            'synced' => $result['synced'],
+            'message' => $result['message'],
+            'unread_count' => EmailInboxMessage::where('is_read', false)->count(),
+            'messages' => $messages,
+        ]);
+    }
+
+    /**
+     * Baca isi lengkap pesan masuk dari Inbox (sekaligus tandai sudah dibaca).
+     */
+    public function showInboxMessage($id)
+    {
+        $msg = EmailInboxMessage::findOrFail($id);
+        if (!$msg->is_read) {
+            $msg->update(['is_read' => true]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'unread_count' => EmailInboxMessage::where('is_read', false)->count(),
+            'data' => [
+                'id' => $msg->id,
+                'from_name' => $msg->from_name ?: $msg->from_email,
+                'from_email' => $msg->from_email,
+                'subjek' => $msg->subjek,
+                'body_text' => $msg->body_text ?: '',
+                'body_html' => $msg->body_html ? $this->sanitizeHtml($msg->body_html) : null,
+                'is_bounce' => (bool) $msg->is_bounce,
+                'received_at_formatted' => $msg->received_at
+                    ? $msg->received_at->timezone('Asia/Jakarta')->format('d M Y, H:i') . ' WIB'
+                    : '-',
+            ],
+        ]);
+    }
+
+    /**
+     * Hapus pesan masuk dari daftar Inbox POS.
+     */
+    public function destroyInboxMessage($id)
+    {
+        $msg = EmailInboxMessage::findOrFail($id);
+        $msg->delete();
+
+        return response()->json([
+            'success' => true,
+            'unread_count' => EmailInboxMessage::where('is_read', false)->count(),
+            'message' => 'Pesan masuk berhasil dihapus dari Inbox POS.',
+        ]);
+    }
+
+    /**
+     * Uji koneksi ke server SMTP yang aktif di .env tanpa mengirim email.
+     */
+    public function testSmtp()
+    {
+        $mailer = strtolower((string) config('mail.default', 'smtp'));
+        if (in_array($mailer, ['log', 'array'], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Saat ini sistem masih menggunakan mode simulasi (' . strtoupper($mailer) . '). Ubah MAIL_MAILER=smtp pada .env untuk pengiriman nyata.',
+            ]);
+        }
+
+        $host = (string) config('mail.mailers.smtp.host', '');
+        $port = (int) config('mail.mailers.smtp.port', 587);
+        $encryption = strtolower((string) config('mail.mailers.smtp.encryption', ''));
+
+        if ($host === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'MAIL_HOST belum dikonfigurasi pada file .env.',
+            ]);
+        }
+
+        try {
+            $scheme = $encryption === 'ssl' ? 'ssl://' : 'tcp://';
+            $errno = 0;
+            $errstr = '';
+            $socket = @stream_socket_client("{$scheme}{$host}:{$port}", $errno, $errstr, 8);
+            if (!$socket) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Tidak dapat terhubung ke {$host}:{$port} ({$errstr}). Periksa MAIL_HOST, MAIL_PORT, dan MAIL_ENCRYPTION di .env.",
+                ]);
+            }
+            $banner = trim((string) fgets($socket, 512));
+            fclose($socket);
+
+            return response()->json([
+                'success' => true,
+                'message' => "Koneksi ke server SMTP {$host}:{$port} berhasil! (" . mb_substr($banner, 0, 120) . ")",
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menguji koneksi SMTP: ' . $this->formatSmtpError($e),
+            ]);
+        }
+    }
+
+    /**
+     * Validasi apakah domain penerima valid dan memiliki MX/A record.
+     */
+    private function validateRecipientDomain(string $email): ?string
+    {
+        $parts = explode('@', strtolower(trim($email)));
+        if (count($parts) !== 2 || empty($parts[1])) {
+            return 'Format alamat email tidak valid.';
+        }
+
+        $domain = $parts[1];
+
+        // Deteksi typo domain umum sebelum dikirim ke SMTP
+        $commonTypos = [
+            'gamil.com' => 'gmail.com',
+            'gmial.com' => 'gmail.com',
+            'gmal.com' => 'gmail.com',
+            'gmaill.com' => 'gmail.com',
+            'gmail.co' => 'gmail.com',
+            'gmail.con' => 'gmail.com',
+            'yahooo.com' => 'yahoo.com',
+            'yaho.com' => 'yahoo.com',
+            'hotmial.com' => 'hotmail.com',
+            'outlok.com' => 'outlook.com',
+        ];
+        if (isset($commonTypos[$domain])) {
+            return "Domain \"{$domain}\" kemungkinan salah ketik (maksud Anda {$commonTypos[$domain]}?). Email dibatalkan.";
+        }
+
+        if (function_exists('checkdnsrr') && @checkdnsrr('gmail.com', 'MX')) {
+            $hasMx = @checkdnsrr($domain, 'MX');
+            $hasA = !$hasMx ? @checkdnsrr($domain, 'A') : true;
+            if (!$hasMx && !$hasA) {
+                return "Domain \"{$domain}\" tidak ditemukan atau tidak memiliki server email (MX Record). Periksa kembali alamat email penerima.";
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Terjemahkan pesan error SMTP teknis menjadi pesan yang mudah dipahami.
+     */
+    private function formatSmtpError(\Throwable $e): string
+    {
+        $raw = trim($e->getMessage());
+        $lower = strtolower($raw);
+
+        if (str_contains($lower, '535') || str_contains($lower, 'authentication failed') || str_contains($lower, 'username and password not accepted')) {
+            return 'Autentikasi SMTP ditolak (535): Username atau password email pengirim salah. Periksa MAIL_USERNAME & MAIL_PASSWORD di .env.';
+        }
+        if (str_contains($lower, '550') || str_contains($lower, 'user unknown') || str_contains($lower, 'does not exist') || str_contains($lower, 'mailbox unavailable')) {
+            return 'Alamat email penerima ditolak/tidak ditemukan oleh server tujuan (550).';
+        }
+        if (str_contains($lower, '421') || str_contains($lower, '450') || str_contains($lower, 'rate limit') || str_contains($lower, 'too many')) {
+            return 'Batas pengiriman sementara tercapai (421/450). Tunggu beberapa menit lalu gunakan tombol Kirim Ulang.';
+        }
+        if (str_contains($lower, 'getaddrinfo') || str_contains($lower, 'connection could not be established') || str_contains($lower, 'timed out')) {
+            return 'Gagal terhubung ke server SMTP (' . config('mail.mailers.smtp.host') . ':' . config('mail.mailers.smtp.port') . '). Periksa koneksi & pengaturan SMTP di .env.';
+        }
+
+        return mb_substr($raw, 0, 500);
     }
 
     /**
