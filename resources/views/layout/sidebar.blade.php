@@ -31,6 +31,9 @@
                         <a class="dropdown-item shadcn-item d-flex align-items-center gap-2" href="{{ route('daftar_invoice') }}">
                             <i class="ri-file-list-3-line fs-16 text-info"></i> Daftar Invoice
                         </a>
+                        <a class="dropdown-item shadcn-item d-flex align-items-center gap-2" href="{{ route('email-broadcast.index') }}">
+                            <i class="ri-mail-send-line fs-16" style="color: #F59E0B;"></i> Email Broadcast
+                        </a>
                         @if (Auth::user()->isPemilikOrDev())
                         <a class="dropdown-item shadcn-item d-flex align-items-center gap-2" href="{{ route('user.index') }}">
                             <i class="las la-users-cog fs-16 text-warning"></i> Kelola Karyawan
@@ -173,6 +176,14 @@
                             </li>
                         </ul>
                     </div>
+                </li>
+
+                <!-- Email Broadcast -->
+                <li class="nav-item">
+                    <a class="nav-link menu-link {{ (Request::is('email-broadcast*') || Request::routeIs('email-broadcast.*')) ? 'active' : '' }}" href="{{ route('email-broadcast.index') }}">
+                        <span class="icon-box"><i class="ri-mail-send-line menu-icon"></i></span>
+                        <span class="menu-text" data-key="t-email-broadcast">Email Broadcast</span>
+                    </a>
                 </li>
 
                 @if (Auth::user()->isPemilikOrDev())

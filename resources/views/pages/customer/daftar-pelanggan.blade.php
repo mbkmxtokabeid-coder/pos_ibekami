@@ -681,6 +681,65 @@
       opacity: 0.85;
     }
 
+    .email-cell-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .email-link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--ibk-brand-soft);
+      border: 1px solid var(--ibk-brand-border);
+      color: var(--ibk-brand-text) !important;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none !important;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .btn-cust-email {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--ibk-surface-hover);
+      border: 1px solid var(--ibk-border);
+      color: var(--ibk-text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 140ms ease, color 140ms ease;
+    }
+    .btn-cust-email:hover {
+      border-color: var(--ibk-brand-border);
+      color: var(--ibk-brand-text);
+    }
+    .cust-email-modal .modal-content {
+      background: var(--ibk-surface);
+      color: var(--ibk-text);
+      border: 1px solid var(--ibk-border);
+      border-radius: 14px;
+    }
+    .cust-email-modal .modal-header,
+    .cust-email-modal .modal-footer {
+      border-color: var(--ibk-border);
+    }
+    .cust-email-modal .btn-close {
+      filter: invert(1) grayscale(100%) brightness(200%);
+    }
+    body.theme-light .cust-email-modal .btn-close,
+    html.theme-light .cust-email-modal .btn-close {
+      filter: none;
+    }
+
     /* DataTables Controls & Invoice-Standard Footer Pagination */
     .dataTables_wrapper {
       color: var(--ibk-text-muted) !important;
@@ -1092,8 +1151,10 @@
                   $hasPerusahaan = $rawPerusahaan !== '' && !preg_match('/^[\-\s]+$/', $rawPerusahaan);
                   $rawTel = trim((string) ($cust->no_telepon ?? ''));
                   $hasTel = $rawTel !== '' && !preg_match('/^[\-\s]+$/', $rawTel);
-                  $rawEmail = trim((string) ($cust->email ?? ''));
-                  $hasEmail = $rawEmail !== '' && !preg_match('/^[\-\s]+$/', $rawEmail);
+                  $custEmail = trim((string) ($cust->email ?? ''));
+                  if (preg_match('/^[\-\s]+$/', $custEmail)) {
+                      $custEmail = '';
+                  }
                 @endphp
                 <tr>
                   <td class="text-center" style="color: var(--ibk-text-muted); font-variant-numeric: tabular-nums; font-weight: 500;">{{ $loop->iteration }}</td>
@@ -1131,14 +1192,26 @@
                     @endif
                   </td>
                   <td>
-                    @if($hasEmail)
-                      <a href="mailto:{{ $rawEmail }}" class="contact-link" style="word-break: break-word;" title="Kirim email ke {{ $rawEmail }}">
-                        <i class="ri-mail-line" aria-hidden="true"></i>
-                        <span>{{ $rawEmail }}</span>
-                      </a>
-                    @else
-                      <span style="color: var(--ibk-text-dim);">-</span>
-                    @endif
+                    <div class="email-cell-wrap" data-email-cell="{{ $cust->customer_key }}">
+                      @if($custEmail !== '')
+                        <a href="mailto:{{ $custEmail }}" class="email-link-pill" title="{{ $custEmail }}">
+                          <i class="ri-mail-line" aria-hidden="true"></i>
+                          <span>{{ $custEmail }}</span>
+                        </a>
+                      @endif
+                      <button type="button"
+                        class="btn-cust-email"
+                        data-cust-name="{{ $custName }}"
+                        data-cust-perusahaan="{{ $hasPerusahaan ? $rawPerusahaan : '' }}"
+                        data-cust-tel="{{ $hasTel ? $rawTel : '' }}"
+                        data-cust-email="{{ $custEmail }}"
+                        data-cust-key="{{ $cust->customer_key }}"
+                        onclick="openMasterCustomerEmailModal(this)"
+                        title="{{ $custEmail !== '' ? 'Edit Email Pelanggan' : 'Tambah Email Pelanggan' }}">
+                        <i class="{{ $custEmail !== '' ? 'ri-edit-line' : 'ri-mail-add-line' }}"></i>
+                        <span>{{ $custEmail !== '' ? '' : 'Tambah Email' }}</span>
+                      </button>
+                    </div>
                   </td>
                 </tr>
               @endforeach
@@ -1154,6 +1227,47 @@
 
         </div>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Tambah / Edit Email Customer (Sinkron dengan Email Broadcast) -->
+<div class="modal fade cust-email-modal" id="modalMasterCustomerEmail" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold mb-0">
+          <i class="ri-mail-add-line me-1" style="color: var(--ibk-brand);"></i>
+          <span>Email Pelanggan</span>
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <form id="formMasterCustomerEmail">
+        <div class="modal-body">
+          <input type="hidden" id="mceCustomerName">
+          <input type="hidden" id="mcePerusahaan">
+          <input type="hidden" id="mceNoTelepon">
+          <input type="hidden" id="mceCustomerKey">
+          <div class="mb-3 p-3 rounded-3" style="background: var(--ibk-surface-hover); border: 1px solid var(--ibk-border);">
+            <div style="font-weight: 700; font-size: 14px;" id="mceDisplayName">-</div>
+            <div style="font-size: 12px; color: var(--ibk-text-muted);" id="mceDisplayMeta">-</div>
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="mceEmailInput" style="font-size: 12.5px; font-weight: 600; color: var(--ibk-text-muted);">Alamat Email <span class="text-danger">*</span></label>
+            <input type="email" id="mceEmailInput" class="form-control" style="background: var(--ibk-input-bg); border: 1px solid var(--ibk-input-border); color: var(--ibk-input-text); border-radius: 8px;" placeholder="nama@domain.com" required>
+          </div>
+          <div style="font-size: 11.5px; color: var(--ibk-text-dim);">
+            Email ini otomatis tersinkronisasi dengan menu <strong>Email Broadcast</strong>.
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-ibk-reset" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn-ibk-filter" id="btnSaveMasterCustomerEmail">
+            <i class="ri-save-line"></i>
+            <span>Simpan Email</span>
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 </div>
@@ -1253,6 +1367,97 @@
 
     setTimeout(function() { syncCustomFooter('#table-pelanggan'); }, 50);
     setTimeout(function() { syncCustomFooter('#table-pelanggan'); }, 200);
+
+    var saveEmailUrl = @json(route('email-broadcast.customers.save-email'));
+    var csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+    window.openMasterCustomerEmailModal = function(btn) {
+      document.getElementById('mceCustomerName').value = btn.dataset.custName || '';
+      document.getElementById('mcePerusahaan').value = btn.dataset.custPerusahaan || '';
+      document.getElementById('mceNoTelepon').value = btn.dataset.custTel || '';
+      document.getElementById('mceCustomerKey').value = btn.dataset.custKey || '';
+      document.getElementById('mceDisplayName').textContent = btn.dataset.custName || '-';
+      document.getElementById('mceDisplayMeta').textContent = (btn.dataset.custPerusahaan || '-') + ' • ' + (btn.dataset.custTel || '-');
+      document.getElementById('mceEmailInput').value = btn.dataset.custEmail || '';
+
+      var modalEl = document.getElementById('modalMasterCustomerEmail');
+      if (modalEl && window.bootstrap) {
+        window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        setTimeout(function() { document.getElementById('mceEmailInput').focus(); }, 200);
+      }
+    };
+
+    $('#formMasterCustomerEmail').on('submit', function(e) {
+      e.preventDefault();
+      var saveBtn = document.getElementById('btnSaveMasterCustomerEmail');
+      saveBtn.disabled = true;
+
+      var payload = {
+        customer_name: document.getElementById('mceCustomerName').value,
+        perusahaan: document.getElementById('mcePerusahaan').value,
+        no_telepon: document.getElementById('mceNoTelepon').value,
+        email: document.getElementById('mceEmailInput').value.trim()
+      };
+
+      fetch(saveEmailUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'X-CSRF-TOKEN': csrfToken
+        },
+        body: JSON.stringify(payload)
+      })
+      .then(function(res) { return res.json().then(function(j) { return { ok: res.ok, json: j }; }); })
+      .then(function(result) {
+        if (!result.ok || !result.json.success) {
+          throw new Error(result.json.message || 'Gagal menyimpan email pelanggan.');
+        }
+        var saved = result.json.data;
+        var safeEmail = $('<div>').text(saved.email).html();
+        var cells = document.querySelectorAll('[data-email-cell="' + CSS.escape(saved.customer_key) + '"]');
+        cells.forEach(function(cell) {
+          var existingBtn = cell.querySelector('.btn-cust-email');
+          if (existingBtn) {
+            existingBtn.dataset.custEmail = saved.email;
+            existingBtn.title = 'Edit Email Pelanggan';
+            existingBtn.innerHTML = '<i class="ri-edit-line"></i><span></span>';
+          }
+          var existingLink = cell.querySelector('.email-link-pill');
+          if (existingLink) {
+            existingLink.href = 'mailto:' + saved.email;
+            existingLink.title = saved.email;
+            existingLink.querySelector('span').textContent = saved.email;
+          } else {
+            var a = document.createElement('a');
+            a.href = 'mailto:' + saved.email;
+            a.className = 'email-link-pill';
+            a.title = saved.email;
+            a.innerHTML = '<i class="ri-mail-line" aria-hidden="true"></i><span>' + safeEmail + '</span>';
+            cell.insertBefore(a, existingBtn);
+          }
+        });
+
+        var modalEl = document.getElementById('modalMasterCustomerEmail');
+        if (modalEl && window.bootstrap) {
+          window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+        }
+        Swal.fire({
+          toast: true,
+          position: 'top-end',
+          icon: 'success',
+          title: 'Email pelanggan berhasil disimpan',
+          showConfirmButton: false,
+          timer: 1800
+        });
+      })
+      .catch(function(err) {
+        Swal.fire({ icon: 'error', title: 'Gagal', text: err.message });
+      })
+      .finally(function() {
+        saveBtn.disabled = false;
+      });
+    });
   });
 </script>
 @endsection

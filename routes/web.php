@@ -22,6 +22,7 @@ use App\Http\Controllers\kategoryController;
 use App\Http\Controllers\PerusahaanController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DeveloperController;
+use App\Http\Controllers\EmailBroadcastController;
 use App\Http\Controllers\TokenController;
 use App\Models\Barang;
 use App\Models\KategoriBarang;
@@ -243,6 +244,21 @@ Route::group(['middleware' => ['auth']], function () {
             Route::get('/customer', [CustomerController::class, 'index']);
             Route::get('/costumer', [CustomerController::class, 'index']);
             Route::post('/pdf-pelanggan', [CustomerController::class, 'show'])->name('export.pelanggan');
+
+            // ROUTE EMAIL BROADCAST
+            Route::prefix('email-broadcast')->name('email-broadcast.')->group(function () {
+                Route::get('/', [EmailBroadcastController::class, 'index'])->name('index');
+                Route::get('/customers', [EmailBroadcastController::class, 'customers'])->name('customers');
+                Route::post('/customers/save-email', [EmailBroadcastController::class, 'saveCustomerEmail'])->name('customers.save-email');
+                Route::post('/preview', [EmailBroadcastController::class, 'preview'])->name('preview');
+                Route::post('/send', [EmailBroadcastController::class, 'send'])->name('send');
+                Route::get('/history/{id}', [EmailBroadcastController::class, 'showHistory'])->whereNumber('id')->name('history.show');
+                Route::post('/history/{id}/retry', [EmailBroadcastController::class, 'retryFailed'])->whereNumber('id')->name('history.retry');
+                Route::delete('/history/{id}', [EmailBroadcastController::class, 'destroyHistory'])->whereNumber('id')->name('history.destroy');
+                Route::post('/templates', [EmailBroadcastController::class, 'storeTemplate'])->name('templates.store');
+                Route::put('/templates/{id}', [EmailBroadcastController::class, 'updateTemplate'])->whereNumber('id')->name('templates.update');
+                Route::delete('/templates/{id}', [EmailBroadcastController::class, 'destroyTemplate'])->whereNumber('id')->name('templates.destroy');
+            });
 
             // ROUTE LAPORAN
             Route::get('/daftar-laporan', [LaporanController::class, 'index']);

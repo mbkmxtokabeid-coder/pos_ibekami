@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exports\DaftarCustomerExport;
-use App\Models\Customer;
+use App\Models\CustomerEmail;
 use App\Models\Penjualan;
 use App\Models\Invoice;
 use Illuminate\Database\Schema\Blueprint;
@@ -50,6 +50,17 @@ class CustomerController extends Controller
         }
 
         $customers = $customerQuery->get();
+
+        $savedEmails = Schema::hasTable('customer_emails')
+            ? CustomerEmail::all()->keyBy('customer_key')
+            : collect();
+        $customers->transform(function ($cust) use ($savedEmails) {
+            $key = CustomerEmail::makeKey($cust->customer, $cust->no_telepon);
+            $cust->customer_key = $key;
+            $savedEmail = optional($savedEmails->get($key))->email;
+            $cust->email = $savedEmail ?: (trim((string) ($cust->email ?? '')) ?: null);
+            return $cust;
+        });
 
         return view('pages.customer.daftar-pelanggan', compact('customers', 'invoices', 'selectedInvoice'));
     }
@@ -123,6 +134,16 @@ class CustomerController extends Controller
             Alert::error('Data Pelanggan tidak tersedia');
             return redirect(route('daftar.pelanggan'));
         } else {
+            $savedEmails = Schema::hasTable('customer_emails')
+                ? CustomerEmail::all()->keyBy('customer_key')
+                : collect();
+            $customers->transform(function ($cust) use ($savedEmails) {
+                $key = CustomerEmail::makeKey($cust->customer, $cust->no_telepon);
+                $savedEmail = optional($savedEmails->get($key))->email;
+                $cust->email = $savedEmail ?: (trim((string) ($cust->email ?? '')) ?: null);
+                return $cust;
+            });
+
             if ($request->export_type == 'excel') {
                 // Menghapus karakter '-' dan tambahkan awalan '62' jika diperlukan
                 $kustomer = $customers->map(function ($customer) {
