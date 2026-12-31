@@ -31,6 +31,7 @@ class Penjualan extends Model
         'customer',
         'perusahaan',
         'no_telepon',
+        'email',
         'admin',
         'order_by',
         'lokasi_pengerjaan',

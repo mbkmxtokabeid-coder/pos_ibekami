@@ -1174,8 +1174,9 @@ class InvoiceController extends Controller
 
         $norek = $request->norek ?: 'BNI';
 
-        // Pastikan kolom layanan, biaya_express, pengantaran, ongkir, & alamat_pengiriman tersedia SEBELUM transaksi DB
+        // Pastikan kolom email, layanan, biaya_express, pengantaran, ongkir, & alamat_pengiriman tersedia SEBELUM transaksi DB
         if (
+            ! Schema::hasColumn('penjualan', 'email') ||
             ! Schema::hasColumn('penjualan', 'layanan') ||
             ! Schema::hasColumn('penjualan', 'biaya_express') ||
             ! Schema::hasColumn('penjualan', 'pengantaran') ||
@@ -1183,6 +1184,9 @@ class InvoiceController extends Controller
             ! Schema::hasColumn('penjualan', 'alamat_pengiriman')
         ) {
             Schema::table('penjualan', function (Blueprint $table) {
+                if (! Schema::hasColumn('penjualan', 'email')) {
+                    $table->string('email', 255)->nullable()->after('no_telepon');
+                }
                 if (! Schema::hasColumn('penjualan', 'layanan')) {
                     $table->string('layanan', 20)->default('Reguler')->after('jenis_pembayaran');
                 }
@@ -1201,7 +1205,23 @@ class InvoiceController extends Controller
             });
         }
 
-        DB::transaction(function () use ($penjualan, $request, $nmr_inv, $status, $tanggalPenjualan, $item, $dp, $norek, $tot_harga, $tot_pem, $sisa_pemb, $cleanNominal, $id, $lokasiPengerjaan) {
+        $emailValidator = \Illuminate\Support\Facades\Validator::make(
+            $request->only('email'),
+            ['email' => 'nullable|email|max:255'],
+            [
+                'email.email' => 'Format email customer tidak valid.',
+                'email.max' => 'Email customer maksimal 255 karakter.',
+            ]
+        );
+        if ($emailValidator->fails()) {
+            Alert::error('Format Tidak Valid', $emailValidator->errors()->first());
+
+            return redirect()->back()->withInput();
+        }
+        $emailCustomer = trim((string) ($request->email ?? ''));
+        $emailCustomer = $emailCustomer !== '' ? $emailCustomer : null;
+
+        DB::transaction(function () use ($penjualan, $request, $nmr_inv, $status, $tanggalPenjualan, $item, $dp, $norek, $tot_harga, $tot_pem, $sisa_pemb, $cleanNominal, $id, $lokasiPengerjaan, $emailCustomer) {
             // 1. KEMBALIKAN (RESTORE) STOK BARANG & MATERIAL SEBELUMNYA
             $this->restoreInvoiceStock($penjualan);
 
@@ -1211,6 +1231,7 @@ class InvoiceController extends Controller
             $penjualan->customer = $request->pelanggan;
             $penjualan->perusahaan = $request->perusahaan;
             $penjualan->no_telepon = $request->tlp;
+            $penjualan->email = $emailCustomer;
             $penjualan->admin = $request->adm;
             $adminUser = User::find($request->adm);
             $penjualan->tanda_tangan = ($adminUser && $adminUser->tanda_tangan) ? $adminUser->tanda_tangan : ($request->adm == 8 ? 'ttd_namira.png' : null);

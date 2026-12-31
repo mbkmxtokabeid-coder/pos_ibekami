@@ -197,6 +197,7 @@
         <th>Nama</th>
         <th>Perusahaan</th>
         <th>No telepon</th>
+        <th>Email</th>
         <th class="text-center">Kategori</th>
       </tr>
     </thead>
@@ -236,6 +237,13 @@
             <span class="muted-dash">&mdash;</span>
           @endif
         </td>
+        <td style="word-break: break-word;">
+          @if(!empty($cust->email) && $cust->email !== '-')
+            {{ $cust->email }}
+          @else
+            <span class="muted-dash">&mdash;</span>
+          @endif
+        </td>
         <td class="text-center">
           @if($katName !== '-')
             <span class="kat-pill {{ $katClass }}">{{ $katName }}</span>
@@ -246,7 +254,7 @@
       </tr>
       @empty
       <tr>
-        <td colspan="5" class="text-center" style="padding: 28px; color: #64748B;">Tidak ada data pelanggan.</td>
+        <td colspan="6" class="text-center" style="padding: 28px; color: #64748B;">Tidak ada data pelanggan.</td>
       </tr>
       @endforelse
     </tbody>

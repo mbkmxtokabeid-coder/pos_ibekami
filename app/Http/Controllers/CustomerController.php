@@ -6,7 +6,10 @@ use App\Exports\DaftarCustomerExport;
 use App\Models\Customer;
 use App\Models\Penjualan;
 use App\Models\Invoice;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Maatwebsite\Excel\Facades\Excel;
 use RealRashid\SweetAlert\Facades\Alert;
 
@@ -17,27 +20,36 @@ class CustomerController extends Controller
      */
     public function index(Request $request)
     {
+        // Pastikan kolom email tersedia agar query tidak error
+        if (! Schema::hasColumn('penjualan', 'email')) {
+            Schema::table('penjualan', function (Blueprint $table) {
+                if (! Schema::hasColumn('penjualan', 'email')) {
+                    $table->string('email', 255)->nullable()->after('no_telepon');
+                }
+            });
+        }
+
         // Ambil daftar semua invoice
         $invoices = Invoice::all();
 
         // Jika ada invoice yang dipilih dari formulir
         $selectedInvoice = $request->input('invoice');
 
+        $customerQuery = Penjualan::select(
+            'customer',
+            'perusahaan',
+            'no_telepon',
+            'invoice',
+            DB::raw("MAX(NULLIF(TRIM(email), '')) as email")
+        )
+            ->groupBy('customer', 'perusahaan', 'no_telepon', 'invoice')
+            ->orderBy('customer');
+
         if ($selectedInvoice) {
-            // Ambil data pelanggan yang terkait dengan invoice yang dipilih
-            $customers = Penjualan::select('customer', 'perusahaan', 'no_telepon', 'invoice')
-                ->where('invoice', $selectedInvoice)
-                ->groupBy('customer', 'perusahaan', 'no_telepon', 'invoice')
-                ->orderBy('customer')
-                ->get();
-            // dd($customers);
-        } else {
-            // Jika tidak ada invoice yang dipilih, ambil semua data pelanggan
-            $customers = Penjualan::select('customer', 'perusahaan', 'no_telepon', 'invoice')
-                ->groupBy('customer', 'perusahaan', 'no_telepon', 'invoice')
-                ->orderBy('customer')
-                ->get();
+            $customerQuery->where('invoice', $selectedInvoice);
         }
+
+        $customers = $customerQuery->get();
 
         return view('pages.customer.daftar-pelanggan', compact('customers', 'invoices', 'selectedInvoice'));
     }
@@ -80,23 +92,33 @@ class CustomerController extends Controller
             $namaInvoice = $invoices->nama_invoice ;
         }
        
+        // Pastikan kolom email tersedia agar export PDF/Excel tidak error
+        if (! Schema::hasColumn('penjualan', 'email')) {
+            Schema::table('penjualan', function (Blueprint $table) {
+                if (! Schema::hasColumn('penjualan', 'email')) {
+                    $table->string('email', 255)->nullable()->after('no_telepon');
+                }
+            });
+        }
+
         // Jika ada invoice yang dipilih dari formulir
         $selectedInvoice = $request->input('invoice');
-       
+
+        $customerQuery = Penjualan::select(
+            'customer',
+            'perusahaan',
+            'no_telepon',
+            'invoice',
+            DB::raw("MAX(NULLIF(TRIM(email), '')) as email")
+        )
+            ->groupBy('customer', 'perusahaan', 'no_telepon', 'invoice')
+            ->orderBy('customer');
+
         if ($selectedInvoice != null) {
-            // Ambil data pelanggan yang terkait dengan invoice yang dipilih
-            $customers = Penjualan::select('customer', 'perusahaan', 'no_telepon', 'invoice')
-                ->where('invoice', $selectedInvoice)
-                ->groupBy('customer', 'perusahaan', 'no_telepon', 'invoice')
-                ->orderBy('customer')
-                ->get();
-        } else {
-            // Jika tidak ada invoice yang dipilih, ambil semua data pelanggan
-            $customers = Penjualan::select('customer', 'perusahaan', 'no_telepon', 'invoice')
-                ->groupBy('customer', 'perusahaan', 'no_telepon', 'invoice')
-                ->orderBy('customer')
-                ->get();
+            $customerQuery->where('invoice', $selectedInvoice);
         }
+
+        $customers = $customerQuery->get();
         if ($customers->isEmpty()) {
             Alert::error('Data Pelanggan tidak tersedia');
             return redirect(route('daftar.pelanggan'));

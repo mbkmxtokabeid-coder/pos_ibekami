@@ -38,12 +38,13 @@ protected $selectedInvoice;
     {
         
         return [
-            ['#', '#', '#', '#',],
+            ['#', '#', '#', '#', '#'],
             [
                 'No',
                 'Nama',
                 'Perusahaan',
                 'No. Telepon',
+                'Email',
             ]
         ];
     }
@@ -61,22 +62,13 @@ protected $selectedInvoice;
     
         foreach ($this->customers as $index => $cust) {
             // Filter data pelanggan berdasarkan invoice yang sesuai
-            if ($cust->invoice == $this->selectedInvoice) {
-                $data[] = [
-                    $index + 1, // Nomor otomatis berdasarkan index
-                    $cust->customer,
-                    $cust->perusahaan,
-                    $cust->no_telepon,
-                ];
-            } else {
-                $data[] = [
-                    $index + 1, // Nomor otomatis berdasarkan index
-                    $cust->customer,
-                    $cust->perusahaan,
-                    $cust->no_telepon,
-                ];
-                
-            }
+            $data[] = [
+                $index + 1, // Nomor otomatis berdasarkan index
+                $cust->customer,
+                $cust->perusahaan,
+                $cust->no_telepon,
+                $cust->email ?: '-',
+            ];
         }
     
         return $data;
@@ -87,8 +79,8 @@ protected $selectedInvoice;
         return [
             AfterSheet::class => function (AfterSheet $event) {
                 // Merge and center the title
-                $event->sheet->getDelegate()->mergeCells('A1:D1');
-                $event->sheet->getDelegate()->getStyle('A1:D1')->applyFromArray([
+                $event->sheet->getDelegate()->mergeCells('A1:E1');
+                $event->sheet->getDelegate()->getStyle('A1:E1')->applyFromArray([
                     'alignment' => [
                         'horizontal' => Alignment::HORIZONTAL_CENTER,
                         'vertical' => Alignment::VERTICAL_CENTER,
@@ -101,7 +93,7 @@ protected $selectedInvoice;
 
                 $event->sheet->getDelegate()->setCellValue('A1', 'DAFTAR DATA PELANGGAN');
                 // HEADING
-                $heading = 'A2:D2';
+                $heading = 'A2:E2';
                 $event->sheet->getDelegate()->getStyle($heading)->getFont()->setBold(true);
                 // Apply border to all cells in the table
                 $lastColumn = $event->sheet->getDelegate()->getHighestColumn();

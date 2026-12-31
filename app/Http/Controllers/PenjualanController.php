@@ -42,7 +42,15 @@ class PenjualanController extends Controller
         $day = $tanggal->format('d');
         $formatJam = $tanggal->format('H:i'); 
         $hariIni = sprintf('%s-%s-%s', $year, $month, $day);
-        $kontak = Penjualan::select('customer', 'no_telepon', 'perusahaan')
+        $hasEmailCol = Schema::hasColumn('penjualan', 'email');
+        if (! $hasEmailCol) {
+            Schema::table('penjualan', function (Blueprint $table) {
+                if (! Schema::hasColumn('penjualan', 'email')) {
+                    $table->string('email', 255)->nullable()->after('no_telepon');
+                }
+            });
+        }
+        $kontak = Penjualan::select('customer', 'no_telepon', 'perusahaan', 'email')
             ->whereNotNull('customer')
             ->where('customer', '!=', '')
             ->distinct()
@@ -139,6 +147,7 @@ class PenjualanController extends Controller
             'inv' => 'required',
             'pelanggan' => 'required',
             'tlp' => 'required',
+            'email' => 'nullable|email|max:255',
             'adm' => 'required',
             'order' => 'required',
             'tgl_selesai' => 'required',
@@ -160,6 +169,8 @@ class PenjualanController extends Controller
             'inv.required' => 'Jenis invoice wajib dipilih.',
             'pelanggan.required' => 'Nama customer wajib diisi.',
             'tlp.required' => 'Nomor telepon wajib diisi.',
+            'email.email' => 'Format email customer tidak valid.',
+            'email.max' => 'Email customer maksimal 255 karakter.',
             'adm.required' => 'Nama admin wajib dipilih.',
             'order.required' => 'Order dari wajib dipilih.',
             'sales.required' => 'Nama sales wajib diisi ketika Order Dari adalah Sales.',
@@ -334,11 +345,22 @@ class PenjualanController extends Controller
             ->where('customer', $request->pelanggan)
             ->first();
 
+        if (! Schema::hasColumn('penjualan', 'email')) {
+            Schema::table('penjualan', function (Blueprint $table) {
+                if (! Schema::hasColumn('penjualan', 'email')) {
+                    $table->string('email', 255)->nullable()->after('no_telepon');
+                }
+            });
+        }
+        $emailCustomer = trim((string) ($request->email ?? ''));
+        $emailCustomer = $emailCustomer !== '' ? $emailCustomer : null;
+
         if ($existingPenjualan) {
             // Data sudah ada, lakukan pembaruan
             $existingPenjualan->tgl_penjualan = $tanggalPenjualan;
             $existingPenjualan->perusahaan = $request->perusahaan;
             $existingPenjualan->no_telepon = $request->tlp;
+            $existingPenjualan->email = $emailCustomer;
             $existingPenjualan->admin = $request->adm;
             $adminUser = User::find($request->adm);
             $existingPenjualan->tanda_tangan = ($adminUser && $adminUser->tanda_tangan) ? $adminUser->tanda_tangan : ($request->adm == 8 ? 'ttd_namira.png' : null);
@@ -461,6 +483,7 @@ class PenjualanController extends Controller
                 'customer' => $request->pelanggan,
                 'perusahaan' => $request->perusahaan,
                 'no_telepon' => $request->tlp,
+                'email' => $emailCustomer,
                 'admin' => $request->adm,
                 'tanda_tangan' => $sigSnapshot,
                 'order_by' => $request->order,

@@ -1236,6 +1236,19 @@
                                     </div>
                                   </div>
 
+                                  <!-- Email Customer (Opsional - untuk data Email Broadcast) -->
+                                  <div class="row align-items-center mb-3">
+                                    <label for="email-customer" class="col-sm-4 col-form-label inv-form-label">
+                                      Email Customer
+                                    </label>
+                                    <div class="col-sm-8">
+                                      <input type="email" inputmode="email" class="form-control inv-dark-control @error('email') is-invalid @enderror" id="email-customer" name="email" placeholder="contoh@email.com (opsional)" value="{{ old('email', $inv->email ?? '') }}" autocomplete="email" maxlength="255">
+                                      @error('email')
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                                      @enderror
+                                    </div>
+                                  </div>
+
                                   <!-- Nama Admin -->
                                   <div class="row align-items-start mb-3">
                                     <label for="choices-admin" class="col-sm-4 col-form-label inv-form-label">

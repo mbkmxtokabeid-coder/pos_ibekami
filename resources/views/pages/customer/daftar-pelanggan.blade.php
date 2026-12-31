@@ -1025,7 +1025,7 @@
             <div class="ibk-toolbar-left">
               <div class="ibk-search-wrap">
                 <i class="ri-search-line" aria-hidden="true"></i>
-                <input type="search" id="customSearchPelanggan" class="form-control ibk-search-input" placeholder="Cari pelanggan, perusahaan, kontak..." aria-label="Cari pelanggan">
+                <input type="search" id="customSearchPelanggan" class="form-control ibk-search-input" placeholder="Cari pelanggan, perusahaan, kontak, email..." aria-label="Cari pelanggan">
               </div>
 
               <span class="ibk-toolbar-divider" aria-hidden="true"></span>
@@ -1079,6 +1079,7 @@
                 <th>Kategori Invoice</th>
                 <th>Perusahaan</th>
                 <th>No. Kontak</th>
+                <th>Email</th>
               </tr>
             </thead>
             <tbody>
@@ -1091,6 +1092,8 @@
                   $hasPerusahaan = $rawPerusahaan !== '' && !preg_match('/^[\-\s]+$/', $rawPerusahaan);
                   $rawTel = trim((string) ($cust->no_telepon ?? ''));
                   $hasTel = $rawTel !== '' && !preg_match('/^[\-\s]+$/', $rawTel);
+                  $rawEmail = trim((string) ($cust->email ?? ''));
+                  $hasEmail = $rawEmail !== '' && !preg_match('/^[\-\s]+$/', $rawEmail);
                 @endphp
                 <tr>
                   <td class="text-center" style="color: var(--ibk-text-muted); font-variant-numeric: tabular-nums; font-weight: 500;">{{ $loop->iteration }}</td>
@@ -1122,6 +1125,16 @@
                       <a href="tel:{{ $rawTel }}" class="contact-link" title="Hubungi {{ $custName !== '' ? $custName : 'Pelanggan' }}">
                         <i class="ri-phone-line" aria-hidden="true"></i>
                         <span>{{ $rawTel }}</span>
+                      </a>
+                    @else
+                      <span style="color: var(--ibk-text-dim);">-</span>
+                    @endif
+                  </td>
+                  <td>
+                    @if($hasEmail)
+                      <a href="mailto:{{ $rawEmail }}" class="contact-link" style="word-break: break-word;" title="Kirim email ke {{ $rawEmail }}">
+                        <i class="ri-mail-line" aria-hidden="true"></i>
+                        <span>{{ $rawEmail }}</span>
                       </a>
                     @else
                       <span style="color: var(--ibk-text-dim);">-</span>
