@@ -1136,6 +1136,124 @@
         100% { opacity: 1; transform: translateY(0); }
     }
 
+    /* Sembunyikan tombol Mode Gelap/Terang duplikat di header halaman (sekarang terpusat di sidebar bawah) */
+    .page-content .ref-theme-toggle,
+    .ibk-page-header .ref-theme-toggle,
+    .page-title-right .ref-theme-toggle,
+    .header-actions .ref-theme-toggle,
+    #btn-theme-toggle.ref-theme-toggle {
+        display: none !important;
+    }
+
+    /* Global Compact 1-Line Theme Toggle di Sidebar Footer (di atas profil user) */
+    .sidebar-theme-btn {
+        background: transparent;
+        border: 1px solid transparent;
+        padding: 0;
+        margin: 0 8px 6px 8px;
+        height: 40px;
+        border-radius: 9px;
+        color: var(--shadcn-sidebar-text);
+        display: flex;
+        align-items: center;
+        width: calc(100% - 16px);
+        overflow: hidden;
+        cursor: pointer;
+        text-align: left;
+        transform: none !important;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .sidebar-theme-btn:hover {
+        background: var(--shadcn-sidebar-hover-bg);
+        border-color: rgba(245, 158, 11, 0.28);
+        transform: none !important;
+    }
+    .sidebar-theme-btn:active,
+    .sidebar-theme-btn:focus,
+    .sidebar-theme-btn.theme-switching {
+        transform: none !important;
+    }
+    .sidebar-theme-btn:focus-visible {
+        outline: 2px solid #F59E0B;
+        outline-offset: 1px;
+    }
+    .sidebar-theme-icon-wrap {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        border-radius: 8px;
+        margin-left: 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        background: rgba(245, 158, 11, 0.14);
+        color: #F59E0B;
+        flex-shrink: 0;
+        transform: none !important;
+        transition: none !important;
+    }
+    body.theme-light .sidebar-theme-icon-wrap,
+    html.theme-light .sidebar-theme-icon-wrap {
+        background: #FFF7ED;
+        color: #EA580C;
+    }
+    .sidebar-theme-meta {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        margin-left: 10px !important;
+        margin-right: 8px !important;
+        gap: 0 !important;
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+    .sidebar-theme-btn,
+    .sidebar-theme-btn *,
+    .sidebar-theme-btn.theme-switching,
+    .sidebar-theme-btn.theme-switching * {
+        transform: none !important;
+        transition: none !important;
+        animation: none !important;
+    }
+    .sidebar-theme-label {
+        display: block !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        line-height: 1.2 !important;
+        color: #F0F6FC;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        text-align: left !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    body.theme-light .sidebar-theme-label,
+    html.theme-light .sidebar-theme-label {
+        color: #1E293B;
+    }
+    body.ibk-mobile-nav-open .shadcn-sidebar .sidebar-theme-meta {
+        display: flex !important;
+        opacity: 1 !important;
+        max-width: none !important;
+        transform: none !important;
+    }
+    [data-sidebar-size="sm-hover"] .navbar-menu:not(:hover):not(.user-dropdown-active) .sidebar-theme-btn {
+        justify-content: flex-start !important;
+    }
+    [data-sidebar-size="sm-hover"] .navbar-menu:not(:hover):not(.user-dropdown-active) .sidebar-theme-meta {
+        display: none !important;
+    }
+    [data-sidebar-size="sm-hover"] .navbar-menu:hover .sidebar-theme-meta,
+    [data-sidebar-size="sm-hover"] .navbar-menu.user-dropdown-active .sidebar-theme-meta {
+        display: flex !important;
+    }
+
     /* =========================================================
        USER FOOTER & ORG POPUP DROPDOWN (BUTTER-SMOOTH MOTION)
        ========================================================= */
@@ -3687,14 +3805,19 @@ html.theme-light #layout-wrapper table.dataTable > tbody > tr.child {
                     span.textContent = isLight ? 'Mode Gelap' : 'Mode Terang';
                 });
 
+                if (typeof window.syncSidebarThemeUI === 'function') {
+                    window.syncSidebarThemeUI(theme);
+                }
+
                 // If dashboard charts need updating
                 if (typeof window.updateAllChartsTheme === 'function') {
                     window.updateAllChartsTheme(theme);
                 }
             }
 
-            var btn = document.getElementById('btn-theme-toggle') || (event && event.target ? event.target.closest('button') : null);
-            if (btn) btn.classList.add('theme-switching');
+            var btn = document.getElementById('sidebarThemeToggleBtn') || document.getElementById('btn-theme-toggle') || (event && event.target ? event.target.closest('button') : null);
+            var isSidebarBtn = btn && btn.id === 'sidebarThemeToggleBtn';
+            if (btn && !isSidebarBtn) btn.classList.add('theme-switching');
 
             if (!supportsViewTransition || prefersReducedMotion) {
                 updateDOMTheme(targetTheme);
@@ -3859,6 +3982,36 @@ html.theme-light #layout-wrapper table.dataTable > tbody > tr.child {
                 }, 270);
             });
         })();
+        window.syncSidebarThemeUI = function(explicitTheme) {
+            var isLight = explicitTheme
+                ? (explicitTheme === 'light')
+                : (document.body.classList.contains('theme-light') || document.documentElement.classList.contains('theme-light'));
+            var icon = document.getElementById('sidebar-theme-icon');
+            var label = document.getElementById('sidebar-theme-label');
+            var btn = document.getElementById('sidebarThemeToggleBtn');
+            if (icon) {
+                icon.className = (isLight ? 'ri-moon-line' : 'ri-sun-line') + ' theme-toggle-icon';
+            }
+            if (label) {
+                label.textContent = isLight ? 'Mode Gelap' : 'Mode Terang';
+            }
+            if (btn) {
+                btn.setAttribute('aria-pressed', isLight ? 'false' : 'true');
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            window.syncSidebarThemeUI();
+            if (typeof MutationObserver !== 'undefined') {
+                var obs = new MutationObserver(function() {
+                    window.syncSidebarThemeUI();
+                });
+                obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+                if (document.body) {
+                    obs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+                }
+            }
+        });
     </script>
 </body>
 </html>

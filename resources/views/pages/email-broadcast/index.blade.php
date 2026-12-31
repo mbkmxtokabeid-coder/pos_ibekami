@@ -249,6 +249,101 @@
       background: var(--ibk-brand-soft);
       color: var(--ibk-brand-text);
     }
+    @media (max-width: 575.98px) {
+      #ebPaneInbox .eb-card-header {
+        padding: 12px 14px;
+        gap: 10px;
+      }
+      .eb-card-header > div {
+        width: 100%;
+        min-width: 0;
+      }
+      .eb-tab-switch {
+        width: 100%;
+        max-width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        box-sizing: border-box;
+      }
+      .eb-tab-switch.eb-inbox-subtabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px;
+        padding: 4px;
+      }
+      .eb-tab-btn {
+        flex: 1 1 100%;
+        justify-content: center;
+        text-align: center;
+        white-space: normal;
+        line-height: 1.25;
+        min-height: 38px;
+        padding: 8px 10px;
+        font-size: 12.5px;
+      }
+      .eb-tab-switch.eb-inbox-subtabs .eb-tab-btn {
+        white-space: nowrap;
+        padding: 7px 6px;
+        gap: 5px;
+        font-size: 12px;
+        min-height: 36px;
+        width: 100%;
+        min-width: 0;
+      }
+      .eb-tab-switch.eb-inbox-subtabs .eb-tab-badge {
+        font-size: 10.5px;
+        padding: 1px 6px;
+        flex-shrink: 0;
+      }
+      #badgeInboxUnreadPill {
+        font-size: 11.5px;
+        padding: 3px 10px;
+      }
+      #inboxIncomingTools,
+      #inboxSentTools {
+        width: 100%;
+        display: grid !important;
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      #inboxIncomingTools.d-none,
+      #inboxSentTools.d-none {
+        display: none !important;
+      }
+      #searchInboxInput,
+      #searchHistoryInput,
+      #filterHistoryStatus,
+      #btnSyncInbox {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 38px !important;
+      }
+      #btnSyncInbox {
+        justify-content: center;
+      }
+      /* Rapikan pesan tabel kosong di HP agar tetap di tengah layar */
+      #historyTableBody td[colspan],
+      #inboxIncomingBody td[colspan] {
+        text-align: left !important;
+        padding: 20px 14px !important;
+        white-space: normal !important;
+      }
+    }
+    @media (min-width: 481px) and (max-width: 575.98px) {
+      .eb-tab-switch:not(.eb-inbox-subtabs) .eb-tab-btn {
+        flex: 1 1 calc(50% - 4px);
+      }
+    }
+    @media (max-width: 359.98px) {
+      .eb-tab-switch.eb-inbox-subtabs .eb-tab-btn {
+        font-size: 11.5px;
+        padding: 7px 4px;
+        gap: 4px;
+      }
+      .eb-tab-switch.eb-inbox-subtabs .eb-tab-btn i {
+        font-size: 13px;
+      }
+    }
 
     .eb-smtp-pill {
       display: inline-flex;
@@ -1175,15 +1270,15 @@
         <div class="eb-card">
           <div class="eb-card-header">
             <div class="d-flex flex-wrap align-items-center gap-2">
-              <div class="eb-tab-switch" role="tablist" aria-label="Submenu Inbox">
+              <div class="eb-tab-switch eb-inbox-subtabs" role="tablist" aria-label="Submenu Inbox">
                 <button type="button" class="eb-tab-btn is-active" data-inbox-sub="incoming" id="btnInboxSubIncoming">
                   <i class="ri-mail-unread-line"></i>
-                  <span>Kotak Masuk (Balasan)</span>
+                  <span>Kotak Masuk<span class="d-none d-sm-inline"> (Balasan)</span></span>
                   <span class="eb-tab-badge" id="badgeInboxIncomingCount">{{ $stats['inbox_total'] }}</span>
                 </button>
                 <button type="button" class="eb-tab-btn" data-inbox-sub="sent" id="btnInboxSubSent">
                   <i class="ri-send-plane-2-line"></i>
-                  <span>Terkirim (Broadcast)</span>
+                  <span>Terkirim<span class="d-none d-sm-inline"> (Broadcast)</span></span>
                   <span class="eb-tab-badge" id="badgeHistoryCount">{{ $stats['total_broadcasts'] }}</span>
                 </button>
               </div>
@@ -1225,7 +1320,7 @@
                     <th>Pengirim</th>
                     <th>Subjek &amp; Cuplikan Pesan</th>
                     <th class="text-center" style="width: 110px;">Status</th>
-                    <th class="text-end" style="width: 165px;">Aksi</th>
+                    <th class="text-center" style="width: 165px;">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="inboxIncomingBody">
@@ -1246,7 +1341,7 @@
                     <th>Pengirim</th>
                     <th class="text-center">Penerima</th>
                     <th class="text-center">Status</th>
-                    <th class="text-end">Aksi</th>
+                    <th class="text-center" style="width: 165px;">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="historyTableBody">
@@ -2471,18 +2566,20 @@ document.addEventListener('DOMContentLoaded', function() {
           ${Number(b.total_gagal) > 0 ? `<span class="eb-badge danger">${b.total_gagal} Gagal</span>` : ''}
         </td>
         <td class="text-center">${renderStatusBadge(b.status)}</td>
-        <td class="text-end" style="white-space: nowrap;">
-          <button type="button" class="eb-btn-secondary eb-btn-sm" onclick="openHistoryDetail(${b.id})">
-            <i class="ri-eye-line"></i> Detail
-          </button>
-          ${Number(b.total_gagal) > 0 ? `
-            <button type="button" class="eb-btn-secondary eb-btn-sm eb-btn-success-soft" onclick="retryFailedBroadcast(${b.id})" title="Kirim ulang yang gagal">
-              <i class="ri-refresh-line"></i>
+        <td class="text-center" style="white-space: nowrap;">
+          <div class="d-inline-flex align-items-center justify-content-center gap-1">
+            <button type="button" class="eb-btn-secondary eb-btn-sm" onclick="openHistoryDetail(${b.id})">
+              <i class="ri-eye-line"></i> Detail
             </button>
-          ` : ''}
-          <button type="button" class="eb-btn-secondary eb-btn-sm eb-btn-danger-soft" onclick="deleteHistory(${b.id})" title="Hapus riwayat">
-            <i class="ri-delete-bin-line"></i>
-          </button>
+            ${Number(b.total_gagal) > 0 ? `
+              <button type="button" class="eb-btn-secondary eb-btn-sm eb-btn-success-soft" onclick="retryFailedBroadcast(${b.id})" title="Kirim ulang yang gagal">
+                <i class="ri-refresh-line"></i>
+              </button>
+            ` : ''}
+            <button type="button" class="eb-btn-secondary eb-btn-sm eb-btn-danger-soft" onclick="deleteHistory(${b.id})" title="Hapus riwayat">
+              <i class="ri-delete-bin-line"></i>
+            </button>
+          </div>
         </td>
       </tr>
     `).join('');
@@ -2716,16 +2813,18 @@ document.addEventListener('DOMContentLoaded', function() {
                 : '<span class="eb-badge brand">Baru</span>')
             }
           </td>
-          <td class="text-end" style="white-space: nowrap;">
-            <button type="button" class="eb-btn-secondary eb-btn-sm" onclick="openInboxMessage(${m.id})">
-              <i class="ri-mail-open-line"></i> Baca
-            </button>
-            <button type="button" class="eb-btn-secondary eb-btn-sm" onclick="replyToInboxEmail('${esc(m.from_email)}', '${esc(m.from_name || '')}', '${esc(m.subjek)}')" title="Balas email ini">
-              <i class="ri-reply-line"></i>
-            </button>
-            <button type="button" class="eb-btn-secondary eb-btn-sm eb-btn-danger-soft" onclick="deleteInboxMessage(${m.id})" title="Hapus dari Inbox POS">
-              <i class="ri-delete-bin-line"></i>
-            </button>
+          <td class="text-center" style="white-space: nowrap;">
+            <div class="d-inline-flex align-items-center justify-content-center gap-1">
+              <button type="button" class="eb-btn-secondary eb-btn-sm" onclick="openInboxMessage(${m.id})">
+                <i class="ri-mail-open-line"></i> Baca
+              </button>
+              <button type="button" class="eb-btn-secondary eb-btn-sm" onclick="replyToInboxEmail('${esc(m.from_email)}', '${esc(m.from_name || '')}', '${esc(m.subjek)}')" title="Balas email ini">
+                <i class="ri-reply-line"></i>
+              </button>
+              <button type="button" class="eb-btn-secondary eb-btn-sm eb-btn-danger-soft" onclick="deleteInboxMessage(${m.id})" title="Hapus dari Inbox POS">
+                <i class="ri-delete-bin-line"></i>
+              </button>
+            </div>
           </td>
         </tr>
       `;

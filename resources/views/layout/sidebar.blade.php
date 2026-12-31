@@ -356,8 +356,20 @@
         </div>
     </div>
 
-    <!-- BOTTOM: User Account Footer (Modern Shadcn Dropup) -->
+    <!-- BOTTOM: User Account Footer (Modern Shadcn Dropup + Global Theme Toggle) -->
     <div class="sidebar-user-footer">
+        <button type="button"
+                class="sidebar-theme-btn"
+                id="sidebarThemeToggleBtn"
+                onclick="if (typeof window.toggleDashboardTheme === 'function') window.toggleDashboardTheme(event);"
+                aria-label="Ganti Mode Gelap atau Mode Terang">
+            <span class="sidebar-theme-icon-wrap" aria-hidden="true">
+                <i class="ri-moon-line theme-toggle-icon" id="sidebar-theme-icon"></i>
+            </span>
+            <span class="sidebar-theme-meta">
+                <span class="sidebar-theme-label" id="sidebar-theme-label">Mode Gelap</span>
+            </span>
+        </button>
         <div class="dropup w-100">
             <button type="button" class="btn user-trigger-btn d-flex align-items-center w-100" data-bs-toggle="dropdown" data-bs-offset="[0, 10]" aria-expanded="false">
                 <div class="user-avatar-badge">
