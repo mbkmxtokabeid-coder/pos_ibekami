@@ -404,7 +404,7 @@
                         </a>
                         @endif
                         <div class="dropdown-divider my-1 border-secondary opacity-25"></div>
-                        <a class="dropdown-item shadcn-item d-flex align-items-center gap-2 text-danger" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                        <a class="dropdown-item shadcn-item d-flex align-items-center gap-2 text-danger" href="{{ route('logout') }}" onclick="if (typeof window.ibkPlayLogout === 'function') { window.ibkPlayLogout(event); } else { event.preventDefault(); document.getElementById('logout-form').submit(); }">
                             <i class="las la-sign-out-alt fs-16"></i>
                             <span>Keluar</span>
                         </a>

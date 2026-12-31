@@ -150,9 +150,21 @@
         modalListLink: document.getElementById('cpaModalListInvoiceLink')
     };
 
-    function setLoading(isLoading) {
+    function setLoading(isLoading, onlySection) {
         if (els.spinner) els.spinner.classList.toggle('is-loading', isLoading);
         if (els.progressTrack) els.progressTrack.classList.toggle('is-loading', isLoading);
+        if (onlySection === 'ranking') {
+            if (els.rankingTbody) els.rankingTbody.style.opacity = isLoading ? '0.55' : '';
+            if (els.contentBody) els.contentBody.classList.remove('cpa-loading-dim');
+            return;
+        }
+        if (onlySection === 'notx') {
+            if (els.notxTbody) els.notxTbody.style.opacity = isLoading ? '0.55' : '';
+            if (els.contentBody) els.contentBody.classList.remove('cpa-loading-dim');
+            return;
+        }
+        if (els.rankingTbody) els.rankingTbody.style.opacity = '';
+        if (els.notxTbody) els.notxTbody.style.opacity = '';
         if (els.contentBody) els.contentBody.classList.toggle('cpa-loading-dim', isLoading);
     }
 
@@ -273,12 +285,12 @@
                 '<td><span class="cpa-rank-badge' + rankCls + '">' + escapeHtml(row.rank) + '</span></td>' +
                 '<td><div class="cpa-cust-name">' + escapeHtml(row.nama) + '<i class="ri-arrow-right-up-line cpa-row-link-icon"></i></div>' + companyHtml + '</td>' +
                 '<td class="text-end tabular-nums">' +
-                    '<div class="fw-semibold">' + formatRp(row.total_pembelian) + '</div>' +
-                    '<div class="cpa-sub-money">' + unpaidHtml + '</div>' +
+                '<div class="fw-semibold">' + formatRp(row.total_pembelian) + '</div>' +
+                '<div class="cpa-sub-money">' + unpaidHtml + '</div>' +
                 '</td>' +
                 '<td class="text-center tabular-nums"><span class="fw-semibold">' + formatNum(row.jumlah_invoice) + '</span></td>' +
                 '<td class="text-end tabular-nums" style="white-space:nowrap;">' + escapeHtml(row.last_transaction_label || '-') + '</td>' +
-            '</tr>';
+                '</tr>';
         }).join('');
 
         tbodyEl.innerHTML = html;
@@ -317,12 +329,12 @@
                     '<td><div class="cpa-cust-name">' + escapeHtml(row.nama) + '<i class="ri-arrow-right-up-line cpa-row-link-icon"></i></div>' + subHtml + '</td>' +
                     '<td class="text-end tabular-nums fw-semibold">' + formatRp(row.total_pembelian) + '</td>' +
                     '<td class="text-end tabular-nums">' +
-                        '<div style="color:#10B981; font-size:12px; font-weight:600;">Terbayar: ' + formatRp(row.total_terbayar) + '</div>' +
-                        '<div style="color:' + (row.total_belum_lunas > 0 ? '#F59E0B' : '#94A3B8') + '; font-size:11.5px;">Belum Lunas: ' + formatRp(row.total_belum_lunas) + '</div>' +
+                    '<div style="color:#10B981; font-size:12px; font-weight:600;">Terbayar: ' + formatRp(row.total_terbayar) + '</div>' +
+                    '<div style="color:' + (row.total_belum_lunas > 0 ? '#F59E0B' : '#94A3B8') + '; font-size:11.5px;">Belum Lunas: ' + formatRp(row.total_belum_lunas) + '</div>' +
                     '</td>' +
                     '<td class="text-center tabular-nums"><span class="fw-semibold">' + formatNum(row.jumlah_invoice) + '</span> inv</td>' +
                     '<td class="text-end tabular-nums" style="white-space:nowrap;">' + escapeHtml(row.last_transaction_label || '-') + '</td>' +
-                '</tr>';
+                    '</tr>';
             }).join('');
         }
 
@@ -334,7 +346,7 @@
 
         renderPaginationControls(els.rankingPagination, pg, function (targetPage) {
             state.page = targetPage;
-            fetchAnalytics();
+            fetchAnalytics({ onlySection: 'ranking', anchorEl: els.rankingPagination });
         });
     }
 
@@ -361,7 +373,7 @@
                     '<td class="tabular-nums">' + escapeHtml(row.no_telepon || '-') + '</td>' +
                     '<td class="text-center tabular-nums">' + formatNum(row.lifetime_invoices) + ' inv</td>' +
                     '<td class="text-end tabular-nums" style="white-space:nowrap;">' + escapeHtml(row.last_transaction_label || '-') + '</td>' +
-                '</tr>';
+                    '</tr>';
             }).join('');
         }
 
@@ -373,7 +385,7 @@
 
         renderPaginationControls(els.notxPagination, pg, function (targetPage) {
             state.no_tx_page = targetPage;
-            fetchAnalytics();
+            fetchAnalytics({ onlySection: 'notx', anchorEl: els.notxPagination });
         });
     }
 
@@ -386,11 +398,18 @@
 
         var current = pg.current_page;
         var last = pg.last_page;
+        var isTinyScreen = (window.innerWidth || 1024) < 400;
+        var neighbor = isTinyScreen ? 0 : 1;
         var pages = [];
 
         pages.push(1);
-        var start = Math.max(2, current - 1);
-        var end = Math.min(last - 1, current + 1);
+        var start = Math.max(2, current - neighbor);
+        var end = Math.min(last - 1, current + neighbor);
+        if (isTinyScreen && current <= 2 && last >= 3) {
+            end = Math.min(last - 1, 2);
+        } else if (isTinyScreen && current >= last - 1 && last >= 3) {
+            start = Math.max(2, last - 1);
+        }
         if (start > 2) pages.push('...');
         for (var i = start; i <= end; i++) pages.push(i);
         if (end < last - 1) pages.push('...');
@@ -402,6 +421,7 @@
         prevBtn.type = 'button';
         prevBtn.className = 'cpa-page-btn';
         prevBtn.textContent = '‹';
+        prevBtn.setAttribute('aria-label', 'Halaman sebelumnya');
         prevBtn.disabled = current <= 1;
         prevBtn.addEventListener('click', function () { onPageClick(current - 1); });
         containerEl.appendChild(prevBtn);
@@ -409,7 +429,7 @@
         pages.forEach(function (p) {
             if (p === '...') {
                 var span = document.createElement('span');
-                span.className = 'px-1 text-secondary';
+                span.className = 'cpa-page-ellipsis text-secondary';
                 span.textContent = '…';
                 containerEl.appendChild(span);
                 return;
@@ -427,6 +447,7 @@
         nextBtn.type = 'button';
         nextBtn.className = 'cpa-page-btn';
         nextBtn.textContent = '›';
+        nextBtn.setAttribute('aria-label', 'Halaman berikutnya');
         nextBtn.disabled = current >= last;
         nextBtn.addEventListener('click', function () { onPageClick(current + 1); });
         containerEl.appendChild(nextBtn);
@@ -457,7 +478,7 @@
 
         if (!barData || !Array.isArray(barData.labels) || barData.labels.length === 0) {
             if (barChartInstance) {
-                try { barChartInstance.destroy(); } catch (e) {}
+                try { barChartInstance.destroy(); } catch (e) { }
                 barChartInstance = null;
             }
             els.barChartEl.innerHTML = '';
@@ -468,9 +489,32 @@
         if (els.barEmpty) els.barEmpty.style.display = 'none';
 
         var palette = getChartPalette(isLightTheme());
+        var winW = window.innerWidth || 1024;
+        var isMobileBar = winW < 576;
+        var maxLabelChars = isMobileBar ? 13 : 18;
         var shortLabels = barData.labels.map(function (lbl) {
-            return lbl.length > 18 ? lbl.slice(0, 17) + '…' : lbl;
+            return lbl.length > maxLabelChars ? lbl.slice(0, maxLabelChars - 1) + '…' : lbl;
         });
+
+        function formatCompactBarRp(val) {
+            var n = Number(val) || 0;
+            if (n <= 0) return isMobileBar ? '0' : 'Rp 0';
+            if (n >= 1000000000) {
+                var mVal = n / 1000000000;
+                var mStr = Number.isInteger(mVal) ? mVal : mVal.toLocaleString('id-ID', { maximumFractionDigits: 1 });
+                return (isMobileBar ? '' : 'Rp ') + mStr + ' M';
+            }
+            if (n >= 1000000) {
+                var jtVal = n / 1000000;
+                var jtStr = Number.isInteger(jtVal) ? jtVal : jtVal.toLocaleString('id-ID', { maximumFractionDigits: 0 });
+                return (isMobileBar ? '' : 'Rp ') + jtStr + ' jt';
+            }
+            if (n >= 1000) {
+                var rbVal = n / 1000;
+                return (isMobileBar ? '' : 'Rp ') + Math.round(rbVal) + ' rb';
+            }
+            return (isMobileBar ? '' : 'Rp ') + Math.round(n);
+        }
 
         var options = {
             series: [
@@ -485,7 +529,7 @@
             ],
             chart: {
                 type: 'bar',
-                height: Math.max(290, barData.labels.length * 34 + 50),
+                height: Math.max(isMobileBar ? 280 : 290, barData.labels.length * (isMobileBar ? 32 : 34) + 56),
                 stacked: true,
                 toolbar: { show: false },
                 background: 'transparent',
@@ -495,24 +539,29 @@
             plotOptions: {
                 bar: {
                     horizontal: true,
-                    barHeight: '62%',
+                    barHeight: isMobileBar ? '58%' : '62%',
                     borderRadius: 4
                 }
             },
             dataLabels: { enabled: false },
             xaxis: {
                 categories: shortLabels,
+                tickAmount: isMobileBar ? 2 : 5,
+                forceNiceScale: true,
                 labels: {
-                    style: { colors: palette.labelColor, fontSize: '11px' },
-                    formatter: function (val) { return formatAxisRp(val); }
+                    rotate: 0,
+                    hideOverlappingLabels: true,
+                    trim: true,
+                    style: { colors: palette.labelColor, fontSize: isMobileBar ? '10px' : '11px', fontWeight: 500 },
+                    formatter: function (val) { return formatCompactBarRp(val); }
                 },
                 axisBorder: { show: false },
                 axisTicks: { show: false }
             },
             yaxis: {
                 labels: {
-                    style: { colors: palette.labelColor, fontSize: '11.5px' },
-                    maxWidth: 140
+                    style: { colors: palette.labelColor, fontSize: isMobileBar ? '10.5px' : '11.5px' },
+                    maxWidth: isMobileBar ? 96 : 140
                 }
             },
             grid: {
@@ -520,13 +569,14 @@
                 strokeDashArray: 4,
                 xaxis: { lines: { show: true } },
                 yaxis: { lines: { show: false } },
-                padding: { left: 10, right: 12 }
+                padding: { left: isMobileBar ? 4 : 10, right: isMobileBar ? 10 : 12 }
             },
             legend: {
                 position: 'top',
-                horizontalAlign: 'right',
+                horizontalAlign: isMobileBar ? 'left' : 'right',
                 labels: { colors: palette.legendColor },
-                fontSize: '12px'
+                fontSize: isMobileBar ? '11.5px' : '12px',
+                itemMargin: { horizontal: 8 }
             },
             tooltip: {
                 theme: palette.tooltipTheme,
@@ -540,20 +590,20 @@
                     var unpaid = barData.total_belum_lunas[idx] || 0;
                     var inv = barData.jumlah_invoice[idx] || 0;
 
-                    return '<div style="padding:10px 12px; font-size:12px; line-height:1.5;">' +
+                    return '<div style="padding:10px 12px; font-size:12px; line-height:1.55; max-width:290px; box-sizing:border-box; white-space:normal; word-break:break-word;">' +
                         '<div style="font-weight:700; margin-bottom:2px;">' + escapeHtml(meta.nama || barData.labels[idx]) + '</div>' +
                         (meta.perusahaan ? '<div style="opacity:0.75; font-size:11px; margin-bottom:4px;">' + escapeHtml(meta.perusahaan) + '</div>' : '') +
-                        '<div>Total Pembelian: <strong>' + formatRp(total) + '</strong></div>' +
-                        '<div style="color:#10B981;">Terbayar: <strong>' + formatRp(paid) + '</strong></div>' +
-                        '<div style="color:#F59E0B;">Belum Lunas: <strong>' + formatRp(unpaid) + '</strong></div>' +
+                        '<div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;"><span>Total Pembelian:</span><strong>' + formatRp(total) + '</strong></div>' +
+                        '<div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; color:#10B981;"><span>Terbayar:</span><strong>' + formatRp(paid) + '</strong></div>' +
+                        '<div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; color:#F59E0B;"><span>Belum Lunas:</span><strong>' + formatRp(unpaid) + '</strong></div>' +
                         '<div style="opacity:0.8; margin-top:4px; font-size:11px;">' + formatNum(inv) + ' invoice &bull; Terakhir: ' + escapeHtml(meta.last_transaction_label || '-') + '</div>' +
-                    '</div>';
+                        '</div>';
                 }
             }
         };
 
         if (barChartInstance) {
-            try { barChartInstance.destroy(); } catch (e) {}
+            try { barChartInstance.destroy(); } catch (e) { }
             barChartInstance = null;
         }
         barChartInstance = new ApexCharts(els.barChartEl, options);
@@ -572,7 +622,7 @@
 
         if (!trendData || !Array.isArray(trendData.labels) || trendData.labels.length === 0) {
             if (trendChartInstance) {
-                try { trendChartInstance.destroy(); } catch (e) {}
+                try { trendChartInstance.destroy(); } catch (e) { }
                 trendChartInstance = null;
             }
             els.trendChartEl.innerHTML = '';
@@ -585,6 +635,9 @@
         var palette = getChartPalette(isLightTheme());
         var count = trendData.labels.length;
         var manyPoints = count > 12;
+        var winW = window.innerWidth || 1024;
+        var isMobileTrend = winW < 576;
+        var isNarrowTrend = winW < 420;
 
         // Deteksi apakah label bulanan/harian berada di tahun yang sama
         var yearsInLabels = {};
@@ -596,10 +649,6 @@
         var singleYearMonthly = state.granularity === 'monthly' && singleYear;
 
         // Ringkas label sumbu X agar selalu rapi & tidak pernah bertabrakan:
-        // - Bulanan (1 tahun): "Jan".."Des"
-        // - Bulanan (multi tahun): "Mei '23"
-        // - Harian (1 tahun): "1 Des", "15 Des"
-        // - Harian (multi tahun): "1 Des '26"
         var displayCategories = trendData.labels.map(function (lbl) {
             var str = String(lbl);
             var mDaily = str.match(/^0?(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
@@ -616,10 +665,36 @@
             return str;
         });
 
-        var maxTicks = state.granularity === 'daily'
-            ? (count > 7 ? 6 : undefined)
-            : (manyPoints ? Math.min(7, count) : undefined);
-        var shouldHideOverlap = state.granularity === 'daily' ? (count > 7) : manyPoints;
+        // Tentukan jarak label berdasarkan lebar layar supaya tidak pernah numpuk / duplikat
+        var labelStep = 1;
+        if (isNarrowTrend) {
+            labelStep = count > 9 ? 3 : (count > 5 ? 2 : 1);
+        } else if (isMobileTrend) {
+            labelStep = count > 7 ? 2 : 1;
+        } else if (manyPoints) {
+            labelStep = Math.ceil(count / 7);
+        }
+
+        var visibleLabelSet = {};
+        displayCategories.forEach(function (val, idx) {
+            if (idx === 0 || idx === count - 1 || (idx % labelStep === 0)) {
+                visibleLabelSet[idx] = true;
+            }
+        });
+        // Hindari label kedua-terakhir menempel terlalu dekat dengan label terakhir
+        if (labelStep > 1 && count > 2) {
+            var prevVisible = -1;
+            Object.keys(visibleLabelSet).map(Number).sort(function (a, b) { return a - b; }).forEach(function (idx) {
+                if (idx === count - 1 && prevVisible >= 0 && (idx - prevVisible) < Math.max(2, Math.floor(labelStep * 0.6))) {
+                    delete visibleLabelSet[prevVisible];
+                }
+                prevVisible = idx;
+            });
+        }
+
+        var sparseCategories = displayCategories.map(function (val, idx) {
+            return visibleLabelSet[idx] ? val : '';
+        });
 
         function formatCleanYAxis(val) {
             var n = Number(val) || 0;
@@ -652,7 +727,7 @@
             ],
             chart: {
                 type: 'area',
-                height: 335,
+                height: isMobileTrend ? 285 : 335,
                 toolbar: { show: false },
                 zoom: { enabled: false },
                 background: 'transparent',
@@ -660,7 +735,7 @@
                 animations: {
                     enabled: true,
                     easing: 'easeinout',
-                    speed: 450
+                    speed: 400
                 }
             },
             colors: ['#0EA5E9', '#10B981'],
@@ -679,20 +754,19 @@
                 }
             },
             markers: {
-                size: count <= 12 ? 4 : 0,
+                size: count <= 12 ? (isMobileTrend ? 3.5 : 4) : 0,
                 strokeWidth: 2,
                 strokeColors: isLightTheme() ? '#FFFFFF' : '#0F172A',
                 hover: { size: 6 }
             },
             dataLabels: { enabled: false },
             xaxis: {
-                categories: displayCategories,
-                tickAmount: maxTicks,
+                categories: sparseCategories,
                 tickPlacement: 'on',
                 labels: {
-                    style: { colors: palette.labelColor, fontSize: '11px', fontWeight: 500 },
+                    style: { colors: palette.labelColor, fontSize: isMobileTrend ? '10.5px' : '11px', fontWeight: 500 },
                     rotate: 0,
-                    hideOverlappingLabels: shouldHideOverlap,
+                    hideOverlappingLabels: false,
                     trim: false
                 },
                 axisBorder: { show: false },
@@ -704,25 +778,25 @@
             },
             yaxis: {
                 min: 0,
-                tickAmount: 5,
+                tickAmount: isMobileTrend ? 4 : 5,
                 forceNiceScale: true,
                 labels: {
-                    style: { colors: palette.labelColor, fontSize: '11px', fontWeight: 500 },
+                    style: { colors: palette.labelColor, fontSize: isMobileTrend ? '10px' : '11px', fontWeight: 500 },
                     formatter: formatCleanYAxis
                 }
             },
             grid: {
                 borderColor: palette.gridColor,
                 strokeDashArray: 4,
-                padding: { top: 8, right: 14, bottom: 4, left: 6 }
+                padding: { top: 8, right: isMobileTrend ? 10 : 14, bottom: 4, left: isMobileTrend ? 2 : 6 }
             },
             legend: {
                 position: 'top',
-                horizontalAlign: 'right',
+                horizontalAlign: isMobileTrend ? 'left' : 'right',
                 labels: { colors: palette.legendColor },
-                fontSize: '12px',
-                markers: { width: 10, height: 10, radius: 10 },
-                itemMargin: { horizontal: 10 }
+                fontSize: isMobileTrend ? '11.5px' : '12px',
+                markers: { width: 9, height: 9, radius: 9 },
+                itemMargin: { horizontal: 8 }
             },
             tooltip: {
                 theme: palette.tooltipTheme,
@@ -737,19 +811,19 @@
                     var inv = trendData.jumlah_invoice[idx] || 0;
                     var cust = trendData.jumlah_customer[idx] || 0;
 
-                    return '<div style="padding:10px 12px; font-size:12px; line-height:1.55;">' +
+                    return '<div style="padding:10px 12px; font-size:12px; line-height:1.55; max-width:280px; box-sizing:border-box; white-space:normal; word-break:break-word;">' +
                         '<div style="font-weight:700; margin-bottom:4px;">' + escapeHtml(lbl) + '</div>' +
-                        '<div style="color:#0EA5E9;">Total Pembelian: <strong>' + formatRp(total) + '</strong></div>' +
-                        '<div style="color:#10B981;">Terbayar: <strong>' + formatRp(paid) + '</strong></div>' +
-                        '<div style="color:#F59E0B;">Belum Lunas: <strong>' + formatRp(unpaid) + '</strong></div>' +
+                        '<div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; color:#0EA5E9;"><span>Total Pembelian:</span><strong>' + formatRp(total) + '</strong></div>' +
+                        '<div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; color:#10B981;"><span>Terbayar:</span><strong>' + formatRp(paid) + '</strong></div>' +
+                        '<div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; color:#F59E0B;"><span>Belum Lunas:</span><strong>' + formatRp(unpaid) + '</strong></div>' +
                         '<div style="opacity:0.8; margin-top:4px; font-size:11px;">' + formatNum(inv) + ' invoice &bull; ' + formatNum(cust) + ' customer aktif</div>' +
-                    '</div>';
+                        '</div>';
                 }
             }
         };
 
         if (trendChartInstance) {
-            try { trendChartInstance.destroy(); } catch (e) {}
+            try { trendChartInstance.destroy(); } catch (e) { }
             trendChartInstance = null;
         }
         trendChartInstance = new ApexCharts(els.trendChartEl, options);
@@ -777,14 +851,18 @@
         return params;
     }
 
-    function fetchAnalytics() {
+    function fetchAnalytics(opts) {
+        opts = opts || {};
+        var onlySection = opts.onlySection || null;
+        var anchorEl = opts.anchorEl || null;
+
         if (activeAbortController) {
-            try { activeAbortController.abort(); } catch (e) {}
+            try { activeAbortController.abort(); } catch (e) { }
         }
         activeAbortController = typeof AbortController !== 'undefined' ? new AbortController() : null;
 
         hideError();
-        setLoading(true);
+        setLoading(true, onlySection);
 
         var url = endpoint + '?' + buildQueryParams().toString();
         var fetchOpts = {
@@ -813,15 +891,33 @@
                     throw new Error((data && data.message) || 'Format respons server tidak valid.');
                 }
 
+                // Simpan posisi vertikal pagination agar layar tidak melompat saat jumlah baris berubah
+                var prevAnchorTop = anchorEl ? anchorEl.getBoundingClientRect().top : null;
+
                 lastPayload = data;
-                populateFilterOptions(data.options, data.filters);
-                renderSummary(data.summary, data.filters);
-                renderTop5Table(els.topHighestTbody, data.top_highest, 'Belum ada customer bertransaksi pada filter ini.');
-                renderTop5Table(els.topLowestTbody, data.top_lowest, 'Belum ada customer bertransaksi pada filter ini.');
-                renderRankingTable(data.rankings);
-                renderWithoutTransactions(data.without_transactions);
-                renderBarChart(data.bar_chart);
-                renderTrendChart(data.trend_chart);
+                if (onlySection === 'ranking') {
+                    renderRankingTable(data.rankings);
+                } else if (onlySection === 'notx') {
+                    renderWithoutTransactions(data.without_transactions);
+                } else {
+                    populateFilterOptions(data.options, data.filters);
+                    renderSummary(data.summary, data.filters);
+                    renderTop5Table(els.topHighestTbody, data.top_highest, 'Belum ada customer bertransaksi pada filter ini.');
+                    renderTop5Table(els.topLowestTbody, data.top_lowest, 'Belum ada customer bertransaksi pada filter ini.');
+                    renderRankingTable(data.rankings);
+                    renderWithoutTransactions(data.without_transactions);
+                    renderBarChart(data.bar_chart);
+                    renderTrendChart(data.trend_chart);
+                }
+
+                // Kunci kembali posisi tombol pagination tepat di bawah jari / kursor pengguna
+                if (anchorEl && prevAnchorTop !== null) {
+                    var nextAnchorTop = anchorEl.getBoundingClientRect().top;
+                    var deltaY = nextAnchorTop - prevAnchorTop;
+                    if (Math.abs(deltaY) > 1) {
+                        window.scrollBy({ top: deltaY, left: 0, behavior: 'auto' });
+                    }
+                }
             })
             .catch(function (err) {
                 if (err && err.name === 'AbortError') {
@@ -831,7 +927,7 @@
                 showError((err && err.message) || 'Terjadi kesalahan saat mengambil data.');
             })
             .finally(function () {
-                setLoading(false);
+                setLoading(false, onlySection);
             });
     }
 
@@ -1090,14 +1186,14 @@
                         '<td class="text-center"><span class="cpa-status-badge ' + badgeCls + '">' + escapeHtml(inv.status) + '</span></td>' +
                         '<td class="text-end tabular-nums fw-semibold" style="white-space:nowrap;">' + formatRp(inv.total_pembayaran) + '</td>' +
                         '<td class="text-end tabular-nums" style="white-space:nowrap;">' +
-                            '<div style="color:#10B981; font-size:11.5px; font-weight:600;">Terbayar: ' + formatRp(inv.terbayar) + '</div>' +
-                            '<div style="color:' + (inv.belum_lunas > 0 ? '#F59E0B' : '#94A3B8') + '; font-size:11px;">Sisa: ' + formatRp(inv.belum_lunas) + '</div>' +
+                        '<div style="color:#10B981; font-size:11.5px; font-weight:600;">Terbayar: ' + formatRp(inv.terbayar) + '</div>' +
+                        '<div style="color:' + (inv.belum_lunas > 0 ? '#F59E0B' : '#94A3B8') + '; font-size:11px;">Sisa: ' + formatRp(inv.belum_lunas) + '</div>' +
                         '</td>' +
                         '<td class="text-end" style="white-space:nowrap;">' +
-                            '<a href="' + escapeHtml(inv.cetak_url) + '" target="_blank" rel="noopener" class="cpa-inv-action-btn me-1" title="Lihat / Cetak Invoice"><i class="ri-file-text-line"></i>Lihat</a>' +
-                            '<a href="' + escapeHtml(inv.edit_url) + '" target="_blank" rel="noopener" class="cpa-inv-action-btn" title="Edit Invoice"><i class="ri-pencil-line"></i>Edit</a>' +
+                        '<a href="' + escapeHtml(inv.cetak_url) + '" target="_blank" rel="noopener" class="cpa-inv-action-btn me-1" title="Lihat / Cetak Invoice"><i class="ri-file-text-line"></i>Lihat</a>' +
+                        '<a href="' + escapeHtml(inv.edit_url) + '" target="_blank" rel="noopener" class="cpa-inv-action-btn" title="Edit Invoice"><i class="ri-pencil-line"></i>Edit</a>' +
                         '</td>' +
-                    '</tr>';
+                        '</tr>';
                 }).join('');
             })
             .catch(function (err) {
@@ -1123,6 +1219,35 @@
         renderBarChart(lastPayload.bar_chart);
         renderTrendChart(lastPayload.trend_chart);
     };
+
+    // Responsif saat ukuran layar / orientasi HP berubah
+    var cpaResizeTimer = null;
+    var cpaLastBucket = (window.innerWidth || 1024) < 420 ? 'xs' : ((window.innerWidth || 1024) < 576 ? 'sm' : 'md');
+    window.addEventListener('resize', function () {
+        if (!lastPayload) return;
+        clearTimeout(cpaResizeTimer);
+        cpaResizeTimer = setTimeout(function () {
+            var w = window.innerWidth || 1024;
+            var bucket = w < 420 ? 'xs' : (w < 576 ? 'sm' : 'md');
+            if (bucket !== cpaLastBucket) {
+                cpaLastBucket = bucket;
+                renderBarChart(lastPayload.bar_chart);
+                renderTrendChart(lastPayload.trend_chart);
+                if (lastPayload.rankings && lastPayload.rankings.pagination) {
+                    renderPaginationControls(els.rankingPagination, lastPayload.rankings.pagination, function (targetPage) {
+                        state.page = targetPage;
+                        fetchAnalytics({ onlySection: 'ranking', anchorEl: els.rankingPagination });
+                    });
+                }
+                if (lastPayload.without_transactions && lastPayload.without_transactions.pagination) {
+                    renderPaginationControls(els.notxPagination, lastPayload.without_transactions.pagination, function (targetPage) {
+                        state.no_tx_page = targetPage;
+                        fetchAnalytics({ onlySection: 'notx', anchorEl: els.notxPagination });
+                    });
+                }
+            }
+        }, 200);
+    }, { passive: true });
 
     // Init saat DOM siap
     if (document.readyState === 'loading') {

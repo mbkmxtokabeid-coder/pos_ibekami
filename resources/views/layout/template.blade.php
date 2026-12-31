@@ -3560,6 +3560,8 @@ html.theme-light #layout-wrapper table.dataTable > tbody > tr.child {
         @csrf
     </form>
 
+    @include('layout.ibk-motion')
+
     @include('layout.vendor-script')
 
     <script>
@@ -3819,6 +3821,20 @@ html.theme-light #layout-wrapper table.dataTable > tbody > tr.child {
             var isSidebarBtn = btn && btn.id === 'sidebarThemeToggleBtn';
             if (btn && !isSidebarBtn) btn.classList.add('theme-switching');
 
+            if (typeof window.ibkPlayThemeTransition === 'function' && !prefersReducedMotion) {
+                window.ibkPlayThemeTransition(
+                    targetTheme,
+                    function() {
+                        updateDOMTheme(targetTheme);
+                    },
+                    function() {
+                        if (btn) btn.classList.remove('theme-switching');
+                        isGlobalThemeTransitioning = false;
+                    }
+                );
+                return;
+            }
+
             if (!supportsViewTransition || prefersReducedMotion) {
                 updateDOMTheme(targetTheme);
                 if (btn) btn.classList.remove('theme-switching');
@@ -3858,8 +3874,8 @@ html.theme-light #layout-wrapper table.dataTable > tbody > tr.child {
                                 ]
                             },
                             {
-                                duration: 850,
-                                easing: 'cubic-bezier(0.25, 1, 0.5, 1)',
+                                duration: 480,
+                                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
                                 pseudoElement: '::view-transition-new(root)'
                             }
                         );
@@ -3876,7 +3892,7 @@ html.theme-light #layout-wrapper table.dataTable > tbody > tr.child {
                             setTimeout(function() {
                                 if (btn) btn.classList.remove('theme-switching');
                                 isGlobalThemeTransitioning = false;
-                            }, 850);
+                            }, 480);
                         }
                     }).catch(function() {
                         if (btn) btn.classList.remove('theme-switching');

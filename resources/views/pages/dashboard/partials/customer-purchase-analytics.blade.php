@@ -388,12 +388,20 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
         padding: 4px 6px;
         border-radius: 14px;
         background: rgba(255, 255, 255, 0.03);
         border: 1px solid rgba(255, 255, 255, 0.08);
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .cpa-page-btns::-webkit-scrollbar {
+        display: none;
     }
 
     .cpa-page-btns:empty {
@@ -419,8 +427,18 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        flex-shrink: 0;
         cursor: pointer;
         transition: all 0.2s cubic-bezier(.2, .8, .2, 1);
+        user-select: none;
+    }
+
+    .cpa-page-ellipsis {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 2px;
+        flex-shrink: 0;
         user-select: none;
     }
 
@@ -625,6 +643,49 @@
         }
         .cpa-filter-item {
             width: 100%;
+        }
+        #cpa_bar_chart,
+        #cpa_trend_chart {
+            width: 100%;
+            min-width: 0;
+            overflow: hidden;
+        }
+        .cpa-pagination-wrap {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 8px;
+        }
+        .cpa-page-btns {
+            gap: 4px;
+            padding: 4px 5px;
+            justify-content: center;
+        }
+        .cpa-page-btn {
+            min-width: 30px;
+            height: 30px;
+            padding: 0 7px;
+            font-size: 12px;
+            border-radius: 9px;
+        }
+    }
+
+    @media (max-width: 400px) {
+        .cpa-page-btns {
+            gap: 2px;
+            padding: 3px 4px;
+            border-radius: 12px;
+        }
+        .cpa-page-btn {
+            min-width: 26px;
+            height: 28px;
+            padding: 0 5px;
+            font-size: 11.5px;
+            border-radius: 8px;
+        }
+        .cpa-page-ellipsis {
+            padding: 0 1px;
+            font-size: 11px;
         }
     }
 </style>

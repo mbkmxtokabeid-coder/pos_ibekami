@@ -52,6 +52,7 @@ class LoginController extends Controller
     if (auth()->attempt(['email' => $input['email'], 'password' => $input['password']])) {
         $request->session()->forget(['impersonator_id', 'impersonator_name']);
         $request->session()->regenerate(); // regenerate session biar aman
+        $request->session()->flash('ibk_welcome_anim', true);
 
         // Redirect ke halaman yang sebelumnya diminta (jika ada), atau ke default dashboard
         return redirect()->intended($this->defaultRedirect());

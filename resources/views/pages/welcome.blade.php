@@ -390,6 +390,38 @@ body.theme-light .apexcharts-gridline {
     stroke: #E2E8F0 !important;
 }
 
+/* Responsive Mobile Bottom-Sheet Tooltip for ALL ApexCharts (prevents right-edge clipping) */
+@media (max-width: 575.98px) {
+    .apexcharts-tooltip.apexcharts-active {
+        position: fixed !important;
+        left: 12px !important;
+        right: 12px !important;
+        top: auto !important;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+        width: auto !important;
+        max-width: calc(100vw - 24px) !important;
+        transform: none !important;
+        z-index: 1080 !important;
+        max-height: 46vh !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        border-radius: 14px !important;
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35) !important;
+        pointer-events: auto !important;
+        white-space: normal !important;
+    }
+    .apexcharts-tooltip.apexcharts-active > div {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        white-space: normal !important;
+    }
+    .apexcharts-tooltip-series-group {
+        flex-wrap: wrap !important;
+    }
+}
+
 /* Data Labels on top of bar charts in Light Mode */
 body.theme-light .apexcharts-bar-area + text,
 body.theme-light .apexcharts-data-labels text {
@@ -3525,7 +3557,7 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
     @if (!$isRestrictedAdmin)
     <script src="{{asset('js/halaman/dashboard.js')}}?v=20261226e"></script>
     <script src="{{asset('js/halaman/dashboard-barang.js')}}?v=20261226e"></script>
-    <script src="{{asset('js/halaman/dashboard-customer-analytics.js')}}?v=20261230a"></script>
+    <script src="{{asset('js/halaman/dashboard-customer-analytics.js')}}?v=20261231d"></script>
     @endif
     <script>
         (function () {
@@ -3794,9 +3826,9 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
                                 var extra = list.length - shown.length;
                                 var htmlList = '<div style="margin:4px 0 6px 0;padding:6px 8px;border-radius:6px;background:' + subBg + ';border-left:2px solid ' + dotColor + ';">';
                                 shown.forEach(function (item) {
-                                    htmlList += '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:11px;line-height:1.45;margin-bottom:2px;">'
-                                        + '<span style="color:' + fg + ';max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">• ' + esc(item.nama) + (item.invoice && item.invoice !== '-' ? ' <span style="color:' + muted + ';font-size:10px;">(' + esc(item.invoice) + ')</span>' : '') + '</span>'
-                                        + '<span style="color:' + muted + ';font-weight:600;white-space:nowrap;">' + formatRp(item.nominal) + '</span>'
+                                    htmlList += '<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 8px;font-size:11px;line-height:1.45;margin-bottom:3px;">'
+                                        + '<span style="color:' + fg + ';flex:1 1 130px;min-width:0;word-break:break-word;">• ' + esc(item.nama) + (item.invoice && item.invoice !== '-' ? ' <span style="color:' + muted + ';font-size:10px;">(' + esc(item.invoice) + ')</span>' : '') + '</span>'
+                                        + '<span style="color:' + muted + ';font-weight:600;white-space:nowrap;flex-shrink:0;">' + formatRp(item.nominal) + '</span>'
                                         + '</div>';
                                 });
                                 if (extra > 0) {
@@ -3808,25 +3840,25 @@ body:not(.theme-light) #invoice_mgmt_chart .apexcharts-data-labels text {
 
                             var bodyHtml = '';
                             if (!isAdminOnly) {
-                                bodyHtml += '<div style="display:flex;justify-content:space-between;gap:14px;font-size:12px;margin-bottom:4px;">'
+                                bodyHtml += '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin-bottom:4px;">'
                                     + '<span style="display:inline-flex;align-items:center;gap:6px;color:' + muted + ';"><span style="width:8px;height:8px;border-radius:50%;background:#10B981;display:inline-block;"></span>Lunas</span>'
-                                    + '<strong style="color:#10B981;">' + (row.lunas_count || 0) + ' Inv (' + formatRp(row.lunas_amount) + ')</strong>'
+                                    + '<strong style="color:#10B981;white-space:nowrap;">' + (row.lunas_count || 0) + ' Inv (' + formatRp(row.lunas_amount) + ')</strong>'
                                     + '</div>';
                             }
 
-                            bodyHtml += '<div style="display:flex;justify-content:space-between;gap:14px;font-size:12px;margin-bottom:3px;">'
+                            bodyHtml += '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin-bottom:3px;">'
                                 + '<span style="display:inline-flex;align-items:center;gap:6px;color:' + muted + ';"><span style="width:8px;height:8px;border-radius:50%;background:#F59E0B;display:inline-block;"></span>Belum Lunas</span>'
-                                + '<strong style="color:#F59E0B;">' + (row.belum_count || 0) + ' Inv (' + formatRp(row.belum_amount) + ')</strong>'
+                                + '<strong style="color:#F59E0B;white-space:nowrap;">' + (row.belum_count || 0) + ' Inv (' + formatRp(row.belum_amount) + ')</strong>'
                                 + '</div>';
                             bodyHtml += buildDetailList(row.belum_details, '#F59E0B');
 
-                            bodyHtml += '<div style="display:flex;justify-content:space-between;gap:14px;font-size:12px;margin-top:4px;margin-bottom:3px;">'
+                            bodyHtml += '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin-top:4px;margin-bottom:3px;">'
                                 + '<span style="display:inline-flex;align-items:center;gap:6px;color:' + muted + ';"><span style="width:8px;height:8px;border-radius:50%;background:#EF4444;display:inline-block;"></span>Batal</span>'
-                                + '<strong style="color:#EF4444;">' + (row.batal_count || 0) + ' Inv (' + formatRp(row.batal_amount) + ')</strong>'
+                                + '<strong style="color:#EF4444;white-space:nowrap;">' + (row.batal_count || 0) + ' Inv (' + formatRp(row.batal_amount) + ')</strong>'
                                 + '</div>';
                             bodyHtml += buildDetailList(row.batal_details, '#EF4444');
 
-                            return '<div style="background:' + bg + ';color:' + fg + ';padding:10px 14px;border-radius:10px;min-width:265px;max-width:340px;border:1px solid ' + border + ';box-shadow:0 10px 25px rgba(0,0,0,0.22);font-family:Plus Jakarta Sans,sans-serif;">'
+                            return '<div style="background:' + bg + ';color:' + fg + ';padding:10px 14px;border-radius:10px;width:100%;min-width:0;max-width:340px;box-sizing:border-box;border:1px solid ' + border + ';box-shadow:0 10px 25px rgba(0,0,0,0.22);font-family:Plus Jakarta Sans,sans-serif;white-space:normal;">'
                                 + '<div style="font-weight:700;font-size:12.5px;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid ' + border + ';">' + esc(title) + '</div>'
                                 + bodyHtml
                                 + '</div>';
